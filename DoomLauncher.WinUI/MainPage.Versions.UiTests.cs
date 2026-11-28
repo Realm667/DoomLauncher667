@@ -106,6 +106,11 @@ public sealed partial class MainPage
                 && ViewModel.ListRows.Single(row => row.IsVersionGroup).VersionMembers.Count == 3
                 && ViewModel.Games.Where(game => game.Category == "Mod").All(ViewModel.ListRows.Contains),
                 "All groups IWAD versions and keeps mods as individual rows");
+            var mod = ViewModel.Games.First(game => game.Category == "Mod");
+            ViewModel.Filter(mod.FileName); SyncSelection(); await layout();
+            check(ViewModel.SelectedGame.Category == "Mod" && ViewModel.ListRows.All(row => !row.IsVersionGroup),
+                "A mod-only search in All clears the hidden IWAD launch target");
+            ViewModel.Filter(""); SyncSelection(); await layout();
             await using (var connection = new Microsoft.Data.Sqlite.SqliteConnection(
                 new Microsoft.Data.Sqlite.SqliteConnectionStringBuilder { DataSource = new DoomLauncherDatabaseLocator().FindDatabase() }.ToString()))
             {

@@ -1556,8 +1556,7 @@ public sealed partial class MainViewModel(
         UpdateSectionSummary();
 
         SelectedGame = filteredGames.FirstOrDefault(game => game.GameFileId == currentGameFileId)
-            ?? (VersionGroupingActive && SelectedGame.Category == "IWAD"
-                ? _versionScope.FirstOrDefault(game => game.GameFileId == currentGameFileId) : null)
+            ?? RetainSelectedVersion(currentGameFileId, filteredGames)
             ?? filteredGames.FirstOrDefault()
             ?? LibraryItem.Empty;
         RebuildVersionRows();

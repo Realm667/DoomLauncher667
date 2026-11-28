@@ -69,6 +69,17 @@ public sealed partial class MainViewModel
             || placement.GroupVersionLabel.Contains(query, StringComparison.CurrentCultureIgnoreCase);
     }
 
+    private LibraryItem? RetainSelectedVersion(int? gameFileId, IReadOnlyList<LibraryItem> matches)
+    {
+        if (!VersionGroupingActive || SelectedGame.Category != "IWAD" || string.IsNullOrWhiteSpace(_searchText))
+            return null;
+        var selected = _versionScope.FirstOrDefault(game => game.GameFileId == gameFileId);
+        if (selected is null) return null;
+        var key = VersionPlacement(selected).VersionGroup;
+        return key.Length > 0 && matches.Any(item => item.Category == "IWAD"
+            && StringComparer.OrdinalIgnoreCase.Equals(VersionPlacement(item).VersionGroup, key)) ? selected : null;
+    }
+
     public async Task SetVersionGroupingAsync(bool enabled)
     {
         _groupIwadVersions = enabled; RebuildVersionRows();
