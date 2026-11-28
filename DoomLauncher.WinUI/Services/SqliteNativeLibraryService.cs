@@ -40,9 +40,12 @@ public sealed partial class SqliteNativeLibraryService(
         await using var command = connection.CreateCommand();
         command.CommandText =
             """
-            SELECT FileName, Title, Author, Description, SourcePortID, IWadID
-            FROM GameFiles
-            WHERE GameFileID = $gameFileId;
+            SELECT game.FileName, game.Title, game.Author, game.Description, game.SourcePortID, game.IWadID,
+                own.FileName, COALESCE(meta.Md5,''), COALESCE(meta.CatalogLabel,'')
+            FROM GameFiles game
+            LEFT JOIN IWads own ON own.IWadID = (SELECT MIN(IWadID) FROM IWads WHERE GameFileID = game.GameFileID)
+            LEFT JOIN WinUI_IwadMetadata meta ON meta.IWadID=own.IWadID
+            WHERE game.GameFileID = $gameFileId;
             """;
         command.Parameters.AddWithValue("$gameFileId", gameFileId);
         await using var reader = await command.ExecuteReaderAsync(cancellationToken);
@@ -61,7 +64,10 @@ public sealed partial class SqliteNativeLibraryService(
             GetNullableInt32(reader, 4),
             GetNullableInt32(reader, 5),
             sourcePorts,
-            iwads);
+            iwads,
+            IsIwad: !reader.IsDBNull(6),
+            RequiredIwad: reader.IsDBNull(6) ? "" : IwadVersionDetector.RequiredBase(
+                reader.GetString(6), reader.GetString(7), reader.GetString(8)));
     }
 
     public async Task UpdateGameAsync(

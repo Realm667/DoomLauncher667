@@ -1004,6 +1004,12 @@
                                         <TextBlock x:Name="VersionSelectionHint" x:Load="{x:Bind IsVersionGroup, Mode=OneWay}" Grid.Column="1" Margin="37,32,7,0" VerticalAlignment="Center" FontSize="11"
                                             Foreground="{ThemeResource TextFillColorSecondaryBrush}" TextTrimming="CharacterEllipsis"
                                             Text="{x:Bind SelectedVersionLabel, Mode=OneWay}" ToolTipService.ToolTip="{x:Bind SelectedVersionLabel, Mode=OneWay}" />
+                                        <Border Grid.Column="1" Width="2" Margin="15,2,0,2" Tag="VersionGroupDecoration"
+                                            HorizontalAlignment="Left" Background="{ThemeResource DoomAccentBrush}" Opacity="0.65"
+                                            IsHitTestVisible="False" Visibility="{x:Bind VersionMemberMarkerVisibility, Mode=OneWay}" />
+                                        <Border Grid.Column="1" Grid.ColumnSpan="10" Height="1" Margin="15,0,7,0" Tag="VersionGroupDecoration"
+                                            VerticalAlignment="Bottom" Background="{ThemeResource DoomAccentBrush}" Opacity="0.45"
+                                            IsHitTestVisible="False" Visibility="{x:Bind VersionGroupEndVisibility, Mode=OneWay}" />
                                         <Button x:Name="VersionToggle" x:Load="{x:Bind IsVersionGroup, Mode=OneWay}" Grid.Column="1" HorizontalAlignment="Left" VerticalAlignment="Center"
                                             Width="30" Height="30" Padding="0" Background="Transparent" BorderThickness="0"
                                             Visibility="{x:Bind VersionToggleVisibility, Mode=OneWay}"

@@ -50,9 +50,10 @@ internal static class TitlePicExtractor
         var entries = archive.Entries
             .Where(entry => !entry.IsDirectory)
             .ToArray();
-        foreach (var titleName in string.IsNullOrWhiteSpace(internalWadFileName)
-                     ? TitleNames
-                     : Array.Empty<string>())
+        var usePackageImages = string.IsNullOrWhiteSpace(internalWadFileName)
+            || (extension.Equals(".pk3", StringComparison.OrdinalIgnoreCase)
+                && payload.FileName.Equals(Path.GetFileName(internalWadFileName), StringComparison.OrdinalIgnoreCase));
+        foreach (var titleName in usePackageImages ? TitleNames : Array.Empty<string>())
         {
             var imageEntry = entries.FirstOrDefault(entry =>
                 TitleNamesEqual(entry.Key ?? string.Empty, titleName)

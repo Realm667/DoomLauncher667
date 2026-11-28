@@ -35,13 +35,16 @@ public sealed partial class LibraryItem : INotifyPropertyChanged
         LibraryCatalogEntry entry,
         UiLocalization localization,
         bool isFinished = false,
-        bool isFavorite = false)
+        bool isFavorite = false,
+        bool isVersionHeader = false)
     {
         _localization = localization;
         _entry = entry;
         GameFileId = entry.GameFileId;
         FileName = entry.FileName;
-        Title = entry.Category == "IWAD" ? IwadVersionDetector.DisplayTitle(entry.Title) : entry.Title;
+        Title = entry.Category == "IWAD"
+            ? IwadVersionDetector.DisplayTitle(entry.Title, groupHeader: isVersionHeader)
+            : entry.Title;
         Version = entry.Version;
         Edition = entry.Edition;
         VersionGroupKey = entry.VersionGroup;

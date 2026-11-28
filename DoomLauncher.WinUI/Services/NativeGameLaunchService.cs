@@ -81,18 +81,35 @@ public sealed class NativeGameLaunchService(
         var sourcePortId = request.SourcePortId
             ?? game.SourcePortId
             ?? ParseInt(configuration.GetValueOrDefault("DefaultSourcePort"));
+        await IwadVersionDetector.EnsureLoadedAsync(cancellationToken);
         var iwadId = request.IwadId ?? game.IwadId;
-        if (!iwadId.HasValue)
+        await using (var own = connection.CreateCommand())
         {
-            await using var own = connection.CreateCommand();
-            own.CommandText = "SELECT IWadID FROM IWads WHERE GameFileID=$game ORDER BY IWadID LIMIT 2";
+            own.CommandText = """
+                SELECT i.IWadID,i.FileName,COALESCE(m.Md5,''),COALESCE(m.CatalogLabel,'')
+                FROM IWads i LEFT JOIN WinUI_IwadMetadata m ON m.IWadID=i.IWadID
+                WHERE i.GameFileID=$game ORDER BY i.IWadID
+                """;
             own.Parameters.AddWithValue("$game", game.GameFileId);
             await using var rows = await own.ExecuteReaderAsync(cancellationToken);
-            if (await rows.ReadAsync(cancellationToken))
+            int? first = null;
+            var count = 0;
+            while (await rows.ReadAsync(cancellationToken))
             {
-                iwadId = rows.GetInt32(0);
-                if (await rows.ReadAsync(cancellationToken))
+                var id = rows.GetInt32(0);
+                first ??= id;
+                count++;
+                if (IwadVersionDetector.RequiredBase(rows.GetString(1), rows.GetString(2), rows.GetString(3)) == "Hexen: Beyond Heretic")
+                {
+                    iwadId = id;
+                    break;
+                }
+            }
+            if (!iwadId.HasValue)
+            {
+                if (count > 1)
                     throw new InvalidOperationException("Mehrere IWAD-Definitionen teilen dieses Archiv. Bitte die gewünschte Basis in den Launch Options auswählen.");
+                iwadId = first;
             }
         }
         iwadId ??= ParseInt(configuration.GetValueOrDefault("DefaultIWad"));
@@ -109,7 +126,6 @@ public sealed class NativeGameLaunchService(
             connection,
             iwadId.Value,
             cancellationToken);
-        await IwadVersionDetector.EnsureLoadedAsync(cancellationToken);
         var requiredBase = IwadVersionDetector.RequiredBase(selectedIwad.InternalFileName, selectedIwad.Md5, selectedIwad.CatalogLabel);
         var hasBaseDependency = requiredBase.Length > 0;
         var baseIwad = hasBaseDependency

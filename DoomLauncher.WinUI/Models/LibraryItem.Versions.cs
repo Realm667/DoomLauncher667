@@ -20,11 +20,30 @@ public sealed partial class LibraryItem
     public string SelectedVersionLabel { get; private set; } = "";
     private string? _listVersionLabel;
     private string? _listTitle;
+    private bool _isVisibleVersionMember;
+    private bool _isLastVisibleVersion;
     public string LibraryListTitle => _listTitle ?? Title;
-    public string DisplayVersion => _listVersionLabel ?? Version;
+    public string DisplayVersion => _listVersionLabel ?? IwadVersionDetector.DisplayVersion(Edition, Version);
+    public Visibility VersionMemberMarkerVisibility => _isVisibleVersionMember ? Visibility.Visible : Visibility.Collapsed;
+    public Visibility VersionGroupEndVisibility => _isLastVisibleVersion ? Visibility.Visible : Visibility.Collapsed;
 
-    internal LibraryItem CreateVersionHeader(LibraryCatalogEntry placement) => new(placement with { Title = placement.VersionGroup }, _localization!)
+    internal LibraryItem CreateVersionHeader(LibraryCatalogEntry placement) =>
+        new(placement with { Title = placement.VersionGroup }, _localization!, isVersionHeader: true)
     { VersionGroupTarget = this };
+
+    internal void SetVisibleVersionMember(bool member, bool last = false)
+    {
+        if (_isVisibleVersionMember != member)
+        {
+            _isVisibleVersionMember = member;
+            OnPropertyChanged(nameof(VersionMemberMarkerVisibility));
+        }
+        if (_isLastVisibleVersion != last)
+        {
+            _isLastVisibleVersion = last;
+            OnPropertyChanged(nameof(VersionGroupEndVisibility));
+        }
+    }
 
     internal void SetListVersion(string? label, string? title = null)
     {

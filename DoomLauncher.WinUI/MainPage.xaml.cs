@@ -1856,6 +1856,8 @@ public sealed partial class MainPage : Page
     {
         foreach (var child in grid.Children.OfType<FrameworkElement>())
         {
+            if (child.Tag as string == "VersionGroupDecoration")
+                continue;
             var column = Grid.GetColumn(child);
             var key = column switch
             {
@@ -2462,7 +2464,7 @@ public sealed partial class MainPage : Page
             AutomationProperties.SetName(authorBox, Strings.Author);
             AutomationProperties.SetName(descriptionBox, Strings["Description"]);
             var sourcePortBox = CreateChoiceBox(Strings.SourcePort, game.SourcePorts, game.SourcePortId);
-            var iwadBox = CreateChoiceBox(Strings.Iwad, game.Iwads, game.IwadId);
+            var iwadBox = game.IsIwad ? null : CreateChoiceBox(Strings.Iwad, game.Iwads, game.IwadId);
             var tagChecks = new List<(NativeTag Tag, CheckBox Box)>();
             var tagsPanel = new StackPanel { Spacing = 6 };
             foreach (var tag in collections.Collections)
@@ -2785,7 +2787,10 @@ public sealed partial class MainPage : Page
             content.Children.Add(authorBox);
             content.Children.Add(descriptionBox);
             content.Children.Add(sourcePortBox);
-            content.Children.Add(iwadBox);
+            if (iwadBox is not null)
+                content.Children.Add(iwadBox);
+            else if (game.RequiredIwad.Length > 0)
+                content.Children.Add(new TextBlock { Text = $"{Strings.Iwad}: {game.RequiredIwad}", TextWrapping = TextWrapping.Wrap });
             var collectionsExpander = new Expander
             {
                 Header = Strings.Collections,
@@ -2895,7 +2900,7 @@ public sealed partial class MainPage : Page
                         Author = authorBox.Text,
                         Description = descriptionBox.Text,
                         SourcePortId = (sourcePortBox.SelectedItem as NativeChoice)?.Id,
-                        IwadId = (iwadBox.SelectedItem as NativeChoice)?.Id,
+                        IwadId = (iwadBox?.SelectedItem as NativeChoice)?.Id,
                     },
                     _loadCancellation.Token);
                 await ViewModel.SaveSelectedCollectionsAsync(

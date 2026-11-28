@@ -83,8 +83,7 @@ internal static class IwadVersionDetector
         // Demo IWADs cannot satisfy the full-game dependency.
         return required switch
         {
-            "Hexen: Beyond Heretic" => (edition.StartsWith("Hexen", StringComparison.OrdinalIgnoreCase)
-                && !new[] { "Demo", "Shareware", "Beta", "Deathkings" }.Any(part => edition.Contains(part, StringComparison.OrdinalIgnoreCase)))
+            "Hexen: Beyond Heretic" => (edition is "Hexen" or "Hexen: Beyond Heretic")
                 || (edition.Length == 0 && Path.GetFileName(fileName).Equals("HEXEN.WAD", StringComparison.OrdinalIgnoreCase)),
             "Strife: Quest for the Sigil" => edition == required
                 || (edition.Length == 0 && Path.GetFileName(fileName).Equals("STRIFE1.WAD", StringComparison.OrdinalIgnoreCase)),
@@ -93,22 +92,52 @@ internal static class IwadVersionDetector
     }
 
     // These are display names. Keep stored editions and group keys stable.
-    internal static string DisplayTitle(string title) => title switch
+    internal static string DisplayTitle(string title, bool groupHeader = false) => title switch
     {
         "Doom Registered" => "Doom (Registered)",
         "Doom Shareware" => "Doom (Shareware)",
+        "Heretic" when !groupHeader => "Heretic (Registered)",
         "Heretic Registered" => "Heretic (Registered)",
         "Heretic Shareware" => "Heretic (Shareware)",
-        "Hexen - Beyond Heretic (Beta) Shareware" => "Hexen - Beyond Heretic (Beta, Shareware)",
-        "Hexen - Beyond Heretic (Mac Edition) Shareware" => "Hexen - Beyond Heretic (Mac Edition, Shareware)",
+        "Heretic Wide Area Beta" => "Heretic",
+        "Hacx" or "Hacx 2.0" or "Hacx: Twitch’n Kill" => "Hacx: Twitch'n Kill",
+        "Hexen" or "Hexen Beta" or "Hexen Mac" or "Hexen Demo" or "Hexen (Demo)" => "Hexen: Beyond Heretic",
+        "Hexen - Beyond Heretic (Beta) Shareware" or "Hexen - Beyond Heretic (Mac Edition) Shareware" =>
+            "Hexen: Beyond Heretic (Shareware)",
+        "Hexen: Deathkings" or "Hexen - Deathkings of the Dark Citadel" => "Hexen: Deathkings of the Dark Citadel",
+        "Strife" or "Strife: Teaser (Old Version)" or "Strife: Teaser (New Version)" => "Strife: Quest for the Sigil",
+        "Strife - Veteran Edition" => "Strife: Veteran Edition",
         _ => title,
+    };
+
+    internal static string DisplayVersion(string edition, string version) => edition switch
+    {
+        "Heretic Wide Area Beta" or "Hexen Beta" or "Hexen - Beyond Heretic (Beta) Shareware" => "Beta",
+        "Hexen Mac" or "Hexen - Beyond Heretic (Mac Edition) Shareware" => "Mac",
+        "Hexen Demo" => version.Length == 0 ? "Demo" : version + " (Demo)",
+        "Strife: Teaser (Old Version)" => "Teaser 1.0",
+        "Strife: Teaser (New Version)" => "Teaser 1.1",
+        _ => version,
     };
 
     internal static string IdentitySuffix(string title, string edition, string version)
     {
-        static string Normalize(string value) => new(value.Where(char.IsLetterOrDigit).Select(char.ToUpperInvariant).ToArray());
-        var identity = edition.Length == 0 || Normalize(title) == Normalize(edition) ? "" : DisplayTitle(edition);
-        return string.Join(" ", new[] { identity, version }.Where(value => !string.IsNullOrWhiteSpace(value)));
+        static string Normalize(string value)
+        {
+            var kind = new string(value.Where(char.IsLetterOrDigit).Select(char.ToUpperInvariant).ToArray());
+            return kind switch
+            {
+                "DOOMIIHELLONEARTH" => "DOOMII",
+                "FINALDOOMTHEPLUTONIAEXPERIMENT" or "FINALDOOMPLUTONIAEXPERIMENT" => "FINALDOOMPLUTONIA",
+                "HERETICREGISTERED" => "HERETIC",
+                "HACX20" or "HACX" => "HACXTWITCHNKILL",
+                "HEXEN" => "HEXENBEYONDHERETIC",
+                _ => kind,
+            };
+        }
+        var displayEdition = DisplayTitle(edition);
+        var identity = edition.Length == 0 || Normalize(DisplayTitle(title)) == Normalize(displayEdition) ? "" : displayEdition;
+        return string.Join(" ", new[] { identity, DisplayVersion(edition, version) }.Where(value => !string.IsNullOrWhiteSpace(value)));
     }
 
     internal static (string Edition, string Version)? IdentifyHash(string md5, string sha1, long size)

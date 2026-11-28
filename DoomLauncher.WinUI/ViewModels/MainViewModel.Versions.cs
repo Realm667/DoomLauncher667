@@ -114,7 +114,11 @@ public sealed partial class MainViewModel
         OnPropertyChanged(nameof(VersionGroupingVisibility));
         if (!VersionGroupingActive)
         {
-            foreach (var item in _catalog.Where(item => item.Category == "IWAD")) item.SetListVersion(null);
+            foreach (var item in _catalog.Where(item => item.Category == "IWAD"))
+            {
+                item.SetListVersion(null);
+                item.SetVisibleVersionMember(false);
+            }
             OnPropertyChanged(nameof(LaunchButtonText));
             CollectionReconciler.Apply(ListRows, Games.ToArray());
             return;
@@ -128,10 +132,12 @@ public sealed partial class MainViewModel
         {
             var placement = placements[item.GameFileId];
             var hasLabel = placement.GroupVersionLabel.Length > 0;
-            var catalogTitle = StringComparer.OrdinalIgnoreCase.Equals(item.CatalogEntry.Title, item.Edition);
+            var catalogTitle = placement.VersionGroup == "The Ultimate Doom"
+                || StringComparer.OrdinalIgnoreCase.Equals(item.CatalogEntry.Title, item.Edition);
             item.SetListVersion(hasLabel ? placement.GroupVersionLabel : null,
-                hasLabel && catalogTitle && item.CatalogEntry.VersionGroup == placement.VersionGroup
-                    ? IwadVersionDetector.DisplayTitle(placement.VersionGroup) : null);
+                hasLabel && catalogTitle && placement.VersionGroup.Length > 0
+                    && item.CatalogEntry.VersionGroup == placement.VersionGroup
+                    ? IwadVersionDetector.DisplayTitle(placement.VersionGroup, groupHeader: true) : null);
         }
         OnPropertyChanged(nameof(LaunchButtonText));
         var visibleIds = Games.Select(g => g.GameFileId).ToHashSet();
@@ -156,12 +162,20 @@ public sealed partial class MainViewModel
             if (expanded) children[header] = matches;
         }
         var rows = new List<LibraryItem>();
+        var visibleMembers = new HashSet<LibraryItem>();
+        var groupEnds = new HashSet<LibraryItem>();
         foreach (var unit in ApplySelectedSort(units))
         {
             rows.Add(unit);
-            if (children.TryGetValue(unit, out var members))
+            if (children.TryGetValue(unit, out var members) && members.Length > 0)
+            {
                 rows.AddRange(members);
+                visibleMembers.UnionWith(members);
+                groupEnds.Add(members[^1]);
+            }
         }
+        foreach (var item in _versionScope)
+            item.SetVisibleVersionMember(visibleMembers.Contains(item), groupEnds.Contains(item));
         CollectionReconciler.Apply(ListRows, rows);
     }
 }

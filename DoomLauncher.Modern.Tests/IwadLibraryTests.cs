@@ -20,7 +20,11 @@ internal static class IwadLibraryTests
             var first = MakeArchive("one", 1);
             var second = MakeArchive("two", 2);
             var imported = await library.ImportAsync(first);
+            Require(!(await library.LoadGameAsync(imported.GameFileId)).IsIwad,
+                "A mod keeps its editable base IWAD.");
             await library.SaveIwadAsync(new(null, "Test Doom", imported.FileName, "DOOM.WAD", "1.6"));
+            Require((await library.LoadGameAsync(imported.GameFileId)).IsIwad,
+                "An IWAD entry must be identified independently of a saved base IWAD.");
             var entry = (await new SqliteLibraryCatalog(locator, new UiLocalization()).LoadAsync()).Entries.Single();
             Require(typeof(LibraryCatalogEntry).GetProperty("Version")?.GetValue(entry) as string == "1.6",
                 "IWAD library rows must expose the stored version, independently of the selected base IWAD.");
@@ -65,6 +69,26 @@ internal static class IwadLibraryTests
             var groups = IwadVersionGroups.Build(groupInput);
             Require(groups.Count == 1 && groups["Doom Registered"].Select(e => e.GameFileId).SequenceEqual(new[] {11,10}),
                 "Group exact verified editions, preserve IDs/custom titles and exclude Ultimate, unknown contents and Mods.");
+            var numbered = new[] {
+                entry with { GameFileId=20, VersionGroup="Doom II", Version="1.9", ReleaseOrder=5 },
+                entry with { GameFileId=21, VersionGroup="Doom II", Version="1.666", GroupVersionLabel="1.666 (German)" },
+                entry with { GameFileId=22, VersionGroup="Doom II", Version="1.7a", ReleaseOrder=3 },
+                entry with { GameFileId=23, VersionGroup="Doom II", Version="", GroupVersionLabel="Xbox" }
+            };
+            Require(IwadVersionGroups.Build(numbered)["Doom II"].Select(e => e.GameFileId).SequenceEqual(new[] {20,22,21,23}),
+                "Numbered editions sort above undated releases, including unranked variants and decimal-style Doom versions.");
+            Require(IwadVersionDetector.IdentitySuffix("Doom II: Hell on Earth", "Doom II", "1.9") == "1.9"
+                && IwadVersionDetector.IdentitySuffix("Final Doom: The Plutonia Experiment", "Final Doom: Plutonia", "1.9") == "1.9"
+                && IwadVersionDetector.IdentitySuffix("My Doom", "Doom II", "1.9") == "Doom II 1.9",
+                "Canonical title aliases suppress redundant edition text while custom names retain it.");
+            Require(IwadVersionDetector.IdentitySuffix("Strife: Teaser (Old Version)", "Strife: Teaser (Old Version)", "1.0") == "Teaser 1.0"
+                && IwadVersionDetector.IdentitySuffix("Hexen: Deathkings of the Dark Citadel", "Hexen: Deathkings", "1.1") == "1.1"
+                && IwadVersionDetector.IdentitySuffix("Heretic (Registered)", "Heretic", "1.0") == "1.0",
+                "Known edition aliases and qualifiers retain concise version labels.");
+            Require(IwadVersionDetector.IsBase("hexen.wad", "abb033caf81e26f12a2103e1fa25453f", "", "Hexen: Beyond Heretic")
+                && !IwadVersionDetector.IsBase("hexen.wad", "b68140a796f6fd7f3a5d3226a32b93be", "", "Hexen: Beyond Heretic"),
+                "Deathkings requires a registered retail Hexen IWAD.");
+            await VerifyPackagedTitlePicAsync(root);
             await VerifyGroupingCatalogAsync();
             var custom = new IwadGroupingOverride("My Doom versions", "Custom description");
             var manuallyGrouped = IwadVersionGroups.ApplyOverride(groupInput[0], custom);
@@ -205,10 +229,11 @@ internal static class IwadLibraryTests
             if (edition is "Hacx: Twitch’n Kill" or "Hacx 2.0")
                 Require(placement.Key == "Hacx" && placement.Order == (version == "1.2" ? 1 : 2),
                     "Both Hacx versions belong to one group with 2.0-r61 as the representative.");
-            if (edition is "Hexen Demo" or "Hexen - Beyond Heretic (Beta) Shareware" or "Hexen Mac"
-                or "Hexen - Beyond Heretic (Mac Edition) Shareware" or "Hexen Beta")
+            if (edition is "Hexen Demo" or "Hexen Mac" or "Hexen Beta")
                 Require(placement.Key == "Hexen" && placement.Order is null,
                     "Hexen demo, beta and Mac variants belong to Hexen without replacing the ranked main releases.");
+            if (edition is "Hexen - Beyond Heretic (Beta) Shareware" or "Hexen - Beyond Heretic (Mac Edition) Shareware")
+                Require(placement.Key.Length == 0, "Hexen Shareware remains a standalone library entry.");
             if (edition is "Doom (PocketPC)" or "The Ultimate Doom Pocket PC")
                 Require(placement == ("The Ultimate Doom", null, "Pocket PC"),
                     "Pocket PC versions are variants of The Ultimate Doom.");
@@ -228,6 +253,24 @@ internal static class IwadLibraryTests
                 if (edition.StartsWith(prefix, StringComparison.Ordinal))
                     Require(placement.Key == group, $"Unexpected grouping for {edition}.");
         }
+    }
+
+    private static async Task VerifyPackagedTitlePicAsync(string root)
+    {
+        var package = Path.Combine(root, "square1.pk3");
+        using (var archive = ZipFile.Open(package, ZipArchiveMode.Create))
+        using (var entry = archive.CreateEntry("graphics/TITLEPIC.png").Open())
+        using (var image = new System.Drawing.Bitmap(16, 12))
+        {
+            image.SetPixel(1, 1, System.Drawing.Color.Red);
+            image.Save(entry, System.Drawing.Imaging.ImageFormat.Png);
+        }
+        var wrapper = Path.Combine(root, "square-iwad.zip");
+        using (var zip = ZipFile.Open(wrapper, ZipArchiveMode.Create))
+            zip.CreateEntryFromFile(package, "SQUARE1.PK3");
+        var bytes = await TitlePicExtractor.TryExtractPngAsync(wrapper, "square1.pk3", default);
+        Require(bytes is not null && await TitlePicExtractor.TryExtractPngAsync(wrapper, "other.pk3", default) is null,
+            "An IWAD imports the TITLEPIC from its selected PK3 payload regardless of case.");
     }
 
     private static async Task VerifyEarlyAlphaTitlePicturesAsync(string root)

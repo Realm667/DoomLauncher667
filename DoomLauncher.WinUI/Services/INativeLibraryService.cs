@@ -221,7 +221,9 @@ public sealed record GameEditData(
     int? SourcePortId,
     int? IwadId,
     IReadOnlyList<NativeChoice> SourcePorts,
-    IReadOnlyList<NativeChoice> Iwads);
+    IReadOnlyList<NativeChoice> Iwads,
+    bool IsIwad = false,
+    string RequiredIwad = "");
 
 public sealed record LauncherSettingsData(
     string GameFileDirectory,

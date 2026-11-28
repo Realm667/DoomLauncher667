@@ -280,7 +280,8 @@
     "format": "wad",
     "author": "Raven Software",
     "authorSource": "https://www.ravensoftware.com/our-games; https://store.steampowered.com/app/2390/Heretic_Shadow_of_the_Serpent_Riders/",
-    "groupEdition": "Hexen"
+    "groupEdition": "Hexen",
+    "groupVersionLabel": "1.0 (Demo)"
   },
   {
     "md5": "b2543a03521365261d0a0f74d5dd90f0",
@@ -995,8 +996,7 @@
     "sha1": "f1015d659329733a237c00f2c6208243fa95e2f7",
     "format": "wad",
     "author": "Raven Software",
-    "authorSource": "https://www.ravensoftware.com/our-games; https://store.steampowered.com/app/2390/Heretic_Shadow_of_the_Serpent_Riders/",
-    "groupEdition": "Hexen"
+    "authorSource": "https://www.ravensoftware.com/our-games; https://store.steampowered.com/app/2390/Heretic_Shadow_of_the_Serpent_Riders/"
   },
   {
     "md5": "b68140a796f6fd7f3a5d3226a32b93be",
@@ -1008,7 +1008,8 @@
     "format": "wad",
     "author": "Raven Software",
     "authorSource": "https://www.ravensoftware.com/our-games; https://store.steampowered.com/app/2390/Heretic_Shadow_of_the_Serpent_Riders/",
-    "groupEdition": "Hexen"
+    "groupEdition": "Hexen",
+    "groupVersionLabel": "Mac"
   },
   {
     "md5": "925f9f5000e17dc84b0a6a3bed3a6f31",
@@ -1019,8 +1020,7 @@
     "sha1": "c2338e52c06c3a4925b9a9fb2c720252fe917c08",
     "format": "wad",
     "author": "Raven Software",
-    "authorSource": "https://www.ravensoftware.com/our-games; https://store.steampowered.com/app/2390/Heretic_Shadow_of_the_Serpent_Riders/",
-    "groupEdition": "Hexen"
+    "authorSource": "https://www.ravensoftware.com/our-games; https://store.steampowered.com/app/2390/Heretic_Shadow_of_the_Serpent_Riders/"
   },
   {
     "md5": "c88a2bb3d783e2ad7b599a8e301e099e",
@@ -1032,7 +1032,8 @@
     "format": "wad",
     "author": "Raven Software",
     "authorSource": "https://www.ravensoftware.com/our-games; https://store.steampowered.com/app/2390/Heretic_Shadow_of_the_Serpent_Riders/",
-    "groupEdition": "Hexen"
+    "groupEdition": "Hexen",
+    "groupVersionLabel": "Beta"
   },
   {
     "md5": "a66ae0448436a990b3aecd018bc2708a",
@@ -1084,14 +1085,15 @@
   {
     "md5": "de2c8dcad7cca206292294bdab524292",
     "size": 10493652,
-    "version": "",
+    "version": "1.0",
     "edition": "Strife: Teaser (Old Version)",
     "label": "https://raw.githubusercontent.com/libretro/libretro-database/f89f09cbe13f9f7863ecf20d0ebf2c5ce53be029/dat/DOOM.dat",
     "sha1": "92a5fcff91fef9f55ce1da00c57e4aa933bd6f8d",
     "format": "wad",
     "author": "Rogue Entertainment",
     "authorSource": "https://store.steampowered.com/app/317040/Strife_Veteran_Edition/",
-    "groupEdition": "Strife: Quest for the Sigil"
+    "groupEdition": "Strife: Quest for the Sigil",
+    "groupVersionLabel": "Teaser 1.0"
   },
   {
     "md5": "bb545b9c4eca0ff92c14d466b3294023",
@@ -1103,12 +1105,13 @@
     "format": "wad",
     "author": "Rogue Entertainment",
     "authorSource": "https://store.steampowered.com/app/317040/Strife_Veteran_Edition/",
-    "groupEdition": "Strife: Quest for the Sigil"
+    "groupEdition": "Strife: Quest for the Sigil",
+    "groupVersionLabel": "Teaser 1.1"
   },
   {
     "md5": "06a8f99b9b756ac908917c3868b8e3bc",
     "size": 102621358,
-    "version": "",
+    "version": "1.0",
     "edition": "Strife - Veteran Edition",
     "label": "https://raw.githubusercontent.com/libretro/libretro-database/f89f09cbe13f9f7863ecf20d0ebf2c5ce53be029/dat/DOOM.dat",
     "sha1": "4768b23a2d4778862e15a14ef744da121f711d5b",
@@ -1427,6 +1430,7 @@
     "label": "https://raw.githubusercontent.com/libretro/libretro-database/f89f09cbe13f9f7863ecf20d0ebf2c5ce53be029/dat/DOOM.dat",
     "author": "Raven Software",
     "authorSource": "https://www.ravensoftware.com/our-games; https://store.steampowered.com/app/2390/Heretic_Shadow_of_the_Serpent_Riders/",
-    "groupEdition": "Heretic"
+    "groupEdition": "Heretic",
+    "groupVersionLabel": "Beta"
   }
 ]
