@@ -417,8 +417,12 @@ public sealed partial class MainPage
         WriteArtwork(vgaFile, 320, 200);
         WriteArtwork(portraitFile, 200, 320);
         File.Copy(titleFile, screenshotFile);
+        var artworkFrame = (Border)LibraryDetailsPane.FindName("ArtworkFrame");
         var viewport = (ArtworkViewport)LibraryDetailsPane.FindName("DetailsArtworkViewport");
         var image = (Image)viewport.Children[0];
+        bool WithinDisplayPixel(double actual, double expected) =>
+            Math.Abs(actual - expected) <= 1 / viewport.XamlRoot.RasterizationScale + 1e-6;
+
         async Task SelectFixtureAsync()
         {
             await ViewModel.RefreshAsync();
@@ -426,12 +430,44 @@ public sealed partial class MainPage
             SyncSelection();
             await layout();
         }
-        async Task CaptureArtworkAsync(string name)
+        async Task<string> CaptureArtworkAsync(string name)
         {
             for (var attempt = 0; attempt < 40 && viewport.Source?.PixelWidth is not > 0; attempt++)
                 await Task.Delay(25);
             await layout();
-            await CapturePolishAsync(Path.Combine(screenshots, name + ".png"), 1, (Border)LibraryDetailsPane.FindName("ArtworkFrame"));
+            var path = Path.Combine(screenshots, name + ".png");
+            await CapturePolishAsync(path, 1, artworkFrame);
+            return path;
+        }
+
+        async Task VerifyWideArtworkAsync(string name)
+        {
+            var path = await CaptureArtworkAsync(name);
+            var left = image.TransformToVisual(viewport).TransformPoint(default).X;
+            var frame = ((RectangleGeometry)viewport.Clip).Rect;
+            check(viewport.IsTitleArtwork && IsFourByThree(frame) && image.ActualWidth > frame.Width && left < frame.X
+                && WithinDisplayPixel(left + image.ActualWidth / 2, frame.X + frame.Width / 2)
+                && WithinDisplayPixel(image.ActualHeight, frame.Height),
+                "Wide title artwork fills a centered 4:3 frame and clips equally on both sides");
+
+            using var screenshot = new System.Drawing.Bitmap(path);
+            var centerRow = screenshot.Height / 2;
+            var marker = System.Drawing.Color.Beige.ToArgb();
+            var croppedEdge = System.Drawing.Color.IndianRed.ToArgb();
+            var firstMarker = -1;
+            var lastMarker = -1;
+            var edgeVisible = false;
+            for (var x = 0; x < screenshot.Width; x++)
+            {
+                var pixel = screenshot.GetPixel(x, centerRow).ToArgb();
+                if (pixel == croppedEdge) edgeVisible = true;
+                if (pixel != marker) continue;
+                if (firstMarker < 0) firstMarker = x;
+                lastMarker = x;
+            }
+            check(firstMarker >= 0 && lastMarker > firstMarker && !edgeVisible
+                && Math.Abs((firstMarker + lastMarker) / 2.0 - (screenshot.Width - 1) / 2.0) <= 1,
+                "The rendered crop centers its marker within one display pixel and removes both colored edges");
         }
 
         try
@@ -439,26 +475,34 @@ public sealed partial class MainPage
             await library.SetTitleArtworkAsync(gameId, titleFile);
             await library.AddScreenshotsAsync(gameId, [screenshotFile]);
             await SelectFixtureAsync();
-            await CaptureArtworkAsync("title-artwork-height-crop");
-            var left = image.TransformToVisual(viewport).TransformPoint(default).X;
-            var frame = ((RectangleGeometry)viewport.Clip).Rect;
-            check(viewport.IsTitleArtwork && IsFourByThree(frame) && image.ActualWidth > frame.Width && left < frame.X
-                && Math.Abs(left * 2 + image.ActualWidth - viewport.ActualWidth) < 1
-                && Math.Abs(image.ActualHeight - frame.Height) < 1,
-                "Wide title artwork fills a centered 4:3 frame and clips equally on both sides");
+            await VerifyWideArtworkAsync("title-artwork-height-crop");
+            var originalWidth = artworkFrame.Width;
+            var originalHeight = artworkFrame.Height;
+            try
+            {
+                // The hosted Windows runner exposed rounding at this odd pixel height.
+                artworkFrame.Width = 296;
+                artworkFrame.Height = 161;
+                await VerifyWideArtworkAsync("title-artwork-height-crop-runner-size");
+            }
+            finally
+            {
+                artworkFrame.Width = originalWidth;
+                artworkFrame.Height = originalHeight;
+            }
 
             ViewModel.SelectedGame.ShowNextImage();
             await CaptureArtworkAsync("gallery-screenshot-whole");
-            check(!viewport.IsTitleArtwork && Math.Abs(image.ActualWidth - viewport.ActualWidth) < 1
+            check(!viewport.IsTitleArtwork && WithinDisplayPixel(image.ActualWidth, viewport.ActualWidth)
                 && image.ActualHeight < viewport.ActualHeight,
                 "The adjacent screenshot retains its full frame and native aspect ratio");
 
             await library.SetTitleArtworkAsync(gameId, vgaFile);
             await SelectFixtureAsync();
             await CaptureArtworkAsync("title-artwork-vga-aspect");
-            frame = ((RectangleGeometry)viewport.Clip).Rect;
+            var frame = ((RectangleGeometry)viewport.Clip).Rect;
             check(viewport.CorrectDoomPixels && viewport.IsTitleArtwork && IsFourByThree(frame)
-                && Math.Abs(image.ActualWidth - frame.Width) < 1 && Math.Abs(image.ActualHeight - frame.Height) < 1,
+                && WithinDisplayPixel(image.ActualWidth, frame.Width) && WithinDisplayPixel(image.ActualHeight, frame.Height),
                 "Classic 320×200 title artwork receives the 320×240 VGA correction without cropping");
 
             await library.SetTitleArtworkAsync(gameId, portraitFile);
@@ -467,8 +511,8 @@ public sealed partial class MainPage
             frame = ((RectangleGeometry)viewport.Clip).Rect;
             var top = image.TransformToVisual(viewport).TransformPoint(default).Y;
             check(viewport.IsTitleArtwork && IsFourByThree(frame) && image.ActualHeight > frame.Height
-                && Math.Abs(image.ActualWidth - frame.Width) < 1 && top < frame.Y
-                && Math.Abs(top * 2 + image.ActualHeight - viewport.ActualHeight) < 1,
+                && WithinDisplayPixel(image.ActualWidth, frame.Width) && top < frame.Y
+                && WithinDisplayPixel(top + image.ActualHeight / 2, frame.Y + frame.Height / 2),
                 "Portrait title artwork fills the 4:3 frame without distortion and clips vertically");
         }
         finally
