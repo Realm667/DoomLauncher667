@@ -49,13 +49,19 @@ internal static class IwadVersionDetector
             && item.Md5.Equals(md5, StringComparison.OrdinalIgnoreCase))?.Author)
             ?? ReadLabel(label)?.Author ?? "";
 
-    internal static (string Key, int? Order) StoredGrouping(string md5, string label)
+    internal static (string Key, int? Order, string Label) StoredGrouping(string md5, string label, string version = "")
     {
-        if (md5.Length == 0 && label.Length == 0) return ("", null);
+        if (md5.Length == 0 && label.Length == 0) return ("", null, "");
         var match = md5.Length == 0 ? null : _catalog?.FirstOrDefault(item => item.Md5.Length > 0 && item.Md5.Equals(md5, StringComparison.OrdinalIgnoreCase));
-        if (match is not null) return (match.GroupEdition, match.ReleaseOrder);
         var identity = ReadLabel(label);
-        return (identity?.GroupEdition ?? "", identity?.ReleaseOrder);
+        // Earlier SHA-1-only imports retain the catalog source and exact edition
+        // in their identity label. Structural recognition uses a different source.
+        if (match is null && md5.Length > 0 && identity is not null)
+            match = _catalog?.FirstOrDefault(item => item.Md5.Length == 0
+                && item.Edition == identity.Edition && item.Label == identity.Source
+                && item.Version == version);
+        return match is not null ? (match.GroupEdition, match.ReleaseOrder, match.GroupVersionLabel)
+            : (identity?.GroupEdition ?? "", identity?.ReleaseOrder, "");
     }
 
     internal static string RequiredBase(string fileName, string md5, string label)
@@ -267,7 +273,8 @@ internal static class IwadVersionDetector
     }
 
     private sealed record IwadHashEntry(string Md5, long Size, string Version, string Edition, string Label,
-        string Sha1 = "", string Format = "wad", string Required = "", string Author = "", string AuthorSource = "", string GroupEdition = "", int? ReleaseOrder = null);
+        string Sha1 = "", string Format = "wad", string Required = "", string Author = "", string AuthorSource = "",
+        string GroupEdition = "", int? ReleaseOrder = null, string GroupVersionLabel = "");
     private sealed record IdentityCatalog(string Source, string[] Names, IdentityRule[] Rules);
     private sealed record IdentityRule(string Edition, string[] Names, string[] MustContain, string Required);
     private sealed record IdentityLabel(string Edition, string Required, string Source, string Author = "", string GroupEdition = "", int? ReleaseOrder = null);

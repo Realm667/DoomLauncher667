@@ -122,6 +122,15 @@ internal static class TitlePicExtractor
         if (direct is not null)
             return direct;
 
+        var titlePalette = lumps.FirstOrDefault(lump =>
+            lump.Name.Equals("TITLEPAL", StringComparison.OrdinalIgnoreCase)).Data;
+        if (titlePalette is { Length: >= 768 })
+        {
+            using var alphaTitle = DecodeEarlyAlphaTitle(title.Data, titlePalette);
+            if (alphaTitle is not null)
+                return SavePng(alphaTitle);
+        }
+
         var paletteData = lumps.FirstOrDefault(lump =>
             lump.Name.Equals("PLAYPAL", StringComparison.OrdinalIgnoreCase)).Data;
         if (paletteData is null)
@@ -246,6 +255,28 @@ internal static class TitlePicExtractor
             palette[offset],
             palette[offset + 1],
             palette[offset + 2]);
+    }
+
+    private static Bitmap? DecodeEarlyAlphaTitle(byte[] data, byte[] palette)
+    {
+        const int width = 320;
+        const int height = 200;
+        const int planeWidth = width / 4;
+        var linear = data.Length == width * height + 8 && BitConverter.ToUInt16(data, 0) == width;
+        var planar = data.Length == width * height + 4 && BitConverter.ToUInt16(data, 0) == planeWidth;
+        if ((!linear && !planar) || BitConverter.ToUInt16(data, 2) != height)
+            return null;
+
+        // The 0.2 header precedes a linear image. The 0.3 header precedes four
+        // VGA planes, each holding every fourth pixel of each scan line.
+        var bitmap = new Bitmap(width, height, PixelFormat.Format32bppArgb);
+        for (var y = 0; y < height; y++)
+        for (var x = 0; x < width; x++)
+        {
+            var index = linear ? 8 + y * width + x : 4 + (x % 4) * planeWidth * height + y * planeWidth + x / 4;
+            bitmap.SetPixel(x, y, PaletteColor(palette, data[index]));
+        }
+        return bitmap;
     }
 
     private static bool TryReadWadLumps(

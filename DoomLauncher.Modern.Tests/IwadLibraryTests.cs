@@ -65,15 +65,27 @@ internal static class IwadLibraryTests
             var groups = IwadVersionGroups.Build(groupInput);
             Require(groups.Count == 1 && groups["Doom Registered"].Select(e => e.GameFileId).SequenceEqual(new[] {11,10}),
                 "Group exact verified editions, preserve IDs/custom titles and exclude Ultimate, unknown contents and Mods.");
+            await VerifyGroupingCatalogAsync();
+            var custom = new IwadGroupingOverride("My Doom versions", "Custom description");
+            var manuallyGrouped = IwadVersionGroups.ApplyOverride(groupInput[0], custom);
+            Require(manuallyGrouped.VersionGroup == custom.Group && manuallyGrouped.GroupVersionLabel == custom.VersionLabel
+                && manuallyGrouped.Title == groupInput[0].Title && manuallyGrouped.Version == "1.666" && manuallyGrouped.ReleaseOrder is null,
+                "Moving an IWAD changes only presentation and discards chronology from the old group.");
+            Require(IwadVersionGroups.ApplyOverride(groupInput[1], new("")).VersionGroup.Length == 0,
+                "An explicit standalone override removes the catalog grouping.");
+            Require(IwadVersionGroups.Build([manuallyGrouped, groupInput[3] with { VersionGroup = "my doom versions" }]).Count == 1,
+                "Equivalent custom group names and unranked variants share one group.");
             var statePath=Path.Combine(root,"group-state.json");
             var previousState=Environment.GetEnvironmentVariable(JsonUserLibraryStateStore.StateEnvironmentVariable);
             try
             {
                 Environment.SetEnvironmentVariable(JsonUserLibraryStateStore.StateEnvironmentVariable,statePath);
                 var stateStore=new JsonUserLibraryStateStore();
-                await stateStore.SaveAsync(UserLibraryState.Empty with {GroupIwadVersions=false, ExpandedIwadVersionGroups=new HashSet<string>{"Doom Registered"}});
+                await stateStore.SaveAsync(UserLibraryState.Empty with {GroupIwadVersions=false, ExpandedIwadVersionGroups=new HashSet<string>{"Doom Registered"},
+                    IwadGroupingOverrides = new Dictionary<int, IwadGroupingOverride> { [10] = custom, [11] = new("") }});
                 var restored=await stateStore.LoadAsync();
-                Require(!restored.GroupIwadVersions && restored.ExpandedIwadVersionGroups!.SetEquals(new[]{"Doom Registered"}),
+                Require(!restored.GroupIwadVersions && restored.ExpandedIwadVersionGroups!.SetEquals(new[]{"Doom Registered"})
+                    && restored.IwadGroupingOverrides![10] == custom && restored.IwadGroupingOverrides[11].Group == "",
                     "Grouping preference and expansion keys must survive a portable state roundtrip.");
             }
             finally {Environment.SetEnvironmentVariable(JsonUserLibraryStateStore.StateEnvironmentVariable,previousState);}
@@ -137,7 +149,8 @@ internal static class IwadLibraryTests
             Require(ambiguousScan.Warnings.Count == 2 && (await library.LoadLauncherDefinitionsAsync()).Iwads.Count == 3
                 && (await new SqliteLibraryCatalog(locator, new UiLocalization()).LoadAsync()).Entries.Count == 3,
                 "The setup scanner must reject ambiguous internal WAD names without replacing definitions or creating unsafe entries.");
-            Console.WriteLine("PASS IWAD library version, separate archive names, content deduplication, cancellation and ambiguous archive rejection");
+            await VerifyEarlyAlphaTitlePicturesAsync(root);
+            Console.WriteLine("PASS IWAD version groups and overrides, Alpha title graphics, separate archive names, deduplication and rollback");
 
             string MakeArchive(string folder, byte value)
             {
@@ -148,6 +161,91 @@ internal static class IwadLibraryTests
             }
         }
         finally { SqliteConnection.ClearAllPools(); Directory.Delete(root, true); }
+    }
+
+    private static async Task VerifyGroupingCatalogAsync()
+    {
+        using var catalog = System.Text.Json.JsonDocument.Parse(await File.ReadAllTextAsync(
+            Path.Combine(AppContext.BaseDirectory, "Assets", "iwad-hashes.json")));
+        var expectedLabels = new Dictionary<string, string>
+        {
+            ["Doom II (German)"] = "1.666 (German)",
+            ["Doom II BFG Edition"] = "BFG Edition",
+            ["Doom II PlayStation Network (Europe)"] = "PS Network (Europe)",
+            ["Doom II PlayStation Network (USA)"] = "PS Network (USA)",
+            ["Doom II Xbox"] = "Xbox",
+            ["Doom II Xbox Live Arcade"] = "Xbox Live Arcade",
+            ["Doom II Xbox 360 BFG Edition"] = "Xbox 360 BFG Edition"
+        };
+        foreach (var entry in catalog.RootElement.EnumerateArray())
+        {
+            string Value(string property) => entry.GetProperty(property).GetString()!;
+            var edition = Value("edition");
+            var version = Value("version");
+            var md5 = Value("md5");
+            var label = md5.Length == 0 ? "IWAD-ID:" + System.Text.Json.JsonSerializer.Serialize(new
+            {
+                Edition = edition, Source = Value("label"), Required = ""
+            }) : "";
+            var placement = IwadVersionDetector.StoredGrouping(md5.Length == 0 ? "stored-md5" : md5, label, version);
+            if (expectedLabels.TryGetValue(edition, out var expected))
+                Require(placement == ("Doom II", null, expected), $"Unexpected grouping for {edition}.");
+            if (edition == "Doom II Unity")
+                Require(placement == ("Doom II", null, $"v{version} (Unity)"), "Unity revisions use separate display labels.");
+            if (edition == "Doom Shareware" && version.EndsWith("Beta", StringComparison.Ordinal))
+                Require(placement.Key == "Doom Shareware" && placement.Order is > 3 and < 7, "Shareware betas must sort in chronological order.");
+            foreach (var (prefix, group) in new[]
+            {
+                ("Final Doom: Plutonia", "Final Doom: The Plutonia Experiment"),
+                ("Final Doom: TNT Evilution", "Final Doom: TNT Evilution"),
+                ("Strife - Veteran Edition", "Strife: Veteran Edition"),
+                ("The Ultimate Doom", "The Ultimate Doom")
+            })
+                if (edition.StartsWith(prefix, StringComparison.Ordinal))
+                    Require(placement.Key == group, $"Unexpected grouping for {edition}.");
+        }
+    }
+
+    private static async Task VerifyEarlyAlphaTitlePicturesAsync(string root)
+    {
+        foreach (var planar in new[] { false, true })
+        {
+            var header = planar ? 4 : 8;
+            var title = new byte[64000 + header];
+            BitConverter.GetBytes((short)(planar ? 80 : 320)).CopyTo(title, 0);
+            BitConverter.GetBytes((short)200).CopyTo(title, 2);
+            var titlePalette = new byte[768];
+            for (var x = 0; x < 4; x++)
+            {
+                title[header + (planar ? x * 16000 : x)] = (byte)(x + 1);
+                titlePalette[(x + 1) * 3] = (byte)(64 + x);
+            }
+            var path = Path.Combine(root, $"alpha-{planar}.wad");
+            var lumps = new[] { ("TITLEPIC", title), ("PLAYPAL", new byte[768]), ("TITLEPAL", titlePalette) };
+            var directory = 12 + lumps.Sum(lump => lump.Item2.Length);
+            using (var writer = new BinaryWriter(File.Create(path)))
+            {
+                writer.Write("IWAD"u8);
+                writer.Write(lumps.Length);
+                writer.Write(directory);
+                foreach (var (_, bytes) in lumps) writer.Write(bytes);
+                var position = 12;
+                foreach (var (name, bytes) in lumps)
+                {
+                    writer.Write(position);
+                    writer.Write(bytes.Length);
+                    writer.Write(Encoding.ASCII.GetBytes(name.PadRight(8, '\0')));
+                    position += bytes.Length;
+                }
+            }
+            var png = await TitlePicExtractor.TryExtractPngAsync(path, default);
+            Require(png is not null, "The early Alpha TITLEPIC must decode.");
+            using var stream = new MemoryStream(png!);
+            using var bitmap = new System.Drawing.Bitmap(stream);
+            Require(bitmap.Width == 320 && bitmap.Height == 200
+                && Enumerable.Range(0, 4).All(x => bitmap.GetPixel(x, 0).R == 64 + x),
+                "Alpha TITLEPIC must use TITLEPAL and restore the original pixel order.");
+        }
     }
 
     private static byte[] Wad(byte value)

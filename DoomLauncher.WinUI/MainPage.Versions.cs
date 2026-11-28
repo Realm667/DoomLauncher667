@@ -1,4 +1,5 @@
 using DoomLauncher.WinUI.Models;
+using DoomLauncher.WinUI.Services;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Input;
@@ -10,6 +11,77 @@ public sealed partial class MainPage
 {
     private bool _syncingVersionSelection;
     private bool _updatingVersionRows;
+
+    private async void ContextEditIwadGrouping_Click(object sender, RoutedEventArgs args)
+    {
+        if (sender is not MenuFlyoutItem { Tag: LibraryItem row } || row.Category != "IWAD") return;
+        var item = row.VersionGroupTarget ?? row;
+        try { await EditIwadGroupingAsync(item); }
+        catch (Exception error) { await ShowErrorAsync(Strings["EditIwadGrouping"], error.Message); }
+    }
+
+    private async Task EditIwadGroupingAsync(LibraryItem item)
+    {
+        var current = ViewModel.GetIwadGroupingOverride(item.GameFileId);
+        var mode = new ComboBox
+        {
+            Name = "IwadGroupingMode",
+            Header = Strings["IwadGroupingMode"],
+            HorizontalAlignment = HorizontalAlignment.Stretch,
+            ItemsSource = new[] { Strings["IwadCatalogGrouping"], Strings["IwadCustomGrouping"], Strings["IwadStandalone"] },
+            SelectedIndex = current is null ? 0 : current.Group.Length == 0 ? 2 : 1
+        };
+        var groupNames = ViewModel.GetIwadGroupNames();
+        var group = new AutoSuggestBox
+        {
+            Name = "IwadGroupName",
+            Header = Strings["IwadGroupName"],
+            Text = current?.Group ?? item.VersionGroupKey,
+            MaxSuggestionListHeight = 180,
+            PlaceholderText = Strings["IwadGroupPlaceholder"]
+        };
+        group.TextChanged += (box, args) =>
+        {
+            if (args.Reason == AutoSuggestionBoxTextChangeReason.UserInput)
+                box.ItemsSource = groupNames.Where(name => name.Contains(box.Text, StringComparison.CurrentCultureIgnoreCase)).ToArray();
+        };
+        var version = new TextBox { Name = "IwadGroupVersion", Header = Strings["IwadGroupVersion"], Text = current?.VersionLabel ?? "", MaxLength = 120 };
+        var fields = new StackPanel { Spacing = 10, Children = { group, version } };
+        void UpdateMode() => fields.Visibility = mode.SelectedIndex == 1 ? Visibility.Visible : Visibility.Collapsed;
+        mode.SelectionChanged += (_, _) => UpdateMode();
+        UpdateMode();
+        var error = new TextBlock { TextWrapping = TextWrapping.Wrap, Visibility = Visibility.Collapsed };
+        var dialog = new ContentDialog
+        {
+            XamlRoot = XamlRoot,
+            Title = Strings["EditIwadGrouping"],
+            Content = new StackPanel { Spacing = 12, Children = {
+                new TextBlock { Text = item.Title + (item.DisplayVersion.Length > 0 ? " · " + item.DisplayVersion : ""), TextWrapping = TextWrapping.Wrap },
+                mode, fields, error } },
+            PrimaryButtonText = Strings["IwadGroupingSave"],
+            CloseButtonText = Strings["Cancel"],
+            DefaultButton = ContentDialogButton.Primary
+        };
+        dialog.PrimaryButtonClick += (_, args) =>
+        {
+            var name = DatabaseTextSanitizer.SingleLine(group.Text);
+            args.Cancel = mode.SelectedIndex == 1 && (name.Length == 0 || name.Length > 120);
+            error.Text = args.Cancel ? Strings["IwadGroupInvalidName"] : "";
+            error.Visibility = args.Cancel ? Visibility.Visible : Visibility.Collapsed;
+        };
+        ApplyDialogTheme(dialog);
+        if (await dialog.ShowAsync() != ContentDialogResult.Primary) return;
+        var typedName = DatabaseTextSanitizer.SingleLine(group.Text);
+        var groupName = groupNames.FirstOrDefault(name => StringComparer.OrdinalIgnoreCase.Equals(name, typedName)) ?? typedName;
+        var placement = mode.SelectedIndex switch
+        {
+            1 => new IwadGroupingOverride(groupName, DatabaseTextSanitizer.SingleLine(version.Text)),
+            2 => new IwadGroupingOverride(""),
+            _ => null
+        };
+        await ViewModel.SaveIwadGroupingAsync(item.GameFileId, placement);
+        SyncSelection();
+    }
 
     private void VersionRow_ItemClick(object sender, ItemClickEventArgs args)
     {

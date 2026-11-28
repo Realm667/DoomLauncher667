@@ -483,8 +483,8 @@ public sealed partial class MainViewModel(
         ? localization.Get("Launching")
         : IsGameRunning
             ? localization.Get("GameRunning")
-            : SelectedGame.Category == "IWAD" && SelectedGame.Version.Length > 0
-                ? localization.Get("Play") + " " + SelectedGame.Version : localization.Get("Play");
+            : SelectedGame.Category == "IWAD" && SelectedGame.DisplayVersion.Length > 0
+                ? localization.Get("Play") + " " + SelectedGame.DisplayVersion : localization.Get("Play");
     public Visibility LoadingVisibility => IsLoading ? Visibility.Visible : Visibility.Collapsed;
     public Visibility LaunchingVisibility =>
         IsLaunching || IsGameRunning ? Visibility.Visible : Visibility.Collapsed;
@@ -1365,7 +1365,8 @@ public sealed partial class MainViewModel(
             {
                 _groupIwadVersions = userState.GroupIwadVersions;
                 OnPropertyChanged(nameof(GroupIwadVersions));
-                _expandedVersionGroups = new(userState.ExpandedIwadVersionGroups ?? new HashSet<string>(), StringComparer.Ordinal);
+                _expandedVersionGroups = new(userState.ExpandedIwadVersionGroups ?? new HashSet<string>(), StringComparer.OrdinalIgnoreCase);
+                _iwadGroupingOverrides = userState.IwadGroupingOverrides?.ToDictionary() ?? [];
             }
             _favoriteGameFileIds = new HashSet<int>(userState.FavoriteGameFileIds);
             _collectionArtworkPaths = new Dictionary<string, string>(
@@ -1511,7 +1512,8 @@ public sealed partial class MainViewModel(
                 .Where(game =>
                     game.Title.Contains(_searchText, StringComparison.CurrentCultureIgnoreCase)
                     || (game.Category == "IWAD" && (game.Version.Contains(_searchText, StringComparison.OrdinalIgnoreCase)
-                        || game.Edition.Contains(_searchText, StringComparison.CurrentCultureIgnoreCase)))
+                        || game.Edition.Contains(_searchText, StringComparison.CurrentCultureIgnoreCase)
+                        || MatchesVersionPlacement(game, _searchText)))
                     || game.Subtitle.Contains(_searchText, StringComparison.CurrentCultureIgnoreCase)
                     || game.Category.Contains(_searchText, StringComparison.CurrentCultureIgnoreCase)
                     || game.Tags.Any(tag =>

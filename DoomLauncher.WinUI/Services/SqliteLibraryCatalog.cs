@@ -222,7 +222,8 @@ public sealed class SqliteLibraryCatalog(
             var minutesPlayed = GetInt32(reader, "MinutesPlayed");
             var lastPlayedAt = ParseNullableDate(reader, "LastPlayed");
             var author = DatabaseTextSanitizer.SingleLine(GetNullableString(reader, "Author"));
-            var grouping = IwadVersionDetector.StoredGrouping(GetString(reader, "OwnIwadMd5"), GetString(reader, "OwnIwadCatalogLabel"));
+            var grouping = IwadVersionDetector.StoredGrouping(GetString(reader, "OwnIwadMd5"),
+                GetString(reader, "OwnIwadCatalogLabel"), GetString(reader, "OwnIwadVersion"));
             if (author.Length == 0 && ownIwad is not null && GetInt32(reader, "AuthorLocked") == 0)
                 author = IwadVersionDetector.StoredAuthor(GetString(reader, "OwnIwadMd5"), GetString(reader, "OwnIwadCatalogLabel"));
             entries.Add(new LibraryCatalogEntry(
@@ -268,7 +269,7 @@ public sealed class SqliteLibraryCatalog(
                 SplitTags(GetNullableString(reader, "TagNames")),
                 IwadVersionDetector.StoredVersion(GetNullableString(reader, "OwnIwadMd5") ?? "", DatabaseTextSanitizer.SingleLine(GetNullableString(reader, "OwnIwadVersion"))),
                 IwadVersionDetector.StoredEdition(GetNullableString(reader, "OwnIwadMd5") ?? "", GetNullableString(reader, "OwnIwadCatalogLabel") ?? ""),
-                grouping.Key, grouping.Order));
+                grouping.Key, grouping.Order, grouping.Label));
         }
 
         return new LibraryCatalogResult(

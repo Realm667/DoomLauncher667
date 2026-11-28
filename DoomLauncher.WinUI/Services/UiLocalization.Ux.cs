@@ -7,6 +7,16 @@ public sealed partial class UiLocalization
         string[][] rows =
         [
             ["GroupVersions", "Group versions", "Versionen gruppieren", "Grouper les versions", "Agrupar versiones"],
+            ["EditIwadGrouping", "Edit version grouping", "Versionsgruppe bearbeiten", "Modifier le groupe de versions", "Editar grupo de versiones"],
+            ["IwadGroupingMode", "Grouping", "Gruppierung", "Regroupement", "Agrupación"],
+            ["IwadCatalogGrouping", "Use catalog grouping", "Katalogzuordnung verwenden", "Utiliser le groupe du catalogue", "Usar el grupo del catálogo"],
+            ["IwadCustomGrouping", "Choose or create a group", "Gruppe wählen oder anlegen", "Choisir ou créer un groupe", "Elegir o crear un grupo"],
+            ["IwadStandalone", "Show as a separate entry", "Einzeln anzeigen", "Afficher séparément", "Mostrar por separado"],
+            ["IwadGroupName", "Group name", "Gruppenname", "Nom du groupe", "Nombre del grupo"],
+            ["IwadGroupPlaceholder", "Existing or new group name", "Vorhandener oder neuer Gruppenname", "Nom existant ou nouveau", "Nombre existente o nuevo"],
+            ["IwadGroupVersion", "Display version (optional)", "Anzeigeversion (optional)", "Version affichée (facultatif)", "Versión visible (opcional)"],
+            ["IwadGroupingSave", "Save", "Speichern", "Enregistrer", "Guardar"],
+            ["IwadGroupInvalidName", "Enter a group name of up to 120 characters.", "Gib einen Gruppennamen mit bis zu 120 Zeichen ein.", "Saisissez un nom de groupe de 120 caractères au maximum.", "Escribe un nombre de grupo de hasta 120 caracteres."],
             ["ExpandVersions", "Expand versions", "Versionen aufklappen", "Déplier les versions", "Expandir versiones"],
             ["CollapseVersions", "Collapse versions", "Versionen zuklappen", "Replier les versions", "Contraer versiones"],
             ["VersionCount", "{0} versions", "{0} Versionen", "{0} versions", "{0} versiones"],

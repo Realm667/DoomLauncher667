@@ -34,6 +34,8 @@ public sealed partial class MainPage
             }
             await ViewModel.RefreshAsync();
             await ViewModel.SetVersionGroupingAsync(false); SyncSelection(); await layout();
+            await Task.Delay(100);
+            await layout();
             await CapturePolishAsync(Path.Combine(root,"visual-qa","version-groups-before.png"),1);
             await ViewModel.SetVersionGroupingAsync(true); SyncSelection(); await layout();
             check(ViewModel.Games.Count==3 && ViewModel.ListRows.Count==1,"Three concrete IWADs collapse to one row without merging library entries");
@@ -50,6 +52,12 @@ public sealed partial class MainPage
             var targetBefore=ViewModel.SelectedGame;
             var scroll=FindDescendant<ScrollViewer>(GameList);var horizontal=scroll?.HorizontalOffset??0;
             await CapturePolishAsync(Path.Combine(root,"visual-qa","version-groups-expanded.png"),1);
+            var titlePositions = ViewModel.ListRows.Select(GameList.ContainerFromItem)
+                .OfType<DependencyObject>().SelectMany(Descendants).OfType<TextBlock>()
+                .Where(block => block.Tag is "LibraryRowTitle")
+                .Select(block => block.TransformToVisual(GameList).TransformPoint(new Windows.Foundation.Point()).X).ToArray();
+            check(titlePositions.Length >= 2 && titlePositions.Max() - titlePositions.Min() < 1,
+                "Grouped rows and individual versions share the same title position (" + string.Join(", ", titlePositions) + ")");
             var versionButtons=FindDescendants<Button>(GameList,"VersionToggle").ToArray();
             check(versionButtons.Count(button=>button.Visibility==Visibility.Visible && button.Tag is LibraryItem {IsVersionGroup:true})==1
                 && versionButtons.All(button=>button.Tag is LibraryItem {IsVersionGroup:true}),
@@ -78,6 +86,41 @@ public sealed partial class MainPage
             CategoryFilter_Click(ModsFilterButton,new RoutedEventArgs());await layout();
             CategoryFilter_Click(IwadFilterButton,new RoutedEventArgs());await layout();
             check(ViewModel.ListRows.Count==4,"Returning from Mods restores the expanded IWAD groups");
+            var editorItem = ViewModel.Games.Single(game => game.GameFileId == older.GameFileId);
+            var edit = EditIwadGroupingAsync(editorItem);
+            for (var attempt = 0; attempt < 40 && _activeThemedDialog is null && !edit.IsCompleted; attempt++)
+            {
+                await layout();
+                await Task.Delay(25);
+            }
+            var groupDialog = _activeThemedDialog ?? throw new InvalidOperationException("Grouping editor did not open.");
+            var mode = FindDescendant<ComboBox>(groupDialog, "IwadGroupingMode")!;
+            mode.SelectedIndex = 1;
+            await layout();
+            var groupName = FindDescendant<AutoSuggestBox>(groupDialog, "IwadGroupName")!;
+            var displayVersion = FindDescendant<TextBox>(groupDialog, "IwadGroupVersion")!;
+            groupName.Text = "Test variants";
+            displayVersion.Text = "Special build";
+            await layout();
+            await CapturePolishAsync(Path.Combine(root,"visual-qa","iwad-grouping-editor.png"),1,groupDialog);
+            var save = FindDescendant<Button>(groupDialog, "PrimaryButton")!;
+            var savePeer = FrameworkElementAutomationPeer.CreatePeerForElement(save) ?? new ButtonAutomationPeer(save);
+            ((IInvokeProvider)savePeer.GetPattern(PatternInterface.Invoke)).Invoke();
+            await edit.WaitAsync(TimeSpan.FromSeconds(10));
+            await layout();
+            check(ViewModel.SelectedGame.GameFileId == older.GameFileId
+                && ViewModel.ListRows.Any(row => row.GameFileId == older.GameFileId && row.InlineVersion.Contains("Special build"))
+                && (await _app.UserLibraryStateStore.LoadAsync()).IwadGroupingOverrides?[older.GameFileId] == new IwadGroupingOverride("Test variants", "Special build"),
+                "The grouping editor applies and persists the chosen group and label for the same concrete entry");
+            await ViewModel.SaveIwadGroupingAsync(older.GameFileId, new(""));
+            await layout();
+            check(ViewModel.ListRows.Any(row => row.GameFileId == older.GameFileId && !row.IsVersionGroup),
+                "A standalone override keeps the entry outside the default group");
+            await ViewModel.SaveIwadGroupingAsync(older.GameFileId, null);
+            await layout();
+            check(ViewModel.ListRows.First().VersionMembers.Any(member => member.GameFileId == older.GameFileId)
+                && !(await _app.UserLibraryStateStore.LoadAsync()).IwadGroupingOverrides!.ContainsKey(older.GameFileId),
+                "Resetting the override restores the catalog grouping and clears the saved override");
             _app.Localization.SetLanguage("de-DE"); await ViewModel.RefreshLocalizationAsync(); DataContext=null;DataContext=Strings;SyncSelection();
             Width=800;ApplyResponsiveLayout();await layout();
             await CapturePolishAsync(Path.Combine(root,"visual-qa","version-groups-de-DE-narrow.png"),1);

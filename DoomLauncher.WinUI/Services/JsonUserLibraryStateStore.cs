@@ -78,7 +78,8 @@ public sealed class JsonUserLibraryStateStore : IUserLibraryStateStore
                 NormalizeWindowDimension(state?.WindowWidth),
                 NormalizeWindowDimension(state?.WindowHeight),
                 state?.GroupIwadVersions ?? true,
-                new HashSet<string>((state?.ExpandedIwadVersionGroups ?? []).Where(key => key.Length is > 0 and <= 256), StringComparer.Ordinal));
+                new HashSet<string>((state?.ExpandedIwadVersionGroups ?? []).Where(key => key.Length is > 0 and <= 256), StringComparer.OrdinalIgnoreCase),
+                NormalizeIwadGroupingOverrides(state?.IwadGroupingOverrides));
     }
 
     public async Task SaveAsync(
@@ -124,7 +125,8 @@ public sealed class JsonUserLibraryStateStore : IUserLibraryStateStore
                         NormalizeWindowDimension(state.WindowWidth),
                         NormalizeWindowDimension(state.WindowHeight),
                         state.GroupIwadVersions,
-                        state.ExpandedIwadVersionGroups?.Order(StringComparer.Ordinal).ToArray()),
+                        state.ExpandedIwadVersionGroups?.Order(StringComparer.Ordinal).ToArray(),
+                        NormalizeIwadGroupingOverrides(state.IwadGroupingOverrides)),
                     cancellationToken: cancellationToken);
                 await stream.FlushAsync(cancellationToken);
                 stream.Flush(flushToDisk: true);
@@ -261,6 +263,22 @@ public sealed class JsonUserLibraryStateStore : IUserLibraryStateStore
     private static int? NormalizeWindowDimension(int? value) =>
         value is >= 320 and <= 16384 ? value : null;
 
+    private static Dictionary<int, IwadGroupingOverride>? NormalizeIwadGroupingOverrides(
+        IReadOnlyDictionary<int, IwadGroupingOverride>? overrides)
+    {
+        if (overrides is null) return null;
+        var result = new Dictionary<int, IwadGroupingOverride>();
+        foreach (var (id, placement) in overrides)
+        {
+            if (id <= 0 || placement?.Group is null) continue;
+            var name = DatabaseTextSanitizer.SingleLine(placement.Group);
+            var label = DatabaseTextSanitizer.SingleLine(placement.VersionLabel);
+            if (name.Length <= 120 && label.Length <= 120)
+                result[id] = new(name, label);
+        }
+        return result;
+    }
+
     private sealed record PersistedState(
         int[] FavoriteGameFileIds,
         int[]? FinishedGameFileIds = null,
@@ -282,5 +300,6 @@ public sealed class JsonUserLibraryStateStore : IUserLibraryStateStore
         int? WindowWidth = null,
         int? WindowHeight = null,
         bool? GroupIwadVersions = null,
-        string[]? ExpandedIwadVersionGroups = null);
+        string[]? ExpandedIwadVersionGroups = null,
+        IReadOnlyDictionary<int, IwadGroupingOverride>? IwadGroupingOverrides = null);
 }

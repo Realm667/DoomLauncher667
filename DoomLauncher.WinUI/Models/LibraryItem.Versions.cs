@@ -12,21 +12,28 @@ public sealed partial class LibraryItem
     public bool IsVersionGroup => VersionGroupTarget is not null;
     public IReadOnlyList<LibraryItem> VersionMembers { get; private set; } = [];
     public bool VersionsExpanded { get; private set; }
+    internal int MatchingVersionCount { get; private set; }
     public Visibility VersionToggleVisibility => IsVersionGroup ? Visibility.Visible : Visibility.Collapsed;
     public string VersionChevron => VersionsExpanded ? "\uE70D" : "\uE76C";
     public string VersionToggleLabel => _localization?.Get(VersionsExpanded ? "CollapseVersions" : "ExpandVersions") ?? "";
     public string VersionGroupSummary { get; private set; } = "";
     public string SelectedVersionLabel { get; private set; } = "";
-    public Thickness VersionTitleMargin => new(IsVersionGroup ? 37 : _versionChild ? 52 : 7, 0, 7, 0);
-    private bool _versionChild;
+    private string? _listVersionLabel;
+    private string? _listTitle;
+    public string LibraryListTitle => _listTitle ?? Title;
+    public string DisplayVersion => _listVersionLabel ?? Version;
 
-    internal LibraryItem CreateVersionHeader(string key) => new(_entry! with { Title = key }, _localization!)
+    internal LibraryItem CreateVersionHeader(LibraryCatalogEntry placement) => new(placement with { Title = placement.VersionGroup }, _localization!)
     { VersionGroupTarget = this };
 
-    internal void SetVersionChild(bool child)
+    internal void SetListVersion(string? label, string? title = null)
     {
-        if (_versionChild == child) return;
-        _versionChild = child; OnPropertyChanged(nameof(VersionTitleMargin));
+        if (_listVersionLabel == label && _listTitle == title) return;
+        _listVersionLabel = label;
+        _listTitle = title;
+        OnPropertyChanged(nameof(LibraryListTitle));
+        OnPropertyChanged(nameof(InlineVersion));
+        OnPropertyChanged(nameof(LibraryTitleToolTip));
     }
 
     internal void UpdateVersionHeader(IReadOnlyList<LibraryItem> members, int matches, bool expanded, LibraryItem selected)
@@ -34,10 +41,10 @@ public sealed partial class LibraryItem
         IsFavorite = VersionGroupTarget!.IsFavorite;
         IsFinished = VersionGroupTarget.IsFinished;
         if (VersionGroupTarget._personal is not null) SetPersonalData(VersionGroupTarget._personal);
-        VersionMembers = members; VersionsExpanded = expanded;
+        VersionMembers = members; VersionsExpanded = expanded; MatchingVersionCount = matches;
         VersionGroupSummary = "  · " + _localization!.Format(matches == members.Count ? "VersionCount" : "MatchingVersionCount", matches, members.Count);
         SelectedVersionLabel = members.Contains(selected) && !ReferenceEquals(selected, VersionGroupTarget) && !expanded
-            ? _localization.Format("SelectedVersion", selected.Version) : "";
+            ? _localization.Format("SelectedVersion", selected.DisplayVersion.Length > 0 ? selected.DisplayVersion : selected.Title) : "";
         SetIwadVersionVisible(true);
         foreach (var property in new[] { nameof(VersionChevron), nameof(VersionToggleLabel), nameof(VersionGroupSummary), nameof(SelectedVersionLabel), nameof(LibraryTitleToolTip) })
             OnPropertyChanged(property);

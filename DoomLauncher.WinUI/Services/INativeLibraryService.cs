@@ -109,6 +109,7 @@ public interface INativeLibraryService
 
     Task<int> CleanupDerivedThumbnailsAsync(
         CancellationToken cancellationToken = default);
+    Task RepairEarlyAlphaArtworkAsync(CancellationToken cancellationToken = default);
 
     Task<GameMediaData> LoadGameMediaAsync(
         int gameFileId,

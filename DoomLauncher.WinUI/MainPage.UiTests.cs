@@ -176,8 +176,9 @@ public sealed partial class MainPage
             menu.ShowAt(GameList); await Layout();
             Check(menu.Items.OfType<MenuFlyoutItem>().All(item => !string.IsNullOrWhiteSpace(item.Text)), "Context menu labels populate without restart");
             var entryActions = menu.Items.OfType<MenuFlyoutItem>().ToArray();
-            Check(entryActions.Length == 6 && entryActions[3].Text == Strings["EditEntry"]
+            Check(entryActions.Length == 7 && entryActions[3].Text == Strings["EditEntry"]
                 && entryActions[4].Text == Strings["ShowInExplorer"]
+                && entryActions[5].Visibility == Visibility.Collapsed
                 && entryActions[4].Tag is LibraryItem contextItem
                 && contextItem.GameFileId == ViewModel.SelectedGame.GameFileId,
                 "Show in Explorer follows Edit Entry and targets the context entry");
@@ -288,8 +289,9 @@ public sealed partial class MainPage
             Check(!ViewModel.CanRefreshModMetadata && LibraryDetailsPane.FindName("RefreshModMetadataButton") is Button { IsEnabled: false },
                 "IWAD details disable mod metadata refresh");
             menu.ShowAt(GameList); await Layout();
-            Check(entryActions[4].Visibility == Visibility.Visible && entryActions[5].Visibility == Visibility.Collapsed,
-                "Explorer remains available for IWADs while deletion stays hidden");
+            Check(entryActions[4].Visibility == Visibility.Visible && entryActions[5].Visibility == Visibility.Visible
+                && entryActions[5].Text == Strings["EditIwadGrouping"] && entryActions[6].Visibility == Visibility.Collapsed,
+                "IWAD context menu offers Explorer and grouping while hiding deletion");
             menu.Hide();
             try { await ViewModel.FindSelectedIdGamesMatchesAsync(); throw new Exception("IWAD search was allowed"); }
             catch (InvalidOperationException error) { Check(error.Message == Strings["IwadMetadataProtected"], "IWAD metadata search is blocked with localized guidance"); }

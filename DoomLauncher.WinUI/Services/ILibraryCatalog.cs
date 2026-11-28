@@ -47,4 +47,5 @@ public sealed record LibraryCatalogEntry(
     string Version = "",
     string Edition = "",
     string VersionGroup = "",
-    int? ReleaseOrder = null);
+    int? ReleaseOrder = null,
+    string GroupVersionLabel = "");

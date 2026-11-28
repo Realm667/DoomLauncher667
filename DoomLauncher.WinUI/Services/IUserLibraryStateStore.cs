@@ -28,7 +28,8 @@ public sealed record UserLibraryState(
     int? WindowWidth,
     int? WindowHeight,
     bool GroupIwadVersions = true,
-    IReadOnlySet<string>? ExpandedIwadVersionGroups = null)
+    IReadOnlySet<string>? ExpandedIwadVersionGroups = null,
+    IReadOnlyDictionary<int, IwadGroupingOverride>? IwadGroupingOverrides = null)
 {
     public static IReadOnlyList<string> DefaultVisibleColumns { get; } =
     [

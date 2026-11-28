@@ -188,6 +188,7 @@ public sealed partial class MainPage : Page
                 }
                 await _app.NativeLibraryService.CleanupDerivedThumbnailsAsync(
                     _loadCancellation.Token);
+                await _app.NativeLibraryService.RepairEarlyAlphaArtworkAsync(_loadCancellation.Token);
                 await _app.NativeLibraryService.BackfillMapMetadataAsync(
                     _loadCancellation.Token);
             }
@@ -776,7 +777,7 @@ public sealed partial class MainPage : Page
             return;
 
         var actions = flyout.Items.OfType<MenuFlyoutItem>().ToArray();
-        if (actions.Length < 6)
+        if (actions.Length < 7)
             return;
         actions[0].Text = Strings[item.IsFavorite
             ? "RemoveFavorite"
@@ -787,17 +788,16 @@ public sealed partial class MainPage : Page
         actions[2].Text = Strings["ManageCollections"];
         actions[3].Text = Strings["EditEntry"];
         actions[4].Text = Strings["ShowInExplorer"];
-        actions[5].Text = Strings["DeleteMod"];
+        actions[5].Text = Strings["EditIwadGrouping"];
+        actions[6].Text = Strings["DeleteMod"];
         foreach (var action in actions)
         {
             action.Visibility = Visibility.Visible;
             action.Tag = item;
         }
-        actions[5].Visibility = item.Category.Equals(
-            "IWAD",
-            StringComparison.OrdinalIgnoreCase)
-            ? Visibility.Collapsed
-            : Visibility.Visible;
+        var isIwad = item.Category == "IWAD";
+        actions[5].Visibility = isIwad ? Visibility.Visible : Visibility.Collapsed;
+        actions[6].Visibility = isIwad ? Visibility.Collapsed : Visibility.Visible;
     }
 
     private void CollectionContextMenu_Opening(object sender, object args)

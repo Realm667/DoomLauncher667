@@ -37,6 +37,7 @@
             <MenuFlyoutItem Click="ContextCollections_Click" />
             <MenuFlyoutItem Click="ContextEdit_Click" />
             <MenuFlyoutItem Click="ContextShowInExplorer_Click" />
+            <MenuFlyoutItem Click="ContextEditIwadGrouping_Click" />
             <MenuFlyoutSeparator />
             <MenuFlyoutItem Click="ContextDelete_Click" />
         </MenuFlyout>
@@ -893,7 +894,7 @@
                                     <ColumnDefinition Width="{Binding FavoritesWidth, Source={StaticResource ListColumnLayout}}" />
                                 </Grid.ColumnDefinitions>
                                 <TextBlock Margin="7,0" VerticalAlignment="Center" Style="{StaticResource MetaTextStyle}" Text="{Binding Artwork}" />
-                                <Button x:Name="TitleHeader" Grid.Column="1" Click="ColumnHeader_Click" Content="{Binding Title}" Style="{StaticResource TableHeaderButtonStyle}" Tag="Title" />
+                                <Button x:Name="TitleHeader" Grid.Column="1" Margin="30,0,0,0" Click="ColumnHeader_Click" Content="{Binding Title}" Style="{StaticResource TableHeaderButtonStyle}" Tag="Title" />
                                 <Button x:Name="AuthorHeader" Grid.Column="2" Click="ColumnHeader_Click" Content="{Binding Author}" Style="{StaticResource TableHeaderButtonStyle}" Tag="Author" />
                                 <Button x:Name="ReleaseDateHeader" Grid.Column="3" Click="ColumnHeader_Click" Content="{Binding ReleaseDate}" Style="{StaticResource TableHeaderButtonStyle}" Tag="ReleaseDate" />
                                 <Button x:Name="MapsHeader" Grid.Column="4" Click="ColumnHeader_Click" Content="{Binding Maps}" Style="{StaticResource TableHeaderButtonStyle}" Tag="Maps" />
@@ -988,7 +989,7 @@
                                         </Border>
                                         <TextBlock
                                             Grid.Column="1"
-                                            Margin="{x:Bind VersionTitleMargin, Mode=OneWay}"
+                                            Margin="37,0,7,0"
                                             VerticalAlignment="Center"
                                             FontFamily="{StaticResource DoomHeadlineFontFamily}"
                                             FontSize="13"
@@ -996,7 +997,7 @@
                                             ToolTipService.ToolTip="{x:Bind LibraryTitleToolTip, Mode=OneWay}"
                                             Tag="LibraryRowTitle"
                                             TextTrimming="CharacterEllipsis">
-                                            <Run Text="{x:Bind Title}" />
+                                            <Run Text="{x:Bind LibraryListTitle, Mode=OneWay}" />
                                             <Run Text="{x:Bind InlineVersion, Mode=OneWay}" FontSize="11" FontWeight="Normal" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
                                             <Run Text="{x:Bind VersionGroupSummary, Mode=OneWay}" FontSize="11" FontWeight="Normal" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
                                         </TextBlock>
