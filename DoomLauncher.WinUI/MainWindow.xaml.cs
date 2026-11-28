@@ -106,13 +106,14 @@ public sealed partial class MainWindow : Window
                 {
                     WindowWidth = sender.Size.Width,
                     WindowHeight = sender.Size.Height,
+                    TileWidth = (RootFrame.Content as MainPage)?.TileWidth ?? latestState.TileWidth,
                 },
                 CancellationToken.None);
         }
         catch (Exception exception)
         {
             System.Diagnostics.Debug.WriteLine(
-                $"Window size could not be saved: {exception}");
+                $"Window and tile sizes could not be saved: {exception}");
         }
         finally
         {

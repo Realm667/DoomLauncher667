@@ -55,6 +55,8 @@ public sealed partial class MainPage : Page
             _app.LibraryFeatures);
         ViewModel.AchievementUnlocked += ViewModel_AchievementUnlocked;
         InitializeComponent();
+        if (_app.InitialUserState.TileWidth is { } tileWidth)
+            TileLayout.SetWidth(tileWidth);
         ConfigureLibraryReconciliation();
         ConfigureKeyboardNavigation();
         _statusDismissTimer.Interval = TimeSpan.FromSeconds(5);
@@ -94,6 +96,8 @@ public sealed partial class MainPage : Page
     }
 
     public MainViewModel ViewModel { get; }
+    private TileLayout TileLayout => (TileLayout)Resources[nameof(TileLayout)];
+    internal double TileWidth => TileLayout.CardWidth;
     private readonly Dictionary<ComboBoxItem, string> _generatorChoiceKeys = [];
 
     private void ApplyGeneratorLocalization()

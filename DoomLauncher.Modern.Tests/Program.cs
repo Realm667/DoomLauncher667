@@ -650,6 +650,9 @@ try
     try
     {
         var stateStore = new JsonUserLibraryStateStore();
+        await File.WriteAllTextAsync(statePath, """{"FavoriteGameFileIds":[]}""");
+        Check((await stateStore.LoadAsync()).TileWidth is null,
+            "Vorhandene Einstellungen ohne Kachelgröße bleiben lesbar");
         await stateStore.SaveAsync(UserLibraryState.Empty with
         {
             CollapsedCollectionNames = new HashSet<string>(
@@ -663,8 +666,9 @@ try
             },
             WindowWidth = 1280,
             WindowHeight = 760,
+            TileWidth = 232,
         });
-        var restoredState = await stateStore.LoadAsync();
+        var restoredState = await new JsonUserLibraryStateStore().LoadAsync();
         Check(
             restoredState.CollapsedCollectionNames.Contains("cacowards 2019"),
             "Accordion-Zustände der Sammlungen werden persistent gespeichert");
@@ -680,6 +684,8 @@ try
             restoredState.WindowWidth == 1280
             && restoredState.WindowHeight == 760,
             "Die Fenstergröße wird portabel und persistent gespeichert");
+        Check(restoredState.TileWidth == 232,
+            "Die Kachelgröße wird portabel und persistent gespeichert");
     }
     finally
     {

@@ -30,7 +30,8 @@ public sealed record UserLibraryState(
     bool GroupIwadVersions = true,
     IReadOnlySet<string>? ExpandedIwadVersionGroups = null,
     IReadOnlyDictionary<int, IwadGroupingOverride>? IwadGroupingOverrides = null,
-    IReadOnlyList<string>? PendingAchievementPopups = null)
+    IReadOnlyList<string>? PendingAchievementPopups = null,
+    double? TileWidth = null)
 {
     public static IReadOnlyList<string> DefaultVisibleColumns { get; } =
     [

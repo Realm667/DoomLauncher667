@@ -80,7 +80,8 @@ public sealed class JsonUserLibraryStateStore : IUserLibraryStateStore
                 state?.GroupIwadVersions ?? true,
                 new HashSet<string>((state?.ExpandedIwadVersionGroups ?? []).Where(key => key.Length is > 0 and <= 256), StringComparer.OrdinalIgnoreCase),
                 NormalizeIwadGroupingOverrides(state?.IwadGroupingOverrides),
-                NormalizeAchievementQueue(state?.PendingAchievementPopups ?? state?.UnseenAchievementKeys));
+                NormalizeAchievementQueue(state?.PendingAchievementPopups ?? state?.UnseenAchievementKeys),
+                state?.TileWidth);
     }
 
     public async Task SaveAsync(
@@ -128,7 +129,8 @@ public sealed class JsonUserLibraryStateStore : IUserLibraryStateStore
                         state.GroupIwadVersions,
                         state.ExpandedIwadVersionGroups?.Order(StringComparer.Ordinal).ToArray(),
                         NormalizeIwadGroupingOverrides(state.IwadGroupingOverrides),
-                        NormalizeAchievementQueue(state.PendingAchievementPopups)),
+                        NormalizeAchievementQueue(state.PendingAchievementPopups),
+                        state.TileWidth),
                     cancellationToken: cancellationToken);
                 await stream.FlushAsync(cancellationToken);
                 stream.Flush(flushToDisk: true);
@@ -308,5 +310,6 @@ public sealed class JsonUserLibraryStateStore : IUserLibraryStateStore
         bool? GroupIwadVersions = null,
         string[]? ExpandedIwadVersionGroups = null,
         IReadOnlyDictionary<int, IwadGroupingOverride>? IwadGroupingOverrides = null,
-        string[]? PendingAchievementPopups = null);
+        string[]? PendingAchievementPopups = null,
+        double? TileWidth = null);
 }
