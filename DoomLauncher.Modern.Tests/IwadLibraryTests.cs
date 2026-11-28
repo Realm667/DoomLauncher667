@@ -170,6 +170,7 @@ internal static class IwadLibraryTests
         var expectedLabels = new Dictionary<string, string>
         {
             ["Doom II (German)"] = "1.666 (German)",
+            ["Doom II (French)"] = "1.8 (French)",
             ["Doom II BFG Edition"] = "BFG Edition",
             ["Doom II PlayStation Network (Europe)"] = "PS Network (Europe)",
             ["Doom II PlayStation Network (USA)"] = "PS Network (USA)",
@@ -191,6 +192,9 @@ internal static class IwadLibraryTests
             var placement = IwadVersionDetector.StoredGrouping(md5.Length == 0 ? "stored-md5" : md5, label, version);
             if (expectedLabels.TryGetValue(edition, out var expected))
                 Require(placement == ("Doom II", null, expected), $"Unexpected grouping for {edition}.");
+            if (md5 == "3cb02349b3df649c86290907eed64e7b")
+                Require(edition == "Doom II (French)" && version == "1.8",
+                    "The official French Doom II payload must not be identified as a Heretic beta.");
             if (edition == "Doom II Unity")
                 Require(placement == ("Doom II", null, $"v{version} (Unity)"), "Unity revisions use separate display labels.");
             if (edition == "Doom Shareware" && version.EndsWith("Beta", StringComparison.Ordinal))
