@@ -539,19 +539,20 @@
   {
     "md5": "9691100ff85b0902be3851890ec5aca9",
     "size": 83219726,
-    "version": "",
+    "version": "1.0.0.0",
     "edition": "Delaweare",
     "label": "https://raw.githubusercontent.com/libretro/libretro-database/f89f09cbe13f9f7863ecf20d0ebf2c5ce53be029/dat/DOOM.dat",
     "sha1": "b1319702b200d95adf8da277fa237c7c0318a1b6",
     "format": "wad",
     "author": "Roland van der Velden; Delaweare",
     "authorSource": "https://spaceisgreen.nl/delaweare.htm",
-    "mapCount": 2
+    "mapCount": 2,
+    "versionSource": "https://spaceisgreen.nl/delaweare.htm"
   },
   {
     "md5": "90facab21eede7981be10790e3f82da2",
     "size": 4207819,
-    "version": "",
+    "version": "1.0",
     "edition": "Doom Shareware",
     "label": "https://raw.githubusercontent.com/libretro/libretro-database/f89f09cbe13f9f7863ecf20d0ebf2c5ce53be029/dat/DOOM.dat",
     "sha1": "fc0359e191bd257b3507863ae412ef3250515866",
@@ -561,7 +562,8 @@
     "groupEdition": "Doom Shareware",
     "releaseDate": "1993-12-10",
     "releaseDateSource": "https://ttabvue.uspto.gov/ttabvue/ttabvue-91264597-OPP-1.pdf",
-    "mapCount": 9
+    "mapCount": 9,
+    "versionSource": "https://www.gamers.org/docs/FAQ/doomfaq/sect1.html"
   },
   {
     "md5": "dae77aff77a0491e3b7254c9c8401aa8",
@@ -1179,7 +1181,9 @@
     "format": "wad",
     "author": "Thomas van der Velden (Rabotik)",
     "authorSource": "https://slayersclub.bethesda.net/en-AU/news/nods-to-mods-interview-harmony",
-    "mapCount": 11
+    "mapCount": 11,
+    "releaseDate": "2009-12-10",
+    "releaseDateSource": "https://www.wad-archive.com/wad/d7c5f9095fd5f1ebfe14ecd97ca31503e2a02964"
   },
   {
     "md5": "a5de95a3162e71b5ffc568ba2343cd46",
@@ -1212,7 +1216,7 @@
   {
     "md5": "b68140a796f6fd7f3a5d3226a32b93be",
     "size": 21078584,
-    "version": "",
+    "version": "1.1",
     "edition": "Hexen Mac",
     "label": "https://raw.githubusercontent.com/Doom-Utils/iwad-patches/471ec9be0babbb7b5dcb3aff696c2802b95955a2/hexen.wad/README.txt",
     "sha1": "4343fbe5aef905ef6d077a1517a50c919e5cc906",
@@ -1221,7 +1225,8 @@
     "authorSource": "https://www.ravensoftware.com/our-games; https://store.steampowered.com/app/2390/Heretic_Shadow_of_the_Serpent_Riders/",
     "groupEdition": "Hexen",
     "groupVersionLabel": "Mac",
-    "mapCount": 31
+    "mapCount": 31,
+    "versionSource": "https://github.com/sezero/hhexen/blob/master/README"
   },
   {
     "md5": "925f9f5000e17dc84b0a6a3bed3a6f31",
@@ -1252,7 +1257,7 @@
   {
     "md5": "a66ae0448436a990b3aecd018bc2708a",
     "size": 26668322,
-    "version": "",
+    "version": "2.0",
     "edition": "Hexen - Beyond Heretic (KEX)",
     "label": "https://raw.githubusercontent.com/libretro/libretro-database/f89f09cbe13f9f7863ecf20d0ebf2c5ce53be029/dat/DOOM.dat",
     "sha1": "a2ee5bc0ac7d9249d8570dc2ee85dd74d2f29936",
@@ -1261,12 +1266,13 @@
     "authorSource": "https://www.ravensoftware.com/our-games; https://store.steampowered.com/app/2390/Heretic_Shadow_of_the_Serpent_Riders/",
     "releaseDate": "2025-08-07",
     "releaseDateSource": "https://bethesda.net/en-US/game/heretic_hexen",
-    "mapCount": 46
+    "mapCount": 46,
+    "versionSource": "Embedded GAMECONF data.version"
   },
   {
     "md5": "2bb0f56ab1f98000990524c1b67e8759",
     "size": 4639055,
-    "version": "",
+    "version": "2.0",
     "edition": "Hexen - Deathkings of the Dark Citadel (KEX)",
     "label": "https://raw.githubusercontent.com/libretro/libretro-database/f89f09cbe13f9f7863ecf20d0ebf2c5ce53be029/dat/DOOM.dat",
     "sha1": "a20c58783cb082b3af1102631176d704061df320",
@@ -1276,7 +1282,8 @@
     "authorSource": "https://www.ravensoftware.com/our-games; https://store.steampowered.com/app/2390/Heretic_Shadow_of_the_Serpent_Riders/",
     "releaseDate": "2025-08-07",
     "releaseDateSource": "https://bethesda.net/en-US/game/heretic_hexen",
-    "mapCount": 26
+    "mapCount": 26,
+    "versionSource": "Embedded GAMECONF data.version"
   },
   {
     "md5": "9176043468e10eaa471ae556e8e55745",
@@ -1288,7 +1295,9 @@
     "format": "wad",
     "author": "MSPaintR0cks (WatchDaToast)",
     "authorSource": "https://www.mobygames.com/game/90491/rise-of-the-wool-ball/credits/windows/",
-    "mapCount": 22
+    "mapCount": 22,
+    "releaseDate": "2017-07-21",
+    "releaseDateSource": "https://www.moddb.com/mods/rise-of-the-wool-ball-v13/downloads"
   },
   {
     "md5": "8f2d3a6a289f5d2f2f9c1eec02b47299",
@@ -1332,7 +1341,9 @@
     "authorSource": "https://store.steampowered.com/app/317040/Strife_Veteran_Edition/",
     "groupEdition": "Strife: Quest for the Sigil",
     "groupVersionLabel": "Teaser 1.1",
-    "mapCount": 3
+    "mapCount": 3,
+    "releaseDate": "1996-03-22",
+    "releaseDateSource": "https://www.gamers.org/pub/games/strife/"
   },
   {
     "md5": "06a8f99b9b756ac908917c3868b8e3bc",
@@ -2083,7 +2094,9 @@
     "author": "Freedoom contributors",
     "authorSource": "https://freedoom.github.io/about.html",
     "groupEdition": "Freedoom - FreeDM",
-    "mapCount": 32
+    "mapCount": 32,
+    "releaseDate": "2011-01-22",
+    "releaseDateSource": "https://github.com/freedoom/freedoom/releases/tag/v0.7"
   },
   {
     "md5": "6f49b8557b39c3a863341cadfc3a420f",
@@ -2096,7 +2109,9 @@
     "author": "Freedoom contributors",
     "authorSource": "https://freedoom.github.io/about.html",
     "groupEdition": "Freedoom - FreeDM",
-    "mapCount": 32
+    "mapCount": 32,
+    "releaseDate": "2009-06-15",
+    "releaseDateSource": "https://github.com/freedoom/freedoom/releases/tag/v0.6.4"
   },
   {
     "md5": "45a01be8dfb8c875d75ae9aa524b0fce",
@@ -2169,7 +2184,9 @@
     "author": "Blasphemer contributors",
     "authorSource": "https://github.com/Blasphemer/blasphemer",
     "groupEdition": "Blasphemer",
-    "mapCount": 45
+    "mapCount": 45,
+    "releaseDate": "2009-10-06",
+    "releaseDateSource": "https://openarena.ws/board/index.php?topic=3353.0"
   },
   {
     "md5": "9039312b393c144bfd6bc04028bc1ddd",
@@ -2182,7 +2199,9 @@
     "author": "Blasphemer contributors",
     "authorSource": "https://github.com/Blasphemer/blasphemer",
     "groupEdition": "Blasphemer",
-    "mapCount": 45
+    "mapCount": 45,
+    "releaseDate": "2010-06-17",
+    "releaseDateSource": "https://storage.googleapis.com/google-code-archive/v2/code.google.com/blasphemer/downloads-page-1.json"
   },
   {
     "md5": "83b074d955e88e19a563d593b064c78c",
@@ -2195,7 +2214,9 @@
     "author": "Blasphemer contributors",
     "authorSource": "https://github.com/Blasphemer/blasphemer",
     "groupEdition": "Blasphemer",
-    "mapCount": 45
+    "mapCount": 45,
+    "releaseDate": "2010-06-19",
+    "releaseDateSource": "https://storage.googleapis.com/google-code-archive/v2/code.google.com/blasphemer/downloads-page-1.json"
   },
   {
     "md5": "def1b9bd26a9cebeaac2e21f41f1608e",
@@ -2324,7 +2345,9 @@
     "author": "Freedoom contributors",
     "authorSource": "https://freedoom.github.io/about.html",
     "groupEdition": "Freedoom: Demo Version",
-    "mapCount": 9
+    "mapCount": 9,
+    "releaseDate": "2003-04-16",
+    "releaseDateSource": "https://sourceforge.net/projects/freedoom/files/OldFiles/doom1.wad.gz/download"
   },
   {
     "md5": "76f313a02afd03fdb4a647e352585846",
@@ -2337,7 +2360,9 @@
     "author": "Freedoom contributors",
     "authorSource": "https://freedoom.github.io/about.html",
     "groupEdition": "Freedoom: Demo Version",
-    "mapCount": 9
+    "mapCount": 9,
+    "releaseDate": "2003-12-10",
+    "releaseDateSource": "https://sourceforge.net/projects/freedoom/files/OldFiles/doom1.zip/download"
   },
   {
     "md5": "8bf4fd43fc37dd5452fe083c3fc9bfe2",
@@ -2350,7 +2375,9 @@
     "author": "Freedoom contributors",
     "authorSource": "https://freedoom.github.io/about.html",
     "groupEdition": "Freedoom: Demo Version",
-    "mapCount": 9
+    "mapCount": 9,
+    "releaseDate": "2004-12-25",
+    "releaseDateSource": "https://sourceforge.net/projects/freedoom/files/OldFiles/freedoom-demo-0.3.zip/download"
   },
   {
     "md5": "65456a723a2b08318b394cd78e425834",
@@ -2363,7 +2390,9 @@
     "author": "Freedoom contributors",
     "authorSource": "https://freedoom.github.io/about.html",
     "groupEdition": "Freedoom: Demo Version",
-    "mapCount": 9
+    "mapCount": 9,
+    "releaseDate": "2005-12-27",
+    "releaseDateSource": "https://sourceforge.net/projects/freedoom/files/OldFiles/freedoom-demo-0.4.zip/download"
   },
   {
     "md5": "d1eafd23cea5e253251f65f0edb13f08",
@@ -2376,7 +2405,9 @@
     "author": "Freedoom contributors",
     "authorSource": "https://freedoom.github.io/about.html",
     "groupEdition": "Freedoom: Demo Version",
-    "mapCount": 9
+    "mapCount": 9,
+    "releaseDate": "2006-03-03",
+    "releaseDateSource": "https://sourceforge.net/projects/freedoom/files/OldFiles/freedoom-demo-0.4.1.zip/download"
   },
   {
     "md5": "bd4b0a0e31fee4f9378946b6854811c0",
@@ -2389,7 +2420,9 @@
     "author": "Freedoom contributors",
     "authorSource": "https://freedoom.github.io/about.html",
     "groupEdition": "Freedoom: Demo Version",
-    "mapCount": 9
+    "mapCount": 9,
+    "releaseDate": "2006-09-02",
+    "releaseDateSource": "https://sourceforge.net/projects/freedoom/files/OldFiles/freedoom-demo-0.5.zip/download"
   },
   {
     "md5": "8155ccf1b27901a792efdd3d0d6d85d3",
@@ -2402,7 +2435,9 @@
     "author": "Freedoom contributors",
     "authorSource": "https://freedoom.github.io/about.html",
     "groupEdition": "Freedoom: Demo Version",
-    "mapCount": 9
+    "mapCount": 9,
+    "releaseDate": "2008-02-28",
+    "releaseDateSource": "https://sourceforge.net/projects/freedoom/files/OldFiles/freedoom-demo-0.6.zip/download"
   },
   {
     "md5": "40ac9a1f4b35b8493e2a29846609ec36",
@@ -2415,7 +2450,9 @@
     "author": "Freedoom contributors",
     "authorSource": "https://freedoom.github.io/about.html",
     "groupEdition": "Freedoom: Demo Version",
-    "mapCount": 9
+    "mapCount": 9,
+    "releaseDate": "2008-03-12",
+    "releaseDateSource": "https://sourceforge.net/projects/freedoom/files/OldFiles/freedoom-demo-0.6.1.zip/download"
   },
   {
     "md5": "ddd89285cff329da3b70e00603262980",
@@ -2428,7 +2465,9 @@
     "author": "Freedoom contributors",
     "authorSource": "https://freedoom.github.io/about.html",
     "groupEdition": "Freedoom: Demo Version",
-    "mapCount": 9
+    "mapCount": 9,
+    "releaseDate": "2008-03-18",
+    "releaseDateSource": "https://sourceforge.net/projects/freedoom/files/OldFiles/freedoom-demo-0.6.2.zip/download"
   },
   {
     "md5": "2e1af223cad142e3487c4327cf0ac8bd",
@@ -2441,6 +2480,8 @@
     "author": "Freedoom contributors",
     "authorSource": "https://freedoom.github.io/about.html",
     "groupEdition": "Freedoom - Phase 1",
-    "mapCount": 36
+    "mapCount": 36,
+    "releaseDate": "2009-06-15",
+    "releaseDateSource": "https://github.com/freedoom/freedoom/releases/tag/v0.6.4"
   }
 ]

@@ -24,6 +24,12 @@ multi-marker rules can supply sourced game descriptions and credits even when th
 release is unknown. The game descriptions and their sources are stored in
 `iwad-identities.json`. Import counts map slots in the selected IWAD payload.
 
+Historical releases use original package checksums alongside their release records.
+For Freedoom Demo 0.6.1 and 0.6.2, the dates refer to the exact binaries published
+in the original SourceForge archive. The NEWS entries describe earlier dates for
+the nominal versions. Delaweare 1.0.0.0 matches the developer's Macintosh image.
+The developer gives June 2014 without a day, so the day-precision date remains blank.
+
 The All, IWADs and Unplayed lists show version groups and identity information.
 Unplayed groups contain only versions that satisfy the filter. The launch-option and definition selectors
 show the same detected edition and version while retaining custom aliases and IDs.
@@ -54,6 +60,8 @@ Sources (catalog entries retain individual source URLs):
 - [Debian Doom definitions](https://sources.debian.org/src/game-data-packager/67/data/doom.yaml/)
 - [Freedoom releases](https://github.com/freedoom/freedoom/releases) and [historical IWADs](https://github.com/freedoom/historic)
 - [Blasphemer releases](https://github.com/Blasphemer/blasphemer/releases)
+- [Freedoom's original download archive](https://sourceforge.net/projects/freedoom/files/OldFiles/)
+- [Blasphemer's original download index](https://storage.googleapis.com/google-code-archive/v2/code.google.com/blasphemer/downloads-page-1.json)
 - [Chex Quest 3 archived releases](https://www.chexquest3.com/downloads/)
 - [Debian Heretic definitions](https://sources.debian.org/src/game-data-packager/73/data/heretic.yaml/)
 - [HHexen historical checksum references](https://code.nephatrine.net/QuakeArchive/hhexen/src/branch/master/README)
