@@ -425,22 +425,32 @@ public sealed partial class SqliteNativeLibraryService
         }
         await IwadVersionDetector.EnsureLoadedAsync(cancellationToken);
         var author = IwadVersionDetector.StoredAuthor(definition.Md5, definition.CatalogLabel);
-        if (author.Length > 0)
-        {
-            // Fill verified credits only; a user's value or an explicitly locked blank wins.
-            await using var credits = connection.CreateCommand();
-            credits.Transaction = transaction;
-            credits.CommandText = """
-                UPDATE GameFiles SET Author=$author
+        var release = IwadVersionDetector.StoredReleaseMetadata(definition.Md5, definition.FileSize,
+            definition.CatalogLabel, definition.Version);
+        if (author.Length == 0 && release.ReleaseDate is null && release.MapCount is null) return;
+
+        // Preserve existing values and explicitly locked blanks.
+        await using var details = connection.CreateCommand();
+        details.Transaction = transaction;
+        details.CommandText = """
+            WITH locked(Field) AS (
+                SELECT Field FROM WinUI_MetadataLocks
                 WHERE GameFileID=(SELECT GameFileID FROM IWads WHERE IWadID=$id)
-                  AND COALESCE(TRIM(Author),'')=''
-                  AND NOT EXISTS (SELECT 1 FROM WinUI_MetadataLocks locks
-                      WHERE locks.GameFileID=GameFiles.GameFileID AND locks.Field='Author');
-                """;
-            credits.Parameters.AddWithValue("$author", author);
-            credits.Parameters.AddWithValue("$id", iwadId);
-            await credits.ExecuteNonQueryAsync(cancellationToken);
-        }
+            )
+            UPDATE GameFiles SET
+                Author=CASE WHEN $author<>'' AND NULLIF(TRIM(Author),'') IS NULL AND 'Author' NOT IN locked
+                    THEN $author ELSE Author END,
+                ReleaseDate=CASE WHEN $releaseDate IS NOT NULL AND NULLIF(TRIM(ReleaseDate),'') IS NULL
+                    AND 'ReleaseDate' NOT IN locked THEN $releaseDate ELSE ReleaseDate END,
+                MapCount=CASE WHEN $mapCount IS NOT NULL AND COALESCE(MapCount,0)<=0 AND NULLIF(TRIM(Map),'') IS NULL
+                    AND 'Maps' NOT IN locked THEN $mapCount ELSE MapCount END
+            WHERE GameFileID=(SELECT GameFileID FROM IWads WHERE IWadID=$id);
+            """;
+        details.Parameters.AddWithValue("$author", author);
+        details.Parameters.AddWithValue("$releaseDate", (object?)release.ReleaseDate?.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture) ?? DBNull.Value);
+        details.Parameters.AddWithValue("$mapCount", (object?)release.MapCount ?? DBNull.Value);
+        details.Parameters.AddWithValue("$id", iwadId);
+        await details.ExecuteNonQueryAsync(cancellationToken);
     }
 
     public async Task DeleteIwadAsync(

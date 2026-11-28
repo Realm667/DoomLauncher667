@@ -30,6 +30,7 @@ internal static class IwadLibraryTests
                 "IWAD library rows must expose the stored version, independently of the selected base IWAD.");
 
             Require(entry.Author == "—", "An unknown author must be shown as a dash, never as the archive filename.");
+            Require(entry.ReleaseDateAt is null, "An unknown IWAD has no checksum-derived release date.");
             // Metadata fixture only: the synthetic payload is not a real Doom checksum match.
             var authorDefinition = (await library.LoadLauncherDefinitionsAsync()).Iwads.Single();
             var knownAuthor = authorDefinition with { Md5 = "1cd63c5ddff1bf8ce844237f580e9cf3", FileSize = 11159840 };
@@ -52,6 +53,45 @@ internal static class IwadLibraryTests
                 await Execute("UPDATE GameFiles SET Author=NULL;");
                 await library.SaveIwadAsync(authorDefinition);
                 Require(await DisplayAuthor() == "—", "Structural IWAD recognition must not invent authors.");
+
+                var knownRelease = authorDefinition with { Md5 = "90facab21eede7981be10790e3f82da2", FileSize = 4207819 };
+                var catalog = new SqliteLibraryCatalog(locator, new UiLocalization());
+                async Task<LibraryCatalogEntry> ReadEntry() => (await catalog.LoadAsync()).Entries.Single();
+                await Execute("UPDATE GameFiles SET ReleaseDate=NULL, Map=NULL, MapCount=0;");
+                await library.SaveIwadAsync(knownRelease);
+                await using (var storedMetadata = authors.CreateCommand())
+                {
+                    storedMetadata.CommandText = "SELECT COUNT(*) FROM GameFiles WHERE ReleaseDate='1993-12-10' AND MapCount=9;";
+                    Require((long?)await storedMetadata.ExecuteScalarAsync() == 1,
+                        "Saving an identified IWAD fills missing release and map metadata in the database.");
+                }
+                var saved = await ReadEntry();
+                Require(saved.ReleaseDateAt == new DateTime(1993, 12, 10) && saved.MapCount == 9,
+                    "A confirmed IWAD must expose typed release and map metadata.");
+                await Execute("UPDATE GameFiles SET ReleaseDate=NULL, MapCount=0;");
+                var projected = await ReadEntry();
+                Require(projected.ReleaseDateAt == saved.ReleaseDateAt && projected.ReleaseDate == saved.ReleaseDate
+                    && projected.MapCount == saved.MapCount && projected.Maps == "9",
+                    "An existing IWAD with missing metadata must use the same checksum-backed values.");
+                await Execute("INSERT INTO WinUI_MetadataLocks(GameFileID,Field) SELECT GameFileID,'ReleaseDate' FROM GameFiles;"
+                    + " INSERT INTO WinUI_MetadataLocks(GameFileID,Field) SELECT GameFileID,'Maps' FROM GameFiles;");
+                await library.SaveIwadAsync(knownRelease);
+                var locked = await ReadEntry();
+                Require(locked.ReleaseDateAt is null && locked.MapCount == 0,
+                    "Explicitly locked blank fields must stay blank in storage and display.");
+                await Execute("DELETE FROM WinUI_MetadataLocks; UPDATE GameFiles SET ReleaseDate='2000-01-01', Map='MAP42', MapCount=1;");
+                await library.SaveIwadAsync(knownRelease);
+                var customMetadata = await ReadEntry();
+                Require(customMetadata.ReleaseDateAt == new DateTime(2000, 1, 1) && customMetadata.MapCount == 1,
+                    "Stored release and map metadata must take precedence over the checksum catalog.");
+                await Execute("UPDATE GameFiles SET MapCount=0;");
+                await library.SaveIwadAsync(knownRelease);
+                Require((await ReadEntry()).Maps == "MAP42", "A legacy map list without a saved count takes precedence over the catalog.");
+                await Execute("UPDATE GameFiles SET ReleaseDate=NULL, Map=NULL, MapCount=0;");
+                await library.SaveIwadAsync(knownRelease with { FileSize = 10 });
+                var mismatched = await ReadEntry();
+                Require(mismatched.ReleaseDateAt is null && mismatched.MapCount == 0,
+                    "A mismatched checksum record must not supply release and map metadata.");
             }
             await IwadVersionDetector.EnsureLoadedAsync();
             var registeredGrouping = IwadVersionDetector.StoredGrouping("54978d12de87f162b9bcc011676cb3c0", "");

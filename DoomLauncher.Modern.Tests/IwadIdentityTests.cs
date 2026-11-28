@@ -55,6 +55,9 @@ internal static class IwadIdentityTests
             var locator = new Locator(database); var library = new SqliteNativeLibraryService(locator);
             await new FirstSetupService(locator, library).EnsureManagedLayoutAsync();
             var importedPackage = await library.ImportIwadAsync(package);
+            var packageEntry = (await new SqliteLibraryCatalog(locator, new UiLocalization()).LoadAsync()).Entries.Single();
+            Require(packageEntry.MapCount == 1 && packageEntry.ReleaseDateAt is null,
+                "An unverified IPK3 import counts maps from its payload without inheriting an edition release date.");
             using (var wrapper = ZipFile.OpenRead(importedPackage.DestinationPath))
             {
                 Require(wrapper.Entries.Count == 1 && wrapper.Entries[0].Name == "renamed.ipk3", "Import must wrap an IPK3 intact, not flatten its contents.");

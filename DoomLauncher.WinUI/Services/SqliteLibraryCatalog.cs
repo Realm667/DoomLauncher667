@@ -57,6 +57,8 @@ public sealed class SqliteLibraryCatalog(
                 NULLIF(TRIM(game.Title), '') AS Title,
                 NULLIF(TRIM(game.Author), '') AS Author,
                 CASE WHEN authorLock.GameFileID IS NULL THEN 0 ELSE 1 END AS AuthorLocked,
+                CASE WHEN releaseDateLock.GameFileID IS NULL THEN 0 ELSE 1 END AS ReleaseDateLocked,
+                CASE WHEN mapsLock.GameFileID IS NULL THEN 0 ELSE 1 END AS MapsLocked,
                 game.ReleaseDate,
                 NULLIF(TRIM(game.Map), '') AS Maps,
                 COALESCE(game.MapCount, 0) AS MapCount,
@@ -83,6 +85,7 @@ public sealed class SqliteLibraryCatalog(
                 NULLIF(TRIM(ownIwad.FileName), '') AS OwnIwadFileName,
                 COALESCE(ownIwadMetadata.Version, '') AS OwnIwadVersion,
                 COALESCE(ownIwadMetadata.Md5, '') AS OwnIwadMd5,
+                COALESCE(ownIwadMetadata.FileSize, 0) AS OwnIwadSize,
                 COALESCE(ownIwadMetadata.CatalogLabel, '') AS OwnIwadCatalogLabel,
                 COALESCE((
                     SELECT titlePic.FileName
@@ -150,6 +153,10 @@ public sealed class SqliteLibraryCatalog(
             FROM GameFiles game
             LEFT JOIN WinUI_MetadataLocks authorLock
                 ON authorLock.GameFileID = game.GameFileID AND authorLock.Field = 'Author'
+            LEFT JOIN WinUI_MetadataLocks releaseDateLock
+                ON releaseDateLock.GameFileID = game.GameFileID AND releaseDateLock.Field = 'ReleaseDate'
+            LEFT JOIN WinUI_MetadataLocks mapsLock
+                ON mapsLock.GameFileID = game.GameFileID AND mapsLock.Field = 'Maps'
             LEFT JOIN SourcePorts sourcePort
                 ON sourcePort.SourcePortID = COALESCE(game.SourcePortID,
                     (SELECT CAST(Value AS INTEGER) FROM Configuration WHERE Name='DefaultSourcePort' LIMIT 1))
@@ -215,24 +222,40 @@ public sealed class SqliteLibraryCatalog(
             var releaseDateAt = ParseNullableDate(reader, "ReleaseDate");
             var downloadedAt = ParseNullableDate(reader, "Downloaded");
             var mapCount = GetInt32(reader, "MapCount");
+            var maps = GetNullableString(reader, "Maps");
             var ratingValue = GetDouble(reader, "Rating");
 
             var minutesPlayed = GetInt32(reader, "MinutesPlayed");
             var lastPlayedAt = ParseNullableDate(reader, "LastPlayed");
             var author = DatabaseTextSanitizer.SingleLine(GetNullableString(reader, "Author"));
-            var grouping = IwadVersionDetector.StoredGrouping(GetString(reader, "OwnIwadMd5"),
-                GetString(reader, "OwnIwadCatalogLabel"), GetString(reader, "OwnIwadVersion"));
-            if (author.Length == 0 && ownIwad is not null && GetInt32(reader, "AuthorLocked") == 0)
-                author = IwadVersionDetector.StoredAuthor(GetString(reader, "OwnIwadMd5"), GetString(reader, "OwnIwadCatalogLabel"));
+            var md5 = GetString(reader, "OwnIwadMd5");
+            var catalogLabel = GetString(reader, "OwnIwadCatalogLabel");
+            var version = GetString(reader, "OwnIwadVersion");
+            var grouping = IwadVersionDetector.StoredGrouping(md5, catalogLabel, version);
+            if (ownIwad is not null)
+            {
+                if (author.Length == 0 && GetInt32(reader, "AuthorLocked") == 0)
+                    author = IwadVersionDetector.StoredAuthor(md5, catalogLabel);
+                var needsDate = releaseDateAt is null && string.IsNullOrWhiteSpace(GetNullableString(reader, "ReleaseDate"))
+                    && GetInt32(reader, "ReleaseDateLocked") == 0;
+                var needsMaps = mapCount <= 0 && maps is null && GetInt32(reader, "MapsLocked") == 0;
+                if (needsDate || needsMaps)
+                {
+                    var release = IwadVersionDetector.StoredReleaseMetadata(md5,
+                        reader.GetInt64(reader.GetOrdinal("OwnIwadSize")), catalogLabel, version);
+                    if (needsDate) releaseDateAt = release.ReleaseDate?.ToDateTime(TimeOnly.MinValue);
+                    if (needsMaps && release.MapCount.HasValue) mapCount = release.MapCount.Value;
+                }
+            }
             entries.Add(new LibraryCatalogEntry(
                 reader.GetInt32(reader.GetOrdinal("GameFileID")),
                 fileName,
                 title,
                 author.Length > 0 ? author : "—",
                 ownIwad is null ? "Mod" : "IWAD",
-                FormatYear(reader, "ReleaseDate"),
-                FormatReleaseDate(reader, "ReleaseDate"),
-                FormatMaps(reader),
+                releaseDateAt?.Year.ToString(CultureInfo.InvariantCulture) ?? "—",
+                releaseDateAt?.ToString("d", CultureInfo.CurrentCulture) ?? "—",
+                mapCount > 0 ? mapCount.ToString(CultureInfo.CurrentCulture) : maps ?? "—",
                 FormatRating(reader),
                 !string.IsNullOrWhiteSpace(GetNullableString(reader, "Downloaded"))
                     ? localization.Get("Yes")
@@ -265,8 +288,8 @@ public sealed class SqliteLibraryCatalog(
                 GetInt32(reader, "IsIdGamesDownload") != 0,
                 !string.IsNullOrWhiteSpace(GetNullableString(reader, "Downloaded")),
                 SplitTags(GetNullableString(reader, "TagNames")),
-                IwadVersionDetector.StoredVersion(GetNullableString(reader, "OwnIwadMd5") ?? "", DatabaseTextSanitizer.SingleLine(GetNullableString(reader, "OwnIwadVersion"))),
-                IwadVersionDetector.StoredEdition(GetNullableString(reader, "OwnIwadMd5") ?? "", GetNullableString(reader, "OwnIwadCatalogLabel") ?? ""),
+                IwadVersionDetector.StoredVersion(md5, DatabaseTextSanitizer.SingleLine(version)),
+                IwadVersionDetector.StoredEdition(md5, catalogLabel),
                 grouping.Key, grouping.Order, grouping.Label));
         }
 
@@ -542,28 +565,6 @@ public sealed class SqliteLibraryCatalog(
             .Select(path => new Uri(path).AbsoluteUri)
             .Distinct(StringComparer.OrdinalIgnoreCase)
             .ToArray();
-    }
-
-    private static string FormatYear(SqliteDataReader reader, string column)
-    {
-        var rawValue = GetNullableString(reader, column);
-        return TryParseDate(rawValue, out var date) ? date.Year.ToString(CultureInfo.InvariantCulture) : "—";
-    }
-
-    private static string FormatReleaseDate(SqliteDataReader reader, string column)
-    {
-        var rawValue = GetNullableString(reader, column);
-        return TryParseDate(rawValue, out var date)
-            ? date.ToString("d", CultureInfo.CurrentCulture)
-            : "—";
-    }
-
-    private static string FormatMaps(SqliteDataReader reader)
-    {
-        var mapCount = GetInt32(reader, "MapCount");
-        if (mapCount > 0)
-            return mapCount.ToString(CultureInfo.CurrentCulture);
-        return GetNullableString(reader, "Maps") ?? "—";
     }
 
     private static string FormatRating(SqliteDataReader reader)

@@ -28,10 +28,7 @@ internal static partial class MapNameExtractor
                 await File.ReadAllBytesAsync(archivePath, cancellationToken),
                 maps);
         }
-        else if (extension is ".zip" or ".pk3" or ".pk7"
-                 || extension.Equals(".zip", StringComparison.OrdinalIgnoreCase)
-                 || extension.Equals(".pk3", StringComparison.OrdinalIgnoreCase)
-                 || extension.Equals(".pk7", StringComparison.OrdinalIgnoreCase))
+        else if (IsZipExtension(extension))
         {
             await using var stream = File.OpenRead(archivePath);
             await ReadZipAsync(stream, maps, cancellationToken, depth: 0);
@@ -139,6 +136,7 @@ internal static partial class MapNameExtractor
     private static bool IsZipExtension(string extension) =>
         extension.Equals(".zip", StringComparison.OrdinalIgnoreCase)
         || extension.Equals(".pk3", StringComparison.OrdinalIgnoreCase)
+        || extension.Equals(".ipk3", StringComparison.OrdinalIgnoreCase)
         || extension.Equals(".pk7", StringComparison.OrdinalIgnoreCase);
 
     private static void AddMapFromPath(string path, ISet<string> maps)

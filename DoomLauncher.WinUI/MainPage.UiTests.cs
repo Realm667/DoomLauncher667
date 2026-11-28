@@ -107,6 +107,11 @@ public sealed partial class MainPage
             var editionRow = FindDescendants<Grid>(GameList, "").First(grid => grid.Tag as string == "LibraryColumnGrid");
             Check(editionItem.Author == "id Software" && editionRow.Children.OfType<TextBlock>().Single(text => Grid.GetColumn(text) == 2).Text == "id Software",
                 "Realized IWAD Author cell displays researched catalog credits after refresh");
+            var releaseCell = editionRow.Children.OfType<TextBlock>().Single(text => Grid.GetColumn(text) == 3);
+            var mapsCell = editionRow.Children.OfType<TextBlock>().Single(text => Grid.GetColumn(text) == 4);
+            Check(editionItem.ReleaseDateAt == new DateTime(1995, 2, 7) && releaseCell.Text == editionItem.ReleaseDate
+                && editionItem.MapCount == 27 && mapsCell.Text == "27",
+                "Realized IWAD columns display the verified release date and map count");
             var launchChoices = await _app.LaunchOptionsCatalog.LoadAsync(editionItem.GameFileId);
             Check(launchChoices.Iwads.Any(choice => choice.Id == versionTestIwad.IwadId && choice.Name == "My Doom · Doom (Registered) 1.9"),
                 "Game selection preserves the IWAD ID and custom alias while displaying exact edition and version");

@@ -49,6 +49,25 @@ internal static class IwadVersionDetector
             && item.Md5.Equals(md5, StringComparison.OrdinalIgnoreCase))?.Author)
             ?? ReadLabel(label)?.Author ?? "";
 
+    internal static (DateOnly? ReleaseDate, int? MapCount, IReadOnlyList<string>? MapNames) StoredReleaseMetadata(
+        string md5, long size, string label, string version)
+    {
+        if (md5.Length == 0 || _catalog is null) return default;
+        var match = _catalog.FirstOrDefault(item => item.Md5.Length > 0
+            && item.Md5.Equals(md5, StringComparison.OrdinalIgnoreCase)
+            && (size <= 0 || item.Size <= 0 || item.Size == size));
+        if (match is null && ReadLabel(label) is { } identity)
+        {
+            // Old SHA-1-only detections saved their catalog source, edition and version.
+            // Require an unambiguous match and never use structural UZDoom identities.
+            var possible = _catalog.Where(item => item.Md5.Length == 0 && item.Sha1.Length > 0
+                && item.Edition == identity.Edition && item.Label == identity.Source && item.Version == version)
+                .Take(2).ToArray();
+            if (possible.Length == 1) match = possible[0];
+        }
+        return match is null ? default : (match.ReleaseDate, match.MapCount, match.MapNames);
+    }
+
     internal static (string Key, int? Order, string Label) StoredGrouping(string md5, string label, string version = "")
     {
         if (md5.Length == 0 && label.Length == 0) return ("", null, "");
@@ -315,7 +334,8 @@ internal static class IwadVersionDetector
 
     private sealed record IwadHashEntry(string Md5, long Size, string Version, string Edition, string Label,
         string Sha1 = "", string Format = "wad", string Required = "", string Author = "", string AuthorSource = "",
-        string GroupEdition = "", int? ReleaseOrder = null, string GroupVersionLabel = "");
+        string GroupEdition = "", int? ReleaseOrder = null, string GroupVersionLabel = "",
+        DateOnly? ReleaseDate = null, int? MapCount = null, string[]? MapNames = null);
     private sealed record IdentityCatalog(string Source, string[] Names, IdentityRule[] Rules);
     private sealed record IdentityRule(string Edition, string[] Names, string[] MustContain, string Required);
     private sealed record IdentityLabel(string Edition, string Required, string Source, string Author = "", string GroupEdition = "", int? ReleaseOrder = null);

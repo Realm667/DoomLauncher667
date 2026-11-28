@@ -10,7 +10,8 @@
     "author": "id Software",
     "authorSource": "https://github.com/id-Software/DOOM",
     "releaseOrder": 3,
-    "groupEdition": "Doom Registered"
+    "groupEdition": "Doom Registered",
+    "mapCount": 27
   },
   {
     "md5": "11e1cd216801ea2657723abc86ecb01f",
@@ -23,7 +24,8 @@
     "author": "id Software",
     "authorSource": "https://github.com/id-Software/DOOM",
     "releaseOrder": 4,
-    "groupEdition": "Doom Registered"
+    "groupEdition": "Doom Registered",
+    "mapCount": 27
   },
   {
     "md5": "740901119ba2953e3c7f3764eca6e128",
@@ -62,7 +64,9 @@
     "author": "id Software",
     "authorSource": "https://github.com/id-Software/DOOM",
     "releaseOrder": 3,
-    "groupEdition": "Doom Alpha"
+    "groupEdition": "Doom Alpha",
+    "releaseDate": "1993-04-02",
+    "releaseDateSource": "https://legacy.doomworld.com/idgames/historic/"
   },
   {
     "md5": "9c877480b8ef33b7074f1f0c07ed6487",
@@ -75,7 +79,9 @@
     "author": "id Software",
     "authorSource": "https://github.com/id-Software/DOOM",
     "releaseOrder": 4,
-    "groupEdition": "Doom Alpha"
+    "groupEdition": "Doom Alpha",
+    "releaseDate": "1993-05-22",
+    "releaseDateSource": "https://legacy.doomworld.com/idgames/historic/"
   },
   {
     "md5": "981b03e6d1dc033301aa3095acc437ce",
@@ -88,7 +94,8 @@
     "author": "id Software",
     "authorSource": "https://github.com/id-Software/DOOM",
     "releaseOrder": 1,
-    "groupEdition": "Doom Registered"
+    "groupEdition": "Doom Registered",
+    "mapCount": 27
   },
   {
     "md5": "792fd1fea023d61210857089a7c1e351",
@@ -101,7 +108,8 @@
     "author": "id Software",
     "authorSource": "https://github.com/id-Software/DOOM",
     "releaseOrder": 2,
-    "groupEdition": "Doom Registered"
+    "groupEdition": "Doom Registered",
+    "mapCount": 27
   },
   {
     "md5": "c4fe9fd920207691a9f493668e0a2083",
@@ -114,7 +122,10 @@
     "author": "id Software",
     "authorSource": "https://github.com/id-Software/DOOM",
     "groupEdition": "The Ultimate Doom",
-    "releaseOrder": 1
+    "releaseOrder": 1,
+    "releaseDate": "1995-04-30",
+    "releaseDateSource": "https://store.steampowered.com/app/2280/The_Ultimate_DOOM/",
+    "mapCount": 36
   },
   {
     "md5": "1cd63c5ddff1bf8ce844237f580e9cf3",
@@ -127,7 +138,10 @@
     "author": "id Software",
     "authorSource": "https://github.com/id-Software/DOOM",
     "releaseOrder": 5,
-    "groupEdition": "Doom Registered"
+    "groupEdition": "Doom Registered",
+    "releaseDate": "1995-02-07",
+    "releaseDateSource": "https://groups.google.com/g/rec.games.computer.doom.help/c/-nhR2khfuaY",
+    "mapCount": 27
   },
   {
     "md5": "fb35c4a5a9fd49ec29ab6e900572c524",
@@ -140,7 +154,10 @@
     "author": "id Software",
     "authorSource": "https://github.com/id-Software/DOOM",
     "groupEdition": "The Ultimate Doom",
-    "groupVersionLabel": "BFG Edition"
+    "groupVersionLabel": "BFG Edition",
+    "releaseDate": "2012-10-16",
+    "releaseDateSource": "https://ttabvue.uspto.gov/ttabvue/ttabvue-91264597-OPP-1.pdf",
+    "mapCount": 36
   },
   {
     "md5": "e4f120eab6fb410a5b6e11c947832357",
@@ -153,7 +170,8 @@
     "author": "id Software",
     "authorSource": "https://github.com/id-Software/DOOM",
     "groupEdition": "The Ultimate Doom",
-    "groupVersionLabel": "PS Network"
+    "groupVersionLabel": "PS Network",
+    "mapCount": 36
   },
   {
     "md5": "0c8758f102ccafe26a3040bee8ba5021",
@@ -166,7 +184,8 @@
     "author": "id Software",
     "authorSource": "https://github.com/id-Software/DOOM",
     "groupEdition": "The Ultimate Doom",
-    "groupVersionLabel": "Xbox"
+    "groupVersionLabel": "Xbox",
+    "mapCount": 37
   },
   {
     "md5": "f0cefca49926d00903cf57551d901abe",
@@ -179,7 +198,10 @@
     "author": "id Software",
     "authorSource": "https://github.com/id-Software/DOOM",
     "releaseOrder": 9,
-    "groupEdition": "Doom Shareware"
+    "groupEdition": "Doom Shareware",
+    "releaseDate": "1995-02-07",
+    "releaseDateSource": "https://groups.google.com/g/rec.games.computer.doom.help/c/-nhR2khfuaY",
+    "mapCount": 9
   },
   {
     "md5": "25e1459ca71d321525f84628f45ca8cd",
@@ -192,7 +214,10 @@
     "author": "id Software",
     "authorSource": "https://github.com/id-Software/DOOM",
     "releaseOrder": 5,
-    "groupEdition": "Doom II"
+    "groupEdition": "Doom II",
+    "releaseDate": "1995-02-07",
+    "releaseDateSource": "https://groups.google.com/g/rec.games.computer.doom.help/c/-nhR2khfuaY",
+    "mapCount": 32
   },
   {
     "md5": "c3bea40570c23e511a7ed3ebcd9865f7",
@@ -205,7 +230,10 @@
     "author": "id Software",
     "authorSource": "https://github.com/id-Software/DOOM",
     "groupEdition": "Doom II",
-    "groupVersionLabel": "BFG Edition"
+    "groupVersionLabel": "BFG Edition",
+    "releaseDate": "2012-10-16",
+    "releaseDateSource": "https://ttabvue.uspto.gov/ttabvue/ttabvue-91264597-OPP-1.pdf",
+    "mapCount": 33
   },
   {
     "md5": "4e158d9953c79ccf97bd0663244cc6b6",
@@ -218,7 +246,10 @@
     "author": "TeamTNT",
     "authorSource": "IWAD ENDOOM credits; https://github.com/libretro/libretro-database/blob/master/dat/DOOM.dat",
     "groupEdition": "Final Doom: TNT Evilution",
-    "releaseOrder": 1
+    "releaseOrder": 1,
+    "releaseDate": "1996-06-27",
+    "releaseDateSource": "https://ttabvue.uspto.gov/ttabvue/ttabvue-91264597-OPP-1.pdf",
+    "mapCount": 32
   },
   {
     "md5": "75c8cf89566741fa9d22447604053bd7",
@@ -231,7 +262,10 @@
     "author": "Dario Casali; Milo Casali",
     "authorSource": "IWAD ENDOOM credits",
     "groupEdition": "Final Doom: The Plutonia Experiment",
-    "releaseOrder": 1
+    "releaseOrder": 1,
+    "releaseDate": "1996-06-27",
+    "releaseDateSource": "https://ttabvue.uspto.gov/ttabvue/ttabvue-91264597-OPP-1.pdf",
+    "mapCount": 32
   },
   {
     "md5": "3117e399cdb4298eaa3941625f4b2923",
@@ -244,7 +278,8 @@
     "author": "Raven Software",
     "authorSource": "https://www.ravensoftware.com/our-games; https://store.steampowered.com/app/2390/Heretic_Shadow_of_the_Serpent_Riders/",
     "releaseOrder": 1,
-    "groupEdition": "Heretic"
+    "groupEdition": "Heretic",
+    "mapCount": 28
   },
   {
     "md5": "1e4cb4ef075ad344dd63971637307e04",
@@ -257,7 +292,8 @@
     "author": "Raven Software",
     "authorSource": "https://www.ravensoftware.com/our-games; https://store.steampowered.com/app/2390/Heretic_Shadow_of_the_Serpent_Riders/",
     "releaseOrder": 3,
-    "groupEdition": "Heretic"
+    "groupEdition": "Heretic",
+    "mapCount": 28
   },
   {
     "md5": "66d686b1ed6d35ff103f15dbd30e0341",
@@ -268,7 +304,8 @@
     "sha1": "f489d479371df32f6d280a0cb23b59a35ba2b833",
     "format": "wad",
     "author": "Raven Software",
-    "authorSource": "https://www.ravensoftware.com/our-games; https://store.steampowered.com/app/2390/Heretic_Shadow_of_the_Serpent_Riders/"
+    "authorSource": "https://www.ravensoftware.com/our-games; https://store.steampowered.com/app/2390/Heretic_Shadow_of_the_Serpent_Riders/",
+    "mapCount": 48
   },
   {
     "md5": "876a5a44c7b68f04b3bb9bc7a5bd69d6",
@@ -281,7 +318,8 @@
     "author": "Raven Software",
     "authorSource": "https://www.ravensoftware.com/our-games; https://store.steampowered.com/app/2390/Heretic_Shadow_of_the_Serpent_Riders/",
     "groupEdition": "Hexen",
-    "groupVersionLabel": "1.0 (Demo)"
+    "groupVersionLabel": "1.0 (Demo)",
+    "mapCount": 4
   },
   {
     "md5": "b2543a03521365261d0a0f74d5dd90f0",
@@ -294,7 +332,8 @@
     "author": "Raven Software",
     "authorSource": "https://www.ravensoftware.com/our-games; https://store.steampowered.com/app/2390/Heretic_Shadow_of_the_Serpent_Riders/",
     "releaseOrder": 1,
-    "groupEdition": "Hexen"
+    "groupEdition": "Hexen",
+    "mapCount": 32
   },
   {
     "md5": "abb033caf81e26f12a2103e1fa25453f",
@@ -307,7 +346,8 @@
     "author": "Raven Software",
     "authorSource": "https://www.ravensoftware.com/our-games; https://store.steampowered.com/app/2390/Heretic_Shadow_of_the_Serpent_Riders/",
     "releaseOrder": 2,
-    "groupEdition": "Hexen"
+    "groupEdition": "Hexen",
+    "mapCount": 31
   },
   {
     "md5": "1077432e2690d390c256ac908b5f4efa",
@@ -321,7 +361,8 @@
     "author": "Raven Software",
     "authorSource": "https://www.ravensoftware.com/our-games; https://store.steampowered.com/app/2390/Heretic_Shadow_of_the_Serpent_Riders/",
     "releaseOrder": 1,
-    "groupEdition": "Hexen: Deathkings"
+    "groupEdition": "Hexen: Deathkings",
+    "mapCount": 26
   },
   {
     "md5": "78d5898e99e220e4de64edaa0e479593",
@@ -335,7 +376,8 @@
     "author": "Raven Software",
     "authorSource": "https://www.ravensoftware.com/our-games; https://store.steampowered.com/app/2390/Heretic_Shadow_of_the_Serpent_Riders/",
     "releaseOrder": 2,
-    "groupEdition": "Hexen: Deathkings"
+    "groupEdition": "Hexen: Deathkings",
+    "mapCount": 26
   },
   {
     "md5": "2fed2031a5b03892106e0f117f17901f",
@@ -348,7 +390,8 @@
     "author": "Rogue Entertainment",
     "authorSource": "https://store.steampowered.com/app/317040/Strife_Veteran_Edition/",
     "releaseOrder": 2,
-    "groupEdition": "Strife: Quest for the Sigil"
+    "groupEdition": "Strife: Quest for the Sigil",
+    "mapCount": 34
   },
   {
     "md5": "25485721882b050afa96a56e5758dd52",
@@ -359,7 +402,16 @@
     "sha1": "eca9cff1014ce5081804e193588d96c6ddb35432",
     "format": "wad",
     "author": "Digital Café",
-    "authorSource": "https://www.chexquest3.com/about/"
+    "authorSource": "https://www.chexquest3.com/about/",
+    "mapCount": 5,
+    "mapNames": [
+      "E1M1",
+      "E1M2",
+      "E1M3",
+      "E1M4",
+      "E1M5"
+    ],
+    "mapCountSource": "https://www.chexquest3.com/about/"
   },
   {
     "md5": "35f12b439cc475e8ffcba8c42a5bba6c",
@@ -381,7 +433,10 @@
     "sha1": "a4bd92bde933fccc1761d749a2a0ee855f436c83",
     "format": "pk3",
     "author": "BigBrik Games",
-    "authorSource": "https://bigbrikgames.itch.io/square"
+    "authorSource": "https://bigbrikgames.itch.io/square",
+    "releaseDate": "2019-06-23",
+    "releaseDateSource": "https://bigbrikgames.itch.io/square/devlog/86899/adventures-of-square-v21-released-a-long-overdue-update",
+    "mapCount": 36
   },
   {
     "md5": "c98a0eca0187edef40a06cab38949210",
@@ -394,7 +449,8 @@
     "author": "Blasphemer contributors",
     "authorSource": "https://github.com/Blasphemer/blasphemer/blob/master/CREDITS.md",
     "releaseOrder": 1,
-    "groupEdition": "Blasphemer"
+    "groupEdition": "Blasphemer",
+    "mapCount": 45
   },
   {
     "md5": "be3b96948b523ba1f95ec7411cc9d569",
@@ -407,7 +463,9 @@
     "author": "Blasphemer contributors",
     "authorSource": "https://github.com/Blasphemer/blasphemer/blob/master/CREDITS.md",
     "releaseOrder": 2,
-    "groupEdition": "Blasphemer"
+    "groupEdition": "Blasphemer",
+    "releaseDate": "2021-09-05",
+    "releaseDateSource": "https://github.com/Blasphemer/blasphemer/releases/tag/v0.1.7"
   },
   {
     "md5": "2d0d2c413132e93ef1a91e07034856bd",
@@ -420,7 +478,10 @@
     "author": "Blasphemer contributors",
     "authorSource": "https://github.com/Blasphemer/blasphemer/blob/master/CREDITS.md",
     "releaseOrder": 3,
-    "groupEdition": "Blasphemer"
+    "groupEdition": "Blasphemer",
+    "releaseDate": "2023-02-12",
+    "releaseDateSource": "https://github.com/Blasphemer/blasphemer/releases/tag/v0.1.8",
+    "mapCount": 48
   },
   {
     "md5": "bce163d06521f9d15f9686786e64df13",
@@ -433,7 +494,10 @@
     "author": "Charles Jacobi",
     "authorSource": "https://www.chexquest3.com/about/",
     "releaseOrder": 1,
-    "groupEdition": "Chex Quest 3"
+    "groupEdition": "Chex Quest 3",
+    "releaseDate": "2009-06-25",
+    "releaseDateSource": "https://www.chexquest3.com/downloads/",
+    "mapCount": 15
   },
   {
     "md5": "9691100ff85b0902be3851890ec5aca9",
@@ -444,7 +508,8 @@
     "sha1": "b1319702b200d95adf8da277fa237c7c0318a1b6",
     "format": "wad",
     "author": "Roland van der Velden; Delaweare",
-    "authorSource": "https://spaceisgreen.nl/delaweare.htm"
+    "authorSource": "https://spaceisgreen.nl/delaweare.htm",
+    "mapCount": 2
   },
   {
     "md5": "90facab21eede7981be10790e3f82da2",
@@ -456,7 +521,10 @@
     "format": "wad",
     "author": "id Software",
     "authorSource": "https://github.com/id-Software/DOOM",
-    "groupEdition": "Doom Shareware"
+    "groupEdition": "Doom Shareware",
+    "releaseDate": "1993-12-10",
+    "releaseDateSource": "https://ttabvue.uspto.gov/ttabvue/ttabvue-91264597-OPP-1.pdf",
+    "mapCount": 9
   },
   {
     "md5": "dae77aff77a0491e3b7254c9c8401aa8",
@@ -469,7 +537,8 @@
     "author": "id Software",
     "authorSource": "https://github.com/id-Software/DOOM",
     "groupEdition": "The Ultimate Doom",
-    "groupVersionLabel": "Pocket PC"
+    "groupVersionLabel": "Pocket PC",
+    "mapCount": 36
   },
   {
     "md5": "52cbc8882f445573ce421fa5453513c1",
@@ -482,7 +551,10 @@
     "author": "id Software",
     "authorSource": "https://github.com/id-Software/DOOM",
     "releaseOrder": 1,
-    "groupEdition": "Doom Shareware"
+    "groupEdition": "Doom Shareware",
+    "mapCount": 9,
+    "releaseDate": "1993-12-16",
+    "releaseDateSource": "https://legacy.doomworld.com/idgames/historic/"
   },
   {
     "md5": "30aa5beb9e5ebfbbe1e1765561c08f38",
@@ -495,7 +567,10 @@
     "author": "id Software",
     "authorSource": "https://github.com/id-Software/DOOM",
     "releaseOrder": 2,
-    "groupEdition": "Doom Shareware"
+    "groupEdition": "Doom Shareware",
+    "mapCount": 9,
+    "releaseDate": "1994-02-17",
+    "releaseDateSource": "https://legacy.doomworld.com/idgames/historic/"
   },
   {
     "md5": "17aebd6b5f2ed8ce07aa526a32af8d99",
@@ -508,7 +583,8 @@
     "author": "id Software",
     "authorSource": "https://github.com/id-Software/DOOM",
     "releaseOrder": 3,
-    "groupEdition": "Doom Shareware"
+    "groupEdition": "Doom Shareware",
+    "mapCount": 9
   },
   {
     "md5": "a21ae40c388cb6f2c3cc1b95589ee693",
@@ -521,7 +597,8 @@
     "author": "id Software",
     "authorSource": "https://github.com/id-Software/DOOM",
     "groupEdition": "Doom Shareware",
-    "releaseOrder": 4
+    "releaseOrder": 4,
+    "mapCount": 9
   },
   {
     "md5": "e280233d533dcc28c1acd6ccdc7742d4",
@@ -534,7 +611,8 @@
     "author": "id Software",
     "authorSource": "https://github.com/id-Software/DOOM",
     "groupEdition": "Doom Shareware",
-    "releaseOrder": 5
+    "releaseOrder": 5,
+    "mapCount": 9
   },
   {
     "md5": "762fd6d4b960d4b759730f01387a50a1",
@@ -547,7 +625,10 @@
     "author": "id Software",
     "authorSource": "https://github.com/id-Software/DOOM",
     "groupEdition": "Doom Shareware",
-    "releaseOrder": 6
+    "releaseOrder": 6,
+    "mapCount": 9,
+    "releaseDate": "1994-08-03",
+    "releaseDateSource": "https://legacy.doomworld.com/idgames/historic/"
   },
   {
     "md5": "c428ea394dc52835f2580d5bfd50d76f",
@@ -560,7 +641,10 @@
     "author": "id Software",
     "authorSource": "https://github.com/id-Software/DOOM",
     "releaseOrder": 7,
-    "groupEdition": "Doom Shareware"
+    "groupEdition": "Doom Shareware",
+    "releaseDate": "1994-09-01",
+    "releaseDateSource": "https://legacy.doomworld.com/idgames/historic/",
+    "mapCount": 9
   },
   {
     "md5": "5f4eb849b1af12887dec04a2a12e5e62",
@@ -573,7 +657,10 @@
     "author": "id Software",
     "authorSource": "https://github.com/id-Software/DOOM",
     "releaseOrder": 8,
-    "groupEdition": "Doom Shareware"
+    "groupEdition": "Doom Shareware",
+    "mapCount": 9,
+    "releaseDate": "1995-01-23",
+    "releaseDateSource": "https://legacy.doomworld.com/idgames/historic/"
   },
   {
     "md5": "3b37188f6337f15718b617c16e6e7a9c",
@@ -586,7 +673,9 @@
     "author": "id Software",
     "authorSource": "https://github.com/id-Software/DOOM",
     "groupEdition": "The Ultimate Doom",
-    "groupVersionLabel": "v1.1 (KEX)"
+    "groupVersionLabel": "v1.1 (KEX)",
+    "releaseDate": "2024-10-03",
+    "releaseDateSource": "https://slayersclub.bethesda.net/en-US/news/doom-doomii-update-1-release-notes"
   },
   {
     "md5": "97573aaf26957099ed45e61d81a0a1a3",
@@ -599,7 +688,10 @@
     "author": "id Software",
     "authorSource": "https://github.com/id-Software/DOOM",
     "groupEdition": "Doom II",
-    "groupVersionLabel": "PS Network (Europe)"
+    "groupVersionLabel": "PS Network (Europe)",
+    "mapCount": 32,
+    "releaseDate": "2012-11-21",
+    "releaseDateSource": "https://blog.playstation.com/archive/2012/11/21/heads-up-store-update-21st-november-2012/"
   },
   {
     "md5": "f617591a6c5d07037eb716dc4863e26b",
@@ -612,7 +704,10 @@
     "author": "id Software",
     "authorSource": "https://github.com/id-Software/DOOM",
     "groupEdition": "Doom II",
-    "groupVersionLabel": "Xbox 360 BFG Edition"
+    "groupVersionLabel": "Xbox 360 BFG Edition",
+    "releaseDate": "2012-10-16",
+    "releaseDateSource": "https://ttabvue.uspto.gov/ttabvue/ttabvue-91264597-OPP-1.pdf",
+    "mapCount": 33
   },
   {
     "md5": "4c3db5f23b145fccd24c9b84aba3b7dd",
@@ -625,7 +720,10 @@
     "author": "id Software",
     "authorSource": "https://github.com/id-Software/DOOM",
     "groupEdition": "Doom II",
-    "groupVersionLabel": "PS Network (USA)"
+    "groupVersionLabel": "PS Network (USA)",
+    "mapCount": 32,
+    "releaseDate": "2012-11-20",
+    "releaseDateSource": "https://blog.playstation.com/2012/11/20/playstation-store-update-266/"
   },
   {
     "md5": "64a4c88a871da67492aaa2020a068cd8",
@@ -638,7 +736,9 @@
     "author": "id Software",
     "authorSource": "https://github.com/id-Software/DOOM",
     "releaseOrder": 2,
-    "groupEdition": "Doom II KEX"
+    "groupEdition": "Doom II KEX",
+    "releaseDate": "2024-10-03",
+    "releaseDateSource": "https://slayersclub.bethesda.net/en-US/news/doom-doomii-update-1-release-notes"
   },
   {
     "md5": "9640fc4b2c8447bbd28f2080725d5c51",
@@ -651,7 +751,8 @@
     "author": "id Software",
     "authorSource": "https://github.com/id-Software/DOOM",
     "groupEdition": "Doom II",
-    "groupVersionLabel": "Tapwave Zodiac"
+    "groupVersionLabel": "Tapwave Zodiac",
+    "mapCount": 32
   },
   {
     "md5": "7895d10c281305c45a7e5f01b3f7b1d8",
@@ -664,7 +765,8 @@
     "author": "id Software",
     "authorSource": "https://github.com/id-Software/DOOM",
     "groupEdition": "Doom II",
-    "groupVersionLabel": "v1.1 (Unity)"
+    "groupVersionLabel": "v1.1 (Unity)",
+    "mapCount": 32
   },
   {
     "md5": "30e3c2d0350b67bfbf47271970b74b2f",
@@ -677,7 +779,10 @@
     "author": "id Software",
     "authorSource": "https://github.com/id-Software/DOOM",
     "releaseOrder": 1,
-    "groupEdition": "Doom II"
+    "groupEdition": "Doom II",
+    "releaseDate": "1994-10-10",
+    "releaseDateSource": "https://www.worldradiohistory.com/Archive-All-Music/Billboard/90s/1994/BB-1994-07-30.pdf",
+    "mapCount": 32
   },
   {
     "md5": "d9153ced9fd5b898b36cc5844e35b520",
@@ -690,7 +795,8 @@
     "author": "id Software",
     "authorSource": "https://github.com/id-Software/DOOM",
     "groupEdition": "Doom II",
-    "groupVersionLabel": "1.666 (German)"
+    "groupVersionLabel": "1.666 (German)",
+    "mapCount": 30
   },
   {
     "md5": "ea74a47a791fdef2e9f2ea8b8a9da13b",
@@ -703,7 +809,8 @@
     "author": "id Software",
     "authorSource": "https://github.com/id-Software/DOOM",
     "releaseOrder": 2,
-    "groupEdition": "Doom II"
+    "groupEdition": "Doom II",
+    "mapCount": 32
   },
   {
     "md5": "d7a07e5d3f4625074312bc299d7ed33f",
@@ -716,7 +823,8 @@
     "author": "id Software",
     "authorSource": "https://github.com/id-Software/DOOM",
     "releaseOrder": 3,
-    "groupEdition": "Doom II"
+    "groupEdition": "Doom II",
+    "mapCount": 32
   },
   {
     "md5": "c236745bb01d89bbb866c8fed81b6f8c",
@@ -729,7 +837,8 @@
     "author": "id Software",
     "authorSource": "https://github.com/id-Software/DOOM",
     "releaseOrder": 4,
-    "groupEdition": "Doom II"
+    "groupEdition": "Doom II",
+    "mapCount": 32
   },
   {
     "md5": "43c2df32dc6c740cb11f34dc5ab693fa",
@@ -742,7 +851,10 @@
     "author": "id Software",
     "authorSource": "https://github.com/id-Software/DOOM",
     "groupEdition": "Doom II",
-    "groupVersionLabel": "Xbox Live Arcade"
+    "groupVersionLabel": "Xbox Live Arcade",
+    "mapCount": 31,
+    "releaseDate": "2010-05-26",
+    "releaseDateSource": "https://news.xbox.com/en-us/2010/05/26/arcade-doom-ii-voodoo-dice-amp-ben-10-the-rise-of-hex/"
   },
   {
     "md5": "a793ebcdd790afad4a1f39cc39a893bd",
@@ -755,7 +867,8 @@
     "author": "id Software",
     "authorSource": "https://github.com/id-Software/DOOM",
     "groupEdition": "Doom II",
-    "groupVersionLabel": "Xbox"
+    "groupVersionLabel": "Xbox",
+    "mapCount": 33
   },
   {
     "md5": "be626c12b7c9d94b1dfb9c327566b4ff",
@@ -768,7 +881,10 @@
     "author": "TeamTNT",
     "authorSource": "IWAD ENDOOM credits; https://github.com/libretro/libretro-database/blob/master/dat/DOOM.dat",
     "groupEdition": "Final Doom: TNT Evilution",
-    "groupVersionLabel": "PS Network (USA)"
+    "groupVersionLabel": "PS Network (USA)",
+    "mapCount": 32,
+    "releaseDate": "2012-11-20",
+    "releaseDateSource": "https://blog.playstation.com/2012/11/20/playstation-store-update-266/"
   },
   {
     "md5": "1d39e405bf6ee3df69a8d2646c8d5c49",
@@ -781,7 +897,8 @@
     "author": "TeamTNT",
     "authorSource": "IWAD ENDOOM credits; https://github.com/libretro/libretro-database/blob/master/dat/DOOM.dat",
     "groupEdition": "Final Doom: TNT Evilution",
-    "groupVersionLabel": "id Anthology"
+    "groupVersionLabel": "id Anthology",
+    "mapCount": 32
   },
   {
     "md5": "ad7885c17a6b9b79b09d7a7634dd7e2c",
@@ -794,7 +911,9 @@
     "author": "TeamTNT",
     "authorSource": "IWAD ENDOOM credits; https://github.com/libretro/libretro-database/blob/master/dat/DOOM.dat",
     "groupEdition": "Final Doom: TNT Evilution",
-    "groupVersionLabel": "v1.1 (KEX)"
+    "groupVersionLabel": "v1.1 (KEX)",
+    "releaseDate": "2024-10-03",
+    "releaseDateSource": "https://slayersclub.bethesda.net/en-US/news/doom-doomii-update-1-release-notes"
   },
   {
     "md5": "a6685de59ddf2c07f45deeec95296d98",
@@ -807,7 +926,8 @@
     "author": "TeamTNT",
     "authorSource": "IWAD ENDOOM credits; https://github.com/libretro/libretro-database/blob/master/dat/DOOM.dat",
     "groupEdition": "Final Doom: TNT Evilution",
-    "groupVersionLabel": "v1.0 (Unity)"
+    "groupVersionLabel": "v1.0 (Unity)",
+    "mapCount": 32
   },
   {
     "md5": "b77ca6a809c4fae086162dad8e7a1335",
@@ -820,7 +940,10 @@
     "author": "Dario Casali; Milo Casali",
     "authorSource": "IWAD ENDOOM credits",
     "groupEdition": "Final Doom: The Plutonia Experiment",
-    "groupVersionLabel": "PS Network (USA)"
+    "groupVersionLabel": "PS Network (USA)",
+    "mapCount": 32,
+    "releaseDate": "2012-11-20",
+    "releaseDateSource": "https://blog.playstation.com/2012/11/20/playstation-store-update-266/"
   },
   {
     "md5": "3493be7e1e2588bc9c8b31eab2587a04",
@@ -833,7 +956,8 @@
     "author": "Dario Casali; Milo Casali",
     "authorSource": "IWAD ENDOOM credits",
     "groupEdition": "Final Doom: The Plutonia Experiment",
-    "groupVersionLabel": "id Anthology"
+    "groupVersionLabel": "id Anthology",
+    "mapCount": 32
   },
   {
     "md5": "e47cf6d82a0ccedf8c1c16a284bb5937",
@@ -846,7 +970,9 @@
     "author": "Dario Casali; Milo Casali",
     "authorSource": "IWAD ENDOOM credits",
     "groupEdition": "Final Doom: The Plutonia Experiment",
-    "groupVersionLabel": "v1.1 (KEX)"
+    "groupVersionLabel": "v1.1 (KEX)",
+    "releaseDate": "2024-10-03",
+    "releaseDateSource": "https://slayersclub.bethesda.net/en-US/news/doom-doomii-update-1-release-notes"
   },
   {
     "md5": "0b381ff7bae93bde6496f9547463619d",
@@ -859,7 +985,8 @@
     "author": "Dario Casali; Milo Casali",
     "authorSource": "IWAD ENDOOM credits",
     "groupEdition": "Final Doom: The Plutonia Experiment",
-    "groupVersionLabel": "v1.0 (Unity)"
+    "groupVersionLabel": "v1.0 (Unity)",
+    "mapCount": 32
   },
   {
     "md5": "d40c932a9183ded919afa89f4a729668",
@@ -872,7 +999,10 @@
     "author": "Freedoom contributors",
     "authorSource": "https://github.com/freedoom/freedoom/blob/master/CREDITS",
     "releaseOrder": 1,
-    "groupEdition": "Freedoom - FreeDM"
+    "groupEdition": "Freedoom - FreeDM",
+    "releaseDate": "2019-10-22",
+    "releaseDateSource": "https://github.com/freedoom/freedoom/releases/tag/v0.12.1",
+    "mapCount": 32
   },
   {
     "md5": "908dfd77a14cc490c4cea94b62d13449",
@@ -885,7 +1015,10 @@
     "author": "Freedoom contributors",
     "authorSource": "https://github.com/freedoom/freedoom/blob/master/CREDITS",
     "releaseOrder": 2,
-    "groupEdition": "Freedoom - FreeDM"
+    "groupEdition": "Freedoom - FreeDM",
+    "releaseDate": "2024-01-29",
+    "releaseDateSource": "https://github.com/freedoom/freedoom/releases/tag/v0.13.0",
+    "mapCount": 32
   },
   {
     "md5": "b36aa44a23045e503c19af4b4c438a78",
@@ -898,7 +1031,10 @@
     "author": "Freedoom contributors",
     "authorSource": "https://github.com/freedoom/freedoom/blob/master/CREDITS",
     "releaseOrder": 1,
-    "groupEdition": "Freedoom - Phase 1"
+    "groupEdition": "Freedoom - Phase 1",
+    "releaseDate": "2019-10-22",
+    "releaseDateSource": "https://github.com/freedoom/freedoom/releases/tag/v0.12.1",
+    "mapCount": 36
   },
   {
     "md5": "b93be13d05148dd01614bc205a03648e",
@@ -911,7 +1047,10 @@
     "author": "Freedoom contributors",
     "authorSource": "https://github.com/freedoom/freedoom/blob/master/CREDITS",
     "releaseOrder": 2,
-    "groupEdition": "Freedoom - Phase 1"
+    "groupEdition": "Freedoom - Phase 1",
+    "releaseDate": "2024-01-29",
+    "releaseDateSource": "https://github.com/freedoom/freedoom/releases/tag/v0.13.0",
+    "mapCount": 36
   },
   {
     "md5": "ca9a4159a7833544a89144c7f5053412",
@@ -924,7 +1063,10 @@
     "author": "Freedoom contributors",
     "authorSource": "https://github.com/freedoom/freedoom/blob/master/CREDITS",
     "releaseOrder": 1,
-    "groupEdition": "Freedoom - Phase 2"
+    "groupEdition": "Freedoom - Phase 2",
+    "releaseDate": "2019-10-22",
+    "releaseDateSource": "https://github.com/freedoom/freedoom/releases/tag/v0.12.1",
+    "mapCount": 32
   },
   {
     "md5": "cd666466759b5e5f63af93c5f0ffd0a1",
@@ -937,7 +1079,10 @@
     "author": "Freedoom contributors",
     "authorSource": "https://github.com/freedoom/freedoom/blob/master/CREDITS",
     "releaseOrder": 2,
-    "groupEdition": "Freedoom - Phase 2"
+    "groupEdition": "Freedoom - Phase 2",
+    "releaseDate": "2024-01-29",
+    "releaseDateSource": "https://github.com/freedoom/freedoom/releases/tag/v0.13.0",
+    "mapCount": 32
   },
   {
     "md5": "65ed74d522bdf6649c2831b13b9e02b4",
@@ -950,7 +1095,10 @@
     "author": "Banjo Software",
     "authorSource": "https://drnostromo.com/hacx/page.php?content=credits",
     "groupEdition": "Hacx",
-    "releaseOrder": 1
+    "releaseOrder": 1,
+    "mapCount": 22,
+    "releaseDate": "2010-10-09",
+    "releaseDateSource": "https://drnostromo.com/hacx/page.php?content=info"
   },
   {
     "md5": "793f07ebadb3d7353ee5b6b6429d9afa",
@@ -963,7 +1111,8 @@
     "author": "Banjo Software; Hacx 2.0 team",
     "authorSource": "https://drnostromo.com/hacx/page.php?content=credits",
     "groupEdition": "Hacx",
-    "releaseOrder": 2
+    "releaseOrder": 2,
+    "mapCount": 35
   },
   {
     "md5": "48ebb49b52f6a3020d174dbcc1b9aeaf",
@@ -974,7 +1123,8 @@
     "sha1": "d7c5f9095fd5f1ebfe14ecd97ca31503e2a02964",
     "format": "wad",
     "author": "Thomas van der Velden (Rabotik)",
-    "authorSource": "https://slayersclub.bethesda.net/en-AU/news/nods-to-mods-interview-harmony"
+    "authorSource": "https://slayersclub.bethesda.net/en-AU/news/nods-to-mods-interview-harmony",
+    "mapCount": 11
   },
   {
     "md5": "a5de95a3162e71b5ffc568ba2343cd46",
@@ -985,7 +1135,9 @@
     "sha1": "1c74bbb19ac0609573a898b40b6f022ccb25d07e",
     "format": "wad",
     "author": "Raven Software",
-    "authorSource": "https://www.ravensoftware.com/our-games; https://store.steampowered.com/app/2390/Heretic_Shadow_of_the_Serpent_Riders/"
+    "authorSource": "https://www.ravensoftware.com/our-games; https://store.steampowered.com/app/2390/Heretic_Shadow_of_the_Serpent_Riders/",
+    "releaseDate": "2025-08-07",
+    "releaseDateSource": "https://slayersclub.bethesda.net/en-US/news/heretic-hexen-release-notes"
   },
   {
     "md5": "9178a32a496ff5befebfe6c47dac106c",
@@ -996,7 +1148,8 @@
     "sha1": "f1015d659329733a237c00f2c6208243fa95e2f7",
     "format": "wad",
     "author": "Raven Software",
-    "authorSource": "https://www.ravensoftware.com/our-games; https://store.steampowered.com/app/2390/Heretic_Shadow_of_the_Serpent_Riders/"
+    "authorSource": "https://www.ravensoftware.com/our-games; https://store.steampowered.com/app/2390/Heretic_Shadow_of_the_Serpent_Riders/",
+    "mapCount": 4
   },
   {
     "md5": "b68140a796f6fd7f3a5d3226a32b93be",
@@ -1009,7 +1162,8 @@
     "author": "Raven Software",
     "authorSource": "https://www.ravensoftware.com/our-games; https://store.steampowered.com/app/2390/Heretic_Shadow_of_the_Serpent_Riders/",
     "groupEdition": "Hexen",
-    "groupVersionLabel": "Mac"
+    "groupVersionLabel": "Mac",
+    "mapCount": 31
   },
   {
     "md5": "925f9f5000e17dc84b0a6a3bed3a6f31",
@@ -1020,7 +1174,8 @@
     "sha1": "c2338e52c06c3a4925b9a9fb2c720252fe917c08",
     "format": "wad",
     "author": "Raven Software",
-    "authorSource": "https://www.ravensoftware.com/our-games; https://store.steampowered.com/app/2390/Heretic_Shadow_of_the_Serpent_Riders/"
+    "authorSource": "https://www.ravensoftware.com/our-games; https://store.steampowered.com/app/2390/Heretic_Shadow_of_the_Serpent_Riders/",
+    "mapCount": 2
   },
   {
     "md5": "c88a2bb3d783e2ad7b599a8e301e099e",
@@ -1033,7 +1188,8 @@
     "author": "Raven Software",
     "authorSource": "https://www.ravensoftware.com/our-games; https://store.steampowered.com/app/2390/Heretic_Shadow_of_the_Serpent_Riders/",
     "groupEdition": "Hexen",
-    "groupVersionLabel": "Beta"
+    "groupVersionLabel": "Beta",
+    "mapCount": 32
   },
   {
     "md5": "a66ae0448436a990b3aecd018bc2708a",
@@ -1044,7 +1200,9 @@
     "sha1": "a2ee5bc0ac7d9249d8570dc2ee85dd74d2f29936",
     "format": "wad",
     "author": "Raven Software",
-    "authorSource": "https://www.ravensoftware.com/our-games; https://store.steampowered.com/app/2390/Heretic_Shadow_of_the_Serpent_Riders/"
+    "authorSource": "https://www.ravensoftware.com/our-games; https://store.steampowered.com/app/2390/Heretic_Shadow_of_the_Serpent_Riders/",
+    "releaseDate": "2025-08-07",
+    "releaseDateSource": "https://slayersclub.bethesda.net/en-US/news/heretic-hexen-release-notes"
   },
   {
     "md5": "2bb0f56ab1f98000990524c1b67e8759",
@@ -1056,7 +1214,9 @@
     "format": "wad",
     "required": "Hexen: Beyond Heretic",
     "author": "Raven Software",
-    "authorSource": "https://www.ravensoftware.com/our-games; https://store.steampowered.com/app/2390/Heretic_Shadow_of_the_Serpent_Riders/"
+    "authorSource": "https://www.ravensoftware.com/our-games; https://store.steampowered.com/app/2390/Heretic_Shadow_of_the_Serpent_Riders/",
+    "releaseDate": "2025-08-07",
+    "releaseDateSource": "https://slayersclub.bethesda.net/en-US/news/heretic-hexen-release-notes"
   },
   {
     "md5": "9176043468e10eaa471ae556e8e55745",
@@ -1067,7 +1227,8 @@
     "sha1": "a9cc79f7383dffb5447da109b0bd9e283424cff2",
     "format": "wad",
     "author": "MSPaintR0cks (WatchDaToast)",
-    "authorSource": "https://www.mobygames.com/game/90491/rise-of-the-wool-ball/credits/windows/"
+    "authorSource": "https://www.mobygames.com/game/90491/rise-of-the-wool-ball/credits/windows/",
+    "mapCount": 22
   },
   {
     "md5": "8f2d3a6a289f5d2f2f9c1eec02b47299",
@@ -1080,7 +1241,8 @@
     "author": "Rogue Entertainment",
     "authorSource": "https://store.steampowered.com/app/317040/Strife_Veteran_Edition/",
     "releaseOrder": 1,
-    "groupEdition": "Strife: Quest for the Sigil"
+    "groupEdition": "Strife: Quest for the Sigil",
+    "mapCount": 34
   },
   {
     "md5": "de2c8dcad7cca206292294bdab524292",
@@ -1093,7 +1255,8 @@
     "author": "Rogue Entertainment",
     "authorSource": "https://store.steampowered.com/app/317040/Strife_Veteran_Edition/",
     "groupEdition": "Strife: Quest for the Sigil",
-    "groupVersionLabel": "Teaser 1.0"
+    "groupVersionLabel": "Teaser 1.0",
+    "mapCount": 5
   },
   {
     "md5": "bb545b9c4eca0ff92c14d466b3294023",
@@ -1106,7 +1269,8 @@
     "author": "Rogue Entertainment",
     "authorSource": "https://store.steampowered.com/app/317040/Strife_Veteran_Edition/",
     "groupEdition": "Strife: Quest for the Sigil",
-    "groupVersionLabel": "Teaser 1.1"
+    "groupVersionLabel": "Teaser 1.1",
+    "mapCount": 3
   },
   {
     "md5": "06a8f99b9b756ac908917c3868b8e3bc",
@@ -1119,7 +1283,10 @@
     "required": "Strife: Quest for the Sigil",
     "author": "Rogue Entertainment",
     "authorSource": "https://store.steampowered.com/app/317040/Strife_Veteran_Edition/",
-    "groupEdition": "Strife: Veteran Edition"
+    "groupEdition": "Strife: Veteran Edition",
+    "releaseDate": "2014-12-12",
+    "releaseDateSource": "https://steamcommunity.com/app/317040/announcements/",
+    "mapCount": 38
   },
   {
     "md5": "2c0a712d3e39b010519c879f734d79ae",
@@ -1133,7 +1300,8 @@
     "author": "Rogue Entertainment",
     "authorSource": "https://store.steampowered.com/app/317040/Strife_Veteran_Edition/",
     "groupEdition": "Strife: Veteran Edition",
-    "releaseOrder": 1
+    "releaseOrder": 1,
+    "mapCount": 38
   },
   {
     "md5": "47958a4fea8a54116e4b51fc155799c0",
@@ -1147,7 +1315,10 @@
     "author": "Rogue Entertainment",
     "authorSource": "https://store.steampowered.com/app/317040/Strife_Veteran_Edition/",
     "groupEdition": "Strife: Veteran Edition",
-    "releaseOrder": 2
+    "releaseOrder": 2,
+    "releaseDate": "2014-12-21",
+    "releaseDateSource": "https://steamcommunity.com/app/317040/announcements/",
+    "mapCount": 38
   },
   {
     "md5": "7912931e44c7d56e021084a256659800",
@@ -1160,7 +1331,10 @@
     "author": "id Software",
     "authorSource": "https://github.com/id-Software/DOOM",
     "groupEdition": "The Ultimate Doom",
-    "groupVersionLabel": "Xbox 360 BFG Edition"
+    "groupVersionLabel": "Xbox 360 BFG Edition",
+    "releaseDate": "2012-10-16",
+    "releaseDateSource": "https://ttabvue.uspto.gov/ttabvue/ttabvue-91264597-OPP-1.pdf",
+    "mapCount": 36
   },
   {
     "md5": "21b200688d0fa7c1b6f63703d2bdd455",
@@ -1173,7 +1347,8 @@
     "author": "id Software",
     "authorSource": "https://github.com/id-Software/DOOM",
     "groupEdition": "The Ultimate Doom",
-    "groupVersionLabel": "v1.1 (Unity)"
+    "groupVersionLabel": "v1.1 (Unity)",
+    "mapCount": 36
   },
   {
     "md5": "72286ddc680d47b9138053dd944b2a3d",
@@ -1186,7 +1361,10 @@
     "author": "id Software",
     "authorSource": "https://github.com/id-Software/DOOM",
     "groupEdition": "The Ultimate Doom",
-    "groupVersionLabel": "Xbox Live Arcade"
+    "groupVersionLabel": "Xbox Live Arcade",
+    "mapCount": 36,
+    "releaseDate": "2006-09-27",
+    "releaseDateSource": "https://news.xbox.com/en-us/2006/09/27/doom-on-xbox-live-arcade/"
   },
   {
     "md5": "",
@@ -1212,7 +1390,9 @@
     "author": "id Software",
     "authorSource": "https://github.com/id-Software/DOOM",
     "groupEdition": "The Ultimate Doom",
-    "groupVersionLabel": "v1.0 (Unity)"
+    "groupVersionLabel": "v1.0 (Unity)",
+    "releaseDate": "2019-07-26",
+    "releaseDateSource": "https://news.xbox.com/en-us/2019/07/26/quakecon-2019-new-releases-updates-sales/"
   },
   {
     "md5": "8517c4e8f0eef90b82852667d345eb86",
@@ -1225,7 +1405,10 @@
     "author": "id Software",
     "authorSource": "https://github.com/id-Software/DOOM",
     "groupEdition": "The Ultimate Doom",
-    "groupVersionLabel": "v1.3 (Unity)"
+    "groupVersionLabel": "v1.3 (Unity)",
+    "releaseDate": "2020-09-03",
+    "releaseDateSource": "https://bethesda.net/en-US/news/doom-and-doom-ii-update-september-3",
+    "mapCount": 36
   },
   {
     "md5": "",
@@ -1238,7 +1421,9 @@
     "author": "id Software",
     "authorSource": "https://github.com/id-Software/DOOM",
     "groupEdition": "The Ultimate Doom",
-    "groupVersionLabel": "v1.0 (KEX)"
+    "groupVersionLabel": "v1.0 (KEX)",
+    "releaseDate": "2024-08-08",
+    "releaseDateSource": "https://slayersclub.bethesda.net/en-US/news/doom-doomii-release-notes"
   },
   {
     "md5": "",
@@ -1251,7 +1436,9 @@
     "author": "id Software",
     "authorSource": "https://github.com/id-Software/DOOM",
     "groupEdition": "Doom II",
-    "groupVersionLabel": "v1.0 (Unity)"
+    "groupVersionLabel": "v1.0 (Unity)",
+    "releaseDate": "2019-07-26",
+    "releaseDateSource": "https://news.xbox.com/en-us/2019/07/26/quakecon-2019-new-releases-updates-sales/"
   },
   {
     "md5": "8ab6d0527a29efdc1ef200e5687b5cae",
@@ -1264,7 +1451,10 @@
     "author": "id Software",
     "authorSource": "https://github.com/id-Software/DOOM",
     "groupEdition": "Doom II",
-    "groupVersionLabel": "v1.3 (Unity)"
+    "groupVersionLabel": "v1.3 (Unity)",
+    "releaseDate": "2020-09-03",
+    "releaseDateSource": "https://bethesda.net/en-US/news/doom-and-doom-ii-update-september-3",
+    "mapCount": 32
   },
   {
     "md5": "",
@@ -1277,7 +1467,9 @@
     "author": "id Software",
     "authorSource": "https://github.com/id-Software/DOOM",
     "releaseOrder": 1,
-    "groupEdition": "Doom II KEX"
+    "groupEdition": "Doom II KEX",
+    "releaseDate": "2024-08-08",
+    "releaseDateSource": "https://slayersclub.bethesda.net/en-US/news/doom-doomii-release-notes"
   },
   {
     "md5": "",
@@ -1290,7 +1482,9 @@
     "author": "TeamTNT",
     "authorSource": "IWAD ENDOOM credits; https://github.com/libretro/libretro-database/blob/master/dat/DOOM.dat",
     "groupEdition": "Final Doom: TNT Evilution",
-    "groupVersionLabel": "PS Network (Europe)"
+    "groupVersionLabel": "PS Network (Europe)",
+    "releaseDate": "2012-11-21",
+    "releaseDateSource": "https://blog.playstation.com/archive/2012/11/21/heads-up-store-update-21st-november-2012/"
   },
   {
     "md5": "f5528f6fd55cf9629141d79eda169630",
@@ -1303,7 +1497,10 @@
     "author": "TeamTNT",
     "authorSource": "IWAD ENDOOM credits; https://github.com/libretro/libretro-database/blob/master/dat/DOOM.dat",
     "groupEdition": "Final Doom: TNT Evilution",
-    "groupVersionLabel": "v1.3 (Unity)"
+    "groupVersionLabel": "v1.3 (Unity)",
+    "releaseDate": "2020-09-03",
+    "releaseDateSource": "https://bethesda.net/en-US/news/doom-and-doom-ii-update-september-3",
+    "mapCount": 32
   },
   {
     "md5": "",
@@ -1316,7 +1513,9 @@
     "author": "TeamTNT",
     "authorSource": "IWAD ENDOOM credits; https://github.com/libretro/libretro-database/blob/master/dat/DOOM.dat",
     "groupEdition": "Final Doom: TNT Evilution",
-    "groupVersionLabel": "v1.0 (KEX)"
+    "groupVersionLabel": "v1.0 (KEX)",
+    "releaseDate": "2024-08-08",
+    "releaseDateSource": "https://slayersclub.bethesda.net/en-US/news/doom-doomii-release-notes"
   },
   {
     "md5": "",
@@ -1329,7 +1528,9 @@
     "author": "Dario Casali; Milo Casali",
     "authorSource": "IWAD ENDOOM credits",
     "groupEdition": "Final Doom: The Plutonia Experiment",
-    "groupVersionLabel": "PS Network (Europe)"
+    "groupVersionLabel": "PS Network (Europe)",
+    "releaseDate": "2012-11-21",
+    "releaseDateSource": "https://blog.playstation.com/archive/2012/11/21/heads-up-store-update-21st-november-2012/"
   },
   {
     "md5": "ae76c20366ff685d3bb9fab11b148b84",
@@ -1342,7 +1543,10 @@
     "author": "Dario Casali; Milo Casali",
     "authorSource": "IWAD ENDOOM credits",
     "groupEdition": "Final Doom: The Plutonia Experiment",
-    "groupVersionLabel": "v1.3 (Unity)"
+    "groupVersionLabel": "v1.3 (Unity)",
+    "releaseDate": "2020-09-03",
+    "releaseDateSource": "https://bethesda.net/en-US/news/doom-and-doom-ii-update-september-3",
+    "mapCount": 32
   },
   {
     "md5": "",
@@ -1355,7 +1559,9 @@
     "author": "Dario Casali; Milo Casali",
     "authorSource": "IWAD ENDOOM credits",
     "groupEdition": "Final Doom: The Plutonia Experiment",
-    "groupVersionLabel": "v1.0 (KEX)"
+    "groupVersionLabel": "v1.0 (KEX)",
+    "releaseDate": "2024-08-08",
+    "releaseDateSource": "https://slayersclub.bethesda.net/en-US/news/doom-doomii-release-notes"
   },
   {
     "md5": "29592eefedc524a3014419ce69b8d05d",
@@ -1379,7 +1585,10 @@
     "sha1": "692994db9579be4201730b9ac77797fae2111bde",
     "format": "wad",
     "author": "id Software",
-    "authorSource": "https://github.com/id-Software/DOOM"
+    "authorSource": "https://github.com/id-Software/DOOM",
+    "mapCount": 3,
+    "releaseDate": "1993-10-04",
+    "releaseDateSource": "https://legacy.doomworld.com/idgames/historic/"
   },
   {
     "md5": "3cb02349b3df649c86290907eed64e7b",
@@ -1392,7 +1601,8 @@
     "author": "id Software",
     "authorSource": "https://github.com/id-Software/DOOM",
     "groupEdition": "Doom II",
-    "groupVersionLabel": "1.8 (French)"
+    "groupVersionLabel": "1.8 (French)",
+    "mapCount": 32
   },
   {
     "md5": "023b52175d2f260c3bdc5528df5d0a8c",
@@ -1405,7 +1615,8 @@
     "author": "Raven Software",
     "authorSource": "https://www.ravensoftware.com/our-games; https://store.steampowered.com/app/2390/Heretic_Shadow_of_the_Serpent_Riders/",
     "releaseOrder": 1,
-    "groupEdition": "Heretic Shareware"
+    "groupEdition": "Heretic Shareware",
+    "mapCount": 9
   },
   {
     "md5": "ae779722390ec32fa37b0d361f7d82f8",
@@ -1418,7 +1629,8 @@
     "author": "Raven Software",
     "authorSource": "https://www.ravensoftware.com/our-games; https://store.steampowered.com/app/2390/Heretic_Shadow_of_the_Serpent_Riders/",
     "releaseOrder": 3,
-    "groupEdition": "Heretic Shareware"
+    "groupEdition": "Heretic Shareware",
+    "mapCount": 9
   },
   {
     "md5": "fc7eab659f6ee522bb57acc1a946912f",
@@ -1431,6 +1643,7 @@
     "author": "Raven Software",
     "authorSource": "https://www.ravensoftware.com/our-games; https://store.steampowered.com/app/2390/Heretic_Shadow_of_the_Serpent_Riders/",
     "groupEdition": "Heretic",
-    "groupVersionLabel": "Beta"
+    "groupVersionLabel": "Beta",
+    "mapCount": 3
   }
 ]

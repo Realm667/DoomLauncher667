@@ -45,7 +45,8 @@ public sealed partial class SqliteNativeLibraryService
         }
 
         var directory = Path.Combine(gameRoot, "GameWads"); Directory.CreateDirectory(directory);
-        var temporary = Path.Combine(directory, $".iwad-{Guid.NewGuid():N}.partial");
+        // The staging file is a ZIP. Keep its extension so map extraction can read it before commit.
+        var temporary = Path.Combine(directory, $".iwad-{Guid.NewGuid():N}.partial.zip");
         string? ownedDestination = null; var committed = false;
         try
         {
@@ -80,7 +81,8 @@ public sealed partial class SqliteNativeLibraryService
             var copied = await IwadVersionDetector.ScanArchiveAsync(temporary, cancellationToken);
             if (copied.Count != 1 || copied[0].Md5 != candidate.Md5 || copied[0].FileSize != candidate.FileSize)
                 throw new IOException("Die IWAD-Datei wurde während des Imports geändert.");
-            var maps = await MapNameExtractor.ExtractAsync(temporary, cancellationToken);
+            var release = IwadVersionDetector.StoredReleaseMetadata(candidate.Md5, candidate.FileSize, candidate.CatalogLabel, candidate.Version);
+            var maps = release.MapNames ?? await MapNameExtractor.ExtractAsync(temporary, cancellationToken);
             var stem = SafeIwadName(Path.GetFileNameWithoutExtension(candidate.InternalFileName));
             var version = SafeIwadName(candidate.Version.Length > 0 ? candidate.Version : "unknown");
             var prefix = $"{stem}_v{version}_{candidate.Md5[..8]}";
@@ -107,7 +109,7 @@ public sealed partial class SqliteNativeLibraryService
             insert.Parameters.AddWithValue("$title", candidate.SuggestedName);
             insert.Parameters.AddWithValue("$downloaded", DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss.fffffff", CultureInfo.InvariantCulture));
             insert.Parameters.AddWithValue("$maps", maps.Count == 0 ? DBNull.Value : string.Join(", ", maps));
-            insert.Parameters.AddWithValue("$count", maps.Count);
+            insert.Parameters.AddWithValue("$count", release.MapCount ?? maps.Count);
             var gameId = Convert.ToInt32(await insert.ExecuteScalarAsync(cancellationToken), CultureInfo.InvariantCulture);
             await using var iwad = connection.CreateCommand(); iwad.Transaction = transaction;
             iwad.CommandText = "INSERT INTO IWads (Name,FileName,GameFileID) VALUES ($name,$internal,$game); SELECT last_insert_rowid();";
