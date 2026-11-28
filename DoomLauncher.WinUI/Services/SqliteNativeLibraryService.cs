@@ -41,7 +41,7 @@ public sealed partial class SqliteNativeLibraryService(
         command.CommandText =
             """
             SELECT game.FileName, game.Title, game.Author, game.Description, game.SourcePortID, game.IWadID,
-                own.FileName, COALESCE(meta.Md5,''), COALESCE(meta.CatalogLabel,'')
+                own.FileName, COALESCE(meta.Md5,''), COALESCE(meta.CatalogLabel,''), game.ReleaseDate
             FROM GameFiles game
             LEFT JOIN IWads own ON own.IWadID = (SELECT MIN(IWadID) FROM IWads WHERE GameFileID = game.GameFileID)
             LEFT JOIN WinUI_IwadMetadata meta ON meta.IWadID=own.IWadID
@@ -67,7 +67,9 @@ public sealed partial class SqliteNativeLibraryService(
             iwads,
             IsIwad: !reader.IsDBNull(6),
             RequiredIwad: reader.IsDBNull(6) ? "" : IwadVersionDetector.RequiredBase(
-                reader.GetString(6), reader.GetString(7), reader.GetString(8)));
+                reader.GetString(6), reader.GetString(7), reader.GetString(8)),
+            ReleaseDate: PublicationDate.ParseStored(GetNullableString(reader, 9))?.ToStorage()
+                ?? GetNullableString(reader, 9) ?? "");
     }
 
     public async Task UpdateGameAsync(
@@ -83,6 +85,12 @@ public sealed partial class SqliteNativeLibraryService(
         await using var connection = await OpenConnectionAsync(cancellationToken);
         await using var transaction = (SqliteTransaction)await connection.BeginTransactionAsync(cancellationToken);
         var before = await LibraryFeatureStore.CaptureMetadataAsync(connection, transaction, game.GameFileId, cancellationToken);
+        var previousDate = PublicationDate.ParseStored(before.ReleaseDate)?.ToStorage() ?? before.ReleaseDate ?? "";
+        var enteredDate = game.ReleaseDate?.Trim();
+        var updateDate = enteredDate is not null && enteredDate != previousDate;
+        var date = updateDate ? PublicationDate.ParseReadable(enteredDate, CultureInfo.CurrentCulture) : null;
+        if (updateDate && enteredDate!.Length > 0 && date is null)
+            throw new ArgumentException("Enter a valid publication date with a year and optional month and day.", nameof(game));
         await using var command = connection.CreateCommand();
         command.Transaction = transaction;
         command.CommandText =
@@ -91,6 +99,7 @@ public sealed partial class SqliteNativeLibraryService(
             SET Title = $title,
                 Author = $author,
                 Description = $description,
+                ReleaseDate = CASE WHEN $updateDate THEN $date ELSE ReleaseDate END,
                 SourcePortID = $sourcePortId,
                 IWadID = $iwadId,
                 IsSyncNeeded = 1
@@ -99,6 +108,8 @@ public sealed partial class SqliteNativeLibraryService(
         command.Parameters.AddWithValue("$title", title);
         command.Parameters.AddWithValue("$author", DbValue(author));
         command.Parameters.AddWithValue("$description", DbValue(description));
+        command.Parameters.AddWithValue("$updateDate", updateDate);
+        command.Parameters.AddWithValue("$date", DbValue(date?.ToStorage()));
         command.Parameters.AddWithValue("$sourcePortId", DbValue(game.SourcePortId));
         command.Parameters.AddWithValue("$iwadId", DbValue(game.IwadId));
         command.Parameters.AddWithValue("$gameFileId", game.GameFileId);
@@ -436,11 +447,7 @@ public sealed partial class SqliteNativeLibraryService(
                     : textMetadata.Description);
             command.Parameters.AddWithValue(
                 "$releaseDate",
-                textMetadata.ReleaseDate.HasValue
-                    ? textMetadata.ReleaseDate.Value.ToString(
-                        "yyyy-MM-dd HH:mm:ss",
-                        CultureInfo.InvariantCulture)
-                    : DBNull.Value);
+                DbValue(textMetadata.ReleaseDate?.ToStorage()));
             command.Parameters.AddWithValue(
                 "$downloaded",
                 DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss.fffffff", CultureInfo.InvariantCulture));

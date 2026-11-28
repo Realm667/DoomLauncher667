@@ -8,6 +8,8 @@ public sealed partial class UiLocalization
         [
             ["HomeBrowseHeading", "Browse your mods", "Mods entdecken", "Explorer vos mods", "Explorar tus mods"],
             ["TileLevelCount", "Levels", "Levels", "Niveaux", "Niveles"],
+            ["PublicationDateFormats", "YYYY, YYYY-MM or YYYY-MM-DD", "JJJJ, JJJJ-MM oder JJJJ-MM-TT", "AAAA, AAAA-MM ou AAAA-MM-JJ", "AAAA, AAAA-MM o AAAA-MM-DD"],
+            ["InvalidPublicationDate", "Enter a valid date using YYYY, YYYY-MM or YYYY-MM-DD.", "Gib ein gültiges Datum im Format JJJJ, JJJJ-MM oder JJJJ-MM-TT ein.", "Saisissez une date valide au format AAAA, AAAA-MM ou AAAA-MM-JJ.", "Introduce una fecha válida con el formato AAAA, AAAA-MM o AAAA-MM-DD."],
             ["HomeRecommendedTab", "For you", "Für dich", "Pour vous", "Para ti"],
             ["HomeNewestTab", "Newest", "Neueste", "Plus récents", "Más recientes"],
             ["HomeByGameTab", "By game", "Nach Spiel", "Par jeu", "Por juego"],

@@ -67,7 +67,7 @@ internal static class IwadVersionDetector
         edition.Length == 0 ? null : _identities?.Games?.FirstOrDefault(game =>
             game.Editions.Contains(edition, StringComparer.OrdinalIgnoreCase));
 
-    internal static (DateOnly? ReleaseDate, int? MapCount, IReadOnlyList<string>? MapNames) StoredReleaseMetadata(
+    internal static (PublicationDate? ReleaseDate, int? MapCount, IReadOnlyList<string>? MapNames) StoredReleaseMetadata(
         string md5, long size, string label, string version)
     {
         if (md5.Length == 0 || _catalog is null) return default;
@@ -83,7 +83,7 @@ internal static class IwadVersionDetector
                 .Take(2).ToArray();
             if (possible.Length == 1) match = possible[0];
         }
-        return match is null ? default : (match.ReleaseDate, match.MapCount, match.MapNames);
+        return match is null ? default : (PublicationDate.ParseIso(match.ReleaseDate), match.MapCount, match.MapNames);
     }
 
     internal static (string Key, int? Order, string Label) StoredGrouping(string md5, string label, string version = "")
@@ -358,7 +358,7 @@ internal static class IwadVersionDetector
     private sealed record IwadHashEntry(string Md5, long Size, string Version, string Edition, string Label,
         string Sha1 = "", string Format = "wad", string Required = "", string Author = "", string AuthorSource = "",
         string GroupEdition = "", int? ReleaseOrder = null, string GroupVersionLabel = "",
-        DateOnly? ReleaseDate = null, int? MapCount = null, string[]? MapNames = null);
+        string? ReleaseDate = null, int? MapCount = null, string[]? MapNames = null);
     private sealed record IdentityCatalog(string Source, string[] Names, IdentityRule[] Rules, IdentityGame[]? Games);
     private sealed record IdentityRule(string Edition, string[] Names, string[] MustContain, string Required);
     private sealed record IdentityGame(string[] Editions, string Author, string Description, string GroupEdition = "");

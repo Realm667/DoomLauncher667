@@ -126,6 +126,33 @@ public sealed partial class MainPage
             var editChoices = await _app.NativeLibraryService.LoadGameAsync(editionItem.GameFileId);
             Check(editChoices.Iwads.Any(choice => choice.Id == versionTestIwad.IwadId && choice.Name == "My Doom · Doom (Registered) 1.9"),
                 "Edit Entry uses the same exact edition labels and stable IWAD IDs");
+            ViewModel.SelectGame(editionItem.GameFileId);
+            var editRelease = ShowEditDialogAsync();
+            for (var attempt = 0; attempt < 40 && _activeThemedDialog is null && !editRelease.IsCompleted; attempt++)
+            {
+                await Layout();
+                await Task.Delay(25);
+            }
+            var releaseDialog = _activeThemedDialog ?? throw new InvalidOperationException("Entry editor did not open.");
+            var dateBox = FindDescendant<TextBox>(releaseDialog, "EditPublicationDate")!;
+            var saveDateButton = FindDescendant<Button>(releaseDialog, "PrimaryButton")!;
+            var saveDatePeer = FrameworkElementAutomationPeer.CreatePeerForElement(saveDateButton) ?? new ButtonAutomationPeer(saveDateButton);
+            var invokeSave = (IInvokeProvider)saveDatePeer.GetPattern(PatternInterface.Invoke);
+            dateBox.Text = "2014-13";
+            invokeSave.Invoke();
+            await Layout();
+            Check(!editRelease.IsCompleted && ReferenceEquals(_activeThemedDialog, releaseDialog),
+                "Edit Entry keeps the dialog open for an invalid publication month");
+            dateBox.Text = "2014-06";
+            invokeSave.Invoke();
+            await editRelease.WaitAsync(TimeSpan.FromSeconds(10));
+            await Layout();
+            Check((await _app.NativeLibraryService.LoadGameAsync(editionItem.GameFileId)).ReleaseDate == "2014-06"
+                && ViewModel.Games.Single().ReleaseDate == new DateOnly(2014, 6, 1).ToString("Y"),
+                "Edit Entry saves month and year and renders the date without a day");
+            await _app.NativeLibraryService.UpdateGameAsync(editChoices);
+            await ViewModel.RefreshAsync();
+            await Layout();
             await CapturePolishAsync(Path.Combine(root, "visual-qa", "iwad-edition-inline.png"), 1);
             await VerifyVersionGroupsAsync(root, Check, Layout);
             CategoryFilter_Click(ModsFilterButton, new RoutedEventArgs()); await Layout();

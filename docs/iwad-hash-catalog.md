@@ -28,7 +28,8 @@ Historical releases use original package checksums alongside their release recor
 For Freedoom Demo 0.6.1 and 0.6.2, the dates refer to the exact binaries published
 in the original SourceForge archive. The NEWS entries describe earlier dates for
 the nominal versions. Delaweare 1.0.0.0 matches the developer's Macintosh image.
-The developer gives June 2014 without a day, so the day-precision date remains blank.
+The developer gives June 2014, recorded as `2014-06`. The catalog and library
+accept `YYYY`, `YYYY-MM`, and `YYYY-MM-DD` and display the recorded precision.
 The initial registered Heretic release uses the mail-order date in id Software's
 original Heretic 1.0 readme. The first US retail release of Strife uses the date
 of Velocity's availability announcement preserved by DoomGate.

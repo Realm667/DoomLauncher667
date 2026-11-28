@@ -91,7 +91,7 @@
                             CornerRadius="12">
                             <TextBlock
                                 FontSize="12"
-                                Text="{Binding ViewModel.SelectedGame.Year, ElementName=DetailsRoot}" />
+                                Text="{Binding ViewModel.SelectedGame.ReleaseDate, ElementName=DetailsRoot}" />
                         </Border>
                     </StackPanel>
 

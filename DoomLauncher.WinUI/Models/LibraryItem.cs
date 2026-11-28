@@ -189,7 +189,7 @@ public sealed partial class LibraryItem : INotifyPropertyChanged
     }
     public int MapCount { get; }
     public string TileMapCount => MapCount > 0 ? MapCount.ToString("N0") : "—";
-    public string TileYearLabel => $"{_localization?.Get("ReleaseDate") ?? "Release date"}: {Year}";
+    public string TileYearLabel => $"{_localization?.Get("ReleaseDate") ?? "Release date"}: {ReleaseDate}";
     public string TileMapsLabel => $"{_localization?.Get("TileLevelCount") ?? "Levels"}: {TileMapCount}";
     public string? BaseIwadFileName { get; }
     public double RatingValue { get; }
@@ -198,7 +198,7 @@ public sealed partial class LibraryItem : INotifyPropertyChanged
         get
         {
             var parts = new List<string>(3);
-            if (ReleaseDateAt is { } released) parts.Add(released.Year.ToString());
+            if (ReleaseDateAt.HasValue) parts.Add(ReleaseDate);
             if (MapCount > 0) parts.Add($"{MapCount} {_localization?.Get("Maps")}");
             if (PersonalRating is > 0) parts.Add($"★ {PersonalRating}/5");
             else if (RatingValue > 0) parts.Add($"★ {Rating}");

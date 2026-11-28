@@ -451,7 +451,7 @@ public sealed partial class SqliteNativeLibraryService
             """;
         details.Parameters.AddWithValue("$author", author);
         details.Parameters.AddWithValue("$description", description);
-        details.Parameters.AddWithValue("$releaseDate", (object?)release.ReleaseDate?.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture) ?? DBNull.Value);
+        details.Parameters.AddWithValue("$releaseDate", DbValue(release.ReleaseDate?.ToStorage()));
         details.Parameters.AddWithValue("$mapCount", (object?)release.MapCount ?? DBNull.Value);
         details.Parameters.AddWithValue("$id", iwadId);
         await details.ExecuteNonQueryAsync(cancellationToken);

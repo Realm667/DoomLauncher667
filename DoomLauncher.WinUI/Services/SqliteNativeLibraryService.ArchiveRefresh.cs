@@ -1,4 +1,3 @@
-using System.Globalization;
 using Microsoft.Data.Sqlite;
 
 namespace DoomLauncher.WinUI.Services;
@@ -34,7 +33,7 @@ public sealed partial class SqliteNativeLibraryService
                 Author = Text("Author", inspection.Text.Author, before.Author),
                 Description = Text("Description", inspection.Text.Description, before.Description),
                 ReleaseDate = enabled.Contains("ReleaseDate") && inspection.Text.ReleaseDate.HasValue
-                    ? inspection.Text.ReleaseDate.Value.ToString("yyyy-MM-dd HH:mm:ss", CultureInfo.InvariantCulture) : before.ReleaseDate,
+                    ? inspection.Text.ReleaseDate.Value.ToStorage() : before.ReleaseDate,
                 Map = enabled.Contains("Maps") ? inspection.Maps.Count == 0 ? null : string.Join(", ", inspection.Maps) : before.Map,
                 MapCount = enabled.Contains("Maps") ? inspection.Maps.Count : before.MapCount,
             };

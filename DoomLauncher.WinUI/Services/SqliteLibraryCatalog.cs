@@ -216,7 +216,8 @@ public sealed class SqliteLibraryCatalog(
                 artwork);
             var usesDoomPixelAspect = detailArtworkFileType == 6 && !string.IsNullOrWhiteSpace(detailArtworkFileName)
                 && UsesDoomPixelAspect(Path.Combine(gameFileDirectory, "TitlePics", detailArtworkFileName));
-            var releaseDateAt = ParseNullableDate(reader, "ReleaseDate");
+            var storedReleaseDate = GetNullableString(reader, "ReleaseDate");
+            var releaseDate = PublicationDate.ParseStored(storedReleaseDate);
             var downloadedAt = ParseNullableDate(reader, "Downloaded");
             var mapCount = GetInt32(reader, "MapCount");
             var maps = GetNullableString(reader, "Maps");
@@ -233,14 +234,14 @@ public sealed class SqliteLibraryCatalog(
             {
                 if (author.Length == 0 && GetInt32(reader, "AuthorLocked") == 0)
                     author = IwadVersionDetector.StoredAuthor(md5, catalogLabel);
-                var needsDate = releaseDateAt is null && string.IsNullOrWhiteSpace(GetNullableString(reader, "ReleaseDate"))
+                var needsDate = string.IsNullOrWhiteSpace(storedReleaseDate)
                     && GetInt32(reader, "ReleaseDateLocked") == 0;
                 var needsMaps = mapCount <= 0 && maps is null && GetInt32(reader, "MapsLocked") == 0;
                 if (needsDate || needsMaps)
                 {
                     var release = IwadVersionDetector.StoredReleaseMetadata(md5,
                         reader.GetInt64(reader.GetOrdinal("OwnIwadSize")), catalogLabel, version);
-                    if (needsDate) releaseDateAt = release.ReleaseDate?.ToDateTime(TimeOnly.MinValue);
+                    if (needsDate) releaseDate = release.ReleaseDate;
                     if (needsMaps && release.MapCount.HasValue) mapCount = release.MapCount.Value;
                 }
             }
@@ -250,8 +251,8 @@ public sealed class SqliteLibraryCatalog(
                 title,
                 author.Length > 0 ? author : "—",
                 ownIwad is null ? "Mod" : "IWAD",
-                releaseDateAt?.Year.ToString(CultureInfo.InvariantCulture) ?? "—",
-                releaseDateAt?.ToString("d", CultureInfo.CurrentCulture) ?? "—",
+                releaseDate?.Year.ToString(CultureInfo.InvariantCulture) ?? "—",
+                releaseDate?.ToDisplay(CultureInfo.CurrentCulture) ?? "—",
                 mapCount > 0 ? mapCount.ToString(CultureInfo.CurrentCulture) : maps ?? "—",
                 FormatRating(reader),
                 !string.IsNullOrWhiteSpace(GetNullableString(reader, "Downloaded"))
@@ -276,7 +277,7 @@ public sealed class SqliteLibraryCatalog(
                 FormatLastPlayed(lastPlayedAt),
                 minutesPlayed,
                 lastPlayedAt,
-                releaseDateAt,
+                releaseDate?.SortDate,
                 downloadedAt,
                 mapCount,
                 ratingValue,

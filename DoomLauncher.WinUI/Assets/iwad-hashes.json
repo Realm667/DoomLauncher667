@@ -307,7 +307,9 @@
     "authorSource": "https://www.ravensoftware.com/our-games; https://store.steampowered.com/app/2390/Heretic_Shadow_of_the_Serpent_Riders/",
     "releaseOrder": 3,
     "groupEdition": "Heretic",
-    "mapCount": 28
+    "mapCount": 28,
+    "releaseDate": "1995",
+    "releaseDateSource": "https://www.gamers.org/pub/idgames/idstuff/heretic/10_12rhp.exe"
   },
   {
     "md5": "66d686b1ed6d35ff103f15dbd30e0341",
@@ -367,7 +369,9 @@
     "authorSource": "https://www.ravensoftware.com/our-games; https://store.steampowered.com/app/2390/Heretic_Shadow_of_the_Serpent_Riders/",
     "releaseOrder": 2,
     "groupEdition": "Hexen",
-    "mapCount": 31
+    "mapCount": 31,
+    "releaseDate": "1996",
+    "releaseDateSource": "https://www.gamers.org/pub/idgames/idstuff/hexen/hexn11rp.exe"
   },
   {
     "md5": "1077432e2690d390c256ac908b5f4efa",
@@ -382,7 +386,9 @@
     "authorSource": "https://www.ravensoftware.com/our-games; https://store.steampowered.com/app/2390/Heretic_Shadow_of_the_Serpent_Riders/",
     "releaseOrder": 1,
     "groupEdition": "Hexen: Deathkings",
-    "mapCount": 26
+    "mapCount": 26,
+    "releaseDate": "1996",
+    "releaseDateSource": "https://gamefaqs.gamespot.com/pc/574830-deathkings-of-the-dark-citadel/faqs/2487"
   },
   {
     "md5": "78d5898e99e220e4de64edaa0e479593",
@@ -397,7 +403,9 @@
     "authorSource": "https://www.ravensoftware.com/our-games; https://store.steampowered.com/app/2390/Heretic_Shadow_of_the_Serpent_Riders/",
     "releaseOrder": 2,
     "groupEdition": "Hexen: Deathkings",
-    "mapCount": 26
+    "mapCount": 26,
+    "releaseDate": "1996",
+    "releaseDateSource": "https://www.gamers.org/pub/idgames/idstuff/hexen/dkpatch.zip"
   },
   {
     "md5": "2fed2031a5b03892106e0f117f17901f",
@@ -411,7 +419,9 @@
     "authorSource": "https://store.steampowered.com/app/317040/Strife_Veteran_Edition/",
     "releaseOrder": 2,
     "groupEdition": "Strife: Quest for the Sigil",
-    "mapCount": 34
+    "mapCount": 34,
+    "releaseDate": "1996-07",
+    "releaseDateSource": "https://web.archive.org/web/19970101021647/http://gamers.org:80/pub/games/strife/"
   },
   {
     "md5": "25485721882b050afa96a56e5758dd52",
@@ -431,7 +441,9 @@
       "E1M4",
       "E1M5"
     ],
-    "mapCountSource": "https://www.chexquest3.com/about/"
+    "mapCountSource": "https://www.chexquest3.com/about/",
+    "releaseDate": "1996",
+    "releaseDateSource": "https://www.generalmills.co.uk/news/stories/ready-aim-zorch-chex-quest-is-back"
   },
   {
     "md5": "35f12b439cc475e8ffcba8c42a5bba6c",
@@ -549,7 +561,9 @@
     "author": "Roland van der Velden; Delaweare",
     "authorSource": "https://spaceisgreen.nl/delaweare.htm",
     "mapCount": 2,
-    "versionSource": "https://spaceisgreen.nl/delaweare.htm"
+    "versionSource": "https://spaceisgreen.nl/delaweare.htm",
+    "releaseDate": "2014-06",
+    "releaseDateSource": "https://spaceisgreen.nl/delaweare.htm"
   },
   {
     "md5": "90facab21eede7981be10790e3f82da2",
@@ -799,7 +813,9 @@
     "authorSource": "https://github.com/id-Software/DOOM",
     "groupEdition": "Doom II",
     "groupVersionLabel": "Tapwave Zodiac",
-    "mapCount": 32
+    "mapCount": 32,
+    "releaseDate": "2004",
+    "releaseDateSource": "https://www.palminfocenter.com/news/6918/tapwave-zodiac-now-debuting-at-retail/"
   },
   {
     "md5": "7895d10c281305c45a7e5f01b3f7b1d8",
@@ -813,7 +829,9 @@
     "authorSource": "https://github.com/id-Software/DOOM",
     "groupEdition": "Doom II",
     "groupVersionLabel": "v1.1 (Unity)",
-    "mapCount": 32
+    "mapCount": 32,
+    "releaseDate": "2020",
+    "releaseDateSource": "https://apps.apple.com/us/app/doom-ii/id1470090748"
   },
   {
     "md5": "30e3c2d0350b67bfbf47271970b74b2f",
@@ -843,7 +861,9 @@
     "authorSource": "https://github.com/id-Software/DOOM",
     "groupEdition": "Doom II",
     "groupVersionLabel": "1.666 (German)",
-    "mapCount": 30
+    "mapCount": 30,
+    "releaseDate": "1994",
+    "releaseDateSource": "https://fragdenstaat.de/dokumente/248057-e-5848-doom-ii-anonymisiert/?page=2"
   },
   {
     "md5": "ea74a47a791fdef2e9f2ea8b8a9da13b",
@@ -873,7 +893,9 @@
     "authorSource": "https://github.com/id-Software/DOOM",
     "releaseOrder": 3,
     "groupEdition": "Doom II",
-    "mapCount": 32
+    "mapCount": 32,
+    "releaseDate": "1994",
+    "releaseDateSource": "https://www.gamers.org/pub/idgames/idstuff/doom2/doom2p.zip"
   },
   {
     "md5": "c236745bb01d89bbb866c8fed81b6f8c",
@@ -951,7 +973,9 @@
     "authorSource": "IWAD ENDOOM credits; https://github.com/libretro/libretro-database/blob/master/dat/DOOM.dat",
     "groupEdition": "Final Doom: TNT Evilution",
     "groupVersionLabel": "id Anthology",
-    "mapCount": 32
+    "mapCount": 32,
+    "releaseDate": "1996",
+    "releaseDateSource": "https://projectdoom.co.uk/editions/collections-us-win95-dos-cd-id-anthology.html"
   },
   {
     "md5": "ad7885c17a6b9b79b09d7a7634dd7e2c",
@@ -1013,7 +1037,9 @@
     "authorSource": "IWAD ENDOOM credits",
     "groupEdition": "Final Doom: The Plutonia Experiment",
     "groupVersionLabel": "id Anthology",
-    "mapCount": 32
+    "mapCount": 32,
+    "releaseDate": "1996",
+    "releaseDateSource": "https://projectdoom.co.uk/editions/collections-us-win95-dos-cd-id-anthology.html"
   },
   {
     "md5": "e47cf6d82a0ccedf8c1c16a284bb5937",
@@ -1228,7 +1254,9 @@
     "groupEdition": "Hexen",
     "groupVersionLabel": "Mac",
     "mapCount": 31,
-    "versionSource": "https://github.com/sezero/hhexen/blob/master/README"
+    "versionSource": "https://github.com/sezero/hhexen/blob/master/README",
+    "releaseDate": "1996-06",
+    "releaseDateSource": "https://vitaflo.com/v1/hexen/news.html"
   },
   {
     "md5": "925f9f5000e17dc84b0a6a3bed3a6f31",
@@ -1378,7 +1406,9 @@
     "authorSource": "https://store.steampowered.com/app/317040/Strife_Veteran_Edition/",
     "groupEdition": "Strife: Veteran Edition",
     "releaseOrder": 1,
-    "mapCount": 38
+    "mapCount": 38,
+    "releaseDate": "2014-12",
+    "releaseDateSource": "https://steamcommunity.com/app/317040/announcements/"
   },
   {
     "md5": "47958a4fea8a54116e4b51fc155799c0",
@@ -1425,7 +1455,9 @@
     "authorSource": "https://github.com/id-Software/DOOM",
     "groupEdition": "The Ultimate Doom",
     "groupVersionLabel": "v1.1 (Unity)",
-    "mapCount": 36
+    "mapCount": 36,
+    "releaseDate": "2020",
+    "releaseDateSource": "https://apps.apple.com/us/app/doom-ii/id1470090748"
   },
   {
     "md5": "72286ddc680d47b9138053dd944b2a3d",
@@ -1709,7 +1741,9 @@
     "authorSource": "https://www.ravensoftware.com/our-games; https://store.steampowered.com/app/2390/Heretic_Shadow_of_the_Serpent_Riders/",
     "releaseOrder": 3,
     "groupEdition": "Heretic Shareware",
-    "mapCount": 9
+    "mapCount": 9,
+    "releaseDate": "1995",
+    "releaseDateSource": "https://www.gamers.org/pub/idgames/idstuff/heretic/htic_v12.zip"
   },
   {
     "md5": "fc7eab659f6ee522bb57acc1a946912f",
@@ -2336,7 +2370,9 @@
     "author": "Acts 19 quiz",
     "authorSource": "https://www.chexquest3.com/about/",
     "groupEdition": "Chex Quest 3",
-    "mapCount": 15
+    "mapCount": 15,
+    "releaseDate": "2024",
+    "releaseDateSource": "https://web.archive.org/web/20240620114958/https://www.chexquest3.com/downloads/"
   },
   {
     "md5": "a8f57c58fc09c61bcb653d2e577207d1",

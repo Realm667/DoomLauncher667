@@ -11,6 +11,7 @@ using Microsoft.UI.Xaml.Media;
 using Microsoft.UI.Xaml.Media.Imaging;
 using System.ComponentModel;
 using System.Diagnostics;
+using System.Globalization;
 using System.Runtime.InteropServices;
 using System.Security.Cryptography;
 using System.Text;
@@ -2445,6 +2446,13 @@ public sealed partial class MainPage : Page
                 Header = Strings.Author,
                 Text = game.Author,
             };
+            var releaseDateBox = new TextBox
+            {
+                Name = "EditPublicationDate",
+                Header = Strings.ReleaseDate,
+                Text = game.ReleaseDate ?? "",
+                PlaceholderText = Strings["PublicationDateFormats"],
+            };
             var descriptionBox = new TextBox
             {
                 Header = Strings["Description"],
@@ -2456,6 +2464,8 @@ public sealed partial class MainPage : Page
             };
             AutomationProperties.SetName(titleBox, Strings.Title);
             AutomationProperties.SetName(authorBox, Strings.Author);
+            AutomationProperties.SetName(releaseDateBox, Strings.ReleaseDate);
+            AutomationProperties.SetHelpText(releaseDateBox, Strings["PublicationDateFormats"]);
             AutomationProperties.SetName(descriptionBox, Strings["Description"]);
             var sourcePortBox = CreateChoiceBox(Strings.SourcePort, game.SourcePorts, game.SourcePortId);
             var iwadBox = game.IsIwad ? null : CreateChoiceBox(Strings.Iwad, game.Iwads, game.IwadId);
@@ -2776,6 +2786,8 @@ public sealed partial class MainPage : Page
             });
             content.Children.Add(titleBox);
             content.Children.Add(authorBox);
+            content.Children.Add(releaseDateBox);
+            content.Children.Add(validationText);
             content.Children.Add(descriptionBox);
             content.Children.Add(sourcePortBox);
             if (iwadBox is not null)
@@ -2808,8 +2820,6 @@ public sealed partial class MainPage : Page
                     VerticalScrollBarVisibility = ScrollBarVisibility.Auto,
                 },
             });
-            content.Children.Add(validationText);
-
             var improveMetadataButton = new Button
             {
                 HorizontalAlignment = HorizontalAlignment.Right,
@@ -2848,28 +2858,31 @@ public sealed partial class MainPage : Page
             ApplyDialogTheme(dialog);
             dialog.Resources["ContentDialogMinWidth"] = 740d;
             dialog.Resources["ContentDialogMaxWidth"] = 780d;
+            bool ValidateFields()
+            {
+                TextBox? focus = null;
+                if (string.IsNullOrWhiteSpace(titleBox.Text))
+                    focus = titleBox;
+                else if (releaseDateBox.Text != game.ReleaseDate && !string.IsNullOrWhiteSpace(releaseDateBox.Text)
+                    && PublicationDate.ParseReadable(releaseDateBox.Text, CultureInfo.CurrentCulture) is null)
+                    focus = releaseDateBox;
+                validationText.Visibility = focus is null ? Visibility.Collapsed : Visibility.Visible;
+                if (focus is null) return true;
+                validationText.Text = focus == titleBox
+                    ? Strings["RequiredTitle"] : Strings["InvalidPublicationDate"];
+                focus.Focus(FocusState.Programmatic);
+                return false;
+            }
             improveMetadataButton.Click += (_, _) =>
             {
-                if (string.IsNullOrWhiteSpace(titleBox.Text))
-                {
-                    validationText.Visibility = Visibility.Visible;
-                    titleBox.Focus(FocusState.Programmatic);
-                    return;
-                }
+                if (!ValidateFields()) return;
                 requestRescrape = true;
                 dialog.Hide();
             };
             dialog.Closing += (_, args) =>
             {
-                if (args.Result != ContentDialogResult.Primary
-                    || !string.IsNullOrWhiteSpace(titleBox.Text))
-                {
-                    return;
-                }
-
-                args.Cancel = true;
-                validationText.Visibility = Visibility.Visible;
-                titleBox.Focus(FocusState.Programmatic);
+                if (args.Result == ContentDialogResult.Primary)
+                    args.Cancel = !ValidateFields();
             };
             var result = await dialog.ShowAsync();
             if (result != ContentDialogResult.Primary && !requestRescrape)
@@ -2889,6 +2902,7 @@ public sealed partial class MainPage : Page
                     {
                         Title = titleBox.Text,
                         Author = authorBox.Text,
+                        ReleaseDate = releaseDateBox.Text == game.ReleaseDate ? null : releaseDateBox.Text,
                         Description = descriptionBox.Text,
                         SourcePortId = (sourcePortBox.SelectedItem as NativeChoice)?.Id,
                         IwadId = (iwadBox?.SelectedItem as NativeChoice)?.Id,

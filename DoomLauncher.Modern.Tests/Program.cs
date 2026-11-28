@@ -494,7 +494,7 @@ try
     PerformanceTests.VerifyReconciliation();
     await ExpansionTests.RunAsync();
     Check(
-        AppVersion.Current == "1.1.2",
+        AppVersion.Current == "1.1.3",
         "Die sichtbare Version stammt aus der zentralen Buildversion");
     VerifyTileImageDefaults();
     Check(
@@ -513,10 +513,16 @@ try
         parsedArchiveMetadata.Title == "A Better Title"
         && parsedArchiveMetadata.Author == "Test Author"
         && parsedArchiveMetadata.Description.Contains("second line")
-        && parsedArchiveMetadata.ReleaseDate == new DateTime(2024, 5, 6)
+        && parsedArchiveMetadata.ReleaseDate?.ToStorage() == "2024-05-06"
         && parsedArchiveMetadata.Game == "Doom II"
         && parsedArchiveMetadata.SourcePort == "GZDoom",
         "Archiv-Textmetadaten werden als Bibliotheksdaten erkannt");
+    Check(
+        ArchiveTextMetadataReader.Parse("Release date: August 2004").ReleaseDate?.ToStorage() == "2004-08"
+        && ArchiveTextMetadataReader.Parse("Release date: 1996").ReleaseDate?.ToStorage() == "1996"
+        && ArchiveTextMetadataReader.Parse("Release date: May 6th, 2024").ReleaseDate?.ToStorage() == "2024-05-06"
+        && ArchiveTextMetadataReader.Parse("Release date: May 6").ReleaseDate is null,
+        "Archive metadata preserves year and month precision and requires a year");
     byte[] legacyIdGamesText =
     [
         0x54, 0x69, 0x74, 0x6C, 0x65, 0x20, 0x3A, 0x20,

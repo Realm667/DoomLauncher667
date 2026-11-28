@@ -223,7 +223,8 @@ public sealed record GameEditData(
     IReadOnlyList<NativeChoice> SourcePorts,
     IReadOnlyList<NativeChoice> Iwads,
     bool IsIwad = false,
-    string RequiredIwad = "");
+    string RequiredIwad = "",
+    string? ReleaseDate = null);
 
 public sealed record LauncherSettingsData(
     string GameFileDirectory,

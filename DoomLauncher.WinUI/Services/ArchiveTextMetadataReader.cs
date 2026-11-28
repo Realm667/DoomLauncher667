@@ -9,7 +9,7 @@ internal sealed record ArchiveTextMetadata(
     string Title,
     string Author,
     string Description,
-    DateTime? ReleaseDate,
+    PublicationDate? ReleaseDate,
     string Game,
     string SourcePort,
     string FileName = "")
@@ -266,23 +266,11 @@ internal static class ArchiveTextMetadataReader
         return label.Length > 0;
     }
 
-    private static DateTime? ParseDate(string value)
+    private static PublicationDate? ParseDate(string value)
     {
-        if (string.IsNullOrWhiteSpace(value))
-            return null;
-        var normalized = value
-            .Replace("st", string.Empty, StringComparison.OrdinalIgnoreCase)
-            .Replace("nd", string.Empty, StringComparison.OrdinalIgnoreCase)
-            .Replace("rd", string.Empty, StringComparison.OrdinalIgnoreCase)
-            .Replace("th", string.Empty, StringComparison.OrdinalIgnoreCase)
-            .Trim();
-        return DateTime.TryParse(
-            normalized,
-            CultureInfo.InvariantCulture,
-            DateTimeStyles.AllowWhiteSpaces,
-            out var result)
-            ? result
-            : null;
+        var normalized = Regex.Replace(value, @"\b([0-9]{1,2})(?:st|nd|rd|th)\b", "$1",
+            RegexOptions.IgnoreCase | RegexOptions.CultureInvariant);
+        return PublicationDate.ParseReadable(normalized, CultureInfo.InvariantCulture);
     }
 }
 

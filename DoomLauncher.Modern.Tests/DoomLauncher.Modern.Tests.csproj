@@ -51,6 +51,7 @@
     <Compile Include="..\DoomLauncher.WinUI\Services\UiLayoutPolicy.cs" Link="Services\UiLayoutPolicy.cs" />
     <Compile Include="..\DoomLauncher.WinUI\Services\TileImageDefaults.cs" Link="Services\TileImageDefaults.cs" />
     <Compile Include="..\DoomLauncher.WinUI\Services\ArchiveTextMetadataReader.cs" Link="Services\ArchiveTextMetadataReader.cs" />
+    <Compile Include="..\DoomLauncher.WinUI\Services\PublicationDate.cs" Link="Services\PublicationDate.cs" />
     <Compile Include="..\DoomLauncher.WinUI\Services\MapNameExtractor.cs" Link="Services\MapNameExtractor.cs" />
     <Compile Include="..\DoomLauncher.WinUI\Services\IwadVersionDetector.cs" Link="Services\IwadVersionDetector.cs" />
     <Compile Include="..\DoomLauncher.WinUI\Services\IwadVersionGroups.cs" Link="Services\IwadVersionGroups.cs" />
