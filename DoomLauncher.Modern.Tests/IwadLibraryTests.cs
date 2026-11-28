@@ -264,8 +264,8 @@ internal static class IwadLibraryTests
             if (edition == "Doom Shareware" && version.EndsWith("Beta", StringComparison.Ordinal))
                 Require(placement.Key == "Doom Shareware" && placement.Order is > 3 and < 7, "Shareware betas must sort in chronological order.");
             if (md5 == "90facab21eede7981be10790e3f82da2")
-                Require(placement == ("Doom Shareware", null, "") && version.Length == 0,
-                    "The checksum-identified Doom Shareware demo belongs to the group without a guessed version or rank.");
+                Require(placement == ("Doom Shareware", null, "") && version == "1.0",
+                    "The IWAD from id Software's original DOOM1_0.ZIP belongs to the Doom Shareware group as version 1.0.");
             if (edition is "Hacx: Twitch’n Kill" or "Hacx 2.0")
                 Require(placement.Key == "Hacx" && placement.Order == (version == "1.2" ? 1 : 2),
                     "Both Hacx versions belong to one group with 2.0-r61 as the representative.");
