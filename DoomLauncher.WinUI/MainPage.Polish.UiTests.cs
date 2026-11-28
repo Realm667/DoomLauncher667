@@ -265,6 +265,10 @@ public sealed partial class MainPage
                     && HomeSpotlightLayout.MaximumRowsOrColumns == (columns == 3 ? 2 : 1)
                     && Math.Abs(HomeFeaturedCard.ActualWidth + (columns == 1 ? 0 : HomeSpotlightCards.ActualWidth + 14) - HomeShowcase.ActualWidth) < 2,
                     $"Home cards fill the available width at {width} DIP");
+                check(FindDescendant<ArtworkViewport>(HomeFeaturedCard)?.Clip is RectangleGeometry featuredFrame
+                    && FindDescendant<ArtworkViewport>(spotlight!)?.Clip is RectangleGeometry spotlightFrame
+                    && IsFourByThree(featuredFrame.Rect) && IsFourByThree(spotlightFrame.Rect),
+                    $"Home keeps both large and small title artwork frames at 4:3 at {width} DIP");
                 if (columns != 2) await CapturePolishAsync(Path.Combine(screenshots, $"home-responsive-{width}.png"), 1);
 
                 await ShowAsync(LibrarySection.Discover, width);
@@ -301,6 +305,9 @@ public sealed partial class MainPage
         }
     }
 
+    private static bool IsFourByThree(Windows.Foundation.Rect frame) =>
+        frame.Height > 0 && Math.Abs(frame.Width - frame.Height * 4 / 3) < 1;
+
     private async Task VerifyTitleArtworkAsync(string root, string screenshots, int gameId, Action<bool,string> check, Func<Task> layout)
     {
         var library = _app.NativeLibraryService;
@@ -308,8 +315,10 @@ public sealed partial class MainPage
         var titleFile = Path.Combine(root, "wide-title-fixture.png");
         var screenshotFile = Path.Combine(root, "wide-screenshot-fixture.png");
         var vgaFile = Path.Combine(root, "vga-title-fixture.png");
+        var portraitFile = Path.Combine(root, "portrait-title-fixture.png");
         WriteArtwork(titleFile, 640, 200);
         WriteArtwork(vgaFile, 320, 200);
+        WriteArtwork(portraitFile, 200, 320);
         File.Copy(titleFile, screenshotFile);
         var viewport = (ArtworkViewport)LibraryDetailsPane.FindName("DetailsArtworkViewport");
         var image = (Image)viewport.Children[0];
@@ -335,24 +344,35 @@ public sealed partial class MainPage
             await SelectFixtureAsync();
             await CaptureArtworkAsync("title-artwork-height-crop");
             var left = image.TransformToVisual(viewport).TransformPoint(default).X;
-            check(viewport.FitHeight && image.ActualWidth > viewport.ActualWidth && left < 0
+            var frame = ((RectangleGeometry)viewport.Clip).Rect;
+            check(viewport.IsTitleArtwork && IsFourByThree(frame) && image.ActualWidth > frame.Width && left < frame.X
                 && Math.Abs(left * 2 + image.ActualWidth - viewport.ActualWidth) < 1
-                && Math.Abs(image.ActualHeight - viewport.ActualHeight) < 1
-                && viewport.Clip is RectangleGeometry crop && Math.Abs(crop.Rect.Width - viewport.ActualWidth) < 1,
-                $"Wide title artwork fills the viewport height and clips equally on both sides ({image.ActualWidth:F0} × {image.ActualHeight:F0}, x={left:F1})");
+                && Math.Abs(image.ActualHeight - frame.Height) < 1,
+                "Wide title artwork fills a centered 4:3 frame and clips equally on both sides");
 
             ViewModel.SelectedGame.ShowNextImage();
             await CaptureArtworkAsync("gallery-screenshot-whole");
-            check(!viewport.FitHeight && Math.Abs(image.ActualWidth - viewport.ActualWidth) < 1
+            check(!viewport.IsTitleArtwork && Math.Abs(image.ActualWidth - viewport.ActualWidth) < 1
                 && image.ActualHeight < viewport.ActualHeight,
                 "The adjacent screenshot retains its full frame and native aspect ratio");
 
             await library.SetTitleArtworkAsync(gameId, vgaFile);
             await SelectFixtureAsync();
             await CaptureArtworkAsync("title-artwork-vga-aspect");
-            check(viewport.CorrectDoomPixels && viewport.FitHeight
-                && Math.Abs(image.ActualWidth / image.ActualHeight - 4d / 3) < 0.01,
-                "Classic 320×200 title artwork renders with its intended 4:3 display ratio");
+            frame = ((RectangleGeometry)viewport.Clip).Rect;
+            check(viewport.CorrectDoomPixels && viewport.IsTitleArtwork && IsFourByThree(frame)
+                && Math.Abs(image.ActualWidth - frame.Width) < 1 && Math.Abs(image.ActualHeight - frame.Height) < 1,
+                "Classic 320×200 title artwork receives the 320×240 VGA correction without cropping");
+
+            await library.SetTitleArtworkAsync(gameId, portraitFile);
+            await SelectFixtureAsync();
+            await CaptureArtworkAsync("title-artwork-portrait-crop");
+            frame = ((RectangleGeometry)viewport.Clip).Rect;
+            var top = image.TransformToVisual(viewport).TransformPoint(default).Y;
+            check(viewport.IsTitleArtwork && IsFourByThree(frame) && image.ActualHeight > frame.Height
+                && Math.Abs(image.ActualWidth - frame.Width) < 1 && top < frame.Y
+                && Math.Abs(top * 2 + image.ActualHeight - viewport.ActualHeight) < 1,
+                "Portrait title artwork fills the 4:3 frame without distortion and clips vertically");
         }
         finally
         {
@@ -393,6 +413,8 @@ public sealed partial class MainPage
         var artworkLabel = header.Children.OfType<TextBlock>().First();
         Verify(artworkLabel.TextAlignment == TextAlignment.Center && Math.Abs(Center(artworkLabel) - Center(Cell(0))) < 1,
             $"Artwork label and thumbnail share their column center ({Center(artworkLabel):F2} and {Center(Cell(0)):F2})");
+        Verify(FindDescendant<ArtworkViewport>(Cell(0))?.Clip is RectangleGeometry artworkFrame && IsFourByThree(artworkFrame.Rect),
+            "Library list renders its title artwork inside a 4:3 frame");
         var finished = (CheckBox)Cell(8);
         var box = FindDescendant<Microsoft.UI.Xaml.Shapes.Rectangle>(finished, "NormalRectangle")!;
         var centeredHeaders = new[] { MapsHeader, RatingHeader, PlaytimeHeader, FinishedHeader };

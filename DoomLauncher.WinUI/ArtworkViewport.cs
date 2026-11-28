@@ -8,6 +8,8 @@ namespace DoomLauncher.WinUI;
 
 public sealed class ArtworkViewport : Panel
 {
+    private const double TitleAspectRatio = 4d / 3;
+
     public static readonly DependencyProperty SourceProperty = DependencyProperty.Register(
         nameof(Source), typeof(BitmapImage), typeof(ArtworkViewport),
         new PropertyMetadata(null, (sender, args) =>
@@ -17,8 +19,8 @@ public sealed class ArtworkViewport : Panel
             viewport.InvalidateMeasure();
         }));
 
-    public static readonly DependencyProperty FitHeightProperty = DependencyProperty.Register(
-        nameof(FitHeight), typeof(bool), typeof(ArtworkViewport),
+    public static readonly DependencyProperty IsTitleArtworkProperty = DependencyProperty.Register(
+        nameof(IsTitleArtwork), typeof(bool), typeof(ArtworkViewport),
         new PropertyMetadata(true, OnLayoutChanged));
 
     public static readonly DependencyProperty CorrectDoomPixelsProperty = DependencyProperty.Register(
@@ -42,10 +44,10 @@ public sealed class ArtworkViewport : Panel
         set => SetValue(SourceProperty, value);
     }
 
-    public bool FitHeight
+    public bool IsTitleArtwork
     {
-        get => (bool)GetValue(FitHeightProperty);
-        set => SetValue(FitHeightProperty, value);
+        get => (bool)GetValue(IsTitleArtworkProperty);
+        set => SetValue(IsTitleArtworkProperty, value);
     }
 
     public bool CorrectDoomPixels
@@ -60,30 +62,40 @@ public sealed class ArtworkViewport : Panel
     {
         var viewport = new Size(double.IsFinite(availableSize.Width) ? availableSize.Width : 0,
             double.IsFinite(availableSize.Height) ? availableSize.Height : 0);
-        _image.Measure(ImageSize(viewport));
+        _image.Measure(ImageSize(FrameSize(viewport)));
         return viewport;
     }
 
     protected override Size ArrangeOverride(Size finalSize)
     {
-        _clip.Rect = new Rect(0, 0, finalSize.Width, finalSize.Height);
-        var image = ImageSize(finalSize);
+        var frame = FrameSize(finalSize);
+        _clip.Rect = new Rect((finalSize.Width - frame.Width) / 2,
+            (finalSize.Height - frame.Height) / 2, frame.Width, frame.Height);
+        var image = ImageSize(frame);
         _image.Arrange(new Rect((finalSize.Width - image.Width) / 2,
             (finalSize.Height - image.Height) / 2, image.Width, image.Height));
         return finalSize;
     }
 
-    private Size ImageSize(Size viewport)
+    private Size FrameSize(Size viewport)
     {
-        if (Source is not { PixelWidth: > 0, PixelHeight: > 0 } source)
+        if (!IsTitleArtwork)
             return viewport;
 
+        var height = Math.Min(viewport.Height, viewport.Width / TitleAspectRatio);
+        return new Size(height * TitleAspectRatio, height);
+    }
+
+    private Size ImageSize(Size frame)
+    {
+        if (Source is not { PixelWidth: > 0, PixelHeight: > 0 } source)
+            return frame;
+
         // Classic VGA title screens have 320×200 pixels but displayed at 4:3.
-        var aspect = FitHeight && CorrectDoomPixels ? 4d / 3 : (double)source.PixelWidth / source.PixelHeight;
-        var widthAtFullHeight = viewport.Height * aspect;
-        return FitHeight || widthAtFullHeight <= viewport.Width
-            ? new Size(widthAtFullHeight, viewport.Height)
-            : new Size(viewport.Width, viewport.Width / aspect);
+        var aspect = IsTitleArtwork && CorrectDoomPixels ? TitleAspectRatio : (double)source.PixelWidth / source.PixelHeight;
+        var widthAtFullHeight = frame.Height * aspect;
+        var scaleToWidth = IsTitleArtwork ? widthAtFullHeight < frame.Width : widthAtFullHeight > frame.Width;
+        return scaleToWidth ? new Size(frame.Width, frame.Width / aspect) : new Size(widthAtFullHeight, frame.Height);
     }
 
     private static void OnLayoutChanged(DependencyObject sender, DependencyPropertyChangedEventArgs args) =>

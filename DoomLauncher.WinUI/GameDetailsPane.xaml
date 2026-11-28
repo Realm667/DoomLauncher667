@@ -23,11 +23,12 @@
             <StackPanel Margin="16" Spacing="12">
                 <Border
                     x:Name="ArtworkFrame" Height="180"
-                    Background="{StaticResource DoomSurfaceElevatedBrush}"
+                    Background="{ThemeResource DoomSurfaceBrush}"
                     CornerRadius="10">
                     <Grid>
                         <local:ArtworkViewport x:Name="DetailsArtworkViewport"
-                            FitHeight="{Binding ViewModel.SelectedGame.CurrentImageIsTitle, ElementName=DetailsRoot}"
+                            Background="{ThemeResource DoomSurfaceElevatedBrush}"
+                            IsTitleArtwork="{Binding ViewModel.SelectedGame.CurrentImageIsTitle, ElementName=DetailsRoot}"
                             CorrectDoomPixels="{Binding ViewModel.SelectedGame.CorrectTitlePixelAspect, ElementName=DetailsRoot}"
                             Source="{Binding ViewModel.SelectedGame.CurrentImage, ElementName=DetailsRoot}"
                             ImageFailed="Artwork_ImageFailed" />
