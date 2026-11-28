@@ -279,7 +279,8 @@
     "sha1": "fa89a2475855e43c7f7e3198d6e4c4bee23bfab9",
     "format": "wad",
     "author": "Raven Software",
-    "authorSource": "https://www.ravensoftware.com/our-games; https://store.steampowered.com/app/2390/Heretic_Shadow_of_the_Serpent_Riders/"
+    "authorSource": "https://www.ravensoftware.com/our-games; https://store.steampowered.com/app/2390/Heretic_Shadow_of_the_Serpent_Riders/",
+    "groupEdition": "Hexen"
   },
   {
     "md5": "b2543a03521365261d0a0f74d5dd90f0",
@@ -453,7 +454,8 @@
     "sha1": "fc0359e191bd257b3507863ae412ef3250515866",
     "format": "wad",
     "author": "id Software",
-    "authorSource": "https://github.com/id-Software/DOOM"
+    "authorSource": "https://github.com/id-Software/DOOM",
+    "groupEdition": "Doom Shareware"
   },
   {
     "md5": "dae77aff77a0491e3b7254c9c8401aa8",
@@ -464,7 +466,9 @@
     "sha1": "a89b39d91122882214c3088b8cd6b308713bd7c2",
     "format": "wad",
     "author": "id Software",
-    "authorSource": "https://github.com/id-Software/DOOM"
+    "authorSource": "https://github.com/id-Software/DOOM",
+    "groupEdition": "The Ultimate Doom",
+    "groupVersionLabel": "Pocket PC"
   },
   {
     "md5": "52cbc8882f445573ce421fa5453513c1",
@@ -644,7 +648,9 @@
     "sha1": "2cda310805397ae44059bbcaed3cd602f4864a82",
     "format": "wad",
     "author": "id Software",
-    "authorSource": "https://github.com/id-Software/DOOM"
+    "authorSource": "https://github.com/id-Software/DOOM",
+    "groupEdition": "Doom II",
+    "groupVersionLabel": "Tapwave Zodiac"
   },
   {
     "md5": "7895d10c281305c45a7e5f01b3f7b1d8",
@@ -941,7 +947,9 @@
     "sha1": "9fd331b9d53006af1884e89eaeb97b17b8572b71",
     "format": "wad",
     "author": "Banjo Software",
-    "authorSource": "https://drnostromo.com/hacx/page.php?content=credits"
+    "authorSource": "https://drnostromo.com/hacx/page.php?content=credits",
+    "groupEdition": "Hacx",
+    "releaseOrder": 1
   },
   {
     "md5": "793f07ebadb3d7353ee5b6b6429d9afa",
@@ -952,7 +960,9 @@
     "sha1": "bae5769b52f39e3461cf0fbcaffc4bf1e805107d",
     "format": "wad",
     "author": "Banjo Software; Hacx 2.0 team",
-    "authorSource": "https://drnostromo.com/hacx/page.php?content=credits"
+    "authorSource": "https://drnostromo.com/hacx/page.php?content=credits",
+    "groupEdition": "Hacx",
+    "releaseOrder": 2
   },
   {
     "md5": "48ebb49b52f6a3020d174dbcc1b9aeaf",
@@ -985,7 +995,8 @@
     "sha1": "f1015d659329733a237c00f2c6208243fa95e2f7",
     "format": "wad",
     "author": "Raven Software",
-    "authorSource": "https://www.ravensoftware.com/our-games; https://store.steampowered.com/app/2390/Heretic_Shadow_of_the_Serpent_Riders/"
+    "authorSource": "https://www.ravensoftware.com/our-games; https://store.steampowered.com/app/2390/Heretic_Shadow_of_the_Serpent_Riders/",
+    "groupEdition": "Hexen"
   },
   {
     "md5": "b68140a796f6fd7f3a5d3226a32b93be",
@@ -996,7 +1007,8 @@
     "sha1": "4343fbe5aef905ef6d077a1517a50c919e5cc906",
     "format": "wad",
     "author": "Raven Software",
-    "authorSource": "https://www.ravensoftware.com/our-games; https://store.steampowered.com/app/2390/Heretic_Shadow_of_the_Serpent_Riders/"
+    "authorSource": "https://www.ravensoftware.com/our-games; https://store.steampowered.com/app/2390/Heretic_Shadow_of_the_Serpent_Riders/",
+    "groupEdition": "Hexen"
   },
   {
     "md5": "925f9f5000e17dc84b0a6a3bed3a6f31",
@@ -1007,7 +1019,8 @@
     "sha1": "c2338e52c06c3a4925b9a9fb2c720252fe917c08",
     "format": "wad",
     "author": "Raven Software",
-    "authorSource": "https://www.ravensoftware.com/our-games; https://store.steampowered.com/app/2390/Heretic_Shadow_of_the_Serpent_Riders/"
+    "authorSource": "https://www.ravensoftware.com/our-games; https://store.steampowered.com/app/2390/Heretic_Shadow_of_the_Serpent_Riders/",
+    "groupEdition": "Hexen"
   },
   {
     "md5": "c88a2bb3d783e2ad7b599a8e301e099e",
@@ -1018,7 +1031,8 @@
     "sha1": "ae797f5fdce845be24a7a24dd5bfc3e762a17bbe",
     "format": "wad",
     "author": "Raven Software",
-    "authorSource": "https://www.ravensoftware.com/our-games; https://store.steampowered.com/app/2390/Heretic_Shadow_of_the_Serpent_Riders/"
+    "authorSource": "https://www.ravensoftware.com/our-games; https://store.steampowered.com/app/2390/Heretic_Shadow_of_the_Serpent_Riders/",
+    "groupEdition": "Hexen"
   },
   {
     "md5": "a66ae0448436a990b3aecd018bc2708a",
@@ -1076,7 +1090,8 @@
     "sha1": "92a5fcff91fef9f55ce1da00c57e4aa933bd6f8d",
     "format": "wad",
     "author": "Rogue Entertainment",
-    "authorSource": "https://store.steampowered.com/app/317040/Strife_Veteran_Edition/"
+    "authorSource": "https://store.steampowered.com/app/317040/Strife_Veteran_Edition/",
+    "groupEdition": "Strife: Quest for the Sigil"
   },
   {
     "md5": "bb545b9c4eca0ff92c14d466b3294023",
@@ -1087,7 +1102,8 @@
     "sha1": "bc0a110bf27aee89a0b2fc8111e2391ede891b8d",
     "format": "wad",
     "author": "Rogue Entertainment",
-    "authorSource": "https://store.steampowered.com/app/317040/Strife_Veteran_Edition/"
+    "authorSource": "https://store.steampowered.com/app/317040/Strife_Veteran_Edition/",
+    "groupEdition": "Strife: Quest for the Sigil"
   },
   {
     "md5": "06a8f99b9b756ac908917c3868b8e3bc",
@@ -1371,7 +1387,8 @@
     "format": "wad",
     "label": "https://raw.githubusercontent.com/libretro/libretro-database/f89f09cbe13f9f7863ecf20d0ebf2c5ce53be029/dat/DOOM.dat",
     "author": "Raven Software",
-    "authorSource": "https://www.ravensoftware.com/our-games; https://store.steampowered.com/app/2390/Heretic_Shadow_of_the_Serpent_Riders/"
+    "authorSource": "https://www.ravensoftware.com/our-games; https://store.steampowered.com/app/2390/Heretic_Shadow_of_the_Serpent_Riders/",
+    "groupEdition": "Heretic"
   },
   {
     "md5": "023b52175d2f260c3bdc5528df5d0a8c",
@@ -1408,6 +1425,7 @@
     "format": "wad",
     "label": "https://raw.githubusercontent.com/libretro/libretro-database/f89f09cbe13f9f7863ecf20d0ebf2c5ce53be029/dat/DOOM.dat",
     "author": "Raven Software",
-    "authorSource": "https://www.ravensoftware.com/our-games; https://store.steampowered.com/app/2390/Heretic_Shadow_of_the_Serpent_Riders/"
+    "authorSource": "https://www.ravensoftware.com/our-games; https://store.steampowered.com/app/2390/Heretic_Shadow_of_the_Serpent_Riders/",
+    "groupEdition": "Heretic"
   }
 ]

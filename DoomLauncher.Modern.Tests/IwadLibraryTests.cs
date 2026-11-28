@@ -175,7 +175,8 @@ internal static class IwadLibraryTests
             ["Doom II PlayStation Network (USA)"] = "PS Network (USA)",
             ["Doom II Xbox"] = "Xbox",
             ["Doom II Xbox Live Arcade"] = "Xbox Live Arcade",
-            ["Doom II Xbox 360 BFG Edition"] = "Xbox 360 BFG Edition"
+            ["Doom II Xbox 360 BFG Edition"] = "Xbox 360 BFG Edition",
+            ["Doom II Tapwave Zodiac"] = "Tapwave Zodiac"
         };
         foreach (var entry in catalog.RootElement.EnumerateArray())
         {
@@ -194,6 +195,25 @@ internal static class IwadLibraryTests
                 Require(placement == ("Doom II", null, $"v{version} (Unity)"), "Unity revisions use separate display labels.");
             if (edition == "Doom Shareware" && version.EndsWith("Beta", StringComparison.Ordinal))
                 Require(placement.Key == "Doom Shareware" && placement.Order is > 3 and < 7, "Shareware betas must sort in chronological order.");
+            if (md5 == "90facab21eede7981be10790e3f82da2")
+                Require(placement == ("Doom Shareware", null, "") && version.Length == 0,
+                    "The checksum-identified Doom Shareware demo belongs to the group without a guessed version or rank.");
+            if (edition is "Hacx: Twitch’n Kill" or "Hacx 2.0")
+                Require(placement.Key == "Hacx" && placement.Order == (version == "1.2" ? 1 : 2),
+                    "Both Hacx versions belong to one group with 2.0-r61 as the representative.");
+            if (edition is "Hexen Demo" or "Hexen - Beyond Heretic (Beta) Shareware" or "Hexen Mac"
+                or "Hexen - Beyond Heretic (Mac Edition) Shareware" or "Hexen Beta")
+                Require(placement.Key == "Hexen" && placement.Order is null,
+                    "Hexen demo, beta and Mac variants belong to Hexen without replacing the ranked main releases.");
+            if (edition is "Doom (PocketPC)" or "The Ultimate Doom Pocket PC")
+                Require(placement == ("The Ultimate Doom", null, "Pocket PC"),
+                    "Pocket PC versions are variants of The Ultimate Doom.");
+            if (edition == "Heretic Wide Area Beta")
+                Require(placement.Key == "Heretic" && placement.Order is null,
+                    "Wide Area Betas belong to Heretic without replacing a main release.");
+            if (edition is "Strife: Teaser (Old Version)" or "Strife: Teaser (New Version)")
+                Require(placement.Key == "Strife: Quest for the Sigil" && placement.Order is null,
+                    "Strife teasers belong to the main edition without replacing a main release.");
             foreach (var (prefix, group) in new[]
             {
                 ("Final Doom: Plutonia", "Final Doom: The Plutonia Experiment"),
