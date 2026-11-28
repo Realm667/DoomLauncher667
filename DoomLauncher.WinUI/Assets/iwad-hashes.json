@@ -11,7 +11,9 @@
     "authorSource": "https://github.com/id-Software/DOOM",
     "releaseOrder": 3,
     "groupEdition": "Doom Registered",
-    "mapCount": 27
+    "mapCount": 27,
+    "releaseDate": "1994-09-01",
+    "releaseDateSource": "https://doomcollecting.wordpress.com/2024/01/24/doom-1993-mail-order-collecting-2/"
   },
   {
     "md5": "11e1cd216801ea2657723abc86ecb01f",
@@ -25,7 +27,9 @@
     "authorSource": "https://github.com/id-Software/DOOM",
     "releaseOrder": 4,
     "groupEdition": "Doom Registered",
-    "mapCount": 27
+    "mapCount": 27,
+    "releaseDate": "1995-01-24",
+    "releaseDateSource": "https://groups.google.com/g/rec.games.computer.doom.help/c/-nhR2khfuaY"
   },
   {
     "md5": "740901119ba2953e3c7f3764eca6e128",
@@ -95,7 +99,9 @@
     "authorSource": "https://github.com/id-Software/DOOM",
     "releaseOrder": 1,
     "groupEdition": "Doom Registered",
-    "mapCount": 27
+    "mapCount": 27,
+    "releaseDate": "1993-12-16",
+    "releaseDateSource": "https://www.gamers.org/docs/FAQ/doomfaq/sect1.html"
   },
   {
     "md5": "792fd1fea023d61210857089a7c1e351",
@@ -109,7 +115,9 @@
     "authorSource": "https://github.com/id-Software/DOOM",
     "releaseOrder": 2,
     "groupEdition": "Doom Registered",
-    "mapCount": 27
+    "mapCount": 27,
+    "releaseDate": "1994-02-17",
+    "releaseDateSource": "https://www.gamers.org/docs/FAQ/doomfaq/sect1.html"
   },
   {
     "md5": "c4fe9fd920207691a9f493668e0a2083",
@@ -171,7 +179,9 @@
     "authorSource": "https://github.com/id-Software/DOOM",
     "groupEdition": "The Ultimate Doom",
     "groupVersionLabel": "PS Network",
-    "mapCount": 36
+    "mapCount": 36,
+    "releaseDate": "2012-11-20",
+    "releaseDateSource": "https://blog.playstation.com/2012/11/20/playstation-store-update-266/"
   },
   {
     "md5": "0c8758f102ccafe26a3040bee8ba5021",
@@ -185,7 +195,9 @@
     "authorSource": "https://github.com/id-Software/DOOM",
     "groupEdition": "The Ultimate Doom",
     "groupVersionLabel": "Xbox",
-    "mapCount": 37
+    "mapCount": 37,
+    "releaseDate": "2005-04-04",
+    "releaseDateSource": "https://toynewsi.com/115-6674"
   },
   {
     "md5": "f0cefca49926d00903cf57551d901abe",
@@ -305,7 +317,9 @@
     "format": "wad",
     "author": "Raven Software",
     "authorSource": "https://www.ravensoftware.com/our-games; https://store.steampowered.com/app/2390/Heretic_Shadow_of_the_Serpent_Riders/",
-    "mapCount": 48
+    "mapCount": 48,
+    "releaseDate": "1996-03-22",
+    "releaseDateSource": "https://community.pcgamingwiki.com/files/file/2685-heretic-shadow-of-the-serpent-riders-upgrade-patch-v13-dos/"
   },
   {
     "md5": "876a5a44c7b68f04b3bb9bc7a5bd69d6",
@@ -319,7 +333,9 @@
     "authorSource": "https://www.ravensoftware.com/our-games; https://store.steampowered.com/app/2390/Heretic_Shadow_of_the_Serpent_Riders/",
     "groupEdition": "Hexen",
     "groupVersionLabel": "1.0 (Demo)",
-    "mapCount": 4
+    "mapCount": 4,
+    "releaseDate": "1995-10-18",
+    "releaseDateSource": "https://www.gamers.org/pub/idgames/idstuff/hexen/hexndemo.zip"
   },
   {
     "md5": "b2543a03521365261d0a0f74d5dd90f0",
@@ -333,7 +349,9 @@
     "authorSource": "https://www.ravensoftware.com/our-games; https://store.steampowered.com/app/2390/Heretic_Shadow_of_the_Serpent_Riders/",
     "releaseOrder": 1,
     "groupEdition": "Hexen",
-    "mapCount": 32
+    "mapCount": 32,
+    "releaseDate": "1995-10-30",
+    "releaseDateSource": "https://www.gamers.org/pub/idgames/idstuff/hexen/hexndemo.zip"
   },
   {
     "md5": "abb033caf81e26f12a2103e1fa25453f",
@@ -425,6 +443,19 @@
     "authorSource": "https://www.mobygames.com/game/36200/urban-brawl-action-doom-2/"
   },
   {
+    "md5": "04d49330d26dcbf31abb4a23f9ef28ac",
+    "size": 71463305,
+    "version": "2.0",
+    "edition": "The Adventures of Square - Episodes 1 & 2",
+    "label": "https://store.steampowered.com/news/posts/?appids=379720&enddate=1526918429",
+    "sha1": "20b1485b72f810bf98c3af7dfa75e02abb06490d",
+    "format": "pk3",
+    "author": "BigBrik Games",
+    "authorSource": "https://bigbrikgames.itch.io/square",
+    "releaseDate": "2018-04-06",
+    "releaseDateSource": "https://store.steampowered.com/news/posts/?appids=379720&enddate=1526918429"
+  },
+  {
     "md5": "582cbe67ebd506dd55786552482099f8",
     "size": 45202919,
     "version": "2.1",
@@ -450,7 +481,9 @@
     "authorSource": "https://github.com/Blasphemer/blasphemer/blob/master/CREDITS.md",
     "releaseOrder": 1,
     "groupEdition": "Blasphemer",
-    "mapCount": 45
+    "mapCount": 45,
+    "releaseDate": "2012-04-29",
+    "releaseDateSource": "https://openarena.ws/board/index.php?board=61.0"
   },
   {
     "md5": "be3b96948b523ba1f95ec7411cc9d569",
@@ -598,7 +631,9 @@
     "authorSource": "https://github.com/id-Software/DOOM",
     "groupEdition": "Doom Shareware",
     "releaseOrder": 4,
-    "mapCount": 9
+    "mapCount": 9,
+    "releaseDate": "1994-06-28",
+    "releaseDateSource": "https://www.gamers.org/pub/idgames/historic/doom14bt.txt"
   },
   {
     "md5": "e280233d533dcc28c1acd6ccdc7742d4",
@@ -612,7 +647,9 @@
     "authorSource": "https://github.com/id-Software/DOOM",
     "groupEdition": "Doom Shareware",
     "releaseOrder": 5,
-    "mapCount": 9
+    "mapCount": 9,
+    "releaseDate": "1994-07-08",
+    "releaseDateSource": "https://www.gamers.org/pub/idgames/historic/doom15bt.txt"
   },
   {
     "md5": "762fd6d4b960d4b759730f01387a50a1",
@@ -810,7 +847,9 @@
     "authorSource": "https://github.com/id-Software/DOOM",
     "releaseOrder": 2,
     "groupEdition": "Doom II",
-    "mapCount": 32
+    "mapCount": 32,
+    "releaseDate": "1994-11-08",
+    "releaseDateSource": "https://groups.google.com/g/alt.games.doom/c/GAEpKv9Q9ls"
   },
   {
     "md5": "d7a07e5d3f4625074312bc299d7ed33f",
@@ -838,7 +877,9 @@
     "authorSource": "https://github.com/id-Software/DOOM",
     "releaseOrder": 4,
     "groupEdition": "Doom II",
-    "mapCount": 32
+    "mapCount": 32,
+    "releaseDate": "1995-01-26",
+    "releaseDateSource": "https://groups.google.com/g/rec.games.computer.doom.help/c/-nhR2khfuaY"
   },
   {
     "md5": "43c2df32dc6c740cb11f34dc5ab693fa",
@@ -868,7 +909,9 @@
     "authorSource": "https://github.com/id-Software/DOOM",
     "groupEdition": "Doom II",
     "groupVersionLabel": "Xbox",
-    "mapCount": 33
+    "mapCount": 33,
+    "releaseDate": "2005-04-04",
+    "releaseDateSource": "https://toynewsi.com/115-6674"
   },
   {
     "md5": "be626c12b7c9d94b1dfb9c327566b4ff",
@@ -927,7 +970,9 @@
     "authorSource": "IWAD ENDOOM credits; https://github.com/libretro/libretro-database/blob/master/dat/DOOM.dat",
     "groupEdition": "Final Doom: TNT Evilution",
     "groupVersionLabel": "v1.0 (Unity)",
-    "mapCount": 32
+    "mapCount": 32,
+    "releaseDate": "2020-01-09",
+    "releaseDateSource": "https://bethesda.net/en-AU/news/add-ons-quick-saves-60-fps-and-more-doom-and-doom-ii"
   },
   {
     "md5": "b77ca6a809c4fae086162dad8e7a1335",
@@ -986,7 +1031,9 @@
     "authorSource": "IWAD ENDOOM credits",
     "groupEdition": "Final Doom: The Plutonia Experiment",
     "groupVersionLabel": "v1.0 (Unity)",
-    "mapCount": 32
+    "mapCount": 32,
+    "releaseDate": "2020-01-09",
+    "releaseDateSource": "https://bethesda.net/en-AU/news/add-ons-quick-saves-60-fps-and-more-doom-and-doom-ii"
   },
   {
     "md5": "d40c932a9183ded919afa89f4a729668",
@@ -1149,7 +1196,9 @@
     "format": "wad",
     "author": "Raven Software",
     "authorSource": "https://www.ravensoftware.com/our-games; https://store.steampowered.com/app/2390/Heretic_Shadow_of_the_Serpent_Riders/",
-    "mapCount": 4
+    "mapCount": 4,
+    "releaseDate": "1995-10-02",
+    "releaseDateSource": "https://www.gamers.org/pub/idgames/historic/hexdemo.txt"
   },
   {
     "md5": "b68140a796f6fd7f3a5d3226a32b93be",
@@ -1256,7 +1305,9 @@
     "authorSource": "https://store.steampowered.com/app/317040/Strife_Veteran_Edition/",
     "groupEdition": "Strife: Quest for the Sigil",
     "groupVersionLabel": "Teaser 1.0",
-    "mapCount": 5
+    "mapCount": 5,
+    "releaseDate": "1996-02-23",
+    "releaseDateSource": "https://www.gamers.org/pub/games/strife/strife10.txt"
   },
   {
     "md5": "bb545b9c4eca0ff92c14d466b3294023",
@@ -1616,7 +1667,9 @@
     "authorSource": "https://www.ravensoftware.com/our-games; https://store.steampowered.com/app/2390/Heretic_Shadow_of_the_Serpent_Riders/",
     "releaseOrder": 1,
     "groupEdition": "Heretic Shareware",
-    "mapCount": 9
+    "mapCount": 9,
+    "releaseDate": "1994-12-23",
+    "releaseDateSource": "https://rome.ro/news/2016/6/3/so-busy-and-yet-more-birthdays"
   },
   {
     "md5": "ae779722390ec32fa37b0d361f7d82f8",
@@ -1644,6 +1697,8 @@
     "authorSource": "https://www.ravensoftware.com/our-games; https://store.steampowered.com/app/2390/Heretic_Shadow_of_the_Serpent_Riders/",
     "groupEdition": "Heretic",
     "groupVersionLabel": "Beta",
-    "mapCount": 3
+    "mapCount": 3,
+    "releaseDate": "1994-12-20",
+    "releaseDateSource": "https://www.gamers.org/pub/idgames/historic/ht_beta.txt"
   }
 ]
