@@ -1,0 +1,53 @@
+name: Native UI verification for 43bc10c
+on:
+  push:
+    branches: [codex/verify-title-artwork-43bc10c]
+permissions:
+  contents: read
+jobs:
+  native-ui:
+    runs-on: windows-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: 43bc10c6cf8966974f07f5fdc7b28ca0cae596b7
+          persist-credentials: false
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 10.0.x
+      - name: Verify the tested source
+        shell: pwsh
+        run: |
+          $revision = (git rev-parse HEAD).Trim()
+          if ($revision -ne '43bc10c6cf8966974f07f5fdc7b28ca0cae596b7') { throw "Unexpected revision $revision" }
+          Write-Output "Testing $revision"
+      - name: Restore
+        shell: pwsh
+        run: |
+          dotnet restore DoomLauncher.WinUI/DoomLauncher.WinUI.csproj
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          dotnet restore DoomLauncher.Modern.Tests/DoomLauncher.Modern.Tests.csproj
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          dotnet restore DoomLauncher.Bootstrap/DoomLauncher.Bootstrap.csproj
+          exit $LASTEXITCODE
+      - name: Build portable test package
+        id: package
+        shell: pwsh
+        run: ./deployment/package-release.ps1 -Version '1.1.1' -OutputDirectory "$env:RUNNER_TEMP/portable-test"
+      - name: Test native UI workflows
+        id: ui
+        shell: pwsh
+        env:
+          TEST_PACKAGE: ${{ steps.package.outputs.package }}
+        run: ./deployment/test-native-ui.ps1 -PackageDirectory $env:TEST_PACKAGE
+      - name: Retain native UI evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: native-ui-43bc10c
+          path: |
+            ${{ steps.ui.outputs.report }}
+            ${{ steps.ui.outputs.visualqa }}
+          if-no-files-found: ignore
+          retention-days: 7
