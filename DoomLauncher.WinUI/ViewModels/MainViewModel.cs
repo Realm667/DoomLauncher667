@@ -51,7 +51,7 @@ public sealed partial class MainViewModel(
     private IReadOnlyDictionary<string, string> _collectionArtworkPaths =
         new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
     private LibraryItem _homeHero = LibraryItem.Empty;
-    private IReadOnlyList<LibraryItem> _homeSpotlights = [];
+    private IReadOnlyList<LibraryItem> _homeRecent = [];
     private string _idGamesStatus = string.Empty;
     private LibrarySection _activeSection = LibrarySection.Library;
     private LibraryCategoryFilter _categoryFilter = LibraryCategoryFilter.All;
@@ -360,15 +360,18 @@ public sealed partial class MainViewModel(
         {
             _homeHero = value;
             OnPropertyChanged();
+            OnPropertyChanged(nameof(HomeFeaturedVisibility));
+            OnPropertyChanged(nameof(HomeEmptyVisibility));
         }
     }
-    public IReadOnlyList<LibraryItem> HomeSpotlights
+    public IReadOnlyList<LibraryItem> HomeRecent
     {
-        get => _homeSpotlights;
+        get => _homeRecent;
         private set
         {
-            _homeSpotlights = value;
+            _homeRecent = value;
             OnPropertyChanged();
+            OnPropertyChanged(nameof(HomeRecentVisibility));
         }
     }
     public IReadOnlyList<LibraryGroup> CollectionGroups
@@ -395,6 +398,9 @@ public sealed partial class MainViewModel(
     public bool HasIdGamesStatus => !string.IsNullOrWhiteSpace(IdGamesStatus);
     public Visibility HomeIwadGroupsVisibility =>
         HomeIwadGroups.Count > 0 ? Visibility.Visible : Visibility.Collapsed;
+    public Visibility HomeFeaturedVisibility => HomeHero.IsPlaceholder ? Visibility.Collapsed : Visibility.Visible;
+    public Visibility HomeEmptyVisibility => HomeHero.IsPlaceholder && _isInitialized ? Visibility.Visible : Visibility.Collapsed;
+    public Visibility HomeRecentVisibility => HomeRecent.Count > 0 ? Visibility.Visible : Visibility.Collapsed;
     public string TotalEntriesValue => !_isInitialized ? "…" : _catalog.Count.ToString("N0");
     public string TotalMapsValue => !_isInitialized ? "…" : _catalog.Sum(game => game.MapCount).ToString("N0");
     public string TotalPlayedHoursValue =>
@@ -1447,6 +1453,7 @@ public sealed partial class MainViewModel(
             RebuildAchievements();
             NotifyStatisticsChanged();
             _isInitialized = true;
+            OnPropertyChanged(nameof(HomeEmptyVisibility));
             NotifyStatisticsChanged();
             loadSucceeded = true;
         }
@@ -1582,11 +1589,6 @@ public sealed partial class MainViewModel(
     private void RebuildHomeGroups(bool rotateFeatured = false)
     {
         var mods = _catalog.Where(game => game.Category == "Mod").ToArray();
-        var randomUnplayed = mods
-            .Where(game => game.MinutesPlayed == 0)
-            .OrderBy(_ => Random.Shared.Next())
-            .Take(_homeItemsPerGroup)
-            .ToArray();
         var newest = mods
             .Where(game => game.ReleaseDateAt.HasValue)
             .OrderByDescending(game => game.ReleaseDateAt)
@@ -1604,15 +1606,22 @@ public sealed partial class MainViewModel(
             mods.Select(game => game.GameFileId).ToArray(),
             HomeHero.IsPlaceholder ? null : HomeHero.GameFileId, rotateFeatured);
         HomeHero = mods.FirstOrDefault(game => game.GameFileId == featuredId) ?? LibraryItem.Empty;
-        HomeSpotlights = mods
+        HomeRecent = mods.Where(game => game.LastPlayedAt.HasValue)
+            .OrderByDescending(game => game.LastPlayedAt)
+            .ThenBy(game => game.Title, StringComparer.CurrentCultureIgnoreCase)
+            .Take(3)
+            .ToArray();
+
+        var recommendations = mods
             .Where(game => game.GameFileId != HomeHero.GameFileId)
-            .OrderBy(_ => Random.Shared.Next())
-            .Take(2)
+            .OrderBy(game => game.LastPlayedAt.HasValue || game.MinutesPlayed > 0)
+            .ThenBy(_ => Random.Shared.Next())
+            .Take(_homeItemsPerGroup)
             .ToArray();
 
         var groups = new List<LibraryGroup>
         {
-            new(localization.Get("RandomUnplayed"), randomUnplayed),
+            new(localization.Get("HomeRecommended"), recommendations),
             new(localization.Get("NewestMods"), newest),
         };
         if (favorites.Length > 0)

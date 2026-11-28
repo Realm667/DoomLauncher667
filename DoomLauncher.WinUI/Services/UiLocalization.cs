@@ -1438,6 +1438,11 @@ public sealed class UiText(UiLocalization localization)
     public string MyLibrary => this[nameof(MyLibrary)]; public string Discover => this[nameof(Discover)];
     public string Generate => this[nameof(Generate)];
     public string Favorites => this[nameof(Favorites)]; public string Recent => this[nameof(Recent)];
+    public string HomeOpenDetails => this[nameof(HomeOpenDetails)];
+    public string HomeViewRecent => this[nameof(HomeViewRecent)];
+    public string HomePreviousCards => this[nameof(HomePreviousCards)];
+    public string HomeNextCards => this[nameof(HomeNextCards)];
+    public string HomeEmptyMods => this[nameof(HomeEmptyMods)];
     public string PlayLater => this[nameof(PlayLater)];
     public string PersonalRating => this[nameof(PersonalRating)];
     public string LibraryTools => this[nameof(LibraryTools)];

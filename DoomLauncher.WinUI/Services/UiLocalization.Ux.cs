@@ -6,6 +6,12 @@ public sealed partial class UiLocalization
     {
         string[][] rows =
         [
+            ["HomeRecommended", "Recommended for you", "Empfehlungen für dich", "Recommandations pour vous", "Recomendaciones para ti"],
+            ["HomeOpenDetails", "Open details", "Details öffnen", "Ouvrir les détails", "Abrir detalles"],
+            ["HomeViewRecent", "View all recently played", "Zuletzt gespielte Mods anzeigen", "Voir les jeux joués récemment", "Ver todos los juegos recientes"],
+            ["HomePreviousCards", "Previous cards", "Vorherige Kacheln", "Cartes précédentes", "Tarjetas anteriores"],
+            ["HomeNextCards", "Next cards", "Nächste Kacheln", "Cartes suivantes", "Tarjetas siguientes"],
+            ["HomeEmptyMods", "No mods in your library yet", "Du hast noch keine Mods in der Bibliothek", "Votre bibliothèque ne contient pas encore de mods", "Tu biblioteca aún no contiene mods"],
             ["GroupVersions", "Group versions", "Versionen gruppieren", "Grouper les versions", "Agrupar versiones"],
             ["EditIwadGrouping", "Edit version grouping", "Versionsgruppe bearbeiten", "Modifier le groupe de versions", "Editar grupo de versiones"],
             ["IwadGroupingMode", "Grouping", "Gruppierung", "Regroupement", "Agrupación"],

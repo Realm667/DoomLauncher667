@@ -1,6 +1,7 @@
 using DoomLauncher.WinUI.Models;
 using DoomLauncher.WinUI.Services;
 using DoomLauncher.WinUI.ViewModels;
+using Microsoft.Data.Sqlite;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Media;
@@ -233,6 +234,23 @@ public sealed partial class MainPage
         var originalWindowSize = window.Size;
         var items = ViewModel.DiscoverItems.ToArray();
         var library = _app.NativeLibraryService;
+        var recentEntries = ViewModel.CatalogItems.Where(item => item.Category == "Mod").Take(3).ToArray();
+        var originalLastPlayed = new Dictionary<int, object?>();
+        using var connection = new SqliteConnection(new SqliteConnectionStringBuilder
+        {
+            DataSource = Path.Combine(Path.GetDirectoryName(screenshots)!, "DoomLauncher.sqlite"),
+        }.ToString());
+        await connection.OpenAsync();
+
+        async Task SetLastPlayedAsync(int gameId, object? value)
+        {
+            using var command = connection.CreateCommand();
+            command.CommandText = "UPDATE GameFiles SET LastPlayed = $date WHERE GameFileID = $id;";
+            command.Parameters.AddWithValue("$date", value ?? DBNull.Value);
+            command.Parameters.AddWithValue("$id", gameId);
+            await command.ExecuteNonQueryAsync();
+        }
+
         var originalScreenshots = new Dictionary<int, HashSet<int>>();
         var sampleScreenshots = Enumerable.Range(1, 2).Select(index =>
             Path.Combine(Path.GetDirectoryName(screenshots)!, $"home-preview-{index}.png")).ToArray();
@@ -255,6 +273,8 @@ public sealed partial class MainPage
                 window.Resize(new Windows.Graphics.SizeInt32(pixelWidth, originalWindowSize.Height));
             Width = width;
             ViewModel.SetSection(section);
+            if (section == LibrarySection.Home)
+                RestoreActiveNavigationSelection();
             UpdateLayout();
             ApplyResponsiveLayout();
             await layout();
@@ -263,6 +283,17 @@ public sealed partial class MainPage
 
         try
         {
+            for (var index = 0; index < recentEntries.Length; index++)
+            {
+                var id = recentEntries[index].GameFileId;
+                using var command = connection.CreateCommand();
+                command.CommandText = "SELECT LastPlayed FROM GameFiles WHERE GameFileID = $id;";
+                command.Parameters.AddWithValue("$id", id);
+                originalLastPlayed.Add(id, await command.ExecuteScalarAsync());
+                await SetLastPlayedAsync(id, DateTime.UtcNow.AddDays(1).AddMinutes(-index));
+            }
+            await ViewModel.RefreshAsync();
+
             foreach (var (width, columns) in new[] { (1920, 3), (1000, 2), (670, 1) })
             {
                 await ShowAsync(LibrarySection.Home, width);
@@ -275,26 +306,25 @@ public sealed partial class MainPage
                     await ViewModel.RefreshAsync();
                     await layout();
                 }
-                var spotlight = HomeSpotlightCards.TryGetElement(0) as FrameworkElement;
-                var stacked = Grid.GetRow(HomeSpotlightCards) == 1;
-                bool UsesWholeColumns(double cardWidth)
-                {
-                    var span = (cardWidth + ShowcaseGap) / (TileWidth + ShowcaseGap);
-                    return cardWidth > 0 && Math.Abs(span - Math.Round(span)) < 0.02;
-                }
-                check(spotlight is { ActualWidth: > 0 } && UsesWholeColumns(HomeFeaturedCard.ActualWidth)
-                    && UsesWholeColumns(spotlight.ActualWidth) && stacked == (columns == 1)
-                    && Math.Abs(HomeFeaturedCard.ActualWidth + (stacked ? 0 : HomeSpotlightCards.ActualWidth + ShowcaseGap) - HomeBoard.ActualWidth) < 2
-                    && (stacked || Math.Abs(HomeFeaturedCard.ActualHeight - (2 * spotlight.ActualHeight + ShowcaseGap)) < 2),
-                    $"Home sections share aligned tile modules at {width} DIP");
+                var homeLeft = HomeShowcase.TransformToVisual(ContentLayout).TransformPoint(default).X;
+                var homeRight = ContentLayout.ActualWidth - homeLeft - HomeShowcase.ActualWidth;
+                check(Math.Abs(homeLeft - ContentLayout.Padding.Left) < 2 && Math.Abs(homeRight - ContentLayout.Padding.Right) < 2,
+                    $"Home aligns with both shared content edges at {width} DIP");
+                var recent = HomeRecentCards.TryGetElement(0) as Button;
+                var sidePanel = Grid.GetColumn(HomeRecentPanel) == 1;
+                check(recent is { Tag: LibraryItem latest } && latest.GameFileId == recentEntries[0].GameFileId
+                    && sidePanel == (width == 1920)
+                    && Grid.GetRow(HomeFeaturedCard) == (sidePanel ? 0 : 1)
+                    && ViewModel.HomeRecent.Select(item => item.GameFileId).SequenceEqual(recentEntries.Select(item => item.GameFileId)),
+                    $"Home shows the latest three mods in order at {width} DIP");
                 check(HomeFeaturedArtwork.Clip is RectangleGeometry featuredFrame
-                    && FindDescendant<ArtworkViewport>(spotlight!)?.Clip is RectangleGeometry spotlightFrame
-                    && IsFourByThree(featuredFrame.Rect) && IsFourByThree(spotlightFrame.Rect),
+                    && FindDescendant<ArtworkViewport>(recent!)?.Clip is RectangleGeometry recentFrame
+                    && IsFourByThree(featuredFrame.Rect) && IsFourByThree(recentFrame.Rect),
                     $"Home keeps both large and small title artwork frames at 4:3 at {width} DIP");
                 for (var attempt = 0; attempt < 40 && HomeScreenshotTwoBrush.ImageSource is Microsoft.UI.Xaml.Media.Imaging.BitmapImage { PixelWidth: 0 }; attempt++)
                     await Task.Delay(25);
                 await CapturePolishAsync(Path.Combine(screenshots, $"home-responsive-{width}.png"), 1);
-                if (HomeFeaturedCard.ActualWidth >= 440)
+                if (HomeHeroMedia.ActualWidth >= 315)
                 {
                     var art = HomeFeaturedArtwork.TransformToVisual(HomeFeaturedCard).TransformPoint(default);
                     var firstScreenshot = HomeScreenshotOne.TransformToVisual(HomeFeaturedCard).TransformPoint(default);
@@ -305,6 +335,28 @@ public sealed partial class MainPage
                         && HomeScreenshotOne.ActualHeight > 0 && HomeScreenshotTwo.ActualHeight > 0
                         && secondScreenshot.Y > firstScreenshot.Y + HomeScreenshotOne.ActualHeight - 1,
                         $"Featured shows the title artwork beside two stacked screenshots at {width} DIP");
+                }
+                if (width == 670)
+                {
+                    var rail = FindDescendants<GridView>(HomeBoard, "HomeRailCards").First();
+                    var railScroll = FindDescendant<ScrollViewer>(rail)!;
+                    var next = FindDescendant<Button>((Grid)rail.Parent, "HomeRailNext")!;
+                    check(railScroll.ScrollableWidth > 0 && next.IsEnabled && ReferenceEquals(next.Tag, rail),
+                        "Home provides paging controls for overflowing recommendations");
+                    HomeRailPage_Click(next, new RoutedEventArgs());
+                    for (var tick = 0; tick < 20 && railScroll.HorizontalOffset <= 0; tick++)
+                        await Task.Delay(25);
+                    check(railScroll.HorizontalOffset > 0, "The Home next button scrolls its recommendation row");
+                    OverviewButton_Click(recent!, new RoutedEventArgs());
+                    await layout();
+                    check(ViewModel.ActiveSection == LibrarySection.Library
+                        && ViewModel.SelectedGame.GameFileId == recentEntries[0].GameFileId,
+                        "Opening a recent card reveals that exact mod in Library");
+                    await ShowAsync(LibrarySection.Home, width);
+                    HomeRecentMore_Click(HomeRecentMore, new RoutedEventArgs());
+                    await layout();
+                    check(ViewModel.ActiveSection == LibrarySection.Recent,
+                        "Home opens the existing Recently played view");
                 }
 
                 await ShowAsync(LibrarySection.Discover, width);
@@ -330,6 +382,8 @@ public sealed partial class MainPage
         }
         finally
         {
+            foreach (var (gameId, value) in originalLastPlayed)
+                await SetLastPlayedAsync(gameId, value);
             foreach (var (heroId, originalIds) in originalScreenshots)
             {
                 var currentHeroMedia = await library.LoadGameMediaAsync(heroId);
@@ -341,6 +395,7 @@ public sealed partial class MainPage
             ViewModel.DiscoverItems.Clear();
             foreach (var item in items) ViewModel.DiscoverItems.Add(item);
             ViewModel.SetSection(originalSection);
+            RestoreActiveNavigationSelection();
             UpdateLayout();
             ApplyResponsiveLayout();
             await layout();

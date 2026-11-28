@@ -143,6 +143,9 @@ public sealed partial class LibraryItem : INotifyPropertyChanged
     public string Meta { get; }
     public string Description { get; }
     public string DescriptionPreview { get; } = string.Empty;
+    public Visibility HomeDescriptionVisibility =>
+        string.IsNullOrWhiteSpace(DescriptionPreview) || Description == _localization?.Get("NoDescription")
+            ? Visibility.Collapsed : Visibility.Visible;
     public bool HasLongDescription => DescriptionPreview.Length < Description.Length;
     public Visibility ReadMoreVisibility =>
         HasLongDescription ? Visibility.Visible : Visibility.Collapsed;

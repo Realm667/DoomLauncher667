@@ -71,61 +71,11 @@ public sealed partial class MainPage
             Grid.SetColumnSpan(CollectionActionToolbar, profile.StackedHeader ? 3 : 1);
             CollectionActionToolbar.MaxWidth = Math.Max(240, ContentLayout.ActualWidth - 60);
             CollectionsViewTools.MaxWidth = Math.Max(240, ContentLayout.ActualWidth - 60);
-            UpdateHomeShowcase();
             ColumnLayout.SetAvailableWidth(Math.Max(280, LibraryBody.ActualWidth - (profile.InlineDetails ? profile.DetailsWidth + 20 : 0)));
             var collectionWidth=CollectionDetailHost.ActualWidth>0?CollectionDetailHost.ActualWidth:ContentLayout.ActualWidth-profile.Padding*2;
             CollectionColumnLayout.SetAvailableWidth(Math.Max(280, collectionWidth - (profile.InlineDetails ? profile.DetailsWidth + 20 : 0)));
         }
         finally { _arrangingResponsiveLayout = false; }
-    }
-
-    private const double ShowcaseGap = 12;
-
-    private void HomeCanvas_SizeChanged(object sender, SizeChangedEventArgs args) => UpdateHomeShowcase();
-
-    private void UpdateHomeShowcase()
-    {
-        if (HomeCanvas?.ActualWidth is not > 0) return;
-        var width = HomeCanvas.ActualWidth;
-        var spotlightCount = ViewModel.HomeSpotlights.Count;
-        var cellWidth = Math.Min(TileWidth, width);
-        var columns = Math.Max(1, (int)((width + ShowcaseGap) / (cellWidth + ShowcaseGap)));
-        var sideBySide = spotlightCount > 0 && columns >= 3 && width >= 720;
-        if (!sideBySide && spotlightCount > 1 && columns > 2 && columns % 2 != 0)
-            columns--;
-
-        double SpanWidth(int count) => count * (cellWidth + ShowcaseGap) - ShowcaseGap;
-        var boardWidth = SpanWidth(columns);
-        var spotlightColumns = Math.Min(columns, Math.Max(1, spotlightCount));
-        var spotlightWidth = sideBySide ? SpanWidth((columns + 1) / 3) : 0;
-        var heroWidth = sideBySide ? boardWidth - spotlightWidth - ShowcaseGap : boardWidth;
-        var cardHeight = TileLayout.HomeCardHeight;
-        var spotlightHeight = sideBySide ? Math.Clamp((heroWidth - 20) * 0.32, 145, Math.Min(cardHeight, 200)) : cardHeight;
-        var heroHeight = sideBySide ? spotlightHeight * 2 + ShowcaseGap : Math.Min(cardHeight + 98, 330);
-
-        HomeBoard.Width = boardWidth;
-        HomeSpotlightColumn.Width = new GridLength(spotlightWidth);
-        HomeShowcase.RowSpacing = sideBySide || spotlightCount == 0 ? 0 : ShowcaseGap;
-        HomeShowcase.ColumnSpacing = sideBySide ? ShowcaseGap : 0;
-        HomeFeaturedCard.Height = heroHeight;
-        HomeScreenshotShelf.Width = heroWidth >= 440 ? Math.Round(heroWidth * 0.37) : 0;
-        Grid.SetRow(HomeSpotlightCards, sideBySide ? 0 : 1);
-        Grid.SetColumn(HomeSpotlightCards, sideBySide ? 1 : 0);
-        HomeSpotlightLayout.MaximumRowsOrColumns = sideBySide ? 1 : spotlightColumns;
-        HomeSpotlightLayout.MinItemWidth = sideBySide ? spotlightWidth : SpanWidth(columns / spotlightColumns);
-        HomeSpotlightLayout.MinItemHeight = sideBySide && spotlightCount == 1 ? heroHeight : spotlightHeight;
-    }
-
-    private void HomeSpotlightCard_SizeChanged(object sender, SizeChangedEventArgs args)
-    {
-        var card = (Grid)sender;
-        var text = (FrameworkElement)card.Children[1];
-        var horizontal = args.NewSize.Width >= 340;
-        card.ColumnDefinitions[0].Width = new GridLength(horizontal ? 1.1 : 1, GridUnitType.Star);
-        card.ColumnDefinitions[1].Width = horizontal ? new GridLength(1, GridUnitType.Star) : new GridLength(0);
-        card.RowDefinitions[1].Height = new GridLength(horizontal ? 0 : 68);
-        Grid.SetColumn(text, horizontal ? 1 : 0);
-        Grid.SetRow(text, horizontal ? 0 : 1);
     }
 
     private void ObsidianOptions_SizeChanged(object sender, SizeChangedEventArgs args)

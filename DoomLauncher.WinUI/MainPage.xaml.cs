@@ -253,7 +253,7 @@ public sealed partial class MainPage : Page
             UpdateSortDescription();
             DispatcherQueue.TryEnqueue(Microsoft.UI.Dispatching.DispatcherQueuePriority.Low,()=>ApplyResponsiveLayout());
         }
-        if (args.PropertyName == nameof(MainViewModel.HomeSpotlights))
+        if (args.PropertyName == nameof(MainViewModel.HomeRecent))
             UpdateHomeShowcase();
         if (args.PropertyName != nameof(MainViewModel.LaunchStatus))
             return;
@@ -2116,7 +2116,6 @@ public sealed partial class MainPage : Page
         if (Resources[nameof(TileLayout)] is not TileLayout layout || Math.Abs(layout.CardWidth - args.NewValue) < 0.5)
             return;
         layout.SetWidth(args.NewValue);
-        UpdateHomeShowcase();
     }
 
 
