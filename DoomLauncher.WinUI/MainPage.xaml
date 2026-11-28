@@ -555,23 +555,35 @@
                         Text="{x:Bind ViewModel.LibrarySummary, Mode=OneWay}" />
                 </StackPanel>
 
-                <AutoSuggestBox
-                    x:Name="SearchBox"
-                    Grid.Column="1"
-                    VerticalAlignment="Center"
-                    PlaceholderText="{x:Bind ViewModel.SearchPlaceholder, Mode=OneWay}"
-                    TextChanged="SearchBox_TextChanged"
-                    Visibility="{x:Bind ViewModel.StandardToolbarVisibility, Mode=OneWay}">
-                    <AutoSuggestBox.QueryIcon>
-                        <SymbolIcon Symbol="Find" />
-                    </AutoSuggestBox.QueryIcon>
-                    <AutoSuggestBox.KeyboardAccelerators>
-                        <KeyboardAccelerator
-                            Invoked="SearchAccelerator_Invoked"
-                            Key="F"
-                            Modifiers="Control" />
-                    </AutoSuggestBox.KeyboardAccelerators>
-                </AutoSuggestBox>
+                <Grid x:Name="PageSearchControls" Grid.Column="1" VerticalAlignment="Center">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto" />
+                        <ColumnDefinition Width="*" />
+                    </Grid.ColumnDefinitions>
+                    <StackPanel x:Name="HomeTileSizeControls" Margin="0,0,12,0"
+                        Orientation="Horizontal" VerticalAlignment="Center" Spacing="8"
+                        Visibility="{x:Bind ViewModel.HomeVisibility, Mode=OneWay}">
+                        <FontIcon VerticalAlignment="Center" FontSize="14" Glyph="&#xE8A9;"
+                            Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+                        <TextBlock x:Name="HomeTileSizeLabel" VerticalAlignment="Center" Text="{Binding TileSize}"
+                            Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+                        <Slider x:Name="HomeTileSizeSlider" Width="136" AutomationProperties.Name="{Binding TileSize}"
+                            ToolTipService.ToolTip="{Binding TileSize}" Maximum="280" Minimum="144" StepFrequency="8"
+                            Value="{Binding CardWidth, Source={StaticResource TileLayout}, Mode=OneWay}"
+                            ValueChanged="TileSizeSlider_ValueChanged" />
+                    </StackPanel>
+                    <AutoSuggestBox x:Name="SearchBox" Grid.Column="1" VerticalAlignment="Center"
+                        PlaceholderText="{x:Bind ViewModel.SearchPlaceholder, Mode=OneWay}"
+                        TextChanged="SearchBox_TextChanged"
+                        Visibility="{x:Bind ViewModel.StandardToolbarVisibility, Mode=OneWay}">
+                        <AutoSuggestBox.QueryIcon>
+                            <SymbolIcon Symbol="Find" />
+                        </AutoSuggestBox.QueryIcon>
+                        <AutoSuggestBox.KeyboardAccelerators>
+                            <KeyboardAccelerator Invoked="SearchAccelerator_Invoked" Key="F" Modifiers="Control" />
+                        </AutoSuggestBox.KeyboardAccelerators>
+                    </AutoSuggestBox>
+                </Grid>
 
                 <StackPanel x:Name="PageTools"
                     Grid.Column="2"
@@ -1283,24 +1295,13 @@
                         </StackPanel>
                     </Border>
 
-                    <StackPanel Spacing="12" Visibility="{x:Bind ViewModel.HomeFeaturedVisibility, Mode=OneWay}">
-                        <StackPanel HorizontalAlignment="Right" Orientation="Horizontal" Spacing="8">
-                            <FontIcon VerticalAlignment="Center" FontSize="14" Glyph="&#xE8A9;"
-                                Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
-                            <TextBlock VerticalAlignment="Center" Text="{Binding TileSize}"
-                                Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
-                            <Slider x:Name="HomeTileSizeSlider" Width="144" AutomationProperties.Name="{Binding TileSize}"
-                                Maximum="280" Minimum="144" StepFrequency="8"
-                                Value="{Binding CardWidth, Source={StaticResource TileLayout}, Mode=OneWay}"
-                                ValueChanged="TileSizeSlider_ValueChanged" />
-                        </StackPanel>
-                        <ItemsControl ItemTemplate="{StaticResource HomeRailTemplate}"
-                            ItemsSource="{x:Bind ViewModel.HomeGroups, Mode=OneWay}">
-                            <ItemsControl.ItemsPanel>
-                                <ItemsPanelTemplate><StackPanel Spacing="18" /></ItemsPanelTemplate>
-                            </ItemsControl.ItemsPanel>
-                        </ItemsControl>
-                    </StackPanel>
+                    <ItemsControl ItemTemplate="{StaticResource HomeRailTemplate}"
+                        Visibility="{x:Bind ViewModel.HomeFeaturedVisibility, Mode=OneWay}"
+                        ItemsSource="{x:Bind ViewModel.HomeGroups, Mode=OneWay}">
+                        <ItemsControl.ItemsPanel>
+                            <ItemsPanelTemplate><StackPanel Spacing="18" /></ItemsPanelTemplate>
+                        </ItemsControl.ItemsPanel>
+                    </ItemsControl>
 
                     <Expander Header="{Binding ModsByGame}" Visibility="{x:Bind ViewModel.HomeIwadGroupsVisibility, Mode=OneWay}"
                         HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch" Padding="14">

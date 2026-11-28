@@ -8,6 +8,8 @@ namespace DoomLauncher.WinUI;
 public sealed partial class MainPage
 {
     private const double HomeSectionGap = 14;
+    // Allow the native vertical scrollbar to expand within the shell's right padding.
+    private const double HomeScrollbarGutter = 18;
 
     private void HomeShowcase_SizeChanged(object sender, SizeChangedEventArgs args) => UpdateHomeShowcase();
 

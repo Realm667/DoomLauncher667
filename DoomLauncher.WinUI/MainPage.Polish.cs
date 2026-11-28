@@ -46,12 +46,9 @@ public sealed partial class MainPage
             SidebarStatistics.Visibility = NavigationBrand.Visibility;
             ShellNavigation.IsPaneToggleButtonVisible = profile.CompactNavigation;
             ContentLayout.Padding = new Thickness(profile.Padding, 14, profile.Padding, 16);
-            Grid.SetRow(PageHeading, 0); Grid.SetColumnSpan(PageHeading, profile.StackedHeader ? 3 : 1);
-            Grid.SetRow(SearchBox, profile.StackedHeader ? 1 : 0);
-            Grid.SetColumn(SearchBox, profile.StackedHeader ? 0 : 1);
-            Grid.SetColumnSpan(SearchBox, profile.StackedHeader ? 2 : 1);
-            SearchColumn.Width = new GridLength(profile.StackedHeader ? 0 : 300);
-            Grid.SetRow(PageTools, profile.StackedHeader ? 1 : 0);
+            ApplyHeaderLayout(profile);
+            HomeScrollViewer.Margin = new Thickness(0, 0, -Math.Min(profile.Padding, HomeScrollbarGutter), 0);
+            HomeBoard.Margin = new Thickness(0, 0, HomeScrollbarGutter, 0);
             Grid.SetRow(LibraryViewTools, profile.StackedTools ? 1 : 0);
             Grid.SetColumn(LibraryViewTools, profile.StackedTools ? 0 : 1);
             Grid.SetColumnSpan(LibraryViewTools, profile.StackedTools ? 2 : 1);
@@ -76,6 +73,27 @@ public sealed partial class MainPage
             CollectionColumnLayout.SetAvailableWidth(Math.Max(280, collectionWidth - (profile.InlineDetails ? profile.DetailsWidth + 20 : 0)));
         }
         finally { _arrangingResponsiveLayout = false; }
+    }
+
+    private void ApplyHeaderLayout(UiLayoutProfile profile)
+    {
+        var isHome = ViewModel.ActiveSection == LibrarySection.Home;
+        var availableWidth = ContentLayout.ActualWidth - profile.Padding * 2;
+        var separateSearchRow = isHome && availableWidth < 570;
+        var stackedHeader = profile.StackedHeader || separateSearchRow;
+
+        Grid.SetColumnSpan(PageHeading, separateSearchRow ? 2 : stackedHeader ? 3 : 1);
+        Grid.SetRow(PageSearchControls, stackedHeader ? 1 : 0);
+        Grid.SetColumn(PageSearchControls, stackedHeader ? 0 : 1);
+        Grid.SetColumnSpan(PageSearchControls, separateSearchRow ? 3 : stackedHeader ? 2 : 1);
+        Grid.SetRow(PageTools, stackedHeader && !separateSearchRow ? 1 : 0);
+        SearchColumn.Width = new GridLength(stackedHeader ? 0 : isHome ? 540 : 300);
+
+        if (isHome)
+        {
+            HomeTileSizeSlider.Width = availableWidth < 740 ? 92 : 136;
+            HomeTileSizeLabel.Visibility = availableWidth < 440 ? Visibility.Collapsed : Visibility.Visible;
+        }
     }
 
     private void ObsidianOptions_SizeChanged(object sender, SizeChangedEventArgs args)

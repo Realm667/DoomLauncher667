@@ -230,6 +230,7 @@ public sealed partial class MainPage
     {
         var originalSection = ViewModel.ActiveSection;
         var originalWidth = Width;
+        var originalScrollBarVisibility = HomeScrollViewer.VerticalScrollBarVisibility;
         var window = _app.MainWindow!.AppWindow;
         var originalWindowSize = window.Size;
         var items = ViewModel.DiscoverItems.ToArray();
@@ -281,8 +282,30 @@ public sealed partial class MainPage
             UpdateLayout();
         }
 
+        void CheckHomeChrome(int width)
+        {
+            var sliderLeft = HomeTileSizeSlider.TransformToVisual(PageHeader).TransformPoint(default).X;
+            var searchLeft = SearchBox.TransformToVisual(PageHeader).TransformPoint(default).X;
+            var toolsLeft = PageTools.TransformToVisual(PageHeader).TransformPoint(default).X;
+            var searchRight = searchLeft + SearchBox.ActualWidth;
+            check(HomeTileSizeControls.Visibility == Visibility.Visible && SearchBox.ActualWidth >= 100
+                && sliderLeft >= 0 && sliderLeft + HomeTileSizeSlider.ActualWidth < searchLeft
+                && searchRight <= PageHeader.ActualWidth + 1
+                && (Grid.GetRow(PageSearchControls) != Grid.GetRow(PageTools) || searchRight <= toolsLeft),
+                $"Home keeps the tile size slider left of search and clear of toolbar actions at {width} DIP");
+
+            var nestedBars = FindDescendants<Microsoft.UI.Xaml.Controls.Primitives.ScrollBar>(HomeBoard, "VerticalScrollBar").ToHashSet();
+            var verticalBar = FindDescendants<Microsoft.UI.Xaml.Controls.Primitives.ScrollBar>(HomeScrollViewer, "VerticalScrollBar")
+                .FirstOrDefault(bar => !nestedBars.Contains(bar));
+            var homeRight = HomeBoard.TransformToVisual(HomeScrollViewer).TransformPoint(default).X + HomeBoard.ActualWidth;
+            check(verticalBar is { ActualWidth: > 0, Visibility: Visibility.Visible }
+                && homeRight <= verticalBar.TransformToVisual(HomeScrollViewer).TransformPoint(default).X + 1,
+                $"The visible vertical scrollbar has its own gutter at {width} DIP");
+        }
+
         try
         {
+            HomeScrollViewer.VerticalScrollBarVisibility = ScrollBarVisibility.Visible;
             for (var index = 0; index < recentEntries.Length; index++)
             {
                 var id = recentEntries[index].GameFileId;
@@ -308,8 +331,10 @@ public sealed partial class MainPage
                 }
                 var homeLeft = HomeShowcase.TransformToVisual(ContentLayout).TransformPoint(default).X;
                 var homeRight = ContentLayout.ActualWidth - homeLeft - HomeShowcase.ActualWidth;
-                check(Math.Abs(homeLeft - ContentLayout.Padding.Left) < 2 && Math.Abs(homeRight - ContentLayout.Padding.Right) < 2,
-                    $"Home aligns with both shared content edges at {width} DIP");
+                check(Math.Abs(homeLeft - ContentLayout.Padding.Left) < 2
+                    && Math.Abs(homeRight - Math.Max(ContentLayout.Padding.Right, HomeScrollbarGutter)) < 2,
+                    $"Home uses the shared content edges and the scrollbar gutter at {width} DIP");
+                CheckHomeChrome(width);
                 var recent = HomeRecentCards.TryGetElement(0) as Button;
                 var sidePanel = Grid.GetColumn(HomeRecentPanel) == 1;
                 check(recent is { Tag: LibraryItem latest } && latest.GameFileId == recentEntries[0].GameFileId
@@ -360,6 +385,7 @@ public sealed partial class MainPage
                 }
 
                 await ShowAsync(LibrarySection.Discover, width);
+                check(HomeTileSizeControls.Visibility == Visibility.Collapsed, "The Home tile size control only appears on Home");
                 var first = (FrameworkElement)DiscoverCards.TryGetElement(0);
                 var firstY = first.TransformToVisual(DiscoverCards).TransformPoint(default).Y;
                 var firstRow = Enumerable.Range(0, 4).Select(DiscoverCards.TryGetElement).OfType<FrameworkElement>()
@@ -379,9 +405,15 @@ public sealed partial class MainPage
                     "Generate's enabled module switch draws the active launcher accent");
                 if (columns != 2) await CapturePolishAsync(Path.Combine(screenshots, $"generate-responsive-{width}.png"), 1);
             }
+            await ShowAsync(LibrarySection.Home, 520);
+            CheckHomeChrome(520);
+            check(Grid.GetRow(PageSearchControls) != Grid.GetRow(PageTools),
+                "Narrow Home puts search and tile size together below the toolbar actions");
+            await CapturePolishAsync(Path.Combine(screenshots, "home-responsive-520.png"), 2, preserveNativePixels: false);
         }
         finally
         {
+            HomeScrollViewer.VerticalScrollBarVisibility = originalScrollBarVisibility;
             foreach (var (gameId, value) in originalLastPlayed)
                 await SetLastPlayedAsync(gameId, value);
             foreach (var (heroId, originalIds) in originalScreenshots)
