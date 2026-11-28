@@ -1493,7 +1493,7 @@ public sealed partial class MainViewModel(
     private void ApplyFilter(int? preferredGameFileId = null)
     {
         foreach (var iwad in _catalog.Where(item => item.Category == "IWAD"))
-            iwad.SetIwadVersionVisible(_categoryFilter == LibraryCategoryFilter.Iwads);
+            iwad.SetIwadVersionVisible(CanGroupIwadVersions);
         var currentGameFileId = preferredGameFileId
             ?? (SelectedGame.IsPlaceholder ? null : SelectedGame.GameFileId);
         IEnumerable<LibraryItem> matches = _catalog;
@@ -1557,7 +1557,7 @@ public sealed partial class MainViewModel(
 
         SelectedGame = filteredGames.FirstOrDefault(game => game.GameFileId == currentGameFileId)
             ?? (VersionGroupingActive && SelectedGame.Category == "IWAD"
-                ? _catalog.FirstOrDefault(game => game.GameFileId == currentGameFileId) : null)
+                ? _versionScope.FirstOrDefault(game => game.GameFileId == currentGameFileId) : null)
             ?? filteredGames.FirstOrDefault()
             ?? LibraryItem.Empty;
         RebuildVersionRows();

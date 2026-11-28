@@ -1,7 +1,7 @@
 # IWAD identities and versions
 
 The portable catalogs are `DoomLauncher.WinUI/Assets/iwad-hashes.json` and
-`iwad-identities.json`. They contain **112 distinct content fingerprints** and
+`iwad-identities.json`. They contain **164 distinct content fingerprints** and
 all **45 ordered IWad definitions** from UZDoom **5.0.3**. The search aliases
 combine its Names block with every IWADName, including square.pk3 and square1.pk3.
 
@@ -19,8 +19,13 @@ contents remain intact inside a managed ZIP. Unknown hashes, generated WadSmoosh
 packages and content-only matches receive no invented version number. IWADINFO
 names are package metadata, not a checksum-verified release claim.
 
-The IWAD Library filter shows identity information in small gray text after the
-title, with the full text in its tooltip. The launch-option and definition selectors
+Exact matches can supply documented release dates and authors. Distinctive
+multi-marker rules can supply sourced game descriptions and credits even when the
+release is unknown. The game descriptions and their sources are stored in
+`iwad-identities.json`. Import counts map slots in the selected IWAD payload.
+
+The All, IWADs and Unplayed lists show version groups and identity information.
+Unplayed groups contain only versions that satisfy the filter. The launch-option and definition selectors
 show the same detected edition and version while retaining custom aliases and IDs.
 Existing titles, archive references, collections and launch settings are preserved.
 The same labels are used in Edit Entry. Content-recognized IWADs are excluded
@@ -47,6 +52,9 @@ Sources (catalog entries retain individual source URLs):
 - [Doom-Utils published SHA-1 tables](https://github.com/Doom-Utils/iwad-patches/tree/471ec9be0babbb7b5dcb3aff696c2802b95955a2)
 - [Libretro DOOM.dat](https://github.com/libretro/libretro-database/blob/master/dat/DOOM.dat): only primary game payloads; music, voices, resource packs and ordinary add-ons are excluded.
 - [Debian Doom definitions](https://sources.debian.org/src/game-data-packager/67/data/doom.yaml/)
+- [Freedoom releases](https://github.com/freedoom/freedoom/releases) and [historical IWADs](https://github.com/freedoom/historic)
+- [Blasphemer releases](https://github.com/Blasphemer/blasphemer/releases)
+- [Chex Quest 3 archived releases](https://www.chexquest3.com/downloads/)
 - [Debian Heretic definitions](https://sources.debian.org/src/game-data-packager/73/data/heretic.yaml/)
 - [HHexen historical checksum references](https://code.nephatrine.net/QuakeArchive/hhexen/src/branch/master/README)
 - [UZDoom 5.0.3 logfile implementation](https://github.com/UZDoom/UZDoom/blob/5.0.3/src/common/console/c_enginecmds.cpp)

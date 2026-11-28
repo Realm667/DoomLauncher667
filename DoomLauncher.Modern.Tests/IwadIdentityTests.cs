@@ -54,13 +54,23 @@ internal static class IwadIdentityTests
             File.Copy(Path.Combine(AppContext.BaseDirectory, "Assets", "DoomLauncher.Empty.sqlite"), database);
             var locator = new Locator(database); var library = new SqliteNativeLibraryService(locator);
             await new FirstSetupService(locator, library).EnsureManagedLayoutAsync();
-            var importedPackage = await library.ImportIwadAsync(package);
+            var bundle = Path.Combine(root, "square-with-companion.zip");
+            using (var zip = ZipFile.Open(bundle, ZipArchiveMode.Create))
+            {
+                zip.CreateEntryFromFile(package, "renamed.ipk3");
+                using var companion = zip.CreateEntry("bonus.wad").Open();
+                companion.Write(Wad("MAP99", "THINGS"));
+            }
+            var importedPackage = await library.ImportIwadAsync(bundle);
             var packageEntry = (await new SqliteLibraryCatalog(locator, new UiLocalization()).LoadAsync()).Entries.Single();
-            Require(packageEntry.MapCount == 1 && packageEntry.ReleaseDateAt is null,
-                "An unverified IPK3 import counts maps from its payload without inheriting an edition release date.");
+            var packageDetails = await library.LoadGameAsync(importedPackage.GameFileId);
+            Require(packageEntry.MapCount == 1 && packageEntry.ReleaseDateAt is null
+                && packageDetails.Author == "BigBrik Games" && packageDetails.Description.Contains("Circle of Evil"),
+                "A recognized IPK3 imports source-backed credits and counts only its own maps, with no unverified release date.");
             using (var wrapper = ZipFile.OpenRead(importedPackage.DestinationPath))
             {
-                Require(wrapper.Entries.Count == 1 && wrapper.Entries[0].Name == "renamed.ipk3", "Import must wrap an IPK3 intact, not flatten its contents.");
+                Require(wrapper.Entries.Count == 2 && wrapper.Entries[0].Name == "renamed.ipk3",
+                    "An IPK3 bundle keeps its intact payload and companion files.");
                 using var bytes = new MemoryStream(); using var input = wrapper.Entries[0].Open(); input.CopyTo(bytes);
                 var original = await File.ReadAllBytesAsync(package);
                 Require(bytes.ToArray().SequenceEqual(original), "Original package bytes must survive import.");

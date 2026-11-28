@@ -101,6 +101,28 @@ public sealed partial class MainPage
             header=ViewModel.ListRows.First();
             ViewModel.SelectedGame=header;SyncSelection();await layout();
             check(ReferenceEquals(ViewModel.SelectedGame,header.VersionGroupTarget) && ViewModel.SelectedGame.Version=="1.9","Selecting the group explicitly selects its concrete latest entry");
+            CategoryFilter_Click(AllFilterButton, new RoutedEventArgs()); await layout();
+            check(GroupVersionsButton.Visibility == Visibility.Visible
+                && ViewModel.ListRows.Single(row => row.IsVersionGroup).VersionMembers.Count == 3
+                && ViewModel.Games.Where(game => game.Category == "Mod").All(ViewModel.ListRows.Contains),
+                "All groups IWAD versions and keeps mods as individual rows");
+            await using (var connection = new Microsoft.Data.Sqlite.SqliteConnection(
+                new Microsoft.Data.Sqlite.SqliteConnectionStringBuilder { DataSource = new DoomLauncherDatabaseLocator().FindDatabase() }.ToString()))
+            {
+                await connection.OpenAsync();
+                await using var markPlayed = connection.CreateCommand();
+                markPlayed.CommandText = "UPDATE GameFiles SET MinutesPlayed=1 WHERE GameFileID=$id";
+                markPlayed.Parameters.AddWithValue("$id", older.GameFileId);
+                await markPlayed.ExecuteNonQueryAsync();
+            }
+            await ViewModel.RefreshAsync();
+            ViewModel.SelectGame(older.GameFileId);
+            CategoryFilter_Click(UnplayedFilterButton, new RoutedEventArgs()); await layout();
+            check(GroupVersionsButton.Visibility == Visibility.Visible
+                && ViewModel.ListRows.Single(row => row.IsVersionGroup).VersionMembers.Count == 2
+                && ViewModel.ListRows.All(row => row.GameFileId != older.GameFileId)
+                && ViewModel.SelectedGame.GameFileId != older.GameFileId,
+                "Unplayed groups only eligible versions and clears the played launch target");
             CategoryFilter_Click(ModsFilterButton,new RoutedEventArgs());await layout();
             CategoryFilter_Click(IwadFilterButton,new RoutedEventArgs());await layout();
             check(ViewModel.ListRows.Count==4,"Returning from Mods restores the expanded IWAD groups");

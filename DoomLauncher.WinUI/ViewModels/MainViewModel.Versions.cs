@@ -26,8 +26,10 @@ public sealed partial class MainViewModel
         IwadGroupingOverrides = new Dictionary<int, IwadGroupingOverride>(_iwadGroupingOverrides)
     };
     public bool GroupIwadVersions => _groupIwadVersions;
-    public bool VersionGroupingActive => _groupIwadVersions && _activeSection == LibrarySection.Library && _categoryFilter == LibraryCategoryFilter.Iwads;
-    public Visibility VersionGroupingVisibility => _versionListMode && _activeSection == LibrarySection.Library && _categoryFilter == LibraryCategoryFilter.Iwads ? Visibility.Visible : Visibility.Collapsed;
+    private bool CanGroupIwadVersions => _activeSection == LibrarySection.Library && _collectionFilterTag is null
+        && _categoryFilter is LibraryCategoryFilter.All or LibraryCategoryFilter.Iwads or LibraryCategoryFilter.Unplayed;
+    public bool VersionGroupingActive => _groupIwadVersions && CanGroupIwadVersions;
+    public Visibility VersionGroupingVisibility => _versionListMode && CanGroupIwadVersions ? Visibility.Visible : Visibility.Collapsed;
     public LibraryItem SelectedListRow => ListRows.FirstOrDefault(row => ReferenceEquals(row, SelectedGame))
         ?? ListRows.FirstOrDefault(row => row.VersionMembers.Contains(SelectedGame)) ?? LibraryItem.Empty;
 
@@ -123,12 +125,12 @@ public sealed partial class MainViewModel
             CollectionReconciler.Apply(ListRows, Games.ToArray());
             return;
         }
-        var byId = _versionScope.ToDictionary(item => item.GameFileId);
-        var placements = _versionScope.Select(VersionPlacement).ToDictionary(entry => entry.GameFileId);
+        var byId = _versionScope.Where(item => item.Category == "IWAD").ToDictionary(item => item.GameFileId);
+        var placements = byId.Values.Select(VersionPlacement).ToDictionary(entry => entry.GameFileId);
         var groups = IwadVersionGroups.Build(placements.Values);
         if (_lastVersionQuery != _searchText) { _searchCollapsedGroups.Clear(); _lastVersionQuery = _searchText; }
         foreach (var key in _versionHeaders.Keys.Where(key => !groups.ContainsKey(key)).ToArray()) _versionHeaders.Remove(key);
-        foreach (var item in _versionScope)
+        foreach (var item in byId.Values)
         {
             var placement = placements[item.GameFileId];
             var hasLabel = placement.GroupVersionLabel.Length > 0;
@@ -146,8 +148,10 @@ public sealed partial class MainViewModel
         var children = new Dictionary<LibraryItem,LibraryItem[]>();
         foreach (var item in Games)
         {
-            var key = placements[item.GameFileId].VersionGroup;
-            if (!groups.TryGetValue(key, out var definitions)) { units.Add(item); continue; }
+            if (!placements.TryGetValue(item.GameFileId, out var placement)
+                || !groups.TryGetValue(placement.VersionGroup, out var definitions))
+            { units.Add(item); continue; }
+            var key = placement.VersionGroup;
             if (!emitted.Add(key)) continue;
             var members = definitions.Select(entry => byId[entry.GameFileId]).ToArray();
             var latest = members[0];
@@ -174,7 +178,7 @@ public sealed partial class MainViewModel
                 groupEnds.Add(members[^1]);
             }
         }
-        foreach (var item in _versionScope)
+        foreach (var item in byId.Values)
             item.SetVisibleVersionMember(visibleMembers.Contains(item), groupEnds.Contains(item));
         CollectionReconciler.Apply(ListRows, rows);
     }

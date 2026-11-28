@@ -45,7 +45,7 @@ public sealed partial class SqliteNativeLibraryService
         }
 
         var directory = Path.Combine(gameRoot, "GameWads"); Directory.CreateDirectory(directory);
-        // The staging file is a ZIP. Keep its extension so map extraction can read it before commit.
+            // The staging file is a ZIP. Keep its extension so map extraction can read it before commit.
         var temporary = Path.Combine(directory, $".iwad-{Guid.NewGuid():N}.partial.zip");
         string? ownedDestination = null; var committed = false;
         try
@@ -82,7 +82,8 @@ public sealed partial class SqliteNativeLibraryService
             if (copied.Count != 1 || copied[0].Md5 != candidate.Md5 || copied[0].FileSize != candidate.FileSize)
                 throw new IOException("Die IWAD-Datei wurde während des Imports geändert.");
             var release = IwadVersionDetector.StoredReleaseMetadata(candidate.Md5, candidate.FileSize, candidate.CatalogLabel, candidate.Version);
-            var maps = release.MapNames ?? await MapNameExtractor.ExtractAsync(temporary, cancellationToken);
+            var maps = release.MapNames ?? await MapNameExtractor.ExtractIwadAsync(
+                temporary, candidate.InternalFileName, cancellationToken);
             var stem = SafeIwadName(Path.GetFileNameWithoutExtension(candidate.InternalFileName));
             var version = SafeIwadName(candidate.Version.Length > 0 ? candidate.Version : "unknown");
             var prefix = $"{stem}_v{version}_{candidate.Md5[..8]}";

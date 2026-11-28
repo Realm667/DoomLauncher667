@@ -9,6 +9,18 @@ internal static partial class MapNameExtractor
 {
     private const long MaximumEmbeddedWadSize = 256L * 1024 * 1024;
 
+    internal static async Task<IReadOnlyList<string>> ExtractIwadAsync(
+        string archivePath, string member, CancellationToken cancellationToken)
+    {
+        await using var stream = await IwadVersionDetector.OpenIwadStreamAsync(archivePath, member, cancellationToken);
+        var maps = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+        if (Path.GetExtension(member).Equals(".wad", StringComparison.OrdinalIgnoreCase))
+            AddWadMaps(await ReadAllBytesAsync(stream, stream.Length, cancellationToken), maps);
+        else
+            await ReadZipAsync(stream, maps, cancellationToken, depth: 0);
+        return maps.OrderBy(MapSortKey, StringComparer.OrdinalIgnoreCase).ToArray();
+    }
+
     public static async Task<IReadOnlyList<string>> ExtractAsync(
         string archivePath,
         CancellationToken cancellationToken)

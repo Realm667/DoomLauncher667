@@ -794,5 +794,284 @@
       "required": "",
       "load": []
     }
+  ],
+  "games": [
+    {
+      "editions": [
+        "Doom (PocketPC)",
+        "Doom Alpha",
+        "Doom Beta",
+        "DOOM Registered",
+        "DOOM Shareware",
+        "DOOM: BFG Edition",
+        "DOOM: KEX Edition",
+        "DOOM: Unity Edition",
+        "DOOM: XBox Edition",
+        "The Ultimate DOOM",
+        "The Ultimate Doom (BFG Edition) (Xbox 360)",
+        "The Ultimate Doom BFG Edition",
+        "The Ultimate Doom KEX",
+        "The Ultimate Doom PlayStation Network",
+        "The Ultimate Doom Pocket PC",
+        "The Ultimate Doom Unity",
+        "The Ultimate Doom Xbox",
+        "The Ultimate Doom Xbox Live Arcade"
+      ],
+      "author": "id Software",
+      "description": "The original Doom follows a space marine through a demonic invasion on Mars's moons and into Hell.",
+      "source": "https://github.com/id-Software/DOOM"
+    },
+    {
+      "editions": [
+        "DOOM 2: BFG Edition",
+        "DOOM 2: Hell on Earth",
+        "DOOM 2: KEX Edition",
+        "DOOM 2: L'Enfer sur Terre",
+        "DOOM 2: Unity Edition",
+        "DOOM 2: XBox Edition",
+        "Doom II",
+        "Doom II (French)",
+        "Doom II (German)",
+        "Doom II BFG Edition",
+        "Doom II KEX",
+        "Doom II PlayStation Network (Europe)",
+        "Doom II PlayStation Network (USA)",
+        "Doom II Tapwave Zodiac",
+        "Doom II Unity",
+        "Doom II Xbox",
+        "Doom II Xbox 360 BFG Edition",
+        "Doom II Xbox Live Arcade"
+      ],
+      "author": "id Software",
+      "description": "Doom II: Hell on Earth continues the original Doom with a campaign against the invasion of Earth.",
+      "source": "https://github.com/id-Software/DOOM"
+    },
+    {
+      "editions": [
+        "Final Doom: TNT - Evilution",
+        "Final Doom: TNT - Evilution: KEX Edition",
+        "Final Doom: TNT - Evilution: Unity Edition",
+        "Final Doom: TNT Evilution",
+        "Final Doom: TNT Evilution id Anthology",
+        "Final Doom: TNT Evilution KEX",
+        "Final Doom: TNT Evilution PlayStation Network (Europe)",
+        "Final Doom: TNT Evilution PlayStation Network (USA)",
+        "Final Doom: TNT Evilution Unity"
+      ],
+      "author": "TeamTNT",
+      "description": "TNT: Evilution is one of the two Doom II campaigns distributed as Final Doom.",
+      "source": "https://doomwiki.org/wiki/TNT:_Evilution"
+    },
+    {
+      "editions": [
+        "Final Doom: Plutonia",
+        "Final Doom: Plutonia Experiment",
+        "Final Doom: Plutonia Experiment: KEX Edition",
+        "Final Doom: Plutonia Experiment: Unity Edition",
+        "Final Doom: Plutonia id Anthology",
+        "Final Doom: Plutonia KEX",
+        "Final Doom: Plutonia PlayStation Network (Europe)",
+        "Final Doom: Plutonia PlayStation Network (USA)",
+        "Final Doom: Plutonia Unity"
+      ],
+      "author": "Dario and Milo Casali",
+      "description": "The Plutonia Experiment is the Final Doom campaign by Dario and Milo Casali.",
+      "source": "https://doomwiki.org/wiki/The_Plutonia_Experiment"
+    },
+    {
+      "editions": [
+        "Heretic",
+        "Heretic (KEX)",
+        "Heretic Shareware",
+        "Heretic Wide Area Beta",
+        "Heretic: Shadow of the Serpent Riders"
+      ],
+      "author": "Raven Software",
+      "description": "Heretic is a dark fantasy shooter in which the elf Corvus fights the forces of D'Sparil.",
+      "source": "https://bethesda.net/en-US/game/heretic_hexen"
+    },
+    {
+      "editions": [
+        "Hexen",
+        "Hexen - Beyond Heretic (Beta) Shareware",
+        "Hexen - Beyond Heretic (KEX)",
+        "Hexen - Beyond Heretic (Mac Edition) Shareware",
+        "Hexen Beta",
+        "Hexen Demo",
+        "Hexen Mac",
+        "Hexen: Beyond Heretic",
+        "Hexen: Demo Version"
+      ],
+      "author": "Raven Software",
+      "description": "Hexen: Beyond Heretic features three character classes and interconnected levels organized into hubs.",
+      "source": "https://bethesda.net/en-US/game/heretic_hexen"
+    },
+    {
+      "editions": [
+        "Hexen - Deathkings of the Dark Citadel (KEX)",
+        "Hexen: Deathkings",
+        "Hexen: Deathkings of the Dark Citadel"
+      ],
+      "author": "Raven Software",
+      "description": "Deathkings of the Dark Citadel is an expansion for Hexen: Beyond Heretic with new hubs.",
+      "source": "https://bethesda.net/en-US/game/heretic_hexen"
+    },
+    {
+      "editions": [
+        "Strife: Quest for the Sigil",
+        "Strife: Teaser (New Version)",
+        "Strife: Teaser (Old Version)"
+      ],
+      "author": "Rogue Entertainment",
+      "description": "Strife combines first-person combat with conversations, quests and a resistance campaign against the Order.",
+      "source": "https://store.steampowered.com/app/317040/Strife_Veteran_Edition/"
+    },
+    {
+      "editions": [
+        "Strife - Veteran Edition",
+        "Strife: Veteran Edition"
+      ],
+      "author": "Nightdive Studios",
+      "description": "The Veteran Edition updates Strife: Quest for the Sigil and includes bonus content.",
+      "source": "https://store.steampowered.com/app/317040/Strife_Veteran_Edition/"
+    },
+    {
+      "editions": [
+        "Chex Quest",
+        "Chex(R) Quest"
+      ],
+      "author": "Digital Café",
+      "description": "Chex Quest follows the Chex Warrior on a mission to rescue colonists from the Flemoids.",
+      "source": "https://www.chexquest3.com/about/"
+    },
+    {
+      "editions": [
+        "Chex Quest 3",
+        "Chex(R) Quest 3"
+      ],
+      "author": "Charles Jacobi",
+      "description": "Chex Quest 3 continues the Chex Warrior's adventures and brings together three Chex Quest episodes.",
+      "source": "https://www.chexquest3.com/about/",
+      "groupEdition": "Chex Quest 3"
+    },
+    {
+      "editions": [
+        "Hacx 2.0",
+        "Hacx: Twitch'n Kill",
+        "Hacx: Twitch’n Kill"
+      ],
+      "author": "Banjo Software",
+      "description": "Hacx: Twitch 'n Kill is a cyberpunk shooter created as a total conversion for Doom II.",
+      "source": "https://drnostromo.com/hacx/index.php"
+    },
+    {
+      "editions": [
+        "Harmony"
+      ],
+      "author": "Thomas van der Velden (Rabotik)",
+      "description": "Harmony is a standalone first-person shooter by Thomas van der Velden with enemies based on digitized sculptures.",
+      "source": "https://slayersclub.bethesda.net/en-AU/news/nods-to-mods-interview-harmony"
+    },
+    {
+      "editions": [
+        "Delaweare"
+      ],
+      "author": "Roland van der Velden; Delaweare",
+      "description": "Delaweare is a standalone exploration game built on ZDoom in which players collect tracks from Delaweare's EP INIT.",
+      "source": "https://spaceisgreen.nl/delaweare.htm"
+    },
+    {
+      "editions": [
+        "The Adventures of Square",
+        "The Adventures of Square (Square-ware)",
+        "The Adventures of Square - Episodes 1 & 2"
+      ],
+      "author": "BigBrik Games",
+      "description": "The Adventures of Square is a standalone cartoon shooter in which Square fights the Circle of Evil.",
+      "source": "https://bigbrikgames.itch.io/square",
+      "groupEdition": "The Adventures of Square"
+    },
+    {
+      "editions": [
+        "Rise Of The Wool Ball"
+      ],
+      "author": "MSPaintR0cks (WatchDaToast)",
+      "description": "Rise of the Wool Ball is a standalone shooter set in the Wool Ball series.",
+      "source": "https://www.mobygames.com/game/90491/rise-of-the-wool-ball/"
+    },
+    {
+      "editions": [
+        "Action Doom 2 - Urban Brawl",
+        "Action Doom 2: Urban Brawl"
+      ],
+      "author": "\"Scuba\" Stephen Browning",
+      "description": "Urban Brawl: Action DooM 2 is a standalone first-person brawler with a noir comic-book style and branching paths.",
+      "source": "https://www.mobygames.com/game/36200/urban-brawl-action-doom-2/"
+    },
+    {
+      "editions": [
+        "DOOM: Complete: WadSmoosh"
+      ],
+      "author": "",
+      "description": "This IWAD is a compilation generated by JP LeBreton's WadSmoosh from supplied Doom game files. Its contents depend on the input IWADs.",
+      "source": "https://jp.itch.io/wadsmoosh"
+    },
+    {
+      "editions": [
+        "Freedoom - Phase 1",
+        "Freedoom: Phase 1"
+      ],
+      "author": "Freedoom contributors",
+      "description": "Freedoom: Phase 1 is the project's free Doom-compatible single-player campaign organized into episodes.",
+      "source": "https://freedoom.github.io/about.html",
+      "groupEdition": "Freedoom - Phase 1"
+    },
+    {
+      "editions": [
+        "Freedoom - Phase 2",
+        "Freedoom: Phase 2"
+      ],
+      "author": "Freedoom contributors",
+      "description": "Freedoom: Phase 2 is the project's free Doom II-compatible single-player campaign.",
+      "source": "https://freedoom.github.io/about.html",
+      "groupEdition": "Freedoom - Phase 2"
+    },
+    {
+      "editions": [
+        "FreeDM",
+        "Freedoom - FreeDM"
+      ],
+      "author": "Freedoom contributors",
+      "description": "FreeDM is the Freedoom project's standalone collection of competitive deathmatch arenas.",
+      "source": "https://freedoom.github.io/about.html",
+      "groupEdition": "Freedoom - FreeDM"
+    },
+    {
+      "editions": [
+        "Freedoom: Demo Version"
+      ],
+      "author": "Freedoom contributors",
+      "description": "A demo from Freedoom, a project to create a free Doom-compatible game with original levels and assets.",
+      "source": "https://freedoom.github.io/about.html",
+      "groupEdition": "Freedoom: Demo Version"
+    },
+    {
+      "editions": [
+        "Blasphemer"
+      ],
+      "author": "Blasphemer contributors",
+      "description": "Blasphemer provides a freely licensed set of game assets and levels for Heretic-compatible engines.",
+      "source": "https://github.com/Blasphemer/blasphemer",
+      "groupEdition": "Blasphemer"
+    },
+    {
+      "editions": [
+        "BlasphDM"
+      ],
+      "author": "Blasphemer contributors",
+      "description": "BlasphDM is the deathmatch edition of the Blasphemer project for Heretic-compatible engines.",
+      "source": "https://github.com/Blasphemer/blasphemer",
+      "groupEdition": "BlasphDM"
+    }
   ]
 }

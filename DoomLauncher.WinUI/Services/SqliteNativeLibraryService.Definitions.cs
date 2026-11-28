@@ -425,9 +425,10 @@ public sealed partial class SqliteNativeLibraryService
         }
         await IwadVersionDetector.EnsureLoadedAsync(cancellationToken);
         var author = IwadVersionDetector.StoredAuthor(definition.Md5, definition.CatalogLabel);
+        var description = IwadVersionDetector.StoredDescription(definition.Md5, definition.CatalogLabel);
         var release = IwadVersionDetector.StoredReleaseMetadata(definition.Md5, definition.FileSize,
             definition.CatalogLabel, definition.Version);
-        if (author.Length == 0 && release.ReleaseDate is null && release.MapCount is null) return;
+        if (author.Length == 0 && description.Length == 0 && release.ReleaseDate is null && release.MapCount is null) return;
 
         // Preserve existing values and explicitly locked blanks.
         await using var details = connection.CreateCommand();
@@ -440,6 +441,8 @@ public sealed partial class SqliteNativeLibraryService
             UPDATE GameFiles SET
                 Author=CASE WHEN $author<>'' AND NULLIF(TRIM(Author),'') IS NULL AND 'Author' NOT IN locked
                     THEN $author ELSE Author END,
+                Description=CASE WHEN $description<>'' AND NULLIF(TRIM(Description),'') IS NULL
+                    AND 'Description' NOT IN locked THEN $description ELSE Description END,
                 ReleaseDate=CASE WHEN $releaseDate IS NOT NULL AND NULLIF(TRIM(ReleaseDate),'') IS NULL
                     AND 'ReleaseDate' NOT IN locked THEN $releaseDate ELSE ReleaseDate END,
                 MapCount=CASE WHEN $mapCount IS NOT NULL AND COALESCE(MapCount,0)<=0 AND NULLIF(TRIM(Map),'') IS NULL
@@ -447,6 +450,7 @@ public sealed partial class SqliteNativeLibraryService
             WHERE GameFileID=(SELECT GameFileID FROM IWads WHERE IWadID=$id);
             """;
         details.Parameters.AddWithValue("$author", author);
+        details.Parameters.AddWithValue("$description", description);
         details.Parameters.AddWithValue("$releaseDate", (object?)release.ReleaseDate?.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture) ?? DBNull.Value);
         details.Parameters.AddWithValue("$mapCount", (object?)release.MapCount ?? DBNull.Value);
         details.Parameters.AddWithValue("$id", iwadId);

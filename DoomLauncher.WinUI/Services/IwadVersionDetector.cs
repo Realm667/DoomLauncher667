@@ -45,9 +45,27 @@ internal static class IwadVersionDetector
             && item.Md5.Equals(md5, StringComparison.OrdinalIgnoreCase))?.Version ?? storedVersion;
 
     internal static string StoredAuthor(string md5, string label)
-        => (md5.Length == 0 ? null : _catalog?.FirstOrDefault(item => item.Md5.Length > 0
-            && item.Md5.Equals(md5, StringComparison.OrdinalIgnoreCase))?.Author)
-            ?? ReadLabel(label)?.Author ?? "";
+    {
+        var exact = FindStoredHash(md5);
+        var identity = ReadLabel(label);
+        if (!string.IsNullOrEmpty(exact?.Author)) return exact.Author;
+        if (!string.IsNullOrEmpty(identity?.Author)) return identity.Author;
+        return GameMetadata(exact?.Edition ?? (identity?.VerifiedEdition == true ? identity.Edition : ""))?.Author ?? "";
+    }
+
+    internal static string StoredDescription(string md5, string label)
+    {
+        var identity = ReadLabel(label);
+        var edition = FindStoredHash(md5)?.Edition ?? (identity?.VerifiedEdition == true ? identity.Edition : "");
+        return GameMetadata(edition)?.Description ?? "";
+    }
+
+    private static IwadHashEntry? FindStoredHash(string md5) =>
+        md5.Length == 0 ? null : _catalog?.FirstOrDefault(item => item.Md5.Equals(md5, StringComparison.OrdinalIgnoreCase));
+
+    private static IdentityGame? GameMetadata(string edition) =>
+        edition.Length == 0 ? null : _identities?.Games?.FirstOrDefault(game =>
+            game.Editions.Contains(edition, StringComparer.OrdinalIgnoreCase));
 
     internal static (DateOnly? ReleaseDate, int? MapCount, IReadOnlyList<string>? MapNames) StoredReleaseMetadata(
         string md5, long size, string label, string version)
@@ -235,7 +253,8 @@ internal static class IwadVersionDetector
         var sha = Convert.ToHexString(sha1.GetHashAndReset()).ToLowerInvariant();
         var match = FindHash(digest, sha, input.Length);
         if (match is not null)
-            return new(true, true, match.Edition, match.Version, digest, MakeLabel(match.Edition, match.Required, match.Label, match.Author, match.GroupEdition, match.ReleaseOrder));
+            return new(true, true, match.Edition, match.Version, digest, MakeLabel(match.Edition, match.Required,
+                match.Label, match.Author, match.GroupEdition, match.ReleaseOrder, verifiedEdition: true));
         input.Position = 0;
         var names = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
         var iwadHeader = false; string customName = "";
@@ -287,12 +306,16 @@ internal static class IwadVersionDetector
             // One-map patches are not standalone games. Specific game markers may identify PWAD IWADs.
             && (iwadHeader || rule.MustContain.Length > 1));
         var edition = rule?.Edition ?? customName;
+        var verifiedEdition = rule is { MustContain.Length: > 1 };
         return new(iwadHeader || rule is not null || customName.Length > 0, false, edition, "", digest,
-            edition.Length == 0 ? "" : MakeLabel(edition, rule?.Required ?? "", _identities.Source));
+            edition.Length == 0 ? "" : MakeLabel(edition, rule?.Required ?? "", _identities.Source,
+                groupEdition: verifiedEdition ? GameMetadata(edition)?.GroupEdition ?? "" : "",
+                verifiedEdition: verifiedEdition));
     }
 
-    private static string MakeLabel(string edition, string required, string source, string author = "", string groupEdition = "", int? releaseOrder = null)
-        => LabelPrefix + JsonSerializer.Serialize(new IdentityLabel(edition, required, source, author, groupEdition, releaseOrder));
+    private static string MakeLabel(string edition, string required, string source, string author = "",
+        string groupEdition = "", int? releaseOrder = null, bool verifiedEdition = false)
+        => LabelPrefix + JsonSerializer.Serialize(new IdentityLabel(edition, required, source, author, groupEdition, releaseOrder, verifiedEdition));
     private static IdentityLabel? ReadLabel(string label)
     {
         if (!label.StartsWith(LabelPrefix, StringComparison.Ordinal)) return null;
@@ -321,7 +344,7 @@ internal static class IwadVersionDetector
         catch { copy.Dispose(); throw; }
     }
 
-    private static async Task<Stream> OpenIwadStreamAsync(string path, string requested, CancellationToken token)
+    internal static async Task<Stream> OpenIwadStreamAsync(string path, string requested, CancellationToken token)
     {
         if (IsPayload(path)) return File.OpenRead(path);
         using var archive = ArchiveFactory.OpenArchive(path);
@@ -336,8 +359,10 @@ internal static class IwadVersionDetector
         string Sha1 = "", string Format = "wad", string Required = "", string Author = "", string AuthorSource = "",
         string GroupEdition = "", int? ReleaseOrder = null, string GroupVersionLabel = "",
         DateOnly? ReleaseDate = null, int? MapCount = null, string[]? MapNames = null);
-    private sealed record IdentityCatalog(string Source, string[] Names, IdentityRule[] Rules);
+    private sealed record IdentityCatalog(string Source, string[] Names, IdentityRule[] Rules, IdentityGame[]? Games);
     private sealed record IdentityRule(string Edition, string[] Names, string[] MustContain, string Required);
-    private sealed record IdentityLabel(string Edition, string Required, string Source, string Author = "", string GroupEdition = "", int? ReleaseOrder = null);
+    private sealed record IdentityGame(string[] Editions, string Author, string Description, string GroupEdition = "");
+    private sealed record IdentityLabel(string Edition, string Required, string Source, string Author = "",
+        string GroupEdition = "", int? ReleaseOrder = null, bool VerifiedEdition = false);
     private sealed record Inspection(bool IsIwad, bool Known, string Edition, string Version, string Md5, string Label);
 }
