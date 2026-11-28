@@ -180,6 +180,7 @@ public sealed partial class MainPage
                 }
             }
             await ViewModel.RefreshAsync();_showCollectionList=false;UpdateCollectionsViewControls();
+            await VerifyAdaptiveSectionsAsync(screenshots, check, layout);
             foreach(var section in new[] { LibrarySection.Home,LibrarySection.Collections,LibrarySection.Generate,LibrarySection.Achievements })
             {
                 ShellNavigation.SelectedItem=ShellNavigation.MenuItems.OfType<NavigationViewItem>().First(item=>item.Tag?.ToString()==section.ToString());
@@ -221,6 +222,82 @@ public sealed partial class MainPage
             await _app.NativeLibraryService.UpdateSettingsAsync(originalSettings);
             _app.Localization.SetLanguage("en-US");ThemeManager.Apply(this,"Dark");
             DataContext=null;DataContext=Strings;window.AppWindow.Move(originalPosition);window.AppWindow.Resize(originalSize);
+        }
+    }
+
+    private async Task VerifyAdaptiveSectionsAsync(string screenshots, Action<bool,string> check, Func<Task> layout)
+    {
+        var originalSection = ViewModel.ActiveSection;
+        var originalWidth = Width;
+        var window = _app.MainWindow!.AppWindow;
+        var originalWindowSize = window.Size;
+        var items = ViewModel.DiscoverItems.ToArray();
+        for (var index = 0; index < 9; index++)
+            ViewModel.DiscoverItems.Add(new IdGamesItem
+            {
+                Id = index + 1, Title = $"Community map pack {index + 1}", Author = "Fixture author",
+                FileName = $"community-map-pack-{index + 1}.zip", Directory = "levels/doom2/",
+                Description = "A collection of community maps with varied combat, exploration and secret areas.",
+                ReleaseDate = new DateTime(2026, 11, 15), Rating = 4, SizeBytes = 1_572_864, ActionText = Strings["Download"],
+            });
+
+        async Task ShowAsync(LibrarySection section, int width)
+        {
+            var pixelWidth = (int)Math.Ceiling(width * XamlRoot.RasterizationScale);
+            if (window.Size.Width != pixelWidth)
+                window.Resize(new Windows.Graphics.SizeInt32(pixelWidth, originalWindowSize.Height));
+            Width = width;
+            ViewModel.SetSection(section);
+            UpdateLayout();
+            ApplyResponsiveLayout();
+            await layout();
+            UpdateLayout();
+        }
+
+        try
+        {
+            foreach (var (width, columns) in new[] { (1920, 3), (1000, 2), (670, 1) })
+            {
+                await ShowAsync(LibrarySection.Home, width);
+                var spotlight = HomeSpotlightCards.TryGetElement(0) as FrameworkElement;
+                check(spotlight is { ActualWidth: > 0 } && HomeFeaturedCard.ActualWidth > 0
+                    && Grid.GetRow(HomeSpotlightCards) == (columns == 1 ? 1 : 0)
+                    && HomeSpotlightLayout.MaximumRowsOrColumns == (columns == 3 ? 2 : 1)
+                    && Math.Abs(HomeFeaturedCard.ActualWidth + (columns == 1 ? 0 : HomeSpotlightCards.ActualWidth + 14) - HomeShowcase.ActualWidth) < 2,
+                    $"Home cards fill the available width at {width} DIP");
+                if (columns != 2) await CapturePolishAsync(Path.Combine(screenshots, $"home-responsive-{width}.png"), 1);
+
+                await ShowAsync(LibrarySection.Discover, width);
+                var first = (FrameworkElement)DiscoverCards.TryGetElement(0);
+                var firstY = first.TransformToVisual(DiscoverCards).TransformPoint(default).Y;
+                var firstRow = Enumerable.Range(0, 4).Select(DiscoverCards.TryGetElement).OfType<FrameworkElement>()
+                    .Count(element => Math.Abs(element.TransformToVisual(DiscoverCards).TransformPoint(default).Y - firstY) < 1);
+                check(firstRow == columns && VisualDescendants<Button>(first).Any(button => button.Tag is IdGamesItem { Id: 1 } && button.IsEnabled),
+                    $"Discover renders {columns} result columns with their native download actions at {width} DIP");
+                await CapturePolishAsync(Path.Combine(screenshots, $"discover-responsive-{width}.png"), 1);
+
+                await ShowAsync(LibrarySection.Generate, width);
+                var formLeft = ObsidianOptionsGrid.TransformToVisual(GenerateScrollViewer).TransformPoint(default).X;
+                check(formLeft < 2 && ObsidianOptionsGrid.ActualWidth > GenerateScrollViewer.ActualWidth - 42
+                    && Grid.GetColumn(ObsidianCombatCard) == (columns == 3 ? 2 : 0)
+                    && Grid.GetRow(ObsidianCombatCard) == (columns == 3 ? 0 : columns == 2 ? 1 : 2),
+                    $"Generate starts at the left edge and fits {columns} card columns at {width} DIP");
+                var toggle = FindDescendant<Microsoft.UI.Xaml.Shapes.Rectangle>(ObsidianSkySwitch, "SwitchKnobBounds");
+                check(toggle?.Fill is SolidColorBrush brush && brush.Color == BrushColor("DoomControlAccentBrush"),
+                    "Generate's enabled module switch draws the active launcher accent");
+                if (columns != 2) await CapturePolishAsync(Path.Combine(screenshots, $"generate-responsive-{width}.png"), 1);
+            }
+        }
+        finally
+        {
+            Width = originalWidth;
+            window.Resize(originalWindowSize);
+            ViewModel.DiscoverItems.Clear();
+            foreach (var item in items) ViewModel.DiscoverItems.Add(item);
+            ViewModel.SetSection(originalSection);
+            UpdateLayout();
+            ApplyResponsiveLayout();
+            await layout();
         }
     }
 

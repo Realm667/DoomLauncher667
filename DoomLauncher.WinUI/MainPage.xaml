@@ -27,20 +27,6 @@
         <models:ListDensityLayout x:Key="ListDensityLayout" />
         <models:AccordionDensityLayout x:Key="AccordionDensityLayout" />
         <models:TileLayout x:Key="TileLayout" />
-        <models:ShowcaseLayout x:Key="ShowcaseLayout" />
-        <MenuFlyout
-            x:Key="LibraryItemContextMenu"
-            Opening="LibraryItemContextMenu_Opening">
-            <MenuFlyoutItem Click="ContextFavorite_Click" />
-            <MenuFlyoutItem Click="ContextFinished_Click" />
-            <MenuFlyoutSeparator />
-            <MenuFlyoutItem Click="ContextCollections_Click" />
-            <MenuFlyoutItem Click="ContextEdit_Click" />
-            <MenuFlyoutItem Click="ContextShowInExplorer_Click" />
-            <MenuFlyoutItem Click="ContextEditIwadGrouping_Click" />
-            <MenuFlyoutSeparator />
-            <MenuFlyoutItem Click="ContextDelete_Click" />
-        </MenuFlyout>
         <MenuFlyout
             x:Key="CollectionContextMenu"
             Opening="CollectionContextMenu_Opening">
@@ -129,14 +115,16 @@
             <Setter Property="Padding" Value="0" />
             <Setter Property="BorderThickness" Value="0" />
             <Setter Property="CornerRadius" Value="16" />
+            <Setter Property="HorizontalAlignment" Value="Stretch" />
+            <Setter Property="VerticalAlignment" Value="Stretch" />
+            <Setter Property="Background" Value="{ThemeResource DoomSurfaceElevatedBrush}" />
             <Setter Property="HorizontalContentAlignment" Value="Stretch" />
             <Setter Property="VerticalContentAlignment" Value="Stretch" />
         </Style>
         <DataTemplate x:Key="HomeSpotlightTemplate" x:DataType="models:LibraryItem">
             <Button
-                Height="{Binding SpotlightHeight, Source={StaticResource ShowcaseLayout}}"
                 Click="OverviewButton_Click"
-                ContextFlyout="{StaticResource LibraryItemContextMenu}"
+                ContextRequested="LibraryItem_ContextRequested"
                 Style="{StaticResource ShowcaseButtonStyle}"
                 Tag="{x:Bind Self}">
                 <Grid>
@@ -206,7 +194,7 @@
             <Border
                 Width="{Binding CardWidth, Source={StaticResource TileLayout}}"
                 Height="{Binding CardHeight, Source={StaticResource TileLayout}}"
-                ContextFlyout="{StaticResource LibraryItemContextMenu}"
+                ContextRequested="LibraryItem_ContextRequested"
                 Opacity="{x:Bind FinishedOpacity, Mode=OneWay}"
                 Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
                 BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
@@ -291,7 +279,7 @@
             <Grid
                 MinHeight="{Binding RowMinHeight, Source={StaticResource ListDensityLayout}}"
                 Padding="{Binding LibraryRowPadding, Source={StaticResource ListDensityLayout}}"
-                ContextFlyout="{StaticResource LibraryItemContextMenu}"
+                ContextRequested="LibraryItem_ContextRequested"
                 ColumnSpacing="0"
                 Loaded="CollectionColumnGrid_Loaded"
                 Opacity="{x:Bind FinishedOpacity, Mode=OneWay}"
@@ -944,7 +932,7 @@
                                     <Grid
                                         MinHeight="{Binding RowMinHeight, Source={StaticResource ListDensityLayout}}"
                                         Padding="{Binding LibraryRowPadding, Source={StaticResource ListDensityLayout}}"
-                                        ContextFlyout="{StaticResource LibraryItemContextMenu}"
+                                        ContextRequested="LibraryItem_ContextRequested"
                                         ColumnSpacing="0"
                                         Loaded="LibraryColumnGrid_Loaded"
                                         Tag="LibraryColumnGrid"
@@ -1120,36 +1108,19 @@
                 Padding="0,0,24,0"
                 VerticalScrollBarVisibility="Auto"
                 Visibility="{x:Bind ViewModel.HomeVisibility, Mode=OneWay}">
-                <StackPanel Spacing="22">
-                    <StackPanel
-                        HorizontalAlignment="Right"
-                        Margin="0,0,8,0"
-                        Orientation="Horizontal"
-                        Spacing="10">
-                        <FontIcon
-                            VerticalAlignment="Center"
-                            Glyph="&#xE8A9;" />
-                        <TextBlock
-                            VerticalAlignment="Center"
-                            Text="{Binding TileSize}" />
-                        <Slider
-                            Width="180"
-                            AutomationProperties.Name="{Binding TileSize}"
-                            Maximum="280"
-                            Minimum="144"
-                            StepFrequency="8"
-                            Value="{Binding CardWidth, Source={StaticResource TileLayout}, Mode=OneWay}"
-                            ValueChanged="TileSizeSlider_ValueChanged" />
-                    </StackPanel>
-
-                    <Grid x:Name="HomeShowcase" Height="320" ColumnSpacing="14">
+                <StackPanel Spacing="18">
+                    <Grid x:Name="HomeShowcase" ColumnSpacing="14" SizeChanged="HomeShowcase_SizeChanged">
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="Auto" />
+                        </Grid.RowDefinitions>
                         <Grid.ColumnDefinitions>
-                            <ColumnDefinition Width="1.65*" />
-                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition x:Name="HomeFeaturedColumn" Width="1.55*" />
+                            <ColumnDefinition x:Name="HomeSpotlightColumn" Width="*" />
                         </Grid.ColumnDefinitions>
-                        <Button
+                        <Button x:Name="HomeFeaturedCard" Height="300"
                             Click="OverviewButton_Click"
-                            ContextFlyout="{StaticResource LibraryItemContextMenu}"
+                            ContextRequested="LibraryItem_ContextRequested"
                             Style="{StaticResource ShowcaseButtonStyle}"
                             Tag="{x:Bind ViewModel.HomeHero, Mode=OneWay}">
                             <Grid>
@@ -1236,17 +1207,25 @@
                                 </StackPanel>
                             </Grid>
                         </Button>
-                        <ItemsControl
+                        <ItemsRepeater x:Name="HomeSpotlightCards"
                             Grid.Column="1"
                             ItemTemplate="{StaticResource HomeSpotlightTemplate}"
                             ItemsSource="{x:Bind ViewModel.HomeSpotlights, Mode=OneWay}">
-                            <ItemsControl.ItemsPanel>
-                                <ItemsPanelTemplate>
-                                    <StackPanel Spacing="14" />
-                                </ItemsPanelTemplate>
-                            </ItemsControl.ItemsPanel>
-                        </ItemsControl>
+                            <ItemsRepeater.Layout>
+                                <UniformGridLayout x:Name="HomeSpotlightLayout" MinItemWidth="200" MinItemHeight="143"
+                                    MaximumRowsOrColumns="1" MinRowSpacing="14" MinColumnSpacing="14" ItemsStretch="Fill" />
+                            </ItemsRepeater.Layout>
+                        </ItemsRepeater>
                     </Grid>
+
+                    <StackPanel HorizontalAlignment="Right" Orientation="Horizontal" Spacing="10">
+                        <FontIcon VerticalAlignment="Center" Glyph="&#xE8A9;" />
+                        <TextBlock VerticalAlignment="Center" Text="{Binding TileSize}" />
+                        <Slider Width="180" AutomationProperties.Name="{Binding TileSize}"
+                            Maximum="280" Minimum="144" StepFrequency="8"
+                            Value="{Binding CardWidth, Source={StaticResource TileLayout}, Mode=OneWay}"
+                            ValueChanged="TileSizeSlider_ValueChanged" />
+                    </StackPanel>
 
                     <ItemsControl ItemsSource="{x:Bind ViewModel.HomeGroups, Mode=OneWay}">
                         <ItemsControl.ItemTemplate>
@@ -1814,7 +1793,7 @@
                                                                 <Grid
                                                                     MinHeight="{Binding RowMinHeight, Source={StaticResource ListDensityLayout}}"
                                                                     Padding="{Binding CollectionRowPadding, Source={StaticResource ListDensityLayout}}"
-                                                                    ContextFlyout="{StaticResource LibraryItemContextMenu}"
+                                                                    ContextRequested="LibraryItem_ContextRequested"
                                                                     ColumnSpacing="0"
                                                                     Loaded="CollectionColumnGrid_Loaded"
                                                                     Tag="CollectionColumnGrid"
@@ -1895,7 +1874,7 @@
                 Padding="0,0,14,0"
                 VerticalScrollBarVisibility="Auto"
                 Visibility="{x:Bind ViewModel.GenerateVisibility, Mode=OneWay}">
-                <StackPanel MaxWidth="1240" HorizontalAlignment="Stretch" Spacing="16">
+                <StackPanel HorizontalAlignment="Stretch" Spacing="16">
                     <Border
                         Padding="18"
                         Background="{StaticResource DoomSurfaceElevatedBrush}"
@@ -1946,12 +1925,14 @@
                     </Border>
 
                     <ContentControl x:Name="ObsidianOptionsPanel" IsTabStop="False" HorizontalContentAlignment="Stretch">
-                    <Grid ColumnSpacing="16" RowSpacing="16">
+                    <Grid x:Name="ObsidianOptionsGrid" ColumnSpacing="16" RowSpacing="16" SizeChanged="ObsidianOptions_SizeChanged">
                         <Grid.ColumnDefinitions>
-                            <ColumnDefinition Width="*" />
-                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition x:Name="ObsidianSetupColumn" Width="*" />
+                            <ColumnDefinition x:Name="ObsidianArchitectureColumn" Width="*" />
+                            <ColumnDefinition x:Name="ObsidianCombatColumn" Width="0" />
                         </Grid.ColumnDefinitions>
                         <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto" />
                             <RowDefinition Height="Auto" />
                             <RowDefinition Height="Auto" />
                         </Grid.RowDefinitions>
@@ -2011,7 +1992,7 @@
                             </StackPanel>
                         </Border>
 
-                        <Border Grid.Column="1" Padding="20" Background="{StaticResource DoomSurfaceBrush}" CornerRadius="12">
+                        <Border x:Name="ObsidianArchitectureCard" Grid.Column="1" Padding="20" Background="{StaticResource DoomSurfaceBrush}" CornerRadius="12">
                             <StackPanel Spacing="12">
                                 <TextBlock Style="{StaticResource SectionTitleStyle}" Text="{Binding GeneratorArchitecture}" />
                                 <Grid ColumnSpacing="12" RowSpacing="10">
@@ -2027,12 +2008,12 @@
                             </StackPanel>
                         </Border>
 
-                        <Border Grid.Row="1" Grid.ColumnSpan="2" Padding="20" Background="{StaticResource DoomSurfaceBrush}" CornerRadius="12">
+                        <Border x:Name="ObsidianCombatCard" Grid.Row="1" Grid.ColumnSpan="2" Padding="20" Background="{StaticResource DoomSurfaceBrush}" CornerRadius="12">
                             <StackPanel Spacing="12">
                                 <TextBlock Style="{StaticResource SectionTitleStyle}" Text="{Binding GeneratorCombat}" />
-                                <Grid ColumnSpacing="12" RowSpacing="10">
+                                <Grid x:Name="ObsidianCombatFields" ColumnSpacing="12" RowSpacing="10">
                                     <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="*" /><ColumnDefinition Width="*" /><ColumnDefinition Width="*" /><ColumnDefinition Width="*" /></Grid.ColumnDefinitions>
-                                    <Grid.RowDefinitions><RowDefinition Height="Auto" /><RowDefinition Height="Auto" /></Grid.RowDefinitions>
+                                    <Grid.RowDefinitions><RowDefinition Height="Auto" /><RowDefinition Height="Auto" /><RowDefinition Height="Auto" /><RowDefinition Height="Auto" /></Grid.RowDefinitions>
                                     <StackPanel Spacing="6"><TextBlock Text="{Binding Monsters}" /><ComboBox HorizontalAlignment="Stretch" x:Name="ObsidianMonstersBox" SelectedIndex="2"><ComboBoxItem Content="Few" Tag="0.5" /><ComboBoxItem Content="Less" Tag="0.75" /><ComboBoxItem Content="Normal" Tag="1" /><ComboBoxItem Content="More" Tag="1.5" /><ComboBoxItem Content="Heaps" Tag="2" /></ComboBox></StackPanel>
                                     <StackPanel Grid.Column="1" Spacing="6"><TextBlock Text="{Binding MonsterStrength}" /><ComboBox HorizontalAlignment="Stretch" x:Name="ObsidianStrengthBox" SelectedIndex="2"><ComboBoxItem Content="Weak" Tag="0.5" /><ComboBoxItem Content="Easier" Tag="0.75" /><ComboBoxItem Content="Normal" Tag="1" /><ComboBoxItem Content="Harder" Tag="1.25" /><ComboBoxItem Content="Brutal" Tag="1.5" /></ComboBox></StackPanel>
                                     <StackPanel Grid.Column="2" Spacing="6"><TextBlock Text="{Binding Bosses}" /><ComboBox HorizontalAlignment="Stretch" x:Name="ObsidianBossesBox" SelectedIndex="1"><ComboBoxItem Content="Easier" Tag="easier" /><ComboBoxItem Content="Medium" Tag="medium" /><ComboBoxItem Content="Harder" Tag="harder" /></ComboBox></StackPanel>
@@ -2041,14 +2022,19 @@
                                     <StackPanel Grid.Row="1" Spacing="6"><TextBlock Text="{Binding Health}" /><ComboBox HorizontalAlignment="Stretch" x:Name="ObsidianHealthBox" SelectedIndex="3"><ComboBoxItem Content="Scarce" Tag="scarce" /><ComboBoxItem Content="Less" Tag="less" /><ComboBoxItem Content="Normal" Tag="normal" /><ComboBoxItem Content="A bit more" Tag="bit_more" /><ComboBoxItem Content="More" Tag="more" /></ComboBox></StackPanel>
                                     <StackPanel Grid.Row="1" Grid.Column="1" Spacing="6"><TextBlock Text="{Binding Ammo}" /><ComboBox HorizontalAlignment="Stretch" x:Name="ObsidianAmmoBox" SelectedIndex="3"><ComboBoxItem Content="Scarce" Tag="scarce" /><ComboBoxItem Content="Less" Tag="less" /><ComboBoxItem Content="Normal" Tag="normal" /><ComboBoxItem Content="A bit more" Tag="bit_more" /><ComboBoxItem Content="More" Tag="more" /></ComboBox></StackPanel>
                                     <StackPanel Grid.Row="1" Grid.Column="2" Spacing="6"><TextBlock Text="{Binding Weapons}" /><ComboBox HorizontalAlignment="Stretch" x:Name="ObsidianWeaponsBox" SelectedIndex="2"><ComboBoxItem Content="Less" Tag="less" /><ComboBoxItem Content="Normal" Tag="normal" /><ComboBoxItem Content="More" Tag="more" /><ComboBoxItem Content="Heaps" Tag="heaps" /></ComboBox></StackPanel>
-                                    <StackPanel Grid.Row="1" Grid.Column="3" Grid.ColumnSpan="2" Spacing="6">
-                                        <TextBlock Text="{Binding GeneratorModules}" />
-                                        <StackPanel Orientation="Horizontal" Spacing="18">
-                                            <ToggleSwitch x:Name="ObsidianSkySwitch" Header="{Binding GenerateSky}" IsOn="True" />
-                                            <ToggleSwitch x:Name="ObsidianMusicSwitch" Header="{Binding GenerateMusic}" IsOn="True" />
-                                        </StackPanel>
-                                    </StackPanel>
                                 </Grid>
+                                <StackPanel Spacing="6">
+                                    <TextBlock Text="{Binding GeneratorModules}" />
+                                    <local:WrapPanel Spacing="18">
+                                        <local:WrapPanel.Resources>
+                                            <SolidColorBrush x:Key="ToggleSwitchFillOn" Color="{ThemeResource DoomControlAccentColor}" />
+                                            <SolidColorBrush x:Key="ToggleSwitchFillOnPointerOver" Color="{ThemeResource DoomControlAccentColor}" />
+                                            <SolidColorBrush x:Key="ToggleSwitchFillOnPressed" Color="{ThemeResource DoomControlAccentColor}" />
+                                        </local:WrapPanel.Resources>
+                                        <ToggleSwitch x:Name="ObsidianSkySwitch" Header="{Binding GenerateSky}" IsOn="True" />
+                                        <ToggleSwitch x:Name="ObsidianMusicSwitch" Header="{Binding GenerateMusic}" IsOn="True" />
+                                    </local:WrapPanel>
+                                </StackPanel>
                             </StackPanel>
                         </Border>
                     </Grid>
@@ -2070,7 +2056,8 @@
                         </Grid>
                     </Border>
                     <StackPanel HorizontalAlignment="Right" Orientation="Horizontal" Spacing="10">
-                        <Button x:Name="RandomizeObsidianButton" Click="RandomizeObsidianButton_Click">
+                        <Button x:Name="RandomizeObsidianButton" Click="RandomizeObsidianButton_Click"
+                            Background="{ThemeResource DoomControlAccentLowBrush}" BorderBrush="{ThemeResource DoomControlAccentMediumBrush}">
                             <StackPanel Orientation="Horizontal" Spacing="8"><FontIcon Glyph="&#xE8B1;" /><TextBlock Text="{Binding RandomizeGenerator}" /></StackPanel>
                         </Button>
                         <Button x:Name="GenerateObsidianButton" MinWidth="190" Click="GenerateObsidianButton_Click" Style="{StaticResource AccentButtonStyle}">
@@ -2102,47 +2089,38 @@
                         IsActive="{x:Bind ViewModel.IsDiscoverLoading, Mode=OneWay}"
                         Visibility="{x:Bind ViewModel.DiscoverLoadingVisibility, Mode=OneWay}" />
                 </Grid>
-                <ListView
-                    Grid.Row="1"
-                    ItemsSource="{x:Bind ViewModel.DiscoverItems, Mode=OneWay}"
-                    SelectionMode="None">
-                    <ListView.ItemContainerStyle>
-                        <Style TargetType="ListViewItem">
-                            <Setter Property="HorizontalContentAlignment" Value="Stretch" />
-                            <Setter Property="Padding" Value="0" />
-                            <Setter Property="Margin" Value="0,0,0,10" />
-                        </Style>
-                    </ListView.ItemContainerStyle>
-                    <ListView.ItemTemplate>
+                <ScrollViewer x:Name="DiscoverScrollViewer" Grid.Row="1"
+                    HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto" Padding="0,0,14,0">
+                    <StackPanel Spacing="10">
+                    <ItemsRepeater x:Name="DiscoverCards" ItemsSource="{x:Bind ViewModel.DiscoverItems, Mode=OneWay}">
+                    <ItemsRepeater.Layout>
+                        <UniformGridLayout MinItemWidth="350" MinItemHeight="238" MaximumRowsOrColumns="3"
+                            MinColumnSpacing="14" MinRowSpacing="14" ItemsStretch="Fill" />
+                    </ItemsRepeater.Layout>
+                    <ItemsRepeater.ItemTemplate>
                         <DataTemplate x:DataType="models:IdGamesItem">
                             <Border
-                                Padding="18"
+                                Padding="16"
                                 Background="{StaticResource DoomSurfaceBrush}"
-                                BorderThickness="0"
+                                BorderBrush="{ThemeResource DoomSubtleStrokeBrush}" BorderThickness="1"
                                 CornerRadius="12">
-                                <Grid ColumnSpacing="18">
-                                    <Grid.ColumnDefinitions>
-                                        <ColumnDefinition Width="*" />
-                                        <ColumnDefinition Width="Auto" />
-                                    </Grid.ColumnDefinitions>
-                                    <StackPanel Spacing="5">
+                                <Grid RowSpacing="8">
+                                    <Grid.RowDefinitions>
+                                        <RowDefinition Height="*" />
+                                        <RowDefinition Height="Auto" />
+                                    </Grid.RowDefinitions>
+                                    <StackPanel Spacing="6">
                                         <TextBlock
                                             FontFamily="{StaticResource DoomHeadlineFontFamily}"
                                             FontSize="18"
                                             FontWeight="SemiBold"
-                                            Text="{x:Bind Title}"
-                                            TextWrapping="Wrap" />
+                                            Text="{x:Bind Title}" MaxLines="2" TextTrimming="WordEllipsis"
+                                            ToolTipService.ToolTip="{x:Bind Title}" TextWrapping="Wrap" />
                                         <TextBlock
                                             Foreground="{ThemeResource TextFillColorSecondaryBrush}"
-                                            Text="{x:Bind Author}" />
-                                        <Border
-                                            Width="42"
-                                            Height="1"
-                                            Margin="0,3,0,2"
-                                            HorizontalAlignment="Left"
-                                            Background="{ThemeResource TextFillColorSecondaryBrush}"
-                                            Opacity="0.42" />
-                                        <StackPanel Orientation="Horizontal" Spacing="14">
+                                            Text="{x:Bind Author}" TextTrimming="CharacterEllipsis"
+                                            ToolTipService.ToolTip="{x:Bind Author}" />
+                                        <local:WrapPanel Spacing="10">
                                             <StackPanel Orientation="Horizontal" Spacing="5">
                                                 <FontIcon FontSize="13" Glyph="&#xE787;" />
                                                 <TextBlock Style="{StaticResource MetaTextStyle}" Text="{Binding DataContext.Date, ElementName=RootPage}" />
@@ -2154,17 +2132,20 @@
                                                 <TextBlock Style="{StaticResource MetaTextStyle}" Text="{x:Bind RatingText}" />
                                             </StackPanel>
                                             <TextBlock Style="{StaticResource MetaTextStyle}" Text="{x:Bind SizeText}" />
-                                            <TextBlock Style="{StaticResource MetaTextStyle}" Text="{x:Bind FileName}" />
-                                        </StackPanel>
+                                            <TextBlock Style="{StaticResource MetaTextStyle}" Text="{x:Bind FileName}"
+                                                TextTrimming="CharacterEllipsis" ToolTipService.ToolTip="{x:Bind FileName}" />
+                                        </local:WrapPanel>
                                         <TextBlock
                                             MaxLines="3"
                                             Text="{x:Bind Description}"
+                                            ToolTipService.ToolTip="{x:Bind Description}"
                                             TextTrimming="WordEllipsis"
                                             TextWrapping="Wrap" />
                                     </StackPanel>
                                     <Button
-                                        Grid.Column="1"
+                                        Grid.Row="1"
                                         MinWidth="126"
+                                        HorizontalAlignment="Right"
                                         VerticalAlignment="Bottom"
                                         Click="IdGamesDownloadButton_Click"
                                         IsEnabled="{x:Bind IsActionEnabled, Mode=OneWay}"
@@ -2182,9 +2163,8 @@
                                 </Grid>
                             </Border>
                         </DataTemplate>
-                    </ListView.ItemTemplate>
-                    <ListView.Footer>
-                        <Grid MinHeight="56">
+                    </ItemsRepeater.ItemTemplate>
+                    </ItemsRepeater>
                             <Button
                                 MinWidth="150"
                                 Margin="0,8,0,8"
@@ -2194,9 +2174,8 @@
                                 Content="{Binding LoadMore}"
                                 IsEnabled="{x:Bind ViewModel.CanLoadMoreDiscover, Mode=OneWay}"
                                 Visibility="{x:Bind ViewModel.LoadMoreDiscoverVisibility, Mode=OneWay}" />
-                        </Grid>
-                    </ListView.Footer>
-                </ListView>
+                    </StackPanel>
+                </ScrollViewer>
             </Grid>
 
             <ScrollViewer
@@ -2439,12 +2418,6 @@
             <StackPanel Grid.Row="3" Spacing="8">
                 <InfoBar x:Name="FeedbackBar" IsOpen="False" IsClosable="True" Severity="Success" AutomationProperties.LiveSetting="Polite" />
                 <InfoBar
-                    x:Name="AchievementNotificationBar"
-                    AutomationProperties.LiveSetting="Assertive"
-                    IsClosable="True"
-                    IsOpen="False"
-                    Severity="Success" />
-                <InfoBar
                     AutomationProperties.LiveSetting="Assertive"
                     IsClosable="False"
                     IsOpen="{x:Bind ViewModel.HasError, Mode=OneWay}"
@@ -2508,5 +2481,9 @@
                 </StackPanel>
             </Border>
         </Grid>
+        <InfoBar x:Name="AchievementNotificationBar" Width="390" Margin="18"
+            HorizontalAlignment="Right" VerticalAlignment="Bottom"
+            Background="{ThemeResource DoomSurfaceElevatedBrush}" AutomationProperties.LiveSetting="Polite"
+            IsClosable="True" IsOpen="False" Severity="Success" Closed="AchievementNotificationBar_Closed" />
     </Grid>
 </Page>

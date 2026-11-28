@@ -90,6 +90,7 @@ public sealed partial class MainViewModel(
 
     public event PropertyChangedEventHandler? PropertyChanged;
     public event Action<AchievementItem>? AchievementUnlocked;
+    private List<string> _pendingAchievementPopups = [];
     public event Action? ImportsRevealed;
 
     public void ShowLatestImports()
@@ -1387,6 +1388,7 @@ public sealed partial class MainViewModel(
                 _unseenAchievementKeys = new HashSet<string>(
                     userState.UnseenAchievementKeys,
                     StringComparer.Ordinal);
+                _pendingAchievementPopups = userState.PendingAchievementPopups?.ToList() ?? [];
                 NotifyAchievementBadgeChanged();
                 _favoriteGameFileIds = new HashSet<int>(userState.FavoriteGameFileIds);
                 _finishedGameFileIds = new HashSet<int>(userState.FinishedGameFileIds);
@@ -1403,9 +1405,15 @@ public sealed partial class MainViewModel(
 
             LibraryItem.ClearArtworkCache();
             var result = await libraryCatalog.LoadAsync(cancellationToken);
-            var statistics = await nativeLibraryService.LoadStatisticsAsync(cancellationToken);
-            var personalData = await _features.LoadAsync(cancellationToken);
-            _trackingGameIds = await MapTrackingService.LoadCompatibleGameIdsAsync(_features.DatabasePath, cancellationToken);
+            // Catalog load validates the schema first. These reads then use separate
+            // SQLite connections and do not need to serialize on the UI thread.
+            var statisticsTask = Task.Run(() => nativeLibraryService.LoadStatisticsAsync(cancellationToken), cancellationToken);
+            var personalTask = Task.Run(() => _features.LoadAsync(cancellationToken), cancellationToken);
+            var trackingTask = Task.Run(() => MapTrackingService.LoadCompatibleGameIdsAsync(_features.DatabasePath, cancellationToken), cancellationToken);
+            await Task.WhenAll(statisticsTask, personalTask, trackingTask);
+            var statistics = await statisticsTask;
+            var personalData = await personalTask;
+            _trackingGameIds = await trackingTask;
             var existingItems = _catalog.ToDictionary(item => item.GameFileId);
             _catalog = result.Entries
                 .Select(entry => existingItems.TryGetValue(entry.GameFileId, out var existing)
@@ -1432,7 +1440,8 @@ public sealed partial class MainViewModel(
             _configuredIwads = result.ConfiguredIwads;
             _collectionNames = result.CollectionNames;
             ApplyFilter(preferredGameFileId);
-            RebuildHomeGroups();
+            if (_activeSection == LibrarySection.Home)
+                RebuildHomeGroups();
             RebuildCollectionGroups();
             _statistics = statistics;
             RebuildAchievements();
@@ -1992,8 +2001,8 @@ public sealed partial class MainViewModel(
                 if (!_notifiedAchievementKeys.Add(achievement.Key))
                     continue;
                 _unseenAchievementKeys.Add(achievement.Key);
+                _pendingAchievementPopups.Add(achievement.Key);
                 stateChanged = true;
-                AchievementUnlocked?.Invoke(achievement);
             }
         }
         if (!stateChanged)
@@ -2001,6 +2010,16 @@ public sealed partial class MainViewModel(
         NotifyAchievementBadgeChanged();
         _ = PersistAchievementNotificationStateAsync();
     }
+
+    internal IReadOnlyList<AchievementItem> PendingAchievementOverlays()
+    {
+        var unlocked = Achievements.Where(item => item.IsUnlocked && item.Key.Length > 0)
+            .ToDictionary(item => item.Key, StringComparer.Ordinal);
+        return _pendingAchievementPopups.Where(unlocked.ContainsKey).Select(key => unlocked[key]).ToArray();
+    }
+
+    internal Task AcknowledgeAchievementOverlayAsync(string key) => _pendingAchievementPopups.Remove(key)
+        ? PersistAchievementNotificationStateAsync() : Task.CompletedTask;
 
     private void MarkAchievementNotificationsSeen()
     {
@@ -2033,6 +2052,7 @@ public sealed partial class MainViewModel(
                 UnseenAchievementKeys = new HashSet<string>(
                     _unseenAchievementKeys,
                     StringComparer.Ordinal),
+                PendingAchievementPopups = _pendingAchievementPopups.ToArray(),
             });
         }
         catch

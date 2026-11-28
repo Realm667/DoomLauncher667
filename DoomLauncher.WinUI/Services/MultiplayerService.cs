@@ -58,7 +58,8 @@ public static class MultiplayerService
         return ["-host", request.Players.ToString(), "-port", request.Port.ToString(), "-netmode", "1", "+deathmatch", request.GameMode == "coop" ? "0" : "1", "+teamplay", request.GameMode == "teamplay" ? "1" : "0"];
     }
 
-    public static async Task<IReadOnlyList<MultiplayerServer>> BrowseInternetAsync(string master, IProgress<string>? progress, CancellationToken token)
+    public static async Task<IReadOnlyList<MultiplayerServer>> BrowseInternetAsync(string master, IProgress<string>? progress, CancellationToken token,
+        Action<MultiplayerServer>? onServer = null)
     {
         var endpoint = await ResolveAddressAsync(master, 15300, token); using var udp = new UdpClient(AddressFamily.InterNetwork); udp.Connect(endpoint);
         var query = new byte[6]; BinaryPrimitives.WriteUInt32LittleEndian(query, 5660028); BinaryPrimitives.WriteUInt16LittleEndian(query.AsSpan(4), 2);
@@ -76,10 +77,21 @@ public static class MultiplayerService
             }
         }
         catch (OperationCanceledException) when (!token.IsCancellationRequested) { throw new IOException("Master-server query timed out or returned an incomplete list."); }
+        return await QueryServersAsync(addresses, progress, token, onServer);
+    }
+
+    internal static async Task<IReadOnlyList<MultiplayerServer>> QueryServersAsync(IReadOnlyCollection<IPEndPoint> addresses,
+        IProgress<string>? progress, CancellationToken token, Action<MultiplayerServer>? onServer)
+    {
         var result = new ConcurrentBag<MultiplayerServer>(); var completed = 0;
         await Parallel.ForEachAsync(addresses, new ParallelOptions { MaxDegreeOfParallelism = 8, CancellationToken = token }, async (address, ct) =>
         {
-            try { result.Add(await QueryServerAsync(address, ct)); }
+            try
+            {
+                var server = await QueryServerAsync(address, ct);
+                result.Add(server);
+                onServer?.Invoke(server);
+            }
             catch (Exception error) when (error is IOException or SocketException or InvalidDataException or TimeoutException) { }
             progress?.Report($"{Interlocked.Increment(ref completed)} / {addresses.Count}");
         });
@@ -121,7 +133,8 @@ public static class MultiplayerService
         return ZandronumHuffman.Encode(data);
     }
 
-    public static async Task<IReadOnlyList<MultiplayerServer>> BrowseLanAsync(int port, CancellationToken token)
+    public static async Task<IReadOnlyList<MultiplayerServer>> BrowseLanAsync(int port, CancellationToken token,
+        Action<MultiplayerServer>? onServer = null)
     {
         if (port is < 1 or > 65535) throw new ArgumentOutOfRangeException(nameof(port));
         using var udp = new UdpClient(AddressFamily.InterNetwork) { EnableBroadcast = true };
@@ -137,7 +150,12 @@ public static class MultiplayerService
                 if (!assemblies.TryGetValue(data.RemoteEndPoint, out var assembler))
                 { if (assemblies.Count == 256) continue; assemblies[data.RemoteEndPoint] = assembler = new(); }
                 try
-                { if (assembler.Add(data.Buffer) is { } payload) result[data.RemoteEndPoint] = ParseServerPayload(payload, data.RemoteEndPoint, nonce, clock.ElapsedMilliseconds); }
+                {
+                    if (assembler.Add(data.Buffer) is not { } payload) continue;
+                    var server = ParseServerPayload(payload, data.RemoteEndPoint, nonce, clock.ElapsedMilliseconds);
+                    result[data.RemoteEndPoint] = server;
+                    onServer?.Invoke(server);
+                }
                 catch (Exception error) when (error is IOException or InvalidDataException) { assemblies.Remove(data.RemoteEndPoint); }
             }
         }

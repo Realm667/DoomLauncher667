@@ -172,16 +172,21 @@ public sealed partial class MainPage
                 && (FindDescendant<ScrollViewer>(GameList)?.VerticalOffset ?? 0) < 1, "Latest selects newest entry and scrolls to top");
             Check(ViewModel.Games[0].NewBadgeVisibility == Visibility.Visible && ViewModel.Games[0].ImportedOnText.Length > 0,
                 "New badge and import-date tooltip are available");
-            var menu = (MenuFlyout)Resources["LibraryItemContextMenu"];
-            menu.ShowAt(GameList); await Layout();
-            Check(menu.Items.OfType<MenuFlyoutItem>().All(item => !string.IsNullOrWhiteSpace(item.Text)), "Context menu labels populate without restart");
+            var contextTarget = ViewModel.SelectedGame;
+            GameList.ScrollIntoView(contextTarget); await Layout();
+            var contextRow = (ListViewItem)GameList.ContainerFromItem(contextTarget);
+            var contextGrid = FindDescendants<Grid>(contextRow, "").First(grid => grid.Tag is "LibraryColumnGrid");
+            var menu = CreateLibraryItemContextMenu(contextGrid)!;
             var entryActions = menu.Items.OfType<MenuFlyoutItem>().ToArray();
+            menu.ShowAt(contextGrid); await Layout();
+            Check(entryActions.Length > 0 && entryActions.All(item => !string.IsNullOrWhiteSpace(item.Text)), "Context menu labels populate without restart");
             Check(entryActions.Length == 7 && entryActions[3].Text == Strings["EditEntry"]
                 && entryActions[4].Text == Strings["ShowInExplorer"]
                 && entryActions[5].Visibility == Visibility.Collapsed
                 && entryActions[4].Tag is LibraryItem contextItem
-                && contextItem.GameFileId == ViewModel.SelectedGame.GameFileId,
-                "Show in Explorer follows Edit Entry and targets the context entry");
+                && contextItem.GameFileId == contextTarget.GameFileId,
+                "Show in Explorer follows Edit Entry and targets the context row (" +
+                string.Join(", ", entryActions.Select(item => $"{item.Text}/{item.Visibility}/{(item.Tag as LibraryItem)?.GameFileId}")) + ")");
             menu.Hide();
             var localRefreshPrompt = ShowIdGamesMetadataDialogAsync();
             for (var attempt = 0; attempt < 200 && _activeThemedDialog is null && !localRefreshPrompt.IsCompleted; attempt++)
@@ -288,11 +293,13 @@ public sealed partial class MainPage
             ViewModel.Filter(string.Empty); ViewModel.SelectGame(chosenGame); SyncSelection(); await Layout();
             Check(!ViewModel.CanRefreshModMetadata && LibraryDetailsPane.FindName("RefreshModMetadataButton") is Button { IsEnabled: false },
                 "IWAD details disable mod metadata refresh");
-            menu.ShowAt(GameList); await Layout();
-            Check(entryActions[4].Visibility == Visibility.Visible && entryActions[5].Visibility == Visibility.Visible
-                && entryActions[5].Text == Strings["EditIwadGrouping"] && entryActions[6].Visibility == Visibility.Collapsed,
+            var iwadMenu = CreateLibraryItemContextMenu(GameList)!;
+            var iwadActions = iwadMenu.Items.OfType<MenuFlyoutItem>().ToArray();
+            iwadMenu.ShowAt(GameList); await Layout();
+            Check(iwadActions.Length == 7 && iwadActions[4].Visibility == Visibility.Visible && iwadActions[5].Visibility == Visibility.Visible
+                && iwadActions[5].Text == Strings["EditIwadGrouping"] && iwadActions[6].Visibility == Visibility.Collapsed,
                 "IWAD context menu offers Explorer and grouping while hiding deletion");
-            menu.Hide();
+            iwadMenu.Hide();
             try { await ViewModel.FindSelectedIdGamesMatchesAsync(); throw new Exception("IWAD search was allowed"); }
             catch (InvalidOperationException error) { Check(error.Message == Strings["IwadMetadataProtected"], "IWAD metadata search is blocked with localized guidance"); }
             var bulk = await ViewModel.RefreshLinkedIdGamesMetadataAsync();
@@ -319,8 +326,17 @@ public sealed partial class MainPage
             var table = _multiplayerTable!;
             var fixtureServers = new[] {
                 new MultiplayerServer(new(System.Net.IPAddress.Loopback, 10666), "Alpha", "MAP01", "Cooperative", "doom2.wad", "3.2", 2, 8, false, 15, []),
-                new MultiplayerServer(new(System.Net.IPAddress.Loopback, 10667), "Beta", "MAP02", "Deathmatch", "doom2.wad", "3.2", 10, 16, true, 100, []) };
+                new MultiplayerServer(new(System.Net.IPAddress.Loopback, 10667), "Beta", "MAP02", "Deathmatch", "doom2.wad", "3.2", 0, 16, true, 100, []) };
+            table.SetSearching(true);
+            table.SetServers([fixtureServers[0]]); await Layout();
+            table.SelectAddress(fixtureServers[0].AddressText);
+            var sourceBeforeStream = table.Rows.ItemsSource;
             table.SetServers(fixtureServers); await Layout();
+            table.SetSearching(false);
+            Check(ReferenceEquals(sourceBeforeStream, table.Rows.ItemsSource) && table.SelectedServer?.Name == "Alpha",
+                "Multiplayer can append streamed servers while keeping the selected row and collection");
+            Check(FindDescendant<Microsoft.UI.Xaml.Controls.Primitives.ToggleButton>(MultiplayerHost, "AutoUpdateServers") is { IsChecked: false },
+                "Multiplayer exposes an opt-in Auto-update toggle");
             Check(((TextBox)table.FindName("Search")).PlaceholderText == Strings["ServerFilter"]
                 && ((CheckBox)table.FindName("PopulatedOnly")).Content?.ToString() == Strings["PopulatedServers"]
                 && ((CheckBox)table.FindName("HideFull")).Content?.ToString() == Strings["HideFullServers"],
@@ -338,6 +354,40 @@ public sealed partial class MainPage
             table.Configure(Strings, tableState); table.SetServers(fixtureServers, tableState.SelectedAddress); await Layout();
             Check(table.SelectedServer?.Name == "Beta" && Strings["ServerName"] != "ServerName"
                 && Strings["HostAndDirectConnect"] != "HostAndDirectConnect", "Server selection and translated table settings restore without network requests");
+            var samplePorts = new[]
+            {
+                new NativeSourcePortDefinition(1, "UZDoom", "", "uzdoom.exe", ".wad", "-file", "", "5.0.3"),
+                new NativeSourcePortDefinition(2, "Zandronum", "", "zandronum.exe", ".wad", "-file", "", "3.2"),
+                new NativeSourcePortDefinition(3, "Zandronum", "", "zandronum.exe", ".wad", "-file", "", "3.3"),
+            };
+            var sampleIwads = new[]
+            {
+                new NativeIwadDefinition(1, "Doom", "doom.zip", "doom.wad"),
+                new NativeIwadDefinition(2, "Doom II", "doom2.zip", "DOOM2.WAD"),
+            };
+            var launch = ResolveServerConfiguration(new(samplePorts, sampleIwads), 1, fixtureServers[0] with { Version = "3.2-r1" });
+            Check(launch.Port?.SourcePortId == 2 && launch.Iwad?.IwadId == 2,
+                "Server launch resolves the advertised Zandronum version and required IWAD independently of the configured defaults");
+            var latencyFixtures = new long[] { 30, 65, 110, 165, 230 }.Select((ping, index) => fixtureServers[index == 0 ? 1 : 0] with
+            { Name = $"Sample {index + 1}", Endpoint = new(System.Net.IPAddress.Loopback, 10670 + index), Ping = ping }).ToArray();
+            table.SetServers(latencyFixtures); await Layout();
+            var latencyBrushes = latencyFixtures.Select(item => (DependencyObject)table.Rows.ContainerFromItem(item))
+                .Select(row => FindDescendant<TextBlock>(row, "LatencyText")?.Foreground as Microsoft.UI.Xaml.Media.SolidColorBrush)
+                .Where(brush => brush is not null).Select(brush => brush!.Color).ToArray();
+            Check(latencyBrushes.Distinct().Count() == 5,
+                "Native server rows render distinct colors for all five latency bands");
+            await CapturePolishAsync(Path.Combine(root, "visual-qa", "multiplayer-latency.png"), 1);
+            QueueAchievementOverlay(new AchievementItem("First fixture achievement", "Test the first overlay", "\uE73E", 1, 1));
+            QueueAchievementOverlay(new AchievementItem("Second fixture achievement", "Test the next overlay", "\uE73E", 1, 1));
+            AchievementOverlayTimer_Tick(null, EventArgs.Empty); await Layout();
+            Check(AchievementNotificationBar.IsOpen && AchievementNotificationBar.Message.StartsWith("First fixture achievement"),
+                "The achievement overlay shows the first of multiple queued entries");
+            await CapturePolishAsync(Path.Combine(root, "visual-qa", "achievement-overlay.png"), 1, AchievementNotificationBar);
+            AchievementNotificationBar.IsOpen = false; await Layout();
+            AchievementOverlayTimer_Tick(null, EventArgs.Empty); await Layout();
+            Check(AchievementNotificationBar.IsOpen && AchievementNotificationBar.Message.StartsWith("Second fixture achievement"),
+                "Closing an achievement reveals the next queued item in order");
+            AchievementNotificationBar.IsOpen = false;
             await CheckExternalDefinitionSaveAsync(root, Check, Layout);
             await RunPolishUiChecksAsync(root, Check, Layout);
         }

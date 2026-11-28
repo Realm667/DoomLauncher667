@@ -75,6 +75,7 @@ public sealed partial class MainPage : Page
             : Visibility.Collapsed;
         DataContext = Strings;
         ConfigurePolish();
+        _achievementOverlayTimer.Tick += AchievementOverlayTimer_Tick;
         ApplyGeneratorLocalization();
 
         Loaded += MainPage_Loaded;
@@ -86,7 +87,8 @@ public sealed partial class MainPage : Page
             _newBadgeTimer.Stop();
             _tileImageRefreshTimer.Stop();
             _obsidianGenerationCancellation?.Cancel();
-            _multiplayerCancellation?.Cancel();
+            StopMultiplayerBrowsing();
+            _achievementOverlayTimer.Stop();
             DisposeTileImageWatchers();
         };
     }
@@ -186,11 +188,14 @@ public sealed partial class MainPage : Page
                 {
                     await ShowFirstSetupWizardAsync();
                 }
-                await _app.NativeLibraryService.CleanupDerivedThumbnailsAsync(
-                    _loadCancellation.Token);
-                await _app.NativeLibraryService.RepairEarlyAlphaArtworkAsync(_loadCancellation.Token);
-                await _app.NativeLibraryService.BackfillMapMetadataAsync(
-                    _loadCancellation.Token);
+                // SQLite and archive handlers can perform synchronous work before
+                // their first await. Keep the loading window responsive on disk and SMB.
+                await Task.Run(async () =>
+                {
+                    await _app.NativeLibraryService.CleanupDerivedThumbnailsAsync(_loadCancellation.Token);
+                    await _app.NativeLibraryService.RepairEarlyAlphaArtworkAsync(_loadCancellation.Token);
+                    await _app.NativeLibraryService.BackfillMapMetadataAsync(_loadCancellation.Token);
+                }, _loadCancellation.Token);
             }
             catch (OperationCanceledException) when (_loadCancellation.IsCancellationRequested)
             {
@@ -224,6 +229,8 @@ public sealed partial class MainPage : Page
                 $"User state: {Environment.GetEnvironmentVariable(JsonUserLibraryStateStore.StateEnvironmentVariable)}",
                 "Command line: --debug");
         }
+        foreach (var achievement in ViewModel.PendingAchievementOverlays())
+            QueueAchievementOverlay(achievement);
         _ = CheckForLauncherUpdatesAsync();
     }
 
@@ -456,15 +463,7 @@ public sealed partial class MainPage : Page
 
     private void ViewModel_AchievementUnlocked(AchievementItem achievement)
     {
-        DispatcherQueue.TryEnqueue(() =>
-        {
-            AchievementNotificationBar.Title =
-                Strings["AchievementUnlockedNotification"];
-            AchievementNotificationBar.Message =
-                $"{achievement.Title} — {achievement.Description}";
-            AchievementNotificationBar.IsOpen = true;
-            ElementSoundPlayer.Play(ElementSoundKind.Show);
-        });
+        DispatcherQueue.TryEnqueue(() => QueueAchievementOverlay(achievement));
     }
 
     private void InitializeListScrollSynchronization()
@@ -673,13 +672,14 @@ public sealed partial class MainPage : Page
                     SectionScrollViewer(section)?.ChangeView(null,
                         _sectionScrollOffsets.GetValueOrDefault(section), null, true);
                 });
+            if (section != LibrarySection.Multiplayer)
+                StopMultiplayerBrowsing();
             if (section == LibrarySection.Discover)
                 await ViewModel.EnsureDiscoverLoadedAsync(_loadCancellation.Token);
             else if (section == LibrarySection.Generate)
                 await RefreshObsidianDetectionAsync();
             else if (section == LibrarySection.Multiplayer)
                 await InitializeMultiplayerAsync();
-            if (section != LibrarySection.Multiplayer) _multiplayerCancellation?.Cancel();
         });
     }
 
@@ -761,43 +761,43 @@ public sealed partial class MainPage : Page
         }
     }
 
-    private void LibraryItemContextMenu_Opening(
-        object sender,
-        object args)
+    private void LibraryItem_ContextRequested(UIElement sender, ContextRequestedEventArgs args)
     {
-        if (sender is not MenuFlyout flyout)
+        if (sender is not FrameworkElement target || CreateLibraryItemContextMenu(target) is not { } menu)
             return;
-        var target = flyout.Target as FrameworkElement;
-        var item = target?.DataContext as LibraryItem
-            ?? target?.Tag as LibraryItem
-            ?? (!ViewModel.SelectedGame.IsPlaceholder
-                ? ViewModel.SelectedGame
-                : null);
-        if (item is null || item.IsPlaceholder)
-            return;
+        args.Handled = true;
+        if (args.TryGetPosition(target, out var point))
+            menu.ShowAt(target, new FlyoutShowOptions { Position = point });
+        else
+            menu.ShowAt(target);
+    }
 
-        var actions = flyout.Items.OfType<MenuFlyoutItem>().ToArray();
-        if (actions.Length < 7)
-            return;
-        actions[0].Text = Strings[item.IsFavorite
-            ? "RemoveFavorite"
-            : "AddFavorite"];
-        actions[1].Text = Strings[item.IsFinished
-            ? "MarkUnfinished"
-            : "MarkFinished"];
-        actions[2].Text = Strings["ManageCollections"];
-        actions[3].Text = Strings["EditEntry"];
-        actions[4].Text = Strings["ShowInExplorer"];
-        actions[5].Text = Strings["EditIwadGrouping"];
-        actions[6].Text = Strings["DeleteMod"];
-        foreach (var action in actions)
+    private MenuFlyout? CreateLibraryItemContextMenu(FrameworkElement target)
+    {
+        var item = target.DataContext as LibraryItem ?? target.Tag as LibraryItem ?? ViewModel.SelectedGame;
+        if (item.IsPlaceholder)
+            return null;
+
+        var menu = new MenuFlyout();
+        void Add(string label, RoutedEventHandler handler, bool visible = true)
         {
-            action.Visibility = Visibility.Visible;
-            action.Tag = item;
+            var action = new MenuFlyoutItem { Text = Strings[label], Tag = item,
+                Visibility = visible ? Visibility.Visible : Visibility.Collapsed };
+            action.Click += handler;
+            menu.Items.Add(action);
         }
+
+        Add(item.IsFavorite ? "RemoveFavorite" : "AddFavorite", ContextFavorite_Click);
+        Add(item.IsFinished ? "MarkUnfinished" : "MarkFinished", ContextFinished_Click);
+        menu.Items.Add(new MenuFlyoutSeparator());
+        Add("ManageCollections", ContextCollections_Click);
+        Add("EditEntry", ContextEdit_Click);
+        Add("ShowInExplorer", ContextShowInExplorer_Click);
         var isIwad = item.Category == "IWAD";
-        actions[5].Visibility = isIwad ? Visibility.Visible : Visibility.Collapsed;
-        actions[6].Visibility = isIwad ? Visibility.Collapsed : Visibility.Visible;
+        Add("EditIwadGrouping", ContextEditIwadGrouping_Click, isIwad);
+        menu.Items.Add(new MenuFlyoutSeparator());
+        Add("DeleteMod", ContextDelete_Click, !isIwad);
+        return menu;
     }
 
     private void CollectionContextMenu_Opening(object sender, object args)

@@ -39,14 +39,15 @@
                     </ListView.ItemContainerStyle>
                     <ListView.ItemTemplate>
                         <DataTemplate>
-                            <Grid Padding="10,8" ColumnSpacing="12" Loaded="ServerRow_Loaded" DataContextChanged="ServerRow_DataContextChanged" AutomationProperties.Name="{Binding Label}">
+                            <Grid Padding="10,8" ColumnSpacing="12" Loaded="ServerRow_Loaded" DataContextChanged="ServerRow_DataContextChanged"
+                                ActualThemeChanged="ServerRow_ThemeChanged" AutomationProperties.Name="{Binding Label}">
                                 <TextBlock Text="{Binding Name}" TextTrimming="CharacterEllipsis" FontWeight="SemiBold" ToolTipService.ToolTip="{Binding Name}" />
-                                <TextBlock Grid.Column="1" Text="{Binding PlayersText}" TextAlignment="Right" />
+                                <TextBlock x:Name="PlayerCountText" Grid.Column="1" Text="{Binding PlayersText}" TextAlignment="Right" />
                                 <TextBlock Grid.Column="2" Text="{Binding GameMode}" TextTrimming="CharacterEllipsis" ToolTipService.ToolTip="{Binding GameMode}" />
                                 <TextBlock Grid.Column="3" Text="{Binding Map}" TextTrimming="CharacterEllipsis" ToolTipService.ToolTip="{Binding Map}" />
                                 <TextBlock Grid.Column="4" Text="{Binding Iwad}" TextTrimming="CharacterEllipsis" ToolTipService.ToolTip="{Binding Iwad}" />
                                 <TextBlock Grid.Column="5" Text="{Binding Version}" TextTrimming="CharacterEllipsis" ToolTipService.ToolTip="{Binding Version}" />
-                                <TextBlock Grid.Column="6" Text="{Binding PingText}" TextAlignment="Right" />
+                                <TextBlock x:Name="LatencyText" Grid.Column="6" Text="{Binding PingText}" TextAlignment="Right" />
                                 <FontIcon Grid.Column="7" Glyph="{Binding PasswordMarker}" FontSize="14" />
                                 <TextBlock Grid.Column="8" Text="{Binding AddressText}" TextTrimming="CharacterEllipsis" ToolTipService.ToolTip="{Binding AddressText}" />
                             </Grid>

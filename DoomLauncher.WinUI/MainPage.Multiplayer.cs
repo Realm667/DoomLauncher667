@@ -1,15 +1,24 @@
+using System.Collections.Concurrent;
 using DoomLauncher.Modern.Core.Launch;
 using DoomLauncher.WinUI.Models;
 using DoomLauncher.WinUI.Services;
+using DoomLauncher.WinUI.ViewModels;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
+using Microsoft.UI.Xaml.Controls.Primitives;
 
 namespace DoomLauncher.WinUI;
 
 public sealed partial class MainPage
 {
     private CancellationTokenSource? _multiplayerCancellation;
+    private DispatcherTimer? _multiplayerAutoTimer;
     private IReadOnlyList<MultiplayerServer> _servers = [];
+    private (bool Lan, string Target)? _serverSource;
+    private bool _multiplayerAutoRefresh;
+    private bool? _lastMultiplayerBrowseLan;
+    private string _multiplayerMaster = MultiplayerService.DefaultMaster;
+    private int _multiplayerLanPort = 10666;
     private DateTimeOffset _lastMasterQuery = DateTimeOffset.MinValue;
 
     private MultiplayerServerTable? _multiplayerTable;
@@ -18,9 +27,10 @@ public sealed partial class MainPage
     private async Task InitializeMultiplayerAsync()
     {
         var generation = ++_multiplayerGeneration;
-        _multiplayerCancellation?.Cancel();
+        StopMultiplayerBrowsing();
         var previous = _multiplayerTable?.CaptureState();
         var definitions = await _app.NativeLibraryService.LoadLauncherDefinitionsAsync(_loadCancellation.Token);
+        var settings = await ViewModel.LoadNativeSettingsAsync(_loadCancellation.Token);
         if (generation != _multiplayerGeneration) return;
 
         var panel = new StackPanel { Spacing = 16, Padding = new Thickness(0, 4, 0, 20) };
@@ -44,18 +54,22 @@ public sealed partial class MainPage
             Arrange(1000); grid.SizeChanged += (_, args) => Arrange(args.NewSize.Width); return grid;
         }
         panel.Children.Add(Note(Strings["ServerBrowserIntro"]));
-        var master = new TextBox { Header = Strings["MasterServer"], Text = MultiplayerService.DefaultMaster, MaxLength = 255 };
-        var scanPort = new NumberBox { Header = Strings["LanScanPort"], Value = 10666, Minimum = 1, Maximum = 65535, SmallChange = 1 };
+        var master = new TextBox { Header = Strings["MasterServer"], Text = _multiplayerMaster, MaxLength = 255 };
+        var scanPort = new NumberBox { Header = Strings["LanScanPort"], Value = _multiplayerLanPort, Minimum = 1, Maximum = 65535, SmallChange = 1 };
         var discoverySettings = new StackPanel { Spacing = 12, Children = { Fields(master, scanPort), Note(Strings["MultiplayerNotice"]) } };
         panel.Children.Add(new Expander { Header = Strings["ConnectionSettings"], Content = discoverySettings, HorizontalAlignment = HorizontalAlignment.Stretch, HorizontalContentAlignment = HorizontalAlignment.Stretch });
         var internet = new Button { Content = Strings["BrowseInternet"] };
         var lan = new Button { Content = Strings["BrowseLan"] };
         var cancel = new Button { Content = Strings["Cancel"], IsEnabled = false };
+        var auto = new ToggleButton { Name = "AutoUpdateServers", Content = Strings["AutoUpdateServers"], IsChecked = _multiplayerAutoRefresh };
+        ToolTipService.SetToolTip(auto, Strings["AutoUpdateServersHint"]);
+        var autoTimer = new DispatcherTimer { Interval = TimeSpan.FromSeconds(60) };
+        _multiplayerAutoTimer = autoTimer;
         var status = Note(Strings["ServerBrowserEmpty"]); Microsoft.UI.Xaml.Automation.AutomationProperties.SetLiveSetting(status, Microsoft.UI.Xaml.Automation.Peers.AutomationLiveSetting.Polite);
         var errors = new InfoBar { IsOpen = false, IsClosable = true, Severity = InfoBarSeverity.Error };
         var progress = new ProgressBar { IsIndeterminate = true, Height = 3, Visibility = Visibility.Collapsed,
             Foreground = (Microsoft.UI.Xaml.Media.Brush)Application.Current.Resources["DoomControlAccentBrush"] };
-        var browseActions = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 8, Children = { internet, lan, cancel } };
+        var browseActions = new WrapPanel { Spacing = 8, Children = { internet, lan, cancel, auto } };
         panel.Children.Add(browseActions); panel.Children.Add(status); panel.Children.Add(progress); panel.Children.Add(errors);
 
         var table = new MultiplayerServerTable(); _multiplayerTable = table; table.Configure(Strings, previous);
@@ -72,24 +86,29 @@ public sealed partial class MainPage
         var checkFiles = new Button { Content = Strings["CheckServerFiles"] };
         var getFiles = new Button { Content = Strings["GetRequiredMods"] };
         var definitionHint = Note(Strings["MultiplayerSetupRequired"]);
+        var serverLaunch = Note(""); serverLaunch.Name = "AutomaticServerLaunchConfiguration";
         var joinActions = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 8, Children = { join, checkFiles, getFiles } };
         var joinPanel = new StackPanel { Spacing = 12, Children = { selectedTitle, selectedSummary, required, technical,
-            Heading(Strings["LaunchConfiguration"]), Fields(ports, iwads), definitionHint, joinActions } };
+            Heading(Strings["LaunchConfiguration"]), serverLaunch, definitionHint, joinActions } };
         panel.Children.Add(Card(joinPanel));
-        var browsing = false; string? selectedAddress = null;
+        var browsing = false;
+        (NativeSourcePortDefinition? Port, NativeIwadDefinition? Iwad) serverConfiguration = default;
         void UpdateActions()
         {
             var selected = table.SelectedServer is not null;
-            join.IsEnabled = selected && !browsing;
-            checkFiles.IsEnabled = getFiles.IsEnabled = selected && !browsing;
-            definitionHint.Visibility = ports.SelectedItem is null || iwads.SelectedItem is null ? Visibility.Visible : Visibility.Collapsed;
+            join.IsEnabled = selected && serverConfiguration is { Port: not null, Iwad: not null };
+            checkFiles.IsEnabled = getFiles.IsEnabled = selected;
+            definitionHint.Visibility = selected && !join.IsEnabled ? Visibility.Visible : Visibility.Collapsed;
         }
         void SelectServer()
         {
             if (table.SelectedServer is not MultiplayerServer server)
             {
                 selectedTitle.Text = Strings["SelectServer"]; selectedSummary.Text = Strings["ServerSelectionHint"];
-                required.Visibility = technical.Visibility = Visibility.Collapsed; selectedAddress = null; UpdateActions(); return;
+                required.Visibility = technical.Visibility = Visibility.Collapsed;
+                serverConfiguration = default;
+                serverLaunch.Text = "Zandronum";
+                UpdateActions(); return;
             }
             selectedTitle.Text = server.Name;
             selectedSummary.Text = $"{server.PlayersText} {Strings["Players"]} · {server.GameMode} · {server.Map}\n{server.Iwad} · Zandronum {server.Version} · {server.PingText}"
@@ -98,40 +117,76 @@ public sealed partial class MainPage
             requiredNames.Text = server.Files.Count == 0 ? Strings["NoAdditionalMods"] : string.Join('\n', server.Files.Select(file => file.Name));
             technicalDetails.Text = $"{Strings["Address"]}: {server.Endpoint}\n\n" + string.Join('\n', server.Files.Select(file => file.Name + "\nMD5: " + (file.Md5 ?? Strings["ChecksumUnavailable"])));
             required.Visibility = technical.Visibility = Visibility.Visible;
-            if (selectedAddress != server.AddressText)
-            {
-                iwads.SelectedItem = definitions.Iwads.FirstOrDefault(item => item.InternalFileName.Equals(server.Iwad, StringComparison.OrdinalIgnoreCase));
-                var compatible = definitions.SourcePorts.Where(item => Path.GetFileNameWithoutExtension(item.Executable).Equals("zandronum", StringComparison.OrdinalIgnoreCase)).ToArray();
-                ports.SelectedItem = compatible.FirstOrDefault(item => !string.IsNullOrWhiteSpace(item.Version) && server.Version.StartsWith(item.Version, StringComparison.OrdinalIgnoreCase))
-                    ?? compatible.OrderByDescending(item => Version.TryParse(item.Version, out var version) ? version : new Version(0, 0)).FirstOrDefault();
-            }
-            selectedAddress = server.AddressText; UpdateActions();
+            serverConfiguration = ResolveServerConfiguration(definitions, settings.DefaultIwadId, server);
+            serverLaunch.Text = $"{Strings["SourcePort"]}: {serverConfiguration.Port?.DisplayLabel ?? "Zandronum · " + Strings["NotSet"]}\nIWAD: {serverConfiguration.Iwad?.DisplayLabel ?? server.Iwad + " · " + Strings["NotSet"]}";
+            UpdateActions();
         }
         table.SelectedServerChanged += (_, _) => SelectServer();
-        ports.SelectionChanged += (_, _) => UpdateActions(); iwads.SelectionChanged += (_, _) => UpdateActions();
         SelectServer();
         async Task Browse(bool local)
         {
+            if (browsing || generation != _multiplayerGeneration || ViewModel.ActiveSection != LibrarySection.Multiplayer) return;
             if (!local && DateTimeOffset.UtcNow - _lastMasterQuery < TimeSpan.FromSeconds(10)) { status.Text = Strings["ServerQueryCooldown"]; return; }
-            _multiplayerCancellation?.Cancel(); _multiplayerCancellation?.Dispose();
-            var cancellation = CancellationTokenSource.CreateLinkedTokenSource(_loadCancellation.Token); _multiplayerCancellation = cancellation;
+            autoTimer.Stop();
+            _lastMultiplayerBrowseLan = local;
+            _multiplayerMaster = master.Text.Trim();
+            if (double.IsFinite(scanPort.Value)) _multiplayerLanPort = (int)scanPort.Value;
+            var source = (local, local ? _multiplayerLanPort.ToString() : _multiplayerMaster);
+            var arrivals = new ConcurrentQueue<MultiplayerServer>();
+            var published = _serverSource == source ? _servers.ToDictionary(server => server.AddressText) : new();
+            using var cancellation = CancellationTokenSource.CreateLinkedTokenSource(_loadCancellation.Token);
+            _multiplayerCancellation = cancellation;
+            void PublishArrivals()
+            {
+                if (arrivals.IsEmpty || generation != _multiplayerGeneration || ViewModel.ActiveSection != LibrarySection.Multiplayer) return;
+                while (arrivals.TryDequeue(out var server)) published[server.AddressText] = server;
+                _serverSource = source;
+                _servers = published.Values.ToArray();
+                table.SetServers(_servers);
+            }
+            var publication = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(180) };
+            publication.Tick += (_, _) => PublishArrivals();
+            publication.Start();
+            table.SetSearching(true);
             browsing = true; internet.IsEnabled = lan.IsEnabled = false; cancel.IsEnabled = true; progress.Visibility = Visibility.Visible; errors.IsOpen = false; UpdateActions();
             try
             {
                 if (!local) _lastMasterQuery = DateTimeOffset.UtcNow;
                 status.Text = Strings[local ? "FindingLanServers" : "FindingInternetServers"];
-                var info = new Progress<string>(text => { if (generation == _multiplayerGeneration) status.Text = Strings["QueryingServers"] + " · " + text; });
-                var result = local ? await MultiplayerService.BrowseLanAsync((int)scanPort.Value, cancellation.Token)
-                    : await MultiplayerService.BrowseInternetAsync(master.Text, info, cancellation.Token);
+                var info = new Progress<string>(text => { if (browsing && !cancellation.IsCancellationRequested && generation == _multiplayerGeneration) status.Text = Strings["QueryingServers"] + " · " + text; });
+                var result = local ? await MultiplayerService.BrowseLanAsync(_multiplayerLanPort, cancellation.Token, arrivals.Enqueue)
+                    : await MultiplayerService.BrowseInternetAsync(_multiplayerMaster, info, cancellation.Token, arrivals.Enqueue);
                 cancellation.Token.ThrowIfCancellationRequested();
                 if (generation != _multiplayerGeneration) return;
+                _serverSource = source;
                 _servers = result; table.SetServers(result); status.Text = result.Count + " " + Strings["ServersFound"] + " · " + DateTime.Now.ToString("t");
             }
-            catch (OperationCanceledException) { status.Text = Strings["Cancelled"]; }
+            catch (OperationCanceledException) { PublishArrivals(); status.Text = Strings["Cancelled"]; }
             catch (Exception error) { errors.Message = error.Message; errors.IsOpen = true; status.Text = Strings["ServerQueryFailed"]; }
-            finally { browsing = false; internet.IsEnabled = lan.IsEnabled = true; cancel.IsEnabled = false; progress.Visibility = Visibility.Collapsed; UpdateActions(); }
+            finally
+            {
+                publication.Stop();
+                if (ReferenceEquals(_multiplayerCancellation, cancellation)) _multiplayerCancellation = null;
+                browsing = false; internet.IsEnabled = lan.IsEnabled = true; cancel.IsEnabled = false; progress.Visibility = Visibility.Collapsed;
+                table.SetSearching(false); UpdateActions();
+                if (_multiplayerAutoRefresh && generation == _multiplayerGeneration && ViewModel.ActiveSection == LibrarySection.Multiplayer)
+                    autoTimer.Start();
+            }
         }
         internet.Click += async (_, _) => await Browse(false); lan.Click += async (_, _) => await Browse(true); cancel.Click += (_, _) => _multiplayerCancellation?.Cancel();
+        autoTimer.Tick += async (_, _) =>
+        {
+            if (CanUseLibraryShortcuts && _multiplayerAutoRefresh && ViewModel.ActiveSection == LibrarySection.Multiplayer)
+                await Browse(_lastMultiplayerBrowseLan ?? false);
+        };
+        auto.Click += async (_, _) =>
+        {
+            _multiplayerAutoRefresh = auto.IsChecked == true;
+            autoTimer.Stop();
+            if (!_multiplayerAutoRefresh || browsing) return;
+            if (_lastMultiplayerBrowseLan is null) await Browse(false);
+            else autoTimer.Start();
+        };
 
         var hostPort = new NumberBox { Header = Strings["ServerPort"], Value = 10666, Minimum = 1, Maximum = 65535, SmallChange = 1 };
         var players = new NumberBox { Header = Strings["Players"], Minimum = 2, Maximum = 64, Value = 2, SmallChange = 1 };
@@ -160,7 +215,8 @@ public sealed partial class MainPage
         LibraryItem[] ChosenMods() => allMods.Where(item => selectedMods.Contains(item.GameFileId)).ToArray();
         var optionalMods = new Expander { Header = Strings["HostModsNotice"], HorizontalAlignment = HorizontalAlignment.Stretch, HorizontalContentAlignment = HorizontalAlignment.Stretch,
             Content = new StackPanel { Spacing = 8, Children = { modFilter, mods, modCount } } };
-        var hostPanel = new StackPanel { Spacing = 12, Children = { Note(Strings["SharedLaunchConfiguration"]), optionalMods,
+        var hostPanel = new StackPanel { Spacing = 12, Children = { Heading(Strings["LaunchConfiguration"]), Fields(ports, iwads),
+            Note(Strings["SharedLaunchConfiguration"]), optionalMods,
             Fields(hostPort, players, mode), host, Heading(Strings["DirectConnect"]), Fields(direct, joinDirect) } };
         panel.Children.Add(new Expander { Header = Strings["HostAndDirectConnect"], Content = hostPanel, HorizontalAlignment = HorizontalAlignment.Stretch, HorizontalContentAlignment = HorizontalAlignment.Stretch });
 
@@ -178,9 +234,9 @@ public sealed partial class MainPage
         }
         async Task Join(MultiplayerServer? server)
         {
-            if (ports.SelectedItem is not NativeSourcePortDefinition source || iwads.SelectedItem is not NativeIwadDefinition selectedIwad) throw new InvalidOperationException(Strings["MultiplayerSetupRequired"]);
-            if (server is not null && !Path.GetFileNameWithoutExtension(source.Executable).Equals("zandronum", StringComparison.OrdinalIgnoreCase)) throw new InvalidOperationException(Strings["ZandronumRequired"]);
-            if (server is not null && !server.Iwad.Equals(selectedIwad.InternalFileName, StringComparison.OrdinalIgnoreCase)) throw new InvalidOperationException(Strings["ServerIwadMismatch"]);
+            var configuration = server is null ? (Port: ports.SelectedItem as NativeSourcePortDefinition, Iwad: iwads.SelectedItem as NativeIwadDefinition)
+                : ResolveServerConfiguration(definitions, settings.DefaultIwadId, server);
+            if (configuration is not { Port: { } source, Iwad: { } selectedIwad }) throw new InvalidOperationException(Strings["MultiplayerSetupRequired"]);
             var endpoint = server?.Endpoint ?? await MultiplayerService.ResolveAddressAsync(direct.Text, (int)hostPort.Value, _loadCancellation.Token);
             var files = server is null ? ChosenMods().Select(item => new MultiplayerFileMatch(new(item.FileName, null), new(item.GameFileId, ""), null)).ToArray() : await MatchServerFilesAsync(server);
             if (files.Any(item => item.File is null))
@@ -212,6 +268,32 @@ public sealed partial class MainPage
                 Multiplayer: new("host", null, (int)hostPort.Value, (int)players.Value, mode.SelectedItem?.ToString() ?? "coop", chosen.Select(item => new MultiplayerModFile(item.GameFileId, "")).ToArray())), _loadCancellation.Token);
         });
         MultiplayerHost.Content = new ScrollViewer { Content = panel, HorizontalScrollBarVisibility = ScrollBarVisibility.Disabled, VerticalScrollBarVisibility = ScrollBarVisibility.Auto };
+        if (_multiplayerAutoRefresh && ViewModel.ActiveSection == LibrarySection.Multiplayer) autoTimer.Start();
+    }
+
+    private void StopMultiplayerBrowsing()
+    {
+        _multiplayerAutoTimer?.Stop();
+        _multiplayerCancellation?.Cancel();
+    }
+
+    internal static (NativeSourcePortDefinition? Port, NativeIwadDefinition? Iwad) ResolveServerConfiguration(
+        LauncherDefinitionsData definitions, int? defaultIwadId, MultiplayerServer server)
+    {
+        var port = definitions.SourcePorts.Where(candidate => candidate.SourcePortId.HasValue
+                && Path.GetFileNameWithoutExtension(candidate.Executable).Equals("zandronum", StringComparison.OrdinalIgnoreCase))
+            .OrderByDescending(candidate => candidate.Version.Length > 0 &&
+                (server.Version.Equals(candidate.Version, StringComparison.OrdinalIgnoreCase)
+                    || server.Version.StartsWith(candidate.Version + "-", StringComparison.OrdinalIgnoreCase)))
+            .ThenByDescending(candidate => Version.TryParse(candidate.Version.Split('-', 2)[0], out var version) ? version : new Version(0, 0))
+            .FirstOrDefault();
+        var requiredMd5 = server.Files.FirstOrDefault(file => file.Name.Equals(server.Iwad, StringComparison.OrdinalIgnoreCase))?.Md5;
+        var iwad = definitions.Iwads.Where(candidate => candidate.IwadId.HasValue
+                && candidate.InternalFileName.Equals(server.Iwad, StringComparison.OrdinalIgnoreCase)
+                && (string.IsNullOrEmpty(requiredMd5) || candidate.Md5.Equals(requiredMd5, StringComparison.OrdinalIgnoreCase)))
+            .OrderByDescending(candidate => candidate.IwadId == defaultIwadId)
+            .FirstOrDefault();
+        return (port, iwad);
     }
 
     private async Task<MultiplayerFileMatch[]> MatchServerFilesAsync(MultiplayerServer server)

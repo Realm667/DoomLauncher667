@@ -147,6 +147,14 @@ internal static class ReliabilityTests
         {
             var store = new JsonUserLibraryStateStore();
             var original = UserLibraryState.Empty with { Language = "de-DE" };
+            Directory.CreateDirectory(Path.GetDirectoryName(path)!);
+            await File.WriteAllTextAsync(path, "{\"UnseenAchievementKeys\":[\"first\",\"second\"]}");
+            var migrated = await store.LoadAsync();
+            Check(migrated.PendingAchievementPopups!.SequenceEqual(new[] { "first", "second" }),
+                "Previously unseen achievements are queued on the first launch after update");
+            await store.SaveAsync(migrated with { PendingAchievementPopups = ["second"] });
+            Check((await new JsonUserLibraryStateStore().LoadAsync()).PendingAchievementPopups!.SequenceEqual(new[] { "second" }),
+                "A shown achievement stays dismissed across restart while the next one remains queued");
             await store.SaveAsync(original);
             await store.SaveAsync(original with { Language = "fr-FR" });
             var folder = Path.GetDirectoryName(path)!;

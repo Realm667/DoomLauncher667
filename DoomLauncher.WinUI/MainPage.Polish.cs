@@ -71,13 +71,61 @@ public sealed partial class MainPage
             Grid.SetColumnSpan(CollectionActionToolbar, profile.StackedHeader ? 3 : 1);
             CollectionActionToolbar.MaxWidth = Math.Max(240, ContentLayout.ActualWidth - 60);
             CollectionsViewTools.MaxWidth = Math.Max(240, ContentLayout.ActualWidth - 60);
-            HomeShowcase.Height = profile.HeroHeight;
-            ((DoomLauncher.WinUI.Models.ShowcaseLayout)Resources["ShowcaseLayout"]).SetHeight(profile.HeroHeight);
+            UpdateHomeShowcase(HomeShowcase.ActualWidth, profile.HeroHeight);
             ColumnLayout.SetAvailableWidth(Math.Max(280, LibraryBody.ActualWidth - (profile.InlineDetails ? profile.DetailsWidth + 20 : 0)));
             var collectionWidth=CollectionDetailHost.ActualWidth>0?CollectionDetailHost.ActualWidth:ContentLayout.ActualWidth-profile.Padding*2;
             CollectionColumnLayout.SetAvailableWidth(Math.Max(280, collectionWidth - (profile.InlineDetails ? profile.DetailsWidth + 20 : 0)));
         }
         finally { _arrangingResponsiveLayout = false; }
+    }
+
+    private const double ShowcaseGap = 14;
+
+    private void HomeShowcase_SizeChanged(object sender, SizeChangedEventArgs args) =>
+        UpdateHomeShowcase(args.NewSize.Width, CurrentLayoutProfile?.HeroHeight ?? 300);
+
+    private void UpdateHomeShowcase(double width, double preferredHeight)
+    {
+        if (width <= 0) return;
+        var stacked = width < 680;
+        var threeAcross = width >= 1180;
+        var heroHeight = Math.Min(preferredHeight, stacked ? 248 : threeAcross ? 280 : 300);
+        HomeFeaturedColumn.Width = new GridLength(threeAcross || stacked ? 1 : 1.55, GridUnitType.Star);
+        HomeSpotlightColumn.Width = stacked ? new GridLength(0) : new GridLength(1, GridUnitType.Star);
+        HomeShowcase.RowSpacing = stacked ? ShowcaseGap : 0;
+        HomeShowcase.ColumnSpacing = stacked ? 0 : ShowcaseGap;
+        HomeFeaturedCard.Height = heroHeight;
+        Grid.SetRow(HomeSpotlightCards, stacked ? 1 : 0);
+        Grid.SetColumn(HomeSpotlightCards, stacked ? 0 : 1);
+        HomeSpotlightLayout.MaximumRowsOrColumns = threeAcross ? 2 : 1;
+        HomeSpotlightLayout.MinItemHeight = threeAcross ? heroHeight : stacked
+            ? Math.Max(132, heroHeight * 0.58) : (heroHeight - ShowcaseGap) / 2;
+    }
+
+    private void ObsidianOptions_SizeChanged(object sender, SizeChangedEventArgs args)
+    {
+        var width = args.NewSize.Width;
+        if (width <= 0) return;
+        var columns = width < 760 ? 1 : width >= 1350 ? 3 : 2;
+        ObsidianSetupColumn.Width = new GridLength(columns == 3 ? 1.15 : 1, GridUnitType.Star);
+        ObsidianArchitectureColumn.Width = new GridLength(columns >= 2 ? 1 : 0, GridUnitType.Star);
+        ObsidianCombatColumn.Width = new GridLength(columns == 3 ? 1.20 : 0, GridUnitType.Star);
+        ObsidianOptionsGrid.ColumnSpacing = columns == 1 ? 0 : 16;
+        Grid.SetRow(ObsidianArchitectureCard, columns == 1 ? 1 : 0);
+        Grid.SetColumn(ObsidianArchitectureCard, columns == 1 ? 0 : 1);
+        Grid.SetRow(ObsidianCombatCard, columns == 3 ? 0 : columns == 2 ? 1 : 2);
+        Grid.SetColumn(ObsidianCombatCard, columns == 3 ? 2 : 0);
+        Grid.SetColumnSpan(ObsidianCombatCard, columns == 2 ? 2 : 1);
+
+        var combatColumns = columns == 2 ? 5 : width < 475 ? 2 : 3;
+        for (var column = 0; column < ObsidianCombatFields.ColumnDefinitions.Count; column++)
+            ObsidianCombatFields.ColumnDefinitions[column].Width = new GridLength(column < combatColumns ? 1 : 0, GridUnitType.Star);
+        for (var index = 0; index < ObsidianCombatFields.Children.Count; index++)
+        {
+            var field = (FrameworkElement)ObsidianCombatFields.Children[index];
+            Grid.SetRow(field, index / combatColumns);
+            Grid.SetColumn(field, index % combatColumns);
+        }
     }
 
     private async void CompactDetails_Click(object sender, RoutedEventArgs args)
@@ -141,7 +189,12 @@ public sealed partial class MainPage
         {
             list.UseSystemFocusVisuals=true;
             var menu=new KeyboardAccelerator { Key=VirtualKey.F10, Modifiers=VirtualKeyModifiers.Shift };
-            menu.Invoked+=(_,e)=> { if(CanUseLibraryShortcuts && !ViewModel.SelectedGame.IsPlaceholder) { e.Handled=true;((MenuFlyout)Resources["LibraryItemContextMenu"]).ShowAt(list); } };
+            menu.Invoked += (_, e) =>
+            {
+                if (!CanUseLibraryShortcuts || CreateLibraryItemContextMenu(list) is not { } flyout) return;
+                e.Handled = true;
+                flyout.ShowAt(list);
+            };
             list.KeyboardAccelerators.Add(menu);
         }
         foreach (var nav in ShellNavigation.MenuItems.OfType<NavigationViewItem>())

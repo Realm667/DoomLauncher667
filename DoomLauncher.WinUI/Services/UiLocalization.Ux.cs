@@ -85,6 +85,8 @@ public sealed partial class UiLocalization
             ["ServerPort", "UDP port", "UDP-Port", "Port UDP", "Puerto UDP"],
             ["BrowseInternet", "Browse internet servers", "Internet-Server suchen", "Serveurs internet", "Buscar servidores internet"],
             ["BrowseLan", "Find LAN servers", "LAN-Server suchen", "Serveurs LAN", "Buscar servidores LAN"],
+            ["AutoUpdateServers", "Auto-update", "Auto-Update", "Actualisation auto", "Actualización automática"],
+            ["AutoUpdateServersHint", "Repeat the last search one minute after it finishes while Multiplayer is open.", "Letzte Suche eine Minute nach ihrem Ende wiederholen, solange Multiplayer geöffnet ist.", "Relancer la dernière recherche une minute après sa fin tant que le multijoueur est ouvert.", "Repetir la última búsqueda un minuto después de finalizar mientras Multijugador esté abierto."],
             ["ServerFilter", "Filter by server, map, game mode or IWAD", "Nach Server, Map, Spielmodus oder IWAD filtern", "Filtrer serveur, carte, mode ou IWAD", "Filtrar servidor, mapa, modo o IWAD"],
             ["ServerPasswordNotice", "Password protected: enter the password in the engine. It is not stored by the launcher.", "Passwortgeschützt: Passwort in der Engine eingeben. Der Launcher speichert es nicht.", "Mot de passe à saisir dans le moteur, non conservé ici.", "Introduce la contraseña en el motor; el lanzador no la guarda."],
             ["ServerQueryCooldown", "Wait 10 seconds before refreshing the master server.", "Vor erneuter Masterserver-Abfrage 10 Sekunden warten.", "Attendez 10 secondes avant actualisation.", "Espera 10 segundos antes de actualizar."],

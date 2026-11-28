@@ -281,6 +281,55 @@ internal static class ExpansionTests
     { var data = new byte[payload.Length + 4]; BinaryPrimitives.WriteUInt32LittleEndian(data, 5660023); payload.CopyTo(data, 4); return ZandronumHuffman.Encode(data); }
     private static byte[] Segment(byte[] payload, int number, int count, int offset, int size)
     { using var stream = new MemoryStream(); using var output = new BinaryWriter(stream); output.Write(5660032u); output.Write((byte)number); output.Write((byte)count); output.Write((ushort)offset); output.Write((ushort)size); output.Write((ushort)payload.Length); output.Write(payload, offset, size); return ZandronumHuffman.Encode(stream.ToArray()); }
+    internal static async Task VerifyLocalEngineAsync(string engine, string iwadArchive)
+    {
+        var root = Path.Combine(Path.GetTempPath(), "DL667-zandronum-" + Guid.NewGuid().ToString("N"));
+        Directory.CreateDirectory(root);
+        var iwad = Path.Combine(root, "doom2.wad");
+        using (var archive = ZipFile.OpenRead(iwadArchive))
+            archive.Entries.Single(entry => Path.GetFileName(entry.FullName).Equals("doom2.wad", StringComparison.OrdinalIgnoreCase)).ExtractToFile(iwad);
+        IPEndPoint endpoint;
+        using (var binding = new UdpClient(new IPEndPoint(IPAddress.Loopback, 0)))
+            endpoint = (IPEndPoint)binding.Client.LocalEndPoint!;
+        var info = new System.Diagnostics.ProcessStartInfo(engine) { WorkingDirectory = root, UseShellExecute = false,
+            CreateNoWindow = true, WindowStyle = System.Diagnostics.ProcessWindowStyle.Hidden };
+        foreach (var argument in new[] { "-iwad", iwad, "-noautoload", "-config", Path.Combine(root, "engine.ini"),
+            "-ip", IPAddress.Loopback.ToString(), "+logfile", Path.Combine(root, "engine.log"), "+sv_hostname", "DL667 test fixture" })
+            info.ArgumentList.Add(argument);
+        foreach (var argument in MultiplayerService.BuildLaunchArguments(engine, new("host", null, endpoint.Port)))
+            info.ArgumentList.Add(argument);
+        info.ArgumentList.Add("+sv_broadcast"); info.ArgumentList.Add("0");
+        using var process = System.Diagnostics.Process.Start(info) ?? throw new IOException("Could not start isolated Zandronum.");
+        using var timeout = new CancellationTokenSource(TimeSpan.FromSeconds(20));
+        try
+        {
+            while (!process.HasExited)
+            {
+                try
+                {
+                    var server = await MultiplayerService.QueryServerAsync(endpoint, timeout.Token);
+                    Check(server.Name == "DL667 test fixture" && server.Iwad.Equals("doom2.wad", StringComparison.OrdinalIgnoreCase),
+                        "Real Zandronum accepts the launcher host arguments and reports the required IWAD over local UDP");
+                    Console.WriteLine($"ENGINE {server.Version} · {server.Iwad} · {root}");
+                    return;
+                }
+                catch (Exception error) when (error is TimeoutException or SocketException)
+                {
+                    await Task.Delay(300, timeout.Token);
+                }
+            }
+            throw new IOException($"Zandronum exited without a server response. Fixture: {root}");
+        }
+        finally
+        {
+            if (!process.HasExited)
+            {
+                process.Kill(); // Only the process created for this disposable fixture.
+                await process.WaitForExitAsync();
+            }
+        }
+    }
+
     private static async Task Network(string root)
     {
         var payload = ServerPayload(667); var endpoint = new IPEndPoint(IPAddress.Loopback, 10666);
@@ -313,6 +362,29 @@ internal static class ExpansionTests
             var address = (IPEndPoint)udp.Client.LocalEndPoint!;
             var response = Task.Run(async () => { var request = await udp.ReceiveAsync(); var query = ZandronumHuffman.Decode(request.Buffer); var nonce = BinaryPrimitives.ReadUInt32LittleEndian(query.AsSpan(8)); await udp.SendAsync(Reply(ServerPayload(nonce)), request.RemoteEndPoint); });
             var queried = await MultiplayerService.QueryServerAsync(address, default); await response; Check(queried.Name == "Test server", "UDP query adapter interoperates with local protocol fixture");
+        }
+        using (var fast = new UdpClient(new IPEndPoint(IPAddress.Loopback, 0)))
+        using (var slow = new UdpClient(new IPEndPoint(IPAddress.Loopback, 0)))
+        using (var cancellation = new CancellationTokenSource(TimeSpan.FromSeconds(5)))
+        {
+            var first = new TaskCompletionSource<MultiplayerServer>(TaskCreationOptions.RunContinuationsAsynchronously);
+            var release = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+            async Task Answer(UdpClient udp, Task wait)
+            {
+                var request = await udp.ReceiveAsync(cancellation.Token);
+                await wait.WaitAsync(cancellation.Token);
+                var nonce = BinaryPrimitives.ReadUInt32LittleEndian(ZandronumHuffman.Decode(request.Buffer).AsSpan(8));
+                await udp.SendAsync(Reply(ServerPayload(nonce)), request.RemoteEndPoint, cancellation.Token);
+            }
+            var responses = Task.WhenAll(Answer(fast, Task.CompletedTask), Answer(slow, release.Task));
+            var fastAddress = (IPEndPoint)fast.Client.LocalEndPoint!;
+            var search = MultiplayerService.QueryServersAsync([fastAddress, (IPEndPoint)slow.Client.LocalEndPoint!],
+                null, cancellation.Token, result => first.TrySetResult(result));
+            var arrived = await first.Task.WaitAsync(cancellation.Token);
+            Check(arrived.Endpoint.Equals(fastAddress) && !search.IsCompleted, "Multiplayer publishes the fast response while a second UDP probe is still pending");
+            release.SetResult();
+            Check((await search).Count == 2, "The completed Multiplayer search returns both confirmed servers");
+            await responses;
         }
         var launch = MultiplayerService.BuildLaunchArguments("zandronum.exe", new("host", null)); Check(launch.Contains("+sv_updatemaster") && launch.Contains("0"), "LAN host is not advertised on the internet");
         Check(MultiplayerService.BuildLaunchArguments("gzdoom.exe", new("join", "127.0.0.1")).Contains("-join"), "ZDoom-family direct connection uses the native join adapter");

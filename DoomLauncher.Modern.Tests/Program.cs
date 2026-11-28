@@ -97,6 +97,11 @@ if (args.Length == 1 && args[0] == "--probe-zandronum-master")
     Console.WriteLine($"ZANDRONUM MASTER: {servers.Count} responding servers");
     return servers.Count > 0 ? 0 : 1;
 }
+if (args.Length == 3 && args[0] == "--verify-zandronum-local")
+{
+    await ExpansionTests.VerifyLocalEngineAsync(Path.GetFullPath(args[1]), Path.GetFullPath(args[2]));
+    return 0;
+}
 if (args.Length == 3 && args[0] == "--verify-upgrade-copy")
 {
     await ExpansionTests.VerifyUpgradeCopyAsync(Path.GetFullPath(args[1]), Path.GetFullPath(args[2]));
