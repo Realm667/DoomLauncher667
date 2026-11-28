@@ -21,8 +21,13 @@ public sealed partial class MainPage
         var path = await _app.NativeLibraryService.ResolveManagedGameFileAsync(game.GameFileId, _loadCancellation.Token);
         if (path is null || !File.Exists(path)) throw new FileNotFoundException(Strings["ArchiveMissing"], path);
         var doomGame = new[] { "doom", "plutonia", "tnt" }.Any(word => game.Iwad.Contains(word, StringComparison.OrdinalIgnoreCase));
-        var maps = await RunProgressDialogAsync(title, game.Title, async progress =>
-        { var result = await MapBrowserService.ReadAsync(path, doomGame, _loadCancellation.Token); progress.Report(100); return result; });
+        var scan = await RunProgressDialogAsync(title, game.Title, async progress =>
+        {
+            var result = await MapBrowserService.ReadWithDiagnosticsAsync(path, doomGame, _loadCancellation.Token);
+            progress.Report(100);
+            return result;
+        });
+        var maps = scan.Maps;
         if (maps.Count == 0) { await ShowActionMessageAsync(title, Strings["NoMaps"], Strings["Close"]); return; }
         var personal = (await _app.LibraryFeatures.LoadAsync(_loadCancellation.Token)).GetValueOrDefault(game.GameFileId) ?? PersonalModData.Empty(game.GameFileId);
         var completed = personal.CompletedMaps.ToHashSet(StringComparer.OrdinalIgnoreCase);
@@ -68,7 +73,10 @@ public sealed partial class MainPage
         columns.Children.Add(list); columns.Children.Add(right);
         var content = new StackPanel { Spacing = 10 };
         if (trackingAvailable) content.Children.Add(new TextBlock { Text = Strings["MapProgressNotice"], TextWrapping = TextWrapping.Wrap, MaxWidth = 950 });
-        content.Children.Add(columns); content.Children.Add(status);
+        content.Children.Add(columns);
+        if (scan.Warnings.Count > 0)
+            content.Children.Add(new TextBlock { Text = string.Join("\n", scan.Warnings), TextWrapping = TextWrapping.Wrap });
+        content.Children.Add(status);
         var dialog = FeatureDialog(title, new ScrollViewer { Content = content, MaxHeight = 720 }, Strings["LaunchSelectedMap"]);
         if (trackingAvailable) { dialog.SecondaryButtonText = Strings["LaunchNextMap"]; dialog.IsSecondaryButtonEnabled = maps.Any(map => !completed.Contains(map.Name)); }
         list.SelectedIndex = 0; var result = await dialog.ShowAsync(); rendering?.Cancel();

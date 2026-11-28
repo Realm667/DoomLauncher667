@@ -157,6 +157,36 @@ internal static class ExpansionTests
         map = (await MapBrowserService.ReadAsync(path, true)).Single(); Check(map.Format == "UDMF" && map.Vertices[1].X == 64.5 && map.Lines[0].TwoSided && map.Secrets == 1, "UDMF geometry and secret flags are supported");
         await File.WriteAllBytesAsync(path, Wad(("E1M1", []), ("TEXTMAP", Encoding.UTF8.GetBytes(udmf.Replace("v2=1", "v2=1.5"))), ("ENDMAP", [])));
         await Reject(() => MapBrowserService.ReadAsync(path, true), "UDMF rejects fractional vertex indices");
+        var namedMap = Wad(("MAP01\0xx", []), ("THINGS\0x", things), ("LINEDEFS", lines), ("VERTEXES", vertices), ("SECTORS", sectors));
+        var package = Path.Combine(root, "packaged-maps.zip");
+        using (var archive = ZipFile.Open(package, ZipArchiveMode.Create))
+        {
+            await using (var entry = archive.CreateEntry("maps/MAP03.wad").Open())
+                await entry.WriteAsync(namedMap);
+            await using (var entry = archive.CreateEntry("__MACOSX/._maps.wad").Open())
+                await entry.WriteAsync("AppleDouble"u8.ToArray());
+            using (var stream = new StreamWriter(archive.CreateEntry("MAPINFO.txt").Open()))
+                await stream.WriteLineAsync("include \"mapinfo/levels.txt\"");
+            using (var stream = new StreamWriter(archive.CreateEntry("mapinfo/levels.txt").Open()))
+                await stream.WriteLineAsync("map MAP03 lookup MAP3_TITLE");
+            using (var stream = new StreamWriter(archive.CreateEntry("LANGUAGE.base").Open()))
+                await stream.WriteLineAsync("MAP3_TITLE = \"Included title\";");
+        }
+        var scan = await MapBrowserService.ReadWithDiagnosticsAsync(package, true);
+        map = scan.Maps.Single();
+        Check(scan.Warnings.Count == 0 && map.Name == "MAP03" && map.Title == "Included title" && map.Lines.Count == 1,
+            "Packaged maps use their path slot, resolve included language titles, and ignore AppleDouble files");
+        var wrapper = Path.Combine(root, "misnamed-map-container.zip");
+        using (var archive = ZipFile.Open(wrapper, ZipArchiveMode.Create))
+            archive.CreateEntryFromFile(package, "package.wad");
+        Check((await MapBrowserService.ReadAsync(wrapper, true)).Single().Title == "Included title",
+            "Map browser opens a ZIP payload with a WAD extension");
+        var doom64 = Wad(("MAP01", []), ("THINGS", new byte[14]), ("LINEDEFS", new byte[16]),
+            ("VERTEXES", new byte[8]), ("SECTORS", new byte[24]), ("LEAFS", []), ("LIGHTS", []));
+        await File.WriteAllBytesAsync(path, Wad(("MAP04", doom64)));
+        map = (await MapBrowserService.ReadAsync(path, false)).Single();
+        Check(map.Name == "MAP04" && map.Format == "Doom 64" && map.Things == 1 && map.Lines.Count == 1,
+            "Doom 64 map WADs embedded as lumps retain their outer map slot and geometry");
         await File.WriteAllBytesAsync(path, "PWAD\xff"u8.ToArray()); await Reject(() => MapBrowserService.ReadAsync(path, true), "Malformed WAD geometry is rejected");
     }
     private static void Save(string path, string title)
