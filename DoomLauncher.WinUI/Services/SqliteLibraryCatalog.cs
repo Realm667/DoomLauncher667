@@ -210,10 +210,8 @@ public sealed class SqliteLibraryCatalog(
                 detailArtworkFileName,
                 detailArtworkFileType,
                 artwork);
-            var usesDoomPixelAspect = UsesDoomPixelAspect(
-                gameFileDirectory,
-                detailArtworkFileName,
-                detailArtworkFileType);
+            var usesDoomPixelAspect = detailArtworkFileType == 6 && !string.IsNullOrWhiteSpace(detailArtworkFileName)
+                && UsesDoomPixelAspect(Path.Combine(gameFileDirectory, "TitlePics", detailArtworkFileName));
             var releaseDateAt = ParseNullableDate(reader, "ReleaseDate");
             var downloadedAt = ParseNullableDate(reader, "Downloaded");
             var mapCount = GetInt32(reader, "MapCount");
@@ -500,14 +498,8 @@ public sealed class SqliteLibraryCatalog(
             : fallbackArtwork;
     }
 
-    private static bool UsesDoomPixelAspect(
-        string gameFileDirectory,
-        string? fileName,
-        int? fileType)
+    internal static bool UsesDoomPixelAspect(string path)
     {
-        if (fileType != 6 || string.IsNullOrWhiteSpace(fileName))
-            return false;
-        var path = Path.Combine(gameFileDirectory, "TitlePics", fileName);
         if (!File.Exists(path))
             return false;
         try

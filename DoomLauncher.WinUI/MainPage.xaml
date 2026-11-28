@@ -140,11 +140,9 @@
                 Style="{StaticResource ShowcaseButtonStyle}"
                 Tag="{x:Bind Self}">
                 <Grid>
-                    <Image
-                        HorizontalAlignment="Center"
-                        VerticalAlignment="Center"
+                    <local:ArtworkViewport
                         Source="{x:Bind Artwork}"
-                        Stretch="{x:Bind ArtworkStretch}" />
+                        CorrectDoomPixels="{x:Bind CorrectTitlePixelAspect}" />
                     <Rectangle>
                         <Rectangle.Fill>
                             <LinearGradientBrush StartPoint="0,0" EndPoint="0,1">
@@ -223,14 +221,8 @@
                     <Border
                         Margin="1"
                         CornerRadius="11,11,0,0">
-                        <Border.Background>
-                            <ImageBrush
-                                AlignmentX="Center"
-                                AlignmentY="Center"
-                                ImageSource="{x:Bind Artwork}"
-                                Stretch="{x:Bind ArtworkStretch}" />
-                        </Border.Background>
                         <Grid>
+                            <local:ArtworkViewport Source="{x:Bind Artwork}" CorrectDoomPixels="{x:Bind CorrectTitlePixelAspect}" />
                             <ContentControl Content="{x:Bind Self}" ContentTemplate="{StaticResource NewImportBadgeTemplate}"
                                             HorizontalAlignment="Left" VerticalAlignment="Top" Margin="4" IsTabStop="False" />
                             <StackPanel
@@ -323,15 +315,11 @@
                     HorizontalAlignment="Center"
                     VerticalAlignment="Center"
                     CornerRadius="7">
-                    <Border.Background>
-                        <ImageBrush
-                            AlignmentX="Center"
-                            AlignmentY="Center"
-                            ImageSource="{x:Bind Artwork}"
-                            Stretch="{x:Bind ArtworkStretch}" />
-                    </Border.Background>
-                    <ContentControl Content="{x:Bind Self}" ContentTemplate="{StaticResource NewImportBadgeTemplate}"
-                                    HorizontalAlignment="Left" VerticalAlignment="Top" IsTabStop="False" />
+                    <Grid>
+                        <local:ArtworkViewport Source="{x:Bind Artwork}" CorrectDoomPixels="{x:Bind CorrectTitlePixelAspect}" />
+                        <ContentControl Content="{x:Bind Self}" ContentTemplate="{StaticResource NewImportBadgeTemplate}"
+                                        HorizontalAlignment="Left" VerticalAlignment="Top" IsTabStop="False" />
+                    </Grid>
                 </Border>
                 <TextBlock Grid.Column="1" Margin="7,0" VerticalAlignment="Center" FontFamily="{StaticResource DoomHeadlineFontFamily}" FontSize="13" FontWeight="SemiBold" ToolTipService.ToolTip="{x:Bind Title}" Text="{x:Bind Title}" TextTrimming="CharacterEllipsis" />
                 <TextBlock Grid.Column="2" Margin="7,0" VerticalAlignment="Center" Style="{StaticResource MetaTextStyle}" ToolTipService.ToolTip="{x:Bind Author}" Text="{x:Bind Author}" TextTrimming="CharacterEllipsis" />
@@ -979,15 +967,11 @@
                                             HorizontalAlignment="Center"
                                             VerticalAlignment="Center"
                                             CornerRadius="7">
-                                            <Border.Background>
-                                                <ImageBrush
-                                                    AlignmentX="Center"
-                                                    AlignmentY="Center"
-                                                    ImageSource="{x:Bind Artwork}"
-                                                    Stretch="{x:Bind ArtworkStretch}" />
-                                            </Border.Background>
-                                            <ContentControl Content="{x:Bind Self}" ContentTemplate="{StaticResource NewImportBadgeTemplate}"
-                                                            HorizontalAlignment="Left" VerticalAlignment="Top" IsTabStop="False" />
+                                            <Grid>
+                                                <local:ArtworkViewport Source="{x:Bind Artwork}" CorrectDoomPixels="{x:Bind CorrectTitlePixelAspect}" />
+                                                <ContentControl Content="{x:Bind Self}" ContentTemplate="{StaticResource NewImportBadgeTemplate}"
+                                                                HorizontalAlignment="Left" VerticalAlignment="Top" IsTabStop="False" />
+                                            </Grid>
                                         </Border>
                                         <TextBlock
                                             Grid.Column="1"
@@ -1169,11 +1153,9 @@
                             Style="{StaticResource ShowcaseButtonStyle}"
                             Tag="{x:Bind ViewModel.HomeHero, Mode=OneWay}">
                             <Grid>
-                                <Image
-                                    HorizontalAlignment="Center"
-                                    VerticalAlignment="Center"
+                                <local:ArtworkViewport
                                     Source="{x:Bind ViewModel.HomeHero.DetailArtwork, Mode=OneWay}"
-                                    Stretch="{x:Bind ViewModel.HomeHero.ArtworkStretch, Mode=OneWay}" />
+                                    CorrectDoomPixels="{x:Bind ViewModel.HomeHero.CorrectTitlePixelAspect, Mode=OneWay}" />
                                 <Rectangle>
                                     <Rectangle.Fill>
                                         <LinearGradientBrush StartPoint="0,0" EndPoint="0,1">
@@ -1856,13 +1838,7 @@
                                                                         HorizontalAlignment="Center"
                                                                         VerticalAlignment="Center"
                                                                         CornerRadius="7">
-                                                                        <Border.Background>
-                                                                            <ImageBrush
-                                                                                AlignmentX="Center"
-                                                                                AlignmentY="Center"
-                                                                                ImageSource="{x:Bind Artwork}"
-                                                                                Stretch="{x:Bind ArtworkStretch}" />
-                                                                        </Border.Background>
+                                                                        <local:ArtworkViewport Source="{x:Bind Artwork}" CorrectDoomPixels="{x:Bind CorrectTitlePixelAspect}" />
                                                                     </Border>
                                                                     <TextBlock Grid.Column="1" Margin="7,0" VerticalAlignment="Center" FontFamily="{StaticResource DoomHeadlineFontFamily}" FontSize="13" FontWeight="SemiBold" ToolTipService.ToolTip="{x:Bind Title}" Text="{x:Bind Title}" TextTrimming="CharacterEllipsis" />
                                                                     <TextBlock Grid.Column="2" Margin="7,0" VerticalAlignment="Center" Style="{StaticResource MetaTextStyle}" ToolTipService.ToolTip="{x:Bind Author}" Text="{x:Bind Author}" TextTrimming="CharacterEllipsis" />

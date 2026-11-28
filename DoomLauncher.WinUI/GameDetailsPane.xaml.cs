@@ -32,9 +32,9 @@ public sealed partial class GameDetailsPane : UserControl
 
     private void Artwork_ImageFailed(object sender, ExceptionRoutedEventArgs args)
     {
-        if (sender is not Image image) return;
+        if (sender is not ArtworkViewport image) return;
         const string fallback = "ms-appx:///Assets/Library/grayscale/doom2.png";
-        if (image.Source is Microsoft.UI.Xaml.Media.Imaging.BitmapImage bitmap && bitmap.UriSource?.ToString() == fallback) return;
+        if (image.Source?.UriSource?.ToString() == fallback) return;
         image.Source = new Microsoft.UI.Xaml.Media.Imaging.BitmapImage(new Uri(fallback));
         ToolTipService.SetToolTip(image, DataContext is UiText text ? text["ArtworkUnavailable"] : "Artwork unavailable");
     }

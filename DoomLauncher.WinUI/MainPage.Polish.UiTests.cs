@@ -33,10 +33,7 @@ public sealed partial class MainPage
             check((string)Application.Current.Resources["DoomBodyFontFamily"].ToString()! is { Length: > 0 }
                 && ((Style)Application.Current.Resources["MetaTextStyle"]).Setters.OfType<Setter>().Any(s => Equals(s.Value,13d)),
                 "Body and metadata typography use readable normal-weight native text");
-            check(LibraryDetailsPane.ViewModel!.SelectedGame.ArtworkStretch == Stretch.Uniform
-                && double.IsNaN(LibraryDetailsPane.ViewModel.SelectedGame.CurrentImageDisplayWidth)
-                && double.IsNaN(LibraryDetailsPane.ViewModel.SelectedGame.CurrentImageDisplayHeight),
-                "Ordinary artwork uses its native aspect ratio");
+            await VerifyTitleArtworkAsync(root, screenshots, selection, check, layout);
 
             var definitions = await _app.NativeLibraryService.LoadLauncherDefinitionsAsync();
             var port = definitions.SourcePorts.First(); var iwad = definitions.Iwads.First();
@@ -224,6 +221,81 @@ public sealed partial class MainPage
             await _app.NativeLibraryService.UpdateSettingsAsync(originalSettings);
             _app.Localization.SetLanguage("en-US");ThemeManager.Apply(this,"Dark");
             DataContext=null;DataContext=Strings;window.AppWindow.Move(originalPosition);window.AppWindow.Resize(originalSize);
+        }
+    }
+
+    private async Task VerifyTitleArtworkAsync(string root, string screenshots, int gameId, Action<bool,string> check, Func<Task> layout)
+    {
+        var library = _app.NativeLibraryService;
+        var original = await library.LoadGameMediaAsync(gameId);
+        var titleFile = Path.Combine(root, "wide-title-fixture.png");
+        var screenshotFile = Path.Combine(root, "wide-screenshot-fixture.png");
+        var vgaFile = Path.Combine(root, "vga-title-fixture.png");
+        WriteArtwork(titleFile, 640, 200);
+        WriteArtwork(vgaFile, 320, 200);
+        File.Copy(titleFile, screenshotFile);
+        var viewport = (ArtworkViewport)LibraryDetailsPane.FindName("DetailsArtworkViewport");
+        var image = (Image)viewport.Children[0];
+        async Task SelectFixtureAsync()
+        {
+            await ViewModel.RefreshAsync();
+            ViewModel.SelectGame(gameId);
+            SyncSelection();
+            await layout();
+        }
+        async Task CaptureArtworkAsync(string name)
+        {
+            for (var attempt = 0; attempt < 40 && viewport.Source?.PixelWidth is not > 0; attempt++)
+                await Task.Delay(25);
+            await layout();
+            await CapturePolishAsync(Path.Combine(screenshots, name + ".png"), 1, (Border)LibraryDetailsPane.FindName("ArtworkFrame"));
+        }
+
+        try
+        {
+            await library.SetTitleArtworkAsync(gameId, titleFile);
+            await library.AddScreenshotsAsync(gameId, [screenshotFile]);
+            await SelectFixtureAsync();
+            await CaptureArtworkAsync("title-artwork-height-crop");
+            var left = image.TransformToVisual(viewport).TransformPoint(default).X;
+            check(viewport.FitHeight && image.ActualWidth > viewport.ActualWidth && left < 0
+                && Math.Abs(left * 2 + image.ActualWidth - viewport.ActualWidth) < 1
+                && Math.Abs(image.ActualHeight - viewport.ActualHeight) < 1
+                && viewport.Clip is RectangleGeometry crop && Math.Abs(crop.Rect.Width - viewport.ActualWidth) < 1,
+                $"Wide title artwork fills the viewport height and clips equally on both sides ({image.ActualWidth:F0} × {image.ActualHeight:F0}, x={left:F1})");
+
+            ViewModel.SelectedGame.ShowNextImage();
+            await CaptureArtworkAsync("gallery-screenshot-whole");
+            check(!viewport.FitHeight && Math.Abs(image.ActualWidth - viewport.ActualWidth) < 1
+                && image.ActualHeight < viewport.ActualHeight,
+                "The adjacent screenshot retains its full frame and native aspect ratio");
+
+            await library.SetTitleArtworkAsync(gameId, vgaFile);
+            await SelectFixtureAsync();
+            await CaptureArtworkAsync("title-artwork-vga-aspect");
+            check(viewport.CorrectDoomPixels && viewport.FitHeight
+                && Math.Abs(image.ActualWidth / image.ActualHeight - 4d / 3) < 0.01,
+                "Classic 320×200 title artwork renders with its intended 4:3 display ratio");
+        }
+        finally
+        {
+            var current = await library.LoadGameMediaAsync(gameId);
+            var existingScreenshots = original.Screenshots.Select(screenshot => screenshot.FileId).ToHashSet();
+            foreach (var screenshot in current.Screenshots.Where(screenshot => !existingScreenshots.Contains(screenshot.FileId)))
+                await library.RemoveScreenshotAsync(gameId, screenshot.FileId);
+            await library.RemoveTitleArtworkAsync(gameId);
+            await SelectFixtureAsync();
+        }
+
+        static void WriteArtwork(string path, int width, int height)
+        {
+            using var bitmap = new System.Drawing.Bitmap(width, height);
+            using var graphics = System.Drawing.Graphics.FromImage(bitmap);
+            graphics.Clear(System.Drawing.Color.CadetBlue);
+            graphics.FillRectangle(System.Drawing.Brushes.IndianRed, 0, 0, width / 5, height);
+            graphics.FillRectangle(System.Drawing.Brushes.IndianRed, width * 4 / 5, 0, width / 5, height);
+            graphics.FillEllipse(System.Drawing.Brushes.Beige, width / 2 - 60, 40, 120, 120);
+            bitmap.Save(path, System.Drawing.Imaging.ImageFormat.Png);
         }
     }
 

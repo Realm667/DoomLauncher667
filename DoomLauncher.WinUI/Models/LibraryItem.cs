@@ -1,6 +1,5 @@
 using DoomLauncher.WinUI.Services;
 using Microsoft.UI.Xaml.Media.Imaging;
-using Microsoft.UI.Xaml.Media;
 using System.Collections.Concurrent;
 using System.ComponentModel;
 using System.Runtime.CompilerServices;
@@ -194,7 +193,7 @@ public sealed partial class LibraryItem : INotifyPropertyChanged
     public BitmapImage Artwork => _artwork ??= GetArtwork(_artworkPath);
     public BitmapImage DetailArtwork => _detailArtwork ??=
         GetArtwork(_detailArtworkPath, 1600);
-    public Stretch ArtworkStretch => Stretch.Uniform;
+    public bool CorrectTitlePixelAspect => _usesDoomPixelAspect;
     public IReadOnlyList<BitmapImage> Images => _images ??=
         new[] { _detailArtworkPath }
             .Concat(ScreenshotPaths)
@@ -202,11 +201,7 @@ public sealed partial class LibraryItem : INotifyPropertyChanged
             .Select(path => GetArtwork(path, 1600))
             .ToArray();
     public BitmapImage CurrentImage => Images[_currentImageIndex];
-    // VGA's 320×200 framebuffer filled a 4:3 display. Size only the title
-    // image in corrected coordinates; gallery screenshots use their own size.
-    public double CurrentImageDisplayWidth => UsesCorrectedTitleSize ? 320 : double.NaN;
-    public double CurrentImageDisplayHeight => UsesCorrectedTitleSize ? 240 : double.NaN;
-    private bool UsesCorrectedTitleSize => _currentImageIndex == 0 && _usesDoomPixelAspect;
+    public bool CurrentImageIsTitle => _currentImageIndex == 0;
     public bool HasMultipleImages => Images.Count > 1;
     public Visibility SliderVisibility =>
         HasMultipleImages ? Visibility.Visible : Visibility.Collapsed;
@@ -267,8 +262,7 @@ public sealed partial class LibraryItem : INotifyPropertyChanged
     private void NotifyImageChanged()
     {
         OnPropertyChanged(nameof(CurrentImage));
-        OnPropertyChanged(nameof(CurrentImageDisplayWidth));
-        OnPropertyChanged(nameof(CurrentImageDisplayHeight));
+        OnPropertyChanged(nameof(CurrentImageIsTitle));
         OnPropertyChanged(nameof(ImageCounter));
     }
 

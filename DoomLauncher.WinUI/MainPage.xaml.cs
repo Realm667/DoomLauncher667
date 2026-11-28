@@ -2513,13 +2513,10 @@ public sealed partial class MainPage : Page
                         Height = 180,
                         HorizontalAlignment = HorizontalAlignment.Left,
                         CornerRadius = new CornerRadius(8),
-                        Background = new ImageBrush
+                        Child = new ArtworkViewport
                         {
-                            ImageSource = new BitmapImage(
-                                new Uri(media.TitleArtwork.FullPath)),
-                            Stretch = Stretch.UniformToFill,
-                            AlignmentX = AlignmentX.Center,
-                            AlignmentY = AlignmentY.Center,
+                            Source = new BitmapImage(new Uri(media.TitleArtwork.FullPath)) { DecodePixelWidth = 512 },
+                            CorrectDoomPixels = SqliteLibraryCatalog.UsesDoomPixelAspect(media.TitleArtwork.FullPath),
                         },
                     });
                 }
