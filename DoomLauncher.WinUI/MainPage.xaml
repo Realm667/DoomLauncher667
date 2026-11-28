@@ -121,74 +121,96 @@
             <Setter Property="HorizontalContentAlignment" Value="Stretch" />
             <Setter Property="VerticalContentAlignment" Value="Stretch" />
         </Style>
+
+        <Style x:Key="HomeRailItemStyle" TargetType="GridViewItem" BasedOn="{StaticResource RoundedTileItemStyle}">
+            <Setter Property="Margin" Value="0,0,12,0" />
+        </Style>
+        <DataTemplate x:Key="HomeCardTextTemplate" x:DataType="models:LibraryItem">
+            <Grid Padding="11,8" RowSpacing="4">
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="*" />
+                    <RowDefinition Height="Auto" />
+                </Grid.RowDefinitions>
+                <TextBlock Text="{x:Bind Title}" FontFamily="{StaticResource DoomHeadlineFontFamily}"
+                    FontWeight="SemiBold" FontSize="15" TextWrapping="Wrap" MaxLines="2" TextTrimming="CharacterEllipsis" />
+                <TextBlock Grid.Row="1" Text="{x:Bind HomeCardMetadata, Mode=OneWay}"
+                    Foreground="{ThemeResource TextFillColorSecondaryBrush}" FontSize="12" TextTrimming="CharacterEllipsis" />
+            </Grid>
+        </DataTemplate>
+        <DataTemplate x:Key="HomeCardStatusTemplate" x:DataType="models:LibraryItem">
+            <StackPanel Orientation="Horizontal" Spacing="5">
+                <Border Width="24" Height="24" CornerRadius="12" Background="{ThemeResource DoomControlAccentBrush}"
+                    Visibility="{x:Bind FavoriteBadgeVisibility, Mode=OneWay}">
+                    <FontIcon Glyph="&#xE735;" FontSize="11" Foreground="{ThemeResource DoomControlAccentForegroundBrush}" />
+                </Border>
+                <Border Width="24" Height="24" CornerRadius="12" Background="{ThemeResource DoomSuccessBrush}"
+                    Visibility="{x:Bind FinishedBadgeVisibility, Mode=OneWay}">
+                    <FontIcon Glyph="&#xE73E;" FontSize="11" />
+                </Border>
+            </StackPanel>
+        </DataTemplate>
         <DataTemplate x:Key="HomeSpotlightTemplate" x:DataType="models:LibraryItem">
-            <Button
-                Click="OverviewButton_Click"
-                ContextRequested="LibraryItem_ContextRequested"
-                Style="{StaticResource ShowcaseButtonStyle}"
-                Tag="{x:Bind Self}">
-                <Grid>
-                    <local:ArtworkViewport
-                        Source="{x:Bind Artwork}"
-                        CorrectDoomPixels="{x:Bind CorrectTitlePixelAspect}" />
-                    <Rectangle>
-                        <Rectangle.Fill>
-                            <LinearGradientBrush StartPoint="0,0" EndPoint="0,1">
-                                <GradientStop Offset="0.2" Color="#16000000" />
-                                <GradientStop Offset="1" Color="#E6000000" />
-                            </LinearGradientBrush>
-                        </Rectangle.Fill>
-                    </Rectangle>
-                    <StackPanel
-                        Margin="18"
-                        VerticalAlignment="Bottom"
-                        Spacing="2">
-                        <TextBlock
-                            FontFamily="{StaticResource DoomHeadlineFontFamily}"
-                            FontSize="18"
-                            FontWeight="SemiBold"
-                            MaxLines="1"
-                            Text="{x:Bind Title}"
-                            TextTrimming="CharacterEllipsis" />
-                        <TextBlock
-                            Foreground="#CCFFFFFF"
-                            MaxLines="1"
-                            Text="{x:Bind Subtitle}"
-                            TextTrimming="CharacterEllipsis" />
-                    </StackPanel>
-                    <StackPanel
-                        Margin="0,12,12,0"
-                        HorizontalAlignment="Right"
-                        VerticalAlignment="Top"
-                        Orientation="Horizontal"
-                        Spacing="6">
-                        <Border
-                            Width="28"
-                            Height="28"
-                            Background="{ThemeResource DoomControlAccentBrush}"
-                            CornerRadius="14"
-                            Visibility="{x:Bind FavoriteBadgeVisibility, Mode=OneWay}">
-                            <FontIcon
-                                HorizontalAlignment="Center"
-                                VerticalAlignment="Center"
-                                FontSize="13"
-                                Glyph="&#xE735;" />
-                        </Border>
-                        <Border
-                            Width="28"
-                            Height="28"
-                            Background="{ThemeResource DoomSuccessBrush}"
-                            CornerRadius="14"
-                            Visibility="{x:Bind FinishedBadgeVisibility, Mode=OneWay}">
-                            <FontIcon
-                                HorizontalAlignment="Center"
-                                VerticalAlignment="Center"
-                                FontSize="13"
-                                Glyph="&#xE73E;" />
-                        </Border>
-                    </StackPanel>
-                </Grid>
+            <Button Click="OverviewButton_Click" ContextRequested="LibraryItem_ContextRequested"
+                Style="{StaticResource ShowcaseButtonStyle}" Tag="{x:Bind Self}"
+                AutomationProperties.Name="{x:Bind Title}" ToolTipService.ToolTip="{x:Bind Title}">
+                <Border CornerRadius="16">
+                    <Grid Background="{ThemeResource DoomSurfaceElevatedBrush}" SizeChanged="HomeSpotlightCard_SizeChanged">
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="*" />
+                            <RowDefinition Height="68" />
+                        </Grid.RowDefinitions>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="0" />
+                        </Grid.ColumnDefinitions>
+                        <Grid>
+                            <local:ArtworkViewport Source="{x:Bind Artwork, Mode=OneWay}" CorrectDoomPixels="{x:Bind CorrectTitlePixelAspect}" />
+                            <ContentControl Margin="8" HorizontalAlignment="Right" VerticalAlignment="Top" IsTabStop="False" IsHitTestVisible="False"
+                                Content="{x:Bind Self}" ContentTemplate="{StaticResource HomeCardStatusTemplate}" />
+                        </Grid>
+                        <ContentControl Grid.Row="1" Height="68" HorizontalContentAlignment="Stretch" VerticalContentAlignment="Stretch" IsTabStop="False"
+                            Content="{x:Bind Self}" ContentTemplate="{StaticResource HomeCardTextTemplate}" />
+                    </Grid>
+                </Border>
             </Button>
+        </DataTemplate>
+        <DataTemplate x:Key="HomeRailCardTemplate" x:DataType="models:LibraryItem">
+            <Border Width="{Binding CardWidth, Source={StaticResource TileLayout}}"
+                Height="{Binding HomeCardHeight, Source={StaticResource TileLayout}}"
+                ContextRequested="LibraryItem_ContextRequested" ToolTipService.ToolTip="{x:Bind Title}"
+                Background="{ThemeResource DoomSurfaceElevatedBrush}" CornerRadius="12">
+                <Grid>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="*" />
+                        <RowDefinition Height="68" />
+                    </Grid.RowDefinitions>
+                    <local:ArtworkViewport Source="{x:Bind Artwork, Mode=OneWay}" CorrectDoomPixels="{x:Bind CorrectTitlePixelAspect}" />
+                    <ContentControl Content="{x:Bind Self}" ContentTemplate="{StaticResource NewImportBadgeTemplate}"
+                        Margin="7" HorizontalAlignment="Left" VerticalAlignment="Top" IsTabStop="False" />
+                    <ContentControl Margin="7" HorizontalAlignment="Right" VerticalAlignment="Top" IsTabStop="False" IsHitTestVisible="False"
+                        Content="{x:Bind Self}" ContentTemplate="{StaticResource HomeCardStatusTemplate}" />
+                    <ContentControl Grid.Row="1" HorizontalContentAlignment="Stretch" IsTabStop="False"
+                        Content="{x:Bind Self}" ContentTemplate="{StaticResource HomeCardTextTemplate}" />
+                </Grid>
+            </Border>
+        </DataTemplate>
+        <DataTemplate x:Key="HomeRailTemplate" x:DataType="models:LibraryGroup">
+            <StackPanel Spacing="8">
+                <TextBlock Text="{x:Bind Title}" FontFamily="{StaticResource DoomHeadlineFontFamily}"
+                    FontSize="20" FontWeight="SemiBold" />
+                <GridView Height="{Binding HomeRailHeight, Source={StaticResource TileLayout}}"
+                    IsItemClickEnabled="True" ItemClick="OverviewGrid_ItemClick"
+                    ItemContainerStyle="{StaticResource HomeRailItemStyle}"
+                    ItemTemplate="{StaticResource HomeRailCardTemplate}" ItemsSource="{x:Bind Items}"
+                    ScrollViewer.HorizontalScrollBarVisibility="Auto" ScrollViewer.HorizontalScrollMode="Enabled"
+                    ScrollViewer.VerticalScrollBarVisibility="Disabled" ScrollViewer.VerticalScrollMode="Disabled" SelectionMode="None">
+                    <GridView.ItemsPanel>
+                        <ItemsPanelTemplate>
+                            <ItemsStackPanel Orientation="Horizontal" />
+                        </ItemsPanelTemplate>
+                    </GridView.ItemsPanel>
+                </GridView>
+            </StackPanel>
         </DataTemplate>
         <DataTemplate x:Key="LibraryTileTemplate" x:DataType="models:LibraryItem">
             <Border
@@ -430,7 +452,7 @@
         </NavigationView.PaneFooter>
 
         <NavigationView.MenuItems>
-            <NavigationViewItem Content="{Binding Home}" Icon="Home" Tag="Home" />
+            <NavigationViewItem x:Name="HomeNavigationItem" Content="{Binding Home}" Icon="Home" Tag="Home" />
             <NavigationViewItem
                 Content="{Binding Library}"
                 Icon="Library"
@@ -1108,209 +1130,128 @@
                 Padding="0,0,24,0"
                 VerticalScrollBarVisibility="Auto"
                 Visibility="{x:Bind ViewModel.HomeVisibility, Mode=OneWay}">
-                <StackPanel Spacing="18">
-                    <Grid x:Name="HomeShowcase" ColumnSpacing="14" SizeChanged="HomeShowcase_SizeChanged">
-                        <Grid.RowDefinitions>
-                            <RowDefinition Height="Auto" />
-                            <RowDefinition Height="Auto" />
-                        </Grid.RowDefinitions>
-                        <Grid.ColumnDefinitions>
-                            <ColumnDefinition x:Name="HomeFeaturedColumn" Width="1.55*" />
-                            <ColumnDefinition x:Name="HomeSpotlightColumn" Width="*" />
-                        </Grid.ColumnDefinitions>
-                        <Button x:Name="HomeFeaturedCard" Height="300"
-                            Click="OverviewButton_Click"
-                            ContextRequested="LibraryItem_ContextRequested"
-                            Style="{StaticResource ShowcaseButtonStyle}"
-                            Tag="{x:Bind ViewModel.HomeHero, Mode=OneWay}">
-                            <Grid>
-                                <local:ArtworkViewport
-                                    Source="{x:Bind ViewModel.HomeHero.DetailArtwork, Mode=OneWay}"
-                                    CorrectDoomPixels="{x:Bind ViewModel.HomeHero.CorrectTitlePixelAspect, Mode=OneWay}" />
-                                <Rectangle>
-                                    <Rectangle.Fill>
-                                        <LinearGradientBrush StartPoint="0,0" EndPoint="0,1">
-                                            <GradientStop Offset="0.25" Color="#12000000" />
-                                            <GradientStop Offset="1" Color="#F0000000" />
-                                        </LinearGradientBrush>
-                                    </Rectangle.Fill>
-                                </Rectangle>
-                                <Border
-                                    Margin="22"
-                                    Padding="10,5"
-                                    HorizontalAlignment="Left"
-                                    VerticalAlignment="Top"
-                                    Background="{ThemeResource DoomControlAccentStrongBrush}"
-                                    CornerRadius="13">
-                                    <TextBlock
-                                        FontFamily="{StaticResource DoomHeadlineFontFamily}"
-                                        FontSize="13"
-                                        FontWeight="SemiBold"
-                                        Text="{Binding Featured}" />
+
+                <Grid x:Name="HomeCanvas" MaxWidth="1552" SizeChanged="HomeCanvas_SizeChanged">
+                    <StackPanel x:Name="HomeBoard" HorizontalAlignment="Center" Spacing="20">
+                        <StackPanel HorizontalAlignment="Right" Orientation="Horizontal" Spacing="10">
+                            <FontIcon VerticalAlignment="Center" Glyph="&#xE8A9;" />
+                            <TextBlock VerticalAlignment="Center" Text="{Binding TileSize}" />
+                            <Slider x:Name="HomeTileSizeSlider" Width="148" AutomationProperties.Name="{Binding TileSize}"
+                                Maximum="280" Minimum="144" StepFrequency="8"
+                                Value="{Binding CardWidth, Source={StaticResource TileLayout}, Mode=OneWay}"
+                                ValueChanged="TileSizeSlider_ValueChanged" />
+                        </StackPanel>
+                        <Grid x:Name="HomeShowcase" ColumnSpacing="12">
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="Auto" />
+                                <RowDefinition Height="Auto" />
+                            </Grid.RowDefinitions>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition x:Name="HomeSpotlightColumn" Width="0" />
+                            </Grid.ColumnDefinitions>
+                            <Button x:Name="HomeFeaturedCard" Height="356"
+                                Click="OverviewButton_Click" ContextRequested="LibraryItem_ContextRequested"
+                                Style="{StaticResource ShowcaseButtonStyle}" Tag="{x:Bind ViewModel.HomeHero, Mode=OneWay}"
+                                AutomationProperties.Name="{x:Bind ViewModel.HomeHero.Title, Mode=OneWay}">
+                                <Border CornerRadius="16">
+                                    <Grid Background="{ThemeResource DoomSurfaceElevatedBrush}">
+                                        <Grid.RowDefinitions>
+                                            <RowDefinition Height="*" />
+                                            <RowDefinition Height="Auto" />
+                                        </Grid.RowDefinitions>
+                                        <Grid Margin="10,10,10,0">
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="*" />
+                                                <ColumnDefinition Width="Auto" />
+                                            </Grid.ColumnDefinitions>
+                                            <Border CornerRadius="9" Background="#10000000">
+                                                <Grid>
+                                                    <local:ArtworkViewport x:Name="HomeFeaturedArtwork"
+                                                        Source="{x:Bind ViewModel.HomeHero.DetailArtwork, Mode=OneWay}"
+                                                        CorrectDoomPixels="{x:Bind ViewModel.HomeHero.CorrectTitlePixelAspect, Mode=OneWay}" />
+                                                    <ContentControl Margin="8" HorizontalAlignment="Right" VerticalAlignment="Top" IsTabStop="False" IsHitTestVisible="False"
+                                                        Content="{x:Bind ViewModel.HomeHero, Mode=OneWay}" ContentTemplate="{StaticResource HomeCardStatusTemplate}" />
+                                                </Grid>
+                                            </Border>
+                                            <Grid x:Name="HomeScreenshotShelf" Grid.Column="1" Width="0"
+                                                Visibility="{x:Bind ViewModel.HomeHero.FeaturedScreenshotsVisibility, Mode=OneWay}">
+                                                <Grid Margin="8,0,0,0" RowSpacing="8">
+                                                    <Grid.RowDefinitions>
+                                                        <RowDefinition Height="*" />
+                                                        <RowDefinition Height="*" />
+                                                    </Grid.RowDefinitions>
+                                                    <Border x:Name="HomeScreenshotOne" CornerRadius="8"
+                                                        Grid.RowSpan="{x:Bind ViewModel.HomeHero.FeaturedFirstScreenshotSpan, Mode=OneWay}">
+                                                        <Border.Background>
+                                                            <ImageBrush x:Name="HomeScreenshotOneBrush" Stretch="UniformToFill"
+                                                                ImageSource="{x:Bind ViewModel.HomeHero.FeaturedScreenshotOne, Mode=OneWay}" />
+                                                        </Border.Background>
+                                                    </Border>
+                                                    <Border x:Name="HomeScreenshotTwo" Grid.Row="1" CornerRadius="8"
+                                                        Visibility="{x:Bind ViewModel.HomeHero.FeaturedSecondScreenshotVisibility, Mode=OneWay}">
+                                                        <Border.Background>
+                                                            <ImageBrush x:Name="HomeScreenshotTwoBrush" Stretch="UniformToFill"
+                                                                ImageSource="{x:Bind ViewModel.HomeHero.FeaturedScreenshotTwo, Mode=OneWay}" />
+                                                        </Border.Background>
+                                                    </Border>
+                                                </Grid>
+                                            </Grid>
+                                        </Grid>
+                                        <Grid Grid.Row="1" Padding="16,11,16,13" ColumnSpacing="10">
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="*" />
+                                                <ColumnDefinition Width="Auto" />
+                                            </Grid.ColumnDefinitions>
+                                            <StackPanel Spacing="3">
+                                                <TextBlock Text="{Binding Featured}" FontSize="12" FontWeight="SemiBold"
+                                                    Foreground="{ThemeResource DoomControlAccentBrush}" />
+                                                <TextBlock Text="{x:Bind ViewModel.HomeHero.Title, Mode=OneWay}"
+                                                    FontFamily="{StaticResource DoomHeadlineFontFamily}" FontSize="25" FontWeight="SemiBold"
+                                                    TextWrapping="Wrap" MaxLines="2" TextTrimming="CharacterEllipsis" />
+                                                <TextBlock Text="{x:Bind ViewModel.HomeHero.Subtitle, Mode=OneWay}"
+                                                    Foreground="{ThemeResource TextFillColorSecondaryBrush}" TextTrimming="CharacterEllipsis" />
+                                            </StackPanel>
+                                            <Border Grid.Column="1" Width="40" Height="36" VerticalAlignment="Center"
+                                                Background="{ThemeResource DoomControlAccentBrush}" CornerRadius="8"
+                                                ToolTipService.ToolTip="{Binding ExploreNow}">
+                                                <FontIcon Glyph="&#xE76C;" FontSize="15"
+                                                    Foreground="{ThemeResource DoomControlAccentForegroundBrush}" />
+                                            </Border>
+                                        </Grid>
+                                    </Grid>
                                 </Border>
-                                <StackPanel
-                                    Margin="24"
-                                    VerticalAlignment="Bottom"
-                                    Spacing="5">
-                                    <TextBlock
-                                        FontFamily="{StaticResource DoomHeadlineFontFamily}"
-                                        FontSize="30"
-                                        FontWeight="SemiBold"
-                                        MaxLines="2"
-                                        Text="{x:Bind ViewModel.HomeHero.Title, Mode=OneWay}"
-                                        TextTrimming="WordEllipsis"
-                                        TextWrapping="Wrap" />
-                                    <TextBlock
-                                        Foreground="#D9FFFFFF"
-                                        FontSize="15"
-                                        MaxLines="1"
-                                        Text="{x:Bind ViewModel.HomeHero.Subtitle, Mode=OneWay}"
-                                        TextTrimming="CharacterEllipsis" />
-                                    <StackPanel Margin="0,8,0,0" Orientation="Horizontal" Spacing="8">
-                                        <FontIcon FontSize="14" Glyph="&#xE768;" />
-                                        <TextBlock
-                                            FontFamily="{StaticResource DoomHeadlineFontFamily}"
-                                            FontWeight="SemiBold"
-                                            Text="{Binding ExploreNow}" />
-                                    </StackPanel>
-                                </StackPanel>
-                                <StackPanel
-                                    Margin="0,22,22,0"
-                                    HorizontalAlignment="Right"
-                                    VerticalAlignment="Top"
-                                    Orientation="Horizontal"
-                                    Spacing="7">
-                                    <Border
-                                        Width="32"
-                                        Height="32"
-                                        Background="{ThemeResource DoomControlAccentBrush}"
-                                        CornerRadius="16"
-                                        Visibility="{x:Bind ViewModel.HomeHero.FavoriteBadgeVisibility, Mode=OneWay}">
-                                        <FontIcon
-                                            HorizontalAlignment="Center"
-                                            VerticalAlignment="Center"
-                                            FontSize="14"
-                                            Glyph="&#xE735;" />
-                                    </Border>
-                                    <Border
-                                        Width="32"
-                                        Height="32"
-                                        Background="{ThemeResource DoomSuccessBrush}"
-                                        CornerRadius="16"
-                                        Visibility="{x:Bind ViewModel.HomeHero.FinishedBadgeVisibility, Mode=OneWay}">
-                                        <FontIcon
-                                            HorizontalAlignment="Center"
-                                            VerticalAlignment="Center"
-                                            FontSize="14"
-                                            Glyph="&#xE73E;" />
-                                    </Border>
-                                </StackPanel>
-                            </Grid>
-                        </Button>
-                        <ItemsRepeater x:Name="HomeSpotlightCards"
-                            Grid.Column="1"
-                            ItemTemplate="{StaticResource HomeSpotlightTemplate}"
-                            ItemsSource="{x:Bind ViewModel.HomeSpotlights, Mode=OneWay}">
-                            <ItemsRepeater.Layout>
-                                <UniformGridLayout x:Name="HomeSpotlightLayout" MinItemWidth="200" MinItemHeight="143"
-                                    MaximumRowsOrColumns="1" MinRowSpacing="14" MinColumnSpacing="14" ItemsStretch="Fill" />
-                            </ItemsRepeater.Layout>
-                        </ItemsRepeater>
-                    </Grid>
+                            </Button>
+                            <ItemsRepeater x:Name="HomeSpotlightCards" Grid.Column="1"
+                                ItemTemplate="{StaticResource HomeSpotlightTemplate}" ItemsSource="{x:Bind ViewModel.HomeSpotlights, Mode=OneWay}">
+                                <ItemsRepeater.Layout>
+                                    <UniformGridLayout x:Name="HomeSpotlightLayout" MinItemWidth="144" MinItemHeight="172"
+                                        MaximumRowsOrColumns="1" MinRowSpacing="12" MinColumnSpacing="12" ItemsStretch="Fill" />
+                                </ItemsRepeater.Layout>
+                            </ItemsRepeater>
+                        </Grid>
 
-                    <StackPanel HorizontalAlignment="Right" Orientation="Horizontal" Spacing="10">
-                        <FontIcon VerticalAlignment="Center" Glyph="&#xE8A9;" />
-                        <TextBlock VerticalAlignment="Center" Text="{Binding TileSize}" />
-                        <Slider Width="180" AutomationProperties.Name="{Binding TileSize}"
-                            Maximum="280" Minimum="144" StepFrequency="8"
-                            Value="{Binding CardWidth, Source={StaticResource TileLayout}, Mode=OneWay}"
-                            ValueChanged="TileSizeSlider_ValueChanged" />
+                        <ItemsControl ItemsSource="{x:Bind ViewModel.HomeGroups, Mode=OneWay}" ItemTemplate="{StaticResource HomeRailTemplate}">
+                            <ItemsControl.ItemsPanel>
+                                <ItemsPanelTemplate><StackPanel Spacing="16" /></ItemsPanelTemplate>
+                            </ItemsControl.ItemsPanel>
+                        </ItemsControl>
+                        <Grid ColumnSpacing="16" Visibility="{x:Bind ViewModel.HomeIwadGroupsVisibility, Mode=OneWay}">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="Auto" />
+                                <ColumnDefinition Width="*" />
+                            </Grid.ColumnDefinitions>
+                            <TextBlock VerticalAlignment="Center" FontFamily="{StaticResource DoomHeadlineFontFamily}"
+                                FontSize="20" FontWeight="SemiBold" Text="{Binding ModsByGame}" />
+                            <Border Grid.Column="1" Height="1" VerticalAlignment="Center" Background="{StaticResource DoomStrokeBrush}" />
+                        </Grid>
+                        <ItemsControl ItemsSource="{x:Bind ViewModel.HomeIwadGroups, Mode=OneWay}" ItemTemplate="{StaticResource HomeRailTemplate}">
+                            <ItemsControl.ItemsPanel>
+                                <ItemsPanelTemplate><StackPanel Spacing="16" /></ItemsPanelTemplate>
+                            </ItemsControl.ItemsPanel>
+                        </ItemsControl>
                     </StackPanel>
-
-                    <ItemsControl ItemsSource="{x:Bind ViewModel.HomeGroups, Mode=OneWay}">
-                        <ItemsControl.ItemTemplate>
-                            <DataTemplate x:DataType="models:LibraryGroup">
-                                <StackPanel Margin="0,0,0,18" Spacing="8">
-                                    <TextBlock
-                                        FontFamily="{StaticResource DoomHeadlineFontFamily}"
-                                        FontSize="20"
-                                        FontWeight="SemiBold"
-                                        Text="{x:Bind Title}" />
-                                    <GridView
-                                        Height="{Binding PanelItemHeight, Source={StaticResource TileLayout}}"
-                                        IsItemClickEnabled="True"
-                                        ItemContainerStyle="{StaticResource RoundedTileItemStyle}"
-                                        ItemClick="OverviewGrid_ItemClick"
-                                        ItemTemplate="{StaticResource LibraryTileTemplate}"
-                                        ItemsSource="{x:Bind Items}"
-                                        ScrollViewer.HorizontalScrollBarVisibility="Auto"
-                                        ScrollViewer.HorizontalScrollMode="Enabled"
-                                        ScrollViewer.VerticalScrollBarVisibility="Disabled"
-                                        ScrollViewer.VerticalScrollMode="Disabled"
-                                        SelectionMode="None">
-                                        <GridView.ItemsPanel>
-                                            <ItemsPanelTemplate>
-                                                <ItemsStackPanel Orientation="Horizontal" />
-                                            </ItemsPanelTemplate>
-                                        </GridView.ItemsPanel>
-                                    </GridView>
-                                </StackPanel>
-                            </DataTemplate>
-                        </ItemsControl.ItemTemplate>
-                    </ItemsControl>
-
-                    <Grid
-                        ColumnSpacing="16"
-                        Visibility="{x:Bind ViewModel.HomeIwadGroupsVisibility, Mode=OneWay}">
-                        <Grid.ColumnDefinitions>
-                            <ColumnDefinition Width="Auto" />
-                            <ColumnDefinition Width="*" />
-                        </Grid.ColumnDefinitions>
-                        <TextBlock
-                            VerticalAlignment="Center"
-                            FontFamily="{StaticResource DoomHeadlineFontFamily}"
-                            FontSize="24"
-                            FontWeight="SemiBold"
-                            Text="{Binding ModsByGame}" />
-                        <Border
-                            Grid.Column="1"
-                            Height="1"
-                            VerticalAlignment="Center"
-                            Background="{StaticResource DoomStrokeBrush}" />
-                    </Grid>
-
-                    <ItemsControl ItemsSource="{x:Bind ViewModel.HomeIwadGroups, Mode=OneWay}">
-                        <ItemsControl.ItemTemplate>
-                            <DataTemplate x:DataType="models:LibraryGroup">
-                                <StackPanel Margin="0,0,0,18" Spacing="8">
-                                    <TextBlock
-                                        FontFamily="{StaticResource DoomHeadlineFontFamily}"
-                                        FontSize="20"
-                                        FontWeight="SemiBold"
-                                        Text="{x:Bind Title}" />
-                                    <GridView
-                                        Height="{Binding PanelItemHeight, Source={StaticResource TileLayout}}"
-                                        IsItemClickEnabled="True"
-                                        ItemContainerStyle="{StaticResource RoundedTileItemStyle}"
-                                        ItemClick="OverviewGrid_ItemClick"
-                                        ItemTemplate="{StaticResource LibraryTileTemplate}"
-                                        ItemsSource="{x:Bind Items}"
-                                        ScrollViewer.HorizontalScrollBarVisibility="Auto"
-                                        ScrollViewer.HorizontalScrollMode="Enabled"
-                                        ScrollViewer.VerticalScrollBarVisibility="Disabled"
-                                        ScrollViewer.VerticalScrollMode="Disabled"
-                                        SelectionMode="None">
-                                        <GridView.ItemsPanel>
-                                            <ItemsPanelTemplate>
-                                                <ItemsStackPanel Orientation="Horizontal" />
-                                            </ItemsPanelTemplate>
-                                        </GridView.ItemsPanel>
-                                    </GridView>
-                                </StackPanel>
-                            </DataTemplate>
-                        </ItemsControl.ItemTemplate>
-                    </ItemsControl>
-                </StackPanel>
+                </Grid>
             </ScrollViewer>
 
             <Grid

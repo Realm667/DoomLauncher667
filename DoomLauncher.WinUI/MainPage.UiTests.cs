@@ -49,6 +49,14 @@ public sealed partial class MainPage
             Width = 1440; Height = 900;
             await Layout(); ApplyResponsiveLayout(); await Layout();
             Check(GameList.IsLoaded && LibraryDetailsPane.IsLoaded, "Native list and shared details are loaded");
+            var previousTileWidth = TileWidth;
+            Check(_app.InitialUserState.TileWidth is not { } savedTileWidth || HomeTileSizeSlider.Value == savedTileWidth,
+                "Home restores the saved tile size at startup");
+            HomeTileSizeSlider.Value = previousTileWidth == 232 ? 216 : 232;
+            Check(TileWidth == HomeTileSizeSlider.Value && TileWidth == LibraryTileSizeSlider.Value
+                && TileWidth == CollectionTileSizeSlider.Value,
+                "Home, Library and Collections share the same tile size");
+            HomeTileSizeSlider.Value = previousTileWidth;
             var originalVersionTestSection = ViewModel.ActiveSection;
             var originalVersionTestSelection = ViewModel.SelectedGame.GameFileId;
             var iwadInput = Path.Combine(root, "ui-version-iwad.wad");

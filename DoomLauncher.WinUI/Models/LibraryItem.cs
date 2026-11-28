@@ -114,6 +114,7 @@ public sealed partial class LibraryItem : INotifyPropertyChanged
         if (_personal?.Rating == data.Rating && _personal?.QueuePosition == data.QueuePosition && _personal?.CompletedMaps.SetEquals(data.CompletedMaps) == true)
         { _personal = data; return; }
         _personal = data; OnPropertyChanged(nameof(PersonalRating)); OnPropertyChanged(nameof(PersonalRatingText));
+        OnPropertyChanged(nameof(HomeCardMetadata));
     }
     public string FileName { get; } = string.Empty;
     public string Title { get; }
@@ -177,18 +178,40 @@ public sealed partial class LibraryItem : INotifyPropertyChanged
     public void InvalidateArtwork()
     {
         _artwork = null; _detailArtwork = null; _images = null; _currentImageIndex = 0;
-        foreach (var property in new[] { nameof(Artwork), nameof(DetailArtwork), nameof(Images) })
+        foreach (var property in new[] { nameof(Artwork), nameof(DetailArtwork), nameof(Images),
+                     nameof(FeaturedScreenshotOne), nameof(FeaturedScreenshotTwo) })
             OnPropertyChanged(property);
         NotifyImageChanged();
     }
     public int MapCount { get; }
     public double RatingValue { get; }
+    public string HomeCardMetadata
+    {
+        get
+        {
+            var parts = new List<string>(3);
+            if (ReleaseDateAt is { } released) parts.Add(released.Year.ToString());
+            if (MapCount > 0) parts.Add($"{MapCount} {_localization?.Get("Maps")}");
+            if (PersonalRating is > 0) parts.Add($"★ {PersonalRating}/5");
+            else if (RatingValue > 0) parts.Add($"★ {Rating}");
+            return string.Join(" · ", parts);
+        }
+    }
     public int? IdGamesId { get; }
     public bool IsDownloaded { get; }
     public bool IsIdGamesDownload { get; }
     public bool IsTotalConversion { get; }
     public IReadOnlyList<string> Tags { get; } = [];
     public IReadOnlyList<string> ScreenshotPaths { get; } = [];
+    private IReadOnlyList<string>? _featuredScreenshotPaths;
+    private IReadOnlyList<string> FeaturedScreenshotPaths => _featuredScreenshotPaths ??= ScreenshotPaths
+        .Where(path => !path.Equals(_detailArtworkPath, StringComparison.OrdinalIgnoreCase))
+        .Distinct(StringComparer.OrdinalIgnoreCase).Take(2).ToArray();
+    public BitmapImage? FeaturedScreenshotOne => FeaturedScreenshotPaths.Count > 0 ? GetArtwork(FeaturedScreenshotPaths[0], 720) : null;
+    public BitmapImage? FeaturedScreenshotTwo => FeaturedScreenshotPaths.Count > 1 ? GetArtwork(FeaturedScreenshotPaths[1], 720) : null;
+    public Visibility FeaturedScreenshotsVisibility => FeaturedScreenshotPaths.Count > 0 ? Visibility.Visible : Visibility.Collapsed;
+    public Visibility FeaturedSecondScreenshotVisibility => FeaturedScreenshotPaths.Count > 1 ? Visibility.Visible : Visibility.Collapsed;
+    public int FeaturedFirstScreenshotSpan => FeaturedScreenshotPaths.Count > 1 ? 1 : 2;
     public string TagsText { get; } = string.Empty;
     public BitmapImage Artwork => _artwork ??= GetArtwork(_artworkPath);
     public BitmapImage DetailArtwork => _detailArtwork ??=

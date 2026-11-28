@@ -232,6 +232,13 @@ public sealed partial class MainPage
         var window = _app.MainWindow!.AppWindow;
         var originalWindowSize = window.Size;
         var items = ViewModel.DiscoverItems.ToArray();
+        var library = _app.NativeLibraryService;
+        var originalScreenshots = new Dictionary<int, HashSet<int>>();
+        var sampleScreenshots = Enumerable.Range(1, 2).Select(index =>
+            Path.Combine(Path.GetDirectoryName(screenshots)!, $"home-preview-{index}.png")).ToArray();
+        for (var index = 0; index < sampleScreenshots.Length; index++)
+            if (!File.Exists(sampleScreenshots[index]))
+                WriteArtwork(sampleScreenshots[index], 640, 360 + index * 40);
         for (var index = 0; index < 9; index++)
             ViewModel.DiscoverItems.Add(new IdGamesItem
             {
@@ -259,17 +266,46 @@ public sealed partial class MainPage
             foreach (var (width, columns) in new[] { (1920, 3), (1000, 2), (670, 1) })
             {
                 await ShowAsync(LibrarySection.Home, width);
+                var heroId = ViewModel.HomeHero.GameFileId;
+                if (!originalScreenshots.ContainsKey(heroId))
+                {
+                    var media = await library.LoadGameMediaAsync(heroId);
+                    originalScreenshots.Add(heroId, media.Screenshots.Select(item => item.FileId).ToHashSet());
+                    await library.AddScreenshotsAsync(heroId, sampleScreenshots);
+                    await ViewModel.RefreshAsync();
+                    await layout();
+                }
                 var spotlight = HomeSpotlightCards.TryGetElement(0) as FrameworkElement;
-                check(spotlight is { ActualWidth: > 0 } && HomeFeaturedCard.ActualWidth > 0
-                    && Grid.GetRow(HomeSpotlightCards) == (columns == 1 ? 1 : 0)
-                    && HomeSpotlightLayout.MaximumRowsOrColumns == (columns == 3 ? 2 : 1)
-                    && Math.Abs(HomeFeaturedCard.ActualWidth + (columns == 1 ? 0 : HomeSpotlightCards.ActualWidth + 14) - HomeShowcase.ActualWidth) < 2,
-                    $"Home cards fill the available width at {width} DIP");
-                check(FindDescendant<ArtworkViewport>(HomeFeaturedCard)?.Clip is RectangleGeometry featuredFrame
+                var stacked = Grid.GetRow(HomeSpotlightCards) == 1;
+                bool UsesWholeColumns(double cardWidth)
+                {
+                    var span = (cardWidth + ShowcaseGap) / (TileWidth + ShowcaseGap);
+                    return cardWidth > 0 && Math.Abs(span - Math.Round(span)) < 0.02;
+                }
+                check(spotlight is { ActualWidth: > 0 } && UsesWholeColumns(HomeFeaturedCard.ActualWidth)
+                    && UsesWholeColumns(spotlight.ActualWidth) && stacked == (columns == 1)
+                    && Math.Abs(HomeFeaturedCard.ActualWidth + (stacked ? 0 : HomeSpotlightCards.ActualWidth + ShowcaseGap) - HomeBoard.ActualWidth) < 2
+                    && (stacked || Math.Abs(HomeFeaturedCard.ActualHeight - (2 * spotlight.ActualHeight + ShowcaseGap)) < 2),
+                    $"Home sections share aligned tile modules at {width} DIP");
+                check(HomeFeaturedArtwork.Clip is RectangleGeometry featuredFrame
                     && FindDescendant<ArtworkViewport>(spotlight!)?.Clip is RectangleGeometry spotlightFrame
                     && IsFourByThree(featuredFrame.Rect) && IsFourByThree(spotlightFrame.Rect),
                     $"Home keeps both large and small title artwork frames at 4:3 at {width} DIP");
-                if (columns != 2) await CapturePolishAsync(Path.Combine(screenshots, $"home-responsive-{width}.png"), 1);
+                for (var attempt = 0; attempt < 40 && HomeScreenshotTwoBrush.ImageSource is Microsoft.UI.Xaml.Media.Imaging.BitmapImage { PixelWidth: 0 }; attempt++)
+                    await Task.Delay(25);
+                await CapturePolishAsync(Path.Combine(screenshots, $"home-responsive-{width}.png"), 1);
+                if (HomeFeaturedCard.ActualWidth >= 440)
+                {
+                    var art = HomeFeaturedArtwork.TransformToVisual(HomeFeaturedCard).TransformPoint(default);
+                    var firstScreenshot = HomeScreenshotOne.TransformToVisual(HomeFeaturedCard).TransformPoint(default);
+                    var secondScreenshot = HomeScreenshotTwo.TransformToVisual(HomeFeaturedCard).TransformPoint(default);
+                    check(HomeScreenshotOneBrush.ImageSource is Microsoft.UI.Xaml.Media.Imaging.BitmapImage { PixelWidth: > 0 }
+                        && HomeScreenshotTwoBrush.ImageSource is Microsoft.UI.Xaml.Media.Imaging.BitmapImage { PixelWidth: > 0 }
+                        && firstScreenshot.X > art.X && Math.Abs(firstScreenshot.X - secondScreenshot.X) < 1
+                        && HomeScreenshotOne.ActualHeight > 0 && HomeScreenshotTwo.ActualHeight > 0
+                        && secondScreenshot.Y > firstScreenshot.Y + HomeScreenshotOne.ActualHeight - 1,
+                        $"Featured shows the title artwork beside two stacked screenshots at {width} DIP");
+                }
 
                 await ShowAsync(LibrarySection.Discover, width);
                 var first = (FrameworkElement)DiscoverCards.TryGetElement(0);
@@ -294,6 +330,12 @@ public sealed partial class MainPage
         }
         finally
         {
+            foreach (var (heroId, originalIds) in originalScreenshots)
+            {
+                var currentHeroMedia = await library.LoadGameMediaAsync(heroId);
+                foreach (var added in currentHeroMedia.Screenshots.Where(item => !originalIds.Contains(item.FileId)))
+                    await library.RemoveScreenshotAsync(heroId, added.FileId);
+            }
             Width = originalWidth;
             window.Resize(originalWindowSize);
             ViewModel.DiscoverItems.Clear();
@@ -383,17 +425,17 @@ public sealed partial class MainPage
             await library.RemoveTitleArtworkAsync(gameId);
             await SelectFixtureAsync();
         }
+    }
 
-        static void WriteArtwork(string path, int width, int height)
-        {
-            using var bitmap = new System.Drawing.Bitmap(width, height);
-            using var graphics = System.Drawing.Graphics.FromImage(bitmap);
-            graphics.Clear(System.Drawing.Color.CadetBlue);
-            graphics.FillRectangle(System.Drawing.Brushes.IndianRed, 0, 0, width / 5, height);
-            graphics.FillRectangle(System.Drawing.Brushes.IndianRed, width * 4 / 5, 0, width / 5, height);
-            graphics.FillEllipse(System.Drawing.Brushes.Beige, width / 2 - 60, 40, 120, 120);
-            bitmap.Save(path, System.Drawing.Imaging.ImageFormat.Png);
-        }
+    private static void WriteArtwork(string path, int width, int height)
+    {
+        using var bitmap = new System.Drawing.Bitmap(width, height);
+        using var graphics = System.Drawing.Graphics.FromImage(bitmap);
+        graphics.Clear(System.Drawing.Color.CadetBlue);
+        graphics.FillRectangle(System.Drawing.Brushes.IndianRed, 0, 0, width / 5, height);
+        graphics.FillRectangle(System.Drawing.Brushes.IndianRed, width * 4 / 5, 0, width / 5, height);
+        graphics.FillEllipse(System.Drawing.Brushes.Beige, width / 2 - 60, 40, 120, 120);
+        bitmap.Save(path, System.Drawing.Imaging.ImageFormat.Png);
     }
 
     private async Task VerifyLibraryTableAppearanceAsync(string screenshots, Action<bool,string> check, Func<Task> layout)
