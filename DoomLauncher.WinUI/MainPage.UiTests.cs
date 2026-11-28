@@ -74,7 +74,7 @@ public sealed partial class MainPage
             Check(versionRow?.Children.OfType<TextBlock>().Single(text => Grid.GetColumn(text) == 2).Text == "—",
                 "Realized Author cell shows a dash for unknown credits, never the archive filename");
             var versionRun = versionTitle?.Inlines.OfType<Microsoft.UI.Xaml.Documents.Run>().SingleOrDefault(run => run.Text.Trim() == "1.6");
-            Check(versionRow?.ColumnDefinitions.Count == 11 && versionRun is not null && versionLibraryItem.InlineVersion == "  1.6",
+            Check(versionRow?.ColumnDefinitions.Count == 10 && versionRun is not null && versionLibraryItem.InlineVersion == "  1.6",
                 "Realized IWAD title contains the inline version without adding a table column");
             Check(versionRun!.FontSize == 11 && versionRun.FontSize < versionTitle!.FontSize
                 && versionRun.Foreground is Microsoft.UI.Xaml.Media.SolidColorBrush gray && gray.Color.A > 0
@@ -93,7 +93,7 @@ public sealed partial class MainPage
             updateDialog.Hide(); await updateShown;
             _app.Localization.SetLanguage(previousLanguage);
             CategoryFilter_Click(ModsFilterButton, new RoutedEventArgs()); await Layout();
-            Check(versionLibraryItem.InlineVersion.Length == 0 && versionRow!.ColumnDefinitions.Count == 11,
+            Check(versionLibraryItem.InlineVersion.Length == 0 && versionRow!.ColumnDefinitions.Count == 10,
                 "Mod filter hides the inline IWAD version without changing table columns");
             CategoryFilter_Click(IwadFilterButton, new RoutedEventArgs()); await Layout();
             Check(versionLibraryItem.InlineVersion == "  1.6" && versionLibraryItem.LibraryTitleToolTip.EndsWith("  1.6"),

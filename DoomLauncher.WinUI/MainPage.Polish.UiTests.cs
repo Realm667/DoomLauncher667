@@ -66,6 +66,10 @@ public sealed partial class MainPage
             ViewModel.SetSortOrder(LibrarySortOrder.Author);UpdateSortHeaders();await layout();
             check(SortOrderBox.SelectedItem is ComboBoxItem { Tag: "Author" },"Header and sort dropdown always select the same current field");
             ViewModel.SetSortOrder(LibrarySortOrder.Title);UpdateSortHeaders();
+            var wasList = _showList;
+            if (!wasList) ViewModeButton_Click(this, new RoutedEventArgs());
+            try { await VerifyLibraryTableAppearanceAsync(screenshots, check, layout); }
+            finally { if (!wasList) ViewModeButton_Click(this, new RoutedEventArgs()); }
             ViewModel.Filter("__no_matching_fixture_title__"); await layout();
             check(ViewModel.IsEmpty && ViewModel.EmptyStateMessage==Strings["FilterNoMatches"],
                 "Filtered-empty results are distinct from loading, failure and an empty library");
@@ -83,6 +87,9 @@ public sealed partial class MainPage
                     "Primary/secondary text contrast checked: "+theme.Name);
                 check(Contrast(BrushColor("FocusVisualPrimaryBrush"),background)>=4.49,
                     "Keyboard focus remains visible: "+theme.Name);
+                check(AchievementBadge.Background is SolidColorBrush badgeFill && badgeFill.Color == BrushColor("DoomControlAccentBrush")
+                    && AchievementBadge.Foreground is SolidColorBrush badgeText && Contrast(badgeText.Color, badgeFill.Color) >= 4.49,
+                    "Achievement count follows the active launcher accent and keeps readable text: " + theme.Name);
                 if (theme.Id is "Dark" or "Light") await CapturePolishAsync(Path.Combine(screenshots,"theme-"+theme.Id+".png"),1);
             }
             ThemeManager.Apply(this,"Dark");
@@ -218,6 +225,79 @@ public sealed partial class MainPage
             _app.Localization.SetLanguage("en-US");ThemeManager.Apply(this,"Dark");
             DataContext=null;DataContext=Strings;window.AppWindow.Move(originalPosition);window.AppWindow.Resize(originalSize);
         }
+    }
+
+    private async Task VerifyLibraryTableAppearanceAsync(string screenshots, Action<bool,string> check, Func<Task> layout)
+    {
+        await layout();
+        var results = new List<(bool Passed, string Label)>();
+        void Verify(bool passed, string label) => results.Add((passed, label));
+        var header = (Grid)HeaderScrollViewer.Content;
+        var row = FindDescendants<Grid>(GameList, "").First(grid => grid.Tag is "LibraryColumnGrid");
+        Verify(header.ColumnDefinitions.Count == 10 && row.ColumnDefinitions.Count == 10
+            && !ColumnLayout.VisibleColumns.Contains("Downloaded") && CollectionColumnLayout.AvailableColumns.Contains("Downloaded"),
+            "Downloaded is removed from the Library table and retained in the independent Collections layout");
+
+        double Left(FrameworkElement element) => element.TransformToVisual(this).TransformPoint(default).X;
+        double Center(FrameworkElement element) => Left(element) + element.ActualWidth / 2;
+        FrameworkElement Cell(int column) => row.Children.OfType<FrameworkElement>().First(element => Grid.GetColumn(element) == column);
+        var artworkLabel = header.Children.OfType<TextBlock>().First();
+        Verify(artworkLabel.TextAlignment == TextAlignment.Center && Math.Abs(Center(artworkLabel) - Center(Cell(0))) < 1,
+            $"Artwork label and thumbnail share their column center ({Center(artworkLabel):F2} and {Center(Cell(0)):F2})");
+        var finished = (CheckBox)Cell(8);
+        var box = FindDescendant<Microsoft.UI.Xaml.Shapes.Rectangle>(finished, "NormalRectangle")!;
+        var centeredHeaders = new[] { MapsHeader, RatingHeader, PlaytimeHeader, FinishedHeader };
+        var centerOffsets = centeredHeaders.Select(button => Center(button) - Center(button == FinishedHeader ? box : Cell(Grid.GetColumn(button)))).ToArray();
+        Verify(centeredHeaders.All(button => button.HorizontalContentAlignment == HorizontalAlignment.Center)
+            && centerOffsets.All(offset => Math.Abs(offset) < 1)
+            && new[] { 4, 5, 7 }.All(column => Cell(column) is TextBlock { TextAlignment: TextAlignment.Center }),
+            "Maps, Rating, Playtime and the actual Finished glyph are centered on their headers (" + string.Join(", ", centerOffsets) + ")");
+        var leftOffsets = new[] { TitleHeader, AuthorHeader, ReleaseDateHeader, SourcePortHeader }.Select(button =>
+            Left(FindDescendant<ContentPresenter>(button, "ContentPresenter")!) + button.Padding.Left - Left(Cell(Grid.GetColumn(button)))).ToArray();
+        Verify(leftOffsets.All(offset => Math.Abs(offset) < 1),
+            "Text headers start at the same position as the text below them (" + string.Join(", ", leftOffsets) + ")");
+
+        var titlePresenter = FindDescendant<ContentPresenter>(TitleHeader, "ContentPresenter")!;
+        var oldChecked = finished.IsChecked;
+        var oldBadgeVisibility = AchievementBadge.Visibility;
+        var oldBadgeValue = AchievementBadge.Value;
+        var oldOffset = HeaderScrollViewer.HorizontalOffset;
+        try
+        {
+            var normalTitleColor = (titlePresenter.Foreground as SolidColorBrush)?.Color;
+            finished.IsChecked = true;
+            await layout();
+            Verify(box.Stroke is SolidColorBrush { Color.A: 0 }, "Checked Finished box uses no accent border");
+            var headerHover = VisualStateManager.GoToState(TitleHeader, "PointerOver", false);
+            var finishedHover = VisualStateManager.GoToState(finished, "CheckedPointerOver", false);
+            AchievementBadge.Value = 3;
+            AchievementBadge.Visibility = Visibility.Visible;
+            await layout();
+            Verify(headerHover && titlePresenter.Background is SolidColorBrush { Color.A: 0 }
+                && (titlePresenter.Foreground as SolidColorBrush)?.Color == normalTitleColor && TitleHeader.UseSystemFocusVisuals,
+                "Native header hover leaves its background and text unchanged while preserving keyboard focus styling");
+            Verify(finishedHover && box.Stroke is SolidColorBrush { Color.A: 0 }
+                && box.Fill is SolidColorBrush fill && fill.Color == BrushColor("DoomSuccessBrush"),
+                "Native Finished hover leaves the checkmark on a green fill without a blue border");
+            await CapturePolishAsync(Path.Combine(screenshots, "library-table-and-achievements.png"), 1);
+            if (HeaderScrollViewer.ScrollableWidth > 0)
+            {
+                HeaderScrollViewer.ChangeView(HeaderScrollViewer.ScrollableWidth, null, null, true);
+                await layout();
+                await CapturePolishAsync(Path.Combine(screenshots, "library-table-finished.png"), 1);
+            }
+        }
+        finally
+        {
+            HeaderScrollViewer.ChangeView(oldOffset, null, null, true);
+            VisualStateManager.GoToState(TitleHeader, "Normal", false);
+            finished.IsChecked = oldChecked;
+            AchievementBadge.Value = oldBadgeValue;
+            AchievementBadge.Visibility = oldBadgeVisibility;
+        }
+        var failures = results.Where(result => !result.Passed).Select(result => result.Label).ToArray();
+        if (failures.Length > 0) check(false, string.Join(Environment.NewLine, failures));
+        foreach (var result in results) check(result.Passed, result.Label);
     }
 
     private static Color BrushColor(string key) => ((SolidColorBrush)Application.Current.Resources[key]).Color;

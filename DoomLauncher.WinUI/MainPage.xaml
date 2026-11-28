@@ -22,7 +22,7 @@
                 <TextBlock Text="New" FontSize="10" FontWeight="SemiBold" Foreground="{ThemeResource DoomControlAccentForegroundBrush}" />
             </Border>
         </DataTemplate>
-        <models:ListColumnLayout x:Key="ListColumnLayout" />
+        <models:ListColumnLayout x:Key="ListColumnLayout" IncludeDownloaded="False" />
         <models:ListColumnLayout x:Key="CollectionListColumnLayout" />
         <models:ListDensityLayout x:Key="ListDensityLayout" />
         <models:AccordionDensityLayout x:Key="AccordionDensityLayout" />
@@ -372,7 +372,7 @@
         <Style x:Key="TableHeaderButtonStyle" TargetType="Button">
             <Setter Property="Background" Value="Transparent" />
             <Setter Property="BorderThickness" Value="0" />
-            <Setter Property="Padding" Value="0" />
+            <Setter Property="Padding" Value="7,0" />
             <Setter Property="HorizontalAlignment" Value="Stretch" />
             <Setter Property="HorizontalContentAlignment" Value="Left" />
             <Setter Property="FontSize" Value="12" />
@@ -480,7 +480,9 @@
                     <FontIcon Glyph="&#xE7E7;" />
                 </NavigationViewItem.Icon>
                 <NavigationViewItem.InfoBadge>
-                    <InfoBadge
+                    <InfoBadge x:Name="AchievementBadge"
+                        Background="{ThemeResource DoomControlAccentBrush}"
+                        Foreground="{ThemeResource DoomControlAccentForegroundBrush}"
                         Value="{x:Bind ViewModel.UnseenAchievementCount, Mode=OneWay}"
                         Visibility="{x:Bind ViewModel.AchievementBadgeVisibility, Mode=OneWay}" />
                 </NavigationViewItem.InfoBadge>
@@ -700,7 +702,6 @@
                                 <ToggleMenuFlyoutItem x:Name="ReleaseDateColumnItem" Click="ColumnToggle_Click" IsChecked="True" Tag="ReleaseDate" Text="{Binding ReleaseDate}" />
                                 <ToggleMenuFlyoutItem x:Name="MapsColumnItem" Click="ColumnToggle_Click" IsChecked="True" Tag="Maps" Text="{Binding Maps}" />
                                 <ToggleMenuFlyoutItem x:Name="RatingColumnItem" Click="ColumnToggle_Click" IsChecked="True" Tag="Rating" Text="{Binding Rating}" />
-                                <ToggleMenuFlyoutItem x:Name="DownloadedColumnItem" Click="ColumnToggle_Click" IsChecked="True" Tag="Downloaded" Text="{Binding Downloaded}" />
                                 <ToggleMenuFlyoutItem x:Name="SourcePortColumnItem" Click="ColumnToggle_Click" IsChecked="True" Tag="SourcePort" Text="{Binding SourcePort}" />
                                 <ToggleMenuFlyoutItem x:Name="PlaytimeColumnItem" Click="ColumnToggle_Click" IsChecked="True" Tag="Playtime" Text="{Binding Playtime}" />
                                 <ToggleMenuFlyoutItem x:Name="FinishedColumnItem" Click="ColumnToggle_Click" IsChecked="True" Tag="Finished" Text="{Binding Finished}" />
@@ -880,6 +881,10 @@
                                 Background="{StaticResource DoomSurfaceElevatedBrush}"
                                 Loaded="LibraryColumnGrid_Loaded"
                                 Tag="LibraryColumnGrid">
+                                <Grid.Resources>
+                                    <SolidColorBrush x:Key="ButtonBackgroundPointerOver" Color="Transparent" />
+                                    <SolidColorBrush x:Key="ButtonBorderBrushPointerOver" Color="Transparent" />
+                                </Grid.Resources>
                                 <Grid.ColumnDefinitions>
                                     <ColumnDefinition Width="{Binding ArtworkWidth, Source={StaticResource ListColumnLayout}}" />
                                     <ColumnDefinition Width="{Binding TitleWidth, Source={StaticResource ListColumnLayout}}" />
@@ -887,23 +892,21 @@
                                     <ColumnDefinition Width="{Binding ReleaseDateWidth, Source={StaticResource ListColumnLayout}}" />
                                     <ColumnDefinition Width="{Binding MapsWidth, Source={StaticResource ListColumnLayout}}" />
                                     <ColumnDefinition Width="{Binding RatingWidth, Source={StaticResource ListColumnLayout}}" />
-                                    <ColumnDefinition Width="{Binding DownloadedWidth, Source={StaticResource ListColumnLayout}}" />
                                     <ColumnDefinition Width="{Binding SourcePortWidth, Source={StaticResource ListColumnLayout}}" />
                                     <ColumnDefinition Width="{Binding PlaytimeWidth, Source={StaticResource ListColumnLayout}}" />
                                     <ColumnDefinition Width="{Binding FinishedWidth, Source={StaticResource ListColumnLayout}}" />
                                     <ColumnDefinition Width="{Binding FavoritesWidth, Source={StaticResource ListColumnLayout}}" />
                                 </Grid.ColumnDefinitions>
-                                <TextBlock Margin="7,0" VerticalAlignment="Center" Style="{StaticResource MetaTextStyle}" Text="{Binding Artwork}" />
+                                <TextBlock Margin="7,0" HorizontalAlignment="Center" VerticalAlignment="Center" TextAlignment="Center" Style="{StaticResource MetaTextStyle}" Text="{Binding Artwork}" />
                                 <Button x:Name="TitleHeader" Grid.Column="1" Margin="30,0,0,0" Click="ColumnHeader_Click" Content="{Binding Title}" Style="{StaticResource TableHeaderButtonStyle}" Tag="Title" />
                                 <Button x:Name="AuthorHeader" Grid.Column="2" Click="ColumnHeader_Click" Content="{Binding Author}" Style="{StaticResource TableHeaderButtonStyle}" Tag="Author" />
                                 <Button x:Name="ReleaseDateHeader" Grid.Column="3" Click="ColumnHeader_Click" Content="{Binding ReleaseDate}" Style="{StaticResource TableHeaderButtonStyle}" Tag="ReleaseDate" />
-                                <Button x:Name="MapsHeader" Grid.Column="4" Click="ColumnHeader_Click" Content="{Binding Maps}" Style="{StaticResource TableHeaderButtonStyle}" Tag="Maps" />
-                                <Button x:Name="RatingHeader" Grid.Column="5" Click="ColumnHeader_Click" Content="{Binding Rating}" Style="{StaticResource TableHeaderButtonStyle}" Tag="Rating" />
-                                <Button x:Name="DownloadedHeader" Grid.Column="6" Click="ColumnHeader_Click" Content="{Binding Downloaded}" Style="{StaticResource TableHeaderButtonStyle}" Tag="Downloaded" />
-                                <Button x:Name="SourcePortHeader" Grid.Column="7" Click="ColumnHeader_Click" Content="{Binding SourcePort}" Style="{StaticResource TableHeaderButtonStyle}" Tag="SourcePort" />
-                                <Button x:Name="PlaytimeHeader" Grid.Column="8" Click="ColumnHeader_Click" Content="{Binding Playtime}" Style="{StaticResource TableHeaderButtonStyle}" Tag="Playtime" />
-                                <Button x:Name="FinishedHeader" Grid.Column="9" Click="ColumnHeader_Click" Content="{Binding Finished}" Style="{StaticResource TableHeaderButtonStyle}" Tag="Finished" />
-                                <TextBlock Grid.Column="10" Margin="7,0" VerticalAlignment="Center" FontSize="13" FontWeight="SemiBold" Text="{Binding Favorites}" />
+                                <Button x:Name="MapsHeader" Grid.Column="4" HorizontalContentAlignment="Center" Click="ColumnHeader_Click" Content="{Binding Maps}" Style="{StaticResource TableHeaderButtonStyle}" Tag="Maps" />
+                                <Button x:Name="RatingHeader" Grid.Column="5" HorizontalContentAlignment="Center" Click="ColumnHeader_Click" Content="{Binding Rating}" Style="{StaticResource TableHeaderButtonStyle}" Tag="Rating" />
+                                <Button x:Name="SourcePortHeader" Grid.Column="6" Click="ColumnHeader_Click" Content="{Binding SourcePort}" Style="{StaticResource TableHeaderButtonStyle}" Tag="SourcePort" />
+                                <Button x:Name="PlaytimeHeader" Grid.Column="7" HorizontalContentAlignment="Center" Click="ColumnHeader_Click" Content="{Binding Playtime}" Style="{StaticResource TableHeaderButtonStyle}" Tag="Playtime" />
+                                <Button x:Name="FinishedHeader" Grid.Column="8" HorizontalContentAlignment="Center" Click="ColumnHeader_Click" Content="{Binding Finished}" Style="{StaticResource TableHeaderButtonStyle}" Tag="Finished" />
+                                <TextBlock Grid.Column="9" Margin="7,0" VerticalAlignment="Center" FontSize="13" FontWeight="SemiBold" Text="{Binding Favorites}" />
                             </Grid>
                         </ScrollViewer>
                         <ListView
@@ -965,7 +968,6 @@
                                             <ColumnDefinition Width="{Binding ReleaseDateWidth, Source={StaticResource ListColumnLayout}}" />
                                             <ColumnDefinition Width="{Binding MapsWidth, Source={StaticResource ListColumnLayout}}" />
                                             <ColumnDefinition Width="{Binding RatingWidth, Source={StaticResource ListColumnLayout}}" />
-                                            <ColumnDefinition Width="{Binding DownloadedWidth, Source={StaticResource ListColumnLayout}}" />
                                             <ColumnDefinition Width="{Binding SourcePortWidth, Source={StaticResource ListColumnLayout}}" />
                                             <ColumnDefinition Width="{Binding PlaytimeWidth, Source={StaticResource ListColumnLayout}}" />
                                             <ColumnDefinition Width="{Binding FinishedWidth, Source={StaticResource ListColumnLayout}}" />
@@ -1035,15 +1037,16 @@
                                         </Button>
                                         <TextBlock Grid.Column="2" Margin="7,0" VerticalAlignment="Center" Style="{StaticResource MetaTextStyle}" ToolTipService.ToolTip="{x:Bind Author}" Text="{x:Bind Author}" TextTrimming="CharacterEllipsis" />
                                         <TextBlock Grid.Column="3" Margin="7,0" VerticalAlignment="Center" Style="{StaticResource MetaTextStyle}" Text="{Binding ReleaseDate, Mode=OneWay}" />
-                                        <TextBlock Grid.Column="4" Margin="7,0" VerticalAlignment="Center" Style="{StaticResource MetaTextStyle}" HorizontalAlignment="Right" TextAlignment="Right" Text="{x:Bind Maps}" TextTrimming="CharacterEllipsis" />
-                                        <TextBlock Grid.Column="5" Margin="7,0" VerticalAlignment="Center" Style="{StaticResource MetaTextStyle}" HorizontalAlignment="Right" TextAlignment="Right" Text="{x:Bind Rating}" />
-                                        <TextBlock Grid.Column="6" Margin="7,0" VerticalAlignment="Center" Style="{StaticResource MetaTextStyle}" Text="{Binding Downloaded, Mode=OneWay}" />
-                                        <TextBlock Grid.Column="7" Margin="7,0" VerticalAlignment="Center" Style="{StaticResource MetaTextStyle}" ToolTipService.ToolTip="{x:Bind SourcePort}" Text="{x:Bind SourcePort}" TextTrimming="CharacterEllipsis" />
-                                        <TextBlock Grid.Column="8" Margin="7,0" VerticalAlignment="Center" Style="{StaticResource MetaTextStyle}" HorizontalAlignment="Right" TextAlignment="Right" Text="{x:Bind Playtime}" />
+                                        <TextBlock Grid.Column="4" Margin="7,0" HorizontalAlignment="Center" VerticalAlignment="Center" Style="{StaticResource MetaTextStyle}" TextAlignment="Center" Text="{x:Bind Maps}" TextTrimming="CharacterEllipsis" />
+                                        <TextBlock Grid.Column="5" Margin="7,0" HorizontalAlignment="Center" VerticalAlignment="Center" Style="{StaticResource MetaTextStyle}" TextAlignment="Center" Text="{x:Bind Rating}" />
+                                        <TextBlock Grid.Column="6" Margin="7,0" VerticalAlignment="Center" Style="{StaticResource MetaTextStyle}" ToolTipService.ToolTip="{x:Bind SourcePort}" Text="{x:Bind SourcePort}" TextTrimming="CharacterEllipsis" />
+                                        <TextBlock Grid.Column="7" Margin="7,0" HorizontalAlignment="Center" VerticalAlignment="Center" Style="{StaticResource MetaTextStyle}" TextAlignment="Center" Text="{x:Bind Playtime}" />
                                         <CheckBox
-                                            Grid.Column="9"
+                                            Grid.Column="8"
                                             HorizontalAlignment="Center"
                                             VerticalAlignment="Center"
+                                            MinWidth="0"
+                                            Padding="0"
                                             Click="FinishedCheckBox_Click"
                                             IsChecked="{x:Bind IsFinished, Mode=OneWay}"
                                             Tag="{x:Bind GameFileId}">
@@ -1051,10 +1054,13 @@
                                                 <SolidColorBrush x:Key="CheckBoxCheckBackgroundFillChecked" Color="{ThemeResource DoomSuccessColor}" />
                                                 <SolidColorBrush x:Key="CheckBoxCheckBackgroundFillCheckedPointerOver" Color="{ThemeResource DoomSuccessColor}" />
                                                 <SolidColorBrush x:Key="CheckBoxCheckBackgroundFillCheckedPressed" Color="{ThemeResource DoomSuccessColor}" />
+                                                <SolidColorBrush x:Key="CheckBoxCheckBackgroundStrokeChecked" Color="Transparent" />
+                                                <SolidColorBrush x:Key="CheckBoxCheckBackgroundStrokeCheckedPointerOver" Color="Transparent" />
+                                                <SolidColorBrush x:Key="CheckBoxCheckBackgroundStrokeCheckedPressed" Color="Transparent" />
                                             </CheckBox.Resources>
                                         </CheckBox>
                                         <CheckBox
-                                            Grid.Column="10"
+                                            Grid.Column="9"
                                             HorizontalAlignment="Center"
                                             VerticalAlignment="Center"
                                             Click="FavoriteCheckBox_Click"

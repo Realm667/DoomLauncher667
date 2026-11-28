@@ -7,11 +7,17 @@ namespace DoomLauncher.WinUI.Models;
 
 public sealed class ListColumnLayout : INotifyPropertyChanged
 {
+    private static readonly IReadOnlyList<string> LibraryColumns = UserLibraryState.DefaultVisibleColumns
+        .Where(column => column != "Downloaded").ToArray();
     private readonly HashSet<string> _visible = new(
         UserLibraryState.DefaultVisibleColumns,
         StringComparer.OrdinalIgnoreCase);
 
     public event PropertyChangedEventHandler? PropertyChanged;
+
+    public bool IncludeDownloaded { get; set; } = true;
+    public IReadOnlyList<string> AvailableColumns => IncludeDownloaded
+        ? UserLibraryState.DefaultVisibleColumns : LibraryColumns;
 
     public GridLength ArtworkWidth => Width("Artwork", 72);
     private double _availableWidth;
@@ -28,7 +34,7 @@ public sealed class ListColumnLayout : INotifyPropertyChanged
     public GridLength ReleaseDateWidth => Width("ReleaseDate", 132);
     public GridLength MapsWidth => Width("Maps", 80);
     public GridLength RatingWidth => Width("Rating", 90);
-    public GridLength DownloadedWidth => Width("Downloaded", 120);
+    public GridLength DownloadedWidth => IncludeDownloaded ? Width("Downloaded", 120) : new GridLength(0);
     public GridLength SourcePortWidth => Width("SourcePort", 140);
     public GridLength PlaytimeWidth => Width("Playtime", 110);
     public GridLength FinishedWidth => Width("Finished", 90);
@@ -40,7 +46,8 @@ public sealed class ListColumnLayout : INotifyPropertyChanged
     {
         _visible.Clear();
         foreach (var column in columns)
-            _visible.Add(column);
+            if (AvailableColumns.Contains(column, StringComparer.OrdinalIgnoreCase))
+                _visible.Add(column);
         if (_visible.Count == 0)
             _visible.Add("Title");
         NotifyAll();
@@ -48,6 +55,8 @@ public sealed class ListColumnLayout : INotifyPropertyChanged
 
     public bool Toggle(string column, bool visible)
     {
+        if (!AvailableColumns.Contains(column, StringComparer.OrdinalIgnoreCase))
+            return false;
         if (visible)
             _visible.Add(column);
         else if (_visible.Count == 1 && _visible.Contains(column))

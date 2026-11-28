@@ -1783,7 +1783,7 @@ public sealed partial class MainPage : Page
         foreach (var item in new[]
                  {
                      ArtworkColumnItem, TitleColumnItem, AuthorColumnItem, ReleaseDateColumnItem,
-                     MapsColumnItem, RatingColumnItem, DownloadedColumnItem, SourcePortColumnItem,
+                     MapsColumnItem, RatingColumnItem, SourcePortColumnItem,
                      PlaytimeColumnItem, FinishedColumnItem, FavoritesColumnItem,
                  })
         {
@@ -1854,27 +1854,13 @@ public sealed partial class MainPage : Page
         Grid grid,
         ListColumnLayout layout)
     {
+        var columns = layout.AvailableColumns;
         foreach (var child in grid.Children.OfType<FrameworkElement>())
         {
             var column = Grid.GetColumn(child);
-            var key = column switch
+            if (column < columns.Count)
             {
-                0 => "Artwork",
-                1 => "Title",
-                2 => "Author",
-                3 => "ReleaseDate",
-                4 => "Maps",
-                5 => "Rating",
-                6 => "Downloaded",
-                7 => "SourcePort",
-                8 => "Playtime",
-                9 => "Finished",
-                10 => "Favorites",
-                _ => null,
-            };
-            if (key is not null)
-            {
-                child.Visibility = layout.VisibleColumns.Contains(key)
+                child.Visibility = layout.VisibleColumns.Contains(columns[column])
                     && (child is not Button { Tag: LibraryItem versionRow } || versionRow.IsVersionGroup)
                     ? Visibility.Visible
                     : Visibility.Collapsed;
@@ -1953,7 +1939,7 @@ public sealed partial class MainPage : Page
         foreach (var button in new[]
                  {
                      TitleHeader, AuthorHeader, ReleaseDateHeader, MapsHeader,
-                     RatingHeader, DownloadedHeader, SourcePortHeader, PlaytimeHeader,
+                     RatingHeader, SourcePortHeader, PlaytimeHeader,
                      FinishedHeader,
                  })
         {
