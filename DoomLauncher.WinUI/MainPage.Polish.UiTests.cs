@@ -34,8 +34,9 @@ public sealed partial class MainPage
                 && ((Style)Application.Current.Resources["MetaTextStyle"]).Setters.OfType<Setter>().Any(s => Equals(s.Value,13d)),
                 "Body and metadata typography use readable normal-weight native text");
             check(LibraryDetailsPane.ViewModel!.SelectedGame.ArtworkStretch == Stretch.Uniform
-                && LibraryDetailsPane.ViewModel.SelectedGame.CurrentImageStretch == Stretch.Uniform,
-                "Artwork containers preserve the original image aspect ratio");
+                && double.IsNaN(LibraryDetailsPane.ViewModel.SelectedGame.CurrentImageDisplayWidth)
+                && double.IsNaN(LibraryDetailsPane.ViewModel.SelectedGame.CurrentImageDisplayHeight),
+                "Ordinary artwork uses its native aspect ratio");
 
             var definitions = await _app.NativeLibraryService.LoadLauncherDefinitionsAsync();
             var port = definitions.SourcePorts.First(); var iwad = definitions.Iwads.First();

@@ -25,7 +25,7 @@ public sealed partial class SqliteNativeLibraryService
         await using var reader = await command.ExecuteReaderAsync(token);
         while (await reader.ReadAsync(token))
         {
-            var name = DatabaseTextSanitizer.SingleLine(reader.GetString(1));
+            var name = IwadVersionDetector.DisplayTitle(DatabaseTextSanitizer.SingleLine(reader.GetString(1)));
             var suffix = IwadVersionDetector.IdentitySuffix(name,
                 IwadVersionDetector.StoredEdition(reader.GetString(3), reader.GetString(4)),
                 IwadVersionDetector.StoredVersion(reader.GetString(3), reader.GetString(2)));

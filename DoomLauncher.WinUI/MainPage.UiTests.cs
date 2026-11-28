@@ -103,15 +103,15 @@ public sealed partial class MainPage
             await _app.NativeLibraryService.SaveIwadAsync(versionTestIwad with { Name = "My Doom", Version = "1.9", Md5 = "1cd63c5ddff1bf8ce844237f580e9cf3", FileSize = 11159840 });
             await ViewModel.RefreshAsync(); CategoryFilter_Click(IwadFilterButton, new RoutedEventArgs()); await Layout();
             var editionItem = ViewModel.Games.Single();
-            Check(editionItem.InlineVersion == "  Doom Registered 1.9", "Library disambiguates the detected edition after a custom title");
+            Check(editionItem.InlineVersion == "  Doom (Registered) 1.9", "Library disambiguates the detected edition after a custom title");
             var editionRow = FindDescendants<Grid>(GameList, "").First(grid => grid.Tag as string == "LibraryColumnGrid");
             Check(editionItem.Author == "id Software" && editionRow.Children.OfType<TextBlock>().Single(text => Grid.GetColumn(text) == 2).Text == "id Software",
                 "Realized IWAD Author cell displays researched catalog credits after refresh");
             var launchChoices = await _app.LaunchOptionsCatalog.LoadAsync(editionItem.GameFileId);
-            Check(launchChoices.Iwads.Any(choice => choice.Id == versionTestIwad.IwadId && choice.Name == "My Doom · Doom Registered 1.9"),
+            Check(launchChoices.Iwads.Any(choice => choice.Id == versionTestIwad.IwadId && choice.Name == "My Doom · Doom (Registered) 1.9"),
                 "Game selection preserves the IWAD ID and custom alias while displaying exact edition and version");
             var editChoices = await _app.NativeLibraryService.LoadGameAsync(editionItem.GameFileId);
-            Check(editChoices.Iwads.Any(choice => choice.Id == versionTestIwad.IwadId && choice.Name == "My Doom · Doom Registered 1.9"),
+            Check(editChoices.Iwads.Any(choice => choice.Id == versionTestIwad.IwadId && choice.Name == "My Doom · Doom (Registered) 1.9"),
                 "Edit Entry uses the same exact edition labels and stable IWAD IDs");
             await CapturePolishAsync(Path.Combine(root, "visual-qa", "iwad-edition-inline.png"), 1);
             await VerifyVersionGroupsAsync(root, Check, Layout);

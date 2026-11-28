@@ -23,7 +23,7 @@ internal static class IwadIdentityTests
             var ultimate = IwadVersionDetector.IdentifyHash("", "9b07b02ab3c275a6a7570c3f73cc20d63a0e3833", 12408292);
             Require(registered == ("Doom Registered", "1.9") && ultimate == ("The Ultimate Doom", "1.9"), "Identical doom.wad names must retain their exact edition and common 1.9 version.");
             var alias = new NativeIwadDefinition(1, "My Doom", "base.zip", "DOOM.WAD", "1.9", "1cd63c5ddff1bf8ce844237f580e9cf3");
-            Require(alias.Name == "My Doom" && alias.DisplayLabel == "My Doom · Doom Registered 1.9", "Detected labels must preserve custom aliases while disambiguating the edition.");
+            Require(alias.Name == "My Doom" && alias.DisplayLabel == "My Doom · Doom (Registered) 1.9", "Detected labels must preserve custom aliases while disambiguating the edition.");
             using var identities = System.Text.Json.JsonDocument.Parse(await File.ReadAllTextAsync(Path.Combine(AppContext.BaseDirectory, "Assets", "iwad-identities.json")));
             var rules = identities.RootElement.GetProperty("rules");
             Require(rules.GetArrayLength() == 45 && identities.RootElement.GetProperty("names").EnumerateArray().Any(n => n.GetString() == "square.pk3"), "Both UZDoom's Names and IWad blocks must be represented, including Square's extra alias.");

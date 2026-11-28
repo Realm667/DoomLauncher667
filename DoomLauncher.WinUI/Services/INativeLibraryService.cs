@@ -320,8 +320,15 @@ public sealed record NativeIwadDefinition(
     string CatalogLabel = "")
 {
     public string Edition => IwadVersionDetector.StoredEdition(Md5, CatalogLabel);
-    public string DisplayLabel => IwadVersionDetector.IdentitySuffix(Name, Edition, Version) is { Length: > 0 } suffix
-        ? $"{Name} · {suffix}" : Name;
+    public string DisplayLabel
+    {
+        get
+        {
+            var title = IwadVersionDetector.DisplayTitle(Name);
+            var suffix = IwadVersionDetector.IdentitySuffix(Name, Edition, Version);
+            return suffix.Length > 0 ? $"{title} · {suffix}" : title;
+        }
+    }
 }
 
 public sealed record IwadVersionDetection(

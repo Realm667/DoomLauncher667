@@ -25,12 +25,17 @@
                     Background="{StaticResource DoomSurfaceElevatedBrush}"
                     CornerRadius="10">
                     <Grid>
-                        <Image
+                        <Viewbox
                             HorizontalAlignment="Center"
                             VerticalAlignment="Center"
-                            Source="{Binding ViewModel.SelectedGame.CurrentImage, ElementName=DetailsRoot}"
-                            ImageFailed="Artwork_ImageFailed"
-                            Stretch="{Binding ViewModel.SelectedGame.CurrentImageStretch, ElementName=DetailsRoot}" />
+                            Stretch="Uniform">
+                            <Image
+                                Width="{Binding ViewModel.SelectedGame.CurrentImageDisplayWidth, ElementName=DetailsRoot}"
+                                Height="{Binding ViewModel.SelectedGame.CurrentImageDisplayHeight, ElementName=DetailsRoot}"
+                                Source="{Binding ViewModel.SelectedGame.CurrentImage, ElementName=DetailsRoot}"
+                                ImageFailed="Artwork_ImageFailed"
+                                Stretch="Fill" />
+                        </Viewbox>
                         <Button
                             HorizontalAlignment="Left"
                             VerticalAlignment="Center"

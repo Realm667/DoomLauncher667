@@ -41,7 +41,7 @@ public sealed partial class LibraryItem : INotifyPropertyChanged
         _entry = entry;
         GameFileId = entry.GameFileId;
         FileName = entry.FileName;
-        Title = entry.Title;
+        Title = entry.Category == "IWAD" ? IwadVersionDetector.DisplayTitle(entry.Title) : entry.Title;
         Version = entry.Version;
         Edition = entry.Edition;
         VersionGroupKey = entry.VersionGroup;
@@ -175,8 +175,9 @@ public sealed partial class LibraryItem : INotifyPropertyChanged
     public void InvalidateArtwork()
     {
         _artwork = null; _detailArtwork = null; _images = null; _currentImageIndex = 0;
-        foreach (var property in new[] { nameof(Artwork), nameof(DetailArtwork), nameof(Images), nameof(CurrentImage), nameof(CurrentImageStretch), nameof(ImageCounter) })
+        foreach (var property in new[] { nameof(Artwork), nameof(DetailArtwork), nameof(Images) })
             OnPropertyChanged(property);
+        NotifyImageChanged();
     }
     public int MapCount { get; }
     public double RatingValue { get; }
@@ -198,7 +199,11 @@ public sealed partial class LibraryItem : INotifyPropertyChanged
             .Select(path => GetArtwork(path, 1600))
             .ToArray();
     public BitmapImage CurrentImage => Images[_currentImageIndex];
-    public Stretch CurrentImageStretch => Stretch.Uniform;
+    // VGA's 320×200 framebuffer filled a 4:3 display. Size only the title
+    // image in corrected coordinates; gallery screenshots use their own size.
+    public double CurrentImageDisplayWidth => UsesCorrectedTitleSize ? 320 : double.NaN;
+    public double CurrentImageDisplayHeight => UsesCorrectedTitleSize ? 240 : double.NaN;
+    private bool UsesCorrectedTitleSize => _currentImageIndex == 0 && _usesDoomPixelAspect;
     public bool HasMultipleImages => Images.Count > 1;
     public Visibility SliderVisibility =>
         HasMultipleImages ? Visibility.Visible : Visibility.Collapsed;
@@ -259,7 +264,8 @@ public sealed partial class LibraryItem : INotifyPropertyChanged
     private void NotifyImageChanged()
     {
         OnPropertyChanged(nameof(CurrentImage));
-        OnPropertyChanged(nameof(CurrentImageStretch));
+        OnPropertyChanged(nameof(CurrentImageDisplayWidth));
+        OnPropertyChanged(nameof(CurrentImageDisplayHeight));
         OnPropertyChanged(nameof(ImageCounter));
     }
 

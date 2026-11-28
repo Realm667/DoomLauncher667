@@ -63,6 +63,7 @@ public sealed partial class MainViewModel
     {
         var placement = VersionPlacement(item);
         return placement.VersionGroup.Contains(query, StringComparison.CurrentCultureIgnoreCase)
+            || IwadVersionDetector.DisplayTitle(placement.VersionGroup).Contains(query, StringComparison.CurrentCultureIgnoreCase)
             || placement.GroupVersionLabel.Contains(query, StringComparison.CurrentCultureIgnoreCase);
     }
 
@@ -127,9 +128,10 @@ public sealed partial class MainViewModel
         {
             var placement = placements[item.GameFileId];
             var hasLabel = placement.GroupVersionLabel.Length > 0;
-            var catalogTitle = StringComparer.OrdinalIgnoreCase.Equals(item.Title, item.Edition);
+            var catalogTitle = StringComparer.OrdinalIgnoreCase.Equals(item.CatalogEntry.Title, item.Edition);
             item.SetListVersion(hasLabel ? placement.GroupVersionLabel : null,
-                hasLabel && catalogTitle && item.CatalogEntry.VersionGroup == placement.VersionGroup ? placement.VersionGroup : null);
+                hasLabel && catalogTitle && item.CatalogEntry.VersionGroup == placement.VersionGroup
+                    ? IwadVersionDetector.DisplayTitle(placement.VersionGroup) : null);
         }
         OnPropertyChanged(nameof(LaunchButtonText));
         var visibleIds = Games.Select(g => g.GameFileId).ToHashSet();

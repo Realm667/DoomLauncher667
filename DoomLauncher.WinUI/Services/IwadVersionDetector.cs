@@ -92,10 +92,22 @@ internal static class IwadVersionDetector
         };
     }
 
+    // These are display names. Keep stored editions and group keys stable.
+    internal static string DisplayTitle(string title) => title switch
+    {
+        "Doom Registered" => "Doom (Registered)",
+        "Doom Shareware" => "Doom (Shareware)",
+        "Heretic Registered" => "Heretic (Registered)",
+        "Heretic Shareware" => "Heretic (Shareware)",
+        "Hexen - Beyond Heretic (Beta) Shareware" => "Hexen - Beyond Heretic (Beta, Shareware)",
+        "Hexen - Beyond Heretic (Mac Edition) Shareware" => "Hexen - Beyond Heretic (Mac Edition, Shareware)",
+        _ => title,
+    };
+
     internal static string IdentitySuffix(string title, string edition, string version)
     {
         static string Normalize(string value) => new(value.Where(char.IsLetterOrDigit).Select(char.ToUpperInvariant).ToArray());
-        var identity = edition.Length == 0 || Normalize(title) == Normalize(edition) ? "" : edition;
+        var identity = edition.Length == 0 || Normalize(title) == Normalize(edition) ? "" : DisplayTitle(edition);
         return string.Join(" ", new[] { identity, version }.Where(value => !string.IsNullOrWhiteSpace(value)));
     }
 

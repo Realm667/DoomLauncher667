@@ -42,7 +42,7 @@ public sealed partial class MainPage
             check(GameList.KeyboardAccelerators.Any(key=>key.Key==Windows.System.VirtualKey.Left)
                 && GameList.KeyboardAccelerators.Any(key=>key.Key==Windows.System.VirtualKey.Right),"Version arrow keys are registered in the native list keyboard scope");
             var header=ViewModel.ListRows.Single();
-            check(header.Title=="Doom Registered" && header.Version=="1.9" && header.VersionMembers.Select(g=>g.Version).SequenceEqual(new[]{"1.9","1.8","1.666"}),
+            check(header.Title=="Doom (Registered)" && header.Version=="1.9" && header.VersionMembers.Select(g=>g.Version).SequenceEqual(new[]{"1.9","1.8","1.666"}),
                 "Group heading uses canonical edition and latest verified release; children follow curated chronology");
             await CapturePolishAsync(Path.Combine(root,"visual-qa","version-groups-collapsed.png"),1);
             await ViewModel.ToggleVersionGroupAsync(header,true); SyncSelection(); await layout();
