@@ -10,7 +10,6 @@ public sealed class ListDensityLayout : INotifyPropertyChanged
     private double _artworkWidth = 64;
     private double _artworkHeight = 48;
     private Thickness _libraryRowPadding = new(8);
-    private Thickness _collectionRowPadding = new(12, 8, 12, 8);
 
     public double RowMinHeight
     {
@@ -43,12 +42,6 @@ public sealed class ListDensityLayout : INotifyPropertyChanged
 
     public Thickness VersionTreeMargin => new(14, -LibraryRowPadding.Top, 0, -LibraryRowPadding.Bottom);
 
-    public Thickness CollectionRowPadding
-    {
-        get => _collectionRowPadding;
-        private set => Set(ref _collectionRowPadding, value);
-    }
-
     public void Apply(string density)
     {
         var ultraCompact = string.Equals(
@@ -68,11 +61,6 @@ public sealed class ListDensityLayout : INotifyPropertyChanged
             : compact
             ? new Thickness(8, 3, 8, 3)
             : new Thickness(8);
-        CollectionRowPadding = ultraCompact
-            ? new Thickness(12, 1, 12, 1)
-            : compact
-            ? new Thickness(12, 3, 12, 3)
-            : new Thickness(12, 8, 12, 8);
     }
 
     public event PropertyChangedEventHandler? PropertyChanged;

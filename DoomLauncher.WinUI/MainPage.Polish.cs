@@ -68,11 +68,21 @@ public sealed partial class MainPage
             Grid.SetColumnSpan(CollectionActionToolbar, profile.StackedHeader ? 3 : 1);
             CollectionActionToolbar.MaxWidth = Math.Max(240, ContentLayout.ActualWidth - 60);
             CollectionsViewTools.MaxWidth = Math.Max(240, ContentLayout.ActualWidth - 60);
-            ColumnLayout.SetAvailableWidth(Math.Max(280, LibraryBody.ActualWidth - (profile.InlineDetails ? profile.DetailsWidth + 20 : 0)));
-            var collectionWidth=CollectionDetailHost.ActualWidth>0?CollectionDetailHost.ActualWidth:ContentLayout.ActualWidth-profile.Padding*2;
-            CollectionColumnLayout.SetAvailableWidth(Math.Max(280, collectionWidth - (profile.InlineDetails ? profile.DetailsWidth + 20 : 0)));
         }
         finally { _arrangingResponsiveLayout = false; }
+    }
+
+    private void LibraryTable_SizeChanged(object sender, SizeChangedEventArgs args)
+    {
+        var padding = LibraryHeaderColumns.Padding;
+        // Leave one DIP for layout rounding before ScrollViewer shows a track.
+        ColumnLayout.SetAvailableWidth(Math.Max(0, args.NewSize.Width - padding.Left - padding.Right - 1));
+    }
+
+    private void CollectionTable_SizeChanged(object sender, SizeChangedEventArgs args)
+    {
+        if (args.NewSize.Width > 0)
+            CollectionColumnLayout.SetAvailableWidth(Math.Max(0, args.NewSize.Width - 17));
     }
 
     private void ApplyHeaderLayout(UiLayoutProfile profile)

@@ -68,6 +68,16 @@ public sealed partial class MainPage
             if (!wasList) ViewModeButton_Click(this, new RoutedEventArgs());
             try { await VerifyLibraryTableAppearanceAsync(screenshots, check, layout); }
             finally { if (!wasList) ViewModeButton_Click(this, new RoutedEventArgs()); }
+            if (wasList) ViewModeButton_Click(this, new RoutedEventArgs());
+            try
+            {
+                var item = (LibraryItem)GameGrid.Items[0];
+                GameGrid.ScrollIntoView(item);
+                await layout();
+                CheckModTile((FrameworkElement)GameGrid.ContainerFromItem(item), item, check, "Library");
+                await CapturePolishAsync(Path.Combine(screenshots, "library-mod-tiles.png"), 1);
+            }
+            finally { if (wasList) ViewModeButton_Click(this, new RoutedEventArgs()); }
             ViewModel.Filter("__no_matching_fixture_title__"); await layout();
             check(ViewModel.IsEmpty && ViewModel.EmptyStateMessage==Strings["FilterNoMatches"],
                 "Filtered-empty results are distinct from loading, failure and an empty library");
@@ -173,6 +183,16 @@ public sealed partial class MainPage
             await using(var demo=new Microsoft.Data.Sqlite.SqliteConnection(new Microsoft.Data.Sqlite.SqliteConnectionStringBuilder{DataSource=Path.Combine(root,"DoomLauncher.sqlite"),Pooling=false}.ToString()))
             {
                 await demo.OpenAsync();
+                await using (var metadata = demo.CreateCommand())
+                {
+                    metadata.CommandText = """
+                        UPDATE GameFiles SET ReleaseDate = $date, MapCount = $maps
+                        WHERE Title GLOB 'Seed *';
+                        """;
+                    metadata.Parameters.AddWithValue("$date", new DateTime(2023, 9, 27));
+                    metadata.Parameters.AddWithValue("$maps", 12);
+                    await metadata.ExecuteNonQueryAsync();
+                }
                 foreach(var title in new[]{"Classic campaigns","Community maps","Weekend picks"})
                 {
                     await using var insert=demo.CreateCommand();
@@ -363,15 +383,36 @@ public sealed partial class MainPage
                 }
                 if (width == 670)
                 {
-                    var rail = FindDescendants<GridView>(HomeBoard, "HomeRailCards").First();
-                    var railScroll = FindDescendant<ScrollViewer>(rail)!;
-                    var next = FindDescendant<Button>((Grid)rail.Parent, "HomeRailNext")!;
-                    check(railScroll.ScrollableWidth > 0 && next.IsEnabled && ReferenceEquals(next.Tag, rail),
-                        "Home provides paging controls for overflowing recommendations");
-                    HomeRailPage_Click(next, new RoutedEventArgs());
-                    for (var tick = 0; tick < 20 && railScroll.HorizontalOffset <= 0; tick++)
-                        await Task.Delay(25);
-                    check(railScroll.HorizontalOffset > 0, "The Home next button scrolls its recommendation row");
+                    var galleryY = HomeGallery.TransformToVisual(HomeBoard).TransformPoint(default).Y;
+                    HomeScrollViewer.ChangeView(null, Math.Max(0, galleryY - 120), null, true);
+                    await layout();
+                    var recommendation = ViewModel.HomeBrowse.Recommendations.First();
+                    var firstCard = HomeGallery.TryGetElement(0) as Button;
+                    var thirdCard = HomeGallery.TryGetElement(2) as Button;
+                    check(HomeRecommendedTab.IsChecked == true && firstCard?.Tag is LibraryItem displayed
+                        && displayed.GameFileId == recommendation.GameFileId && thirdCard is not null
+                        && Math.Abs(thirdCard.TransformToVisual(HomeGallery).TransformPoint(default).Y
+                            - firstCard.TransformToVisual(HomeGallery).TransformPoint(default).Y) < 1
+                        && HomeScrollViewer.ScrollableWidth <= 1,
+                        $"Home fits three recommendation cards at 670 DIP without horizontal scrolling (gallery {HomeGallery.ActualWidth:F2} DIP, columns {HomeGalleryLayout.MaximumRowsOrColumns})");
+                    CheckModTile(firstCard!, recommendation, check, "Home");
+                    await CapturePolishAsync(Path.Combine(screenshots, "home-mod-gallery.png"), 1);
+
+                    HomeBrowseTab_Click(HomeNewestTab, new RoutedEventArgs());
+                    check(HomeNewestTab.IsChecked == true && ReferenceEquals(HomeGallery.ItemsSource, ViewModel.HomeBrowse.Newest),
+                        "Home Newest shows its own dated entries");
+                    HomeBrowseTab_Click(HomeFavoritesTab, new RoutedEventArgs());
+                    check(ReferenceEquals(HomeGallery.ItemsSource, ViewModel.HomeBrowse.Favorites)
+                        && (HomeBrowseEmpty.Visibility == Visibility.Visible) == (ViewModel.HomeBrowse.Favorites.Count == 0),
+                        "Home Favorites shows its entries or a dedicated empty state");
+                    HomeBrowseTab_Click(HomeGameTab, new RoutedEventArgs());
+                    check(HomeGamePicker.Visibility == Visibility.Visible && HomeGamePicker.SelectedItem is LibraryGroup game
+                        && ReferenceEquals(HomeGallery.ItemsSource, game.Items)
+                        && game.Items.Any(item => item.BaseIwadFileName == game.Title
+                            && item.Iwad == _app.Localization.Format("DefaultLaunchChoice", game.Title)),
+                        "Home By game groups mods using the default IWAD with their actual base game");
+                    HomeBrowseTab_Click(HomeRecommendedTab, new RoutedEventArgs());
+                    HomeScrollViewer.ChangeView(null, 0, null, true);
                     OverviewButton_Click(recent!, new RoutedEventArgs());
                     await layout();
                     check(ViewModel.ActiveSection == LibrarySection.Library
@@ -460,6 +501,7 @@ public sealed partial class MainPage
             await ViewModel.RefreshAsync();
             ViewModel.SelectGame(gameId);
             SyncSelection();
+            ((ScrollViewer)LibraryDetailsPane.FindName("DetailsScroll")).ChangeView(null, 0, null, true);
             await layout();
         }
         async Task<string> CaptureArtworkAsync(string name)
@@ -508,6 +550,13 @@ public sealed partial class MainPage
             await library.AddScreenshotsAsync(gameId, [screenshotFile]);
             await SelectFixtureAsync();
             await VerifyWideArtworkAsync("title-artwork-height-crop");
+            var leftEdge = artworkFrame.TransformToVisual(LibraryDetailsPane).TransformPoint(default).X;
+            var rightEdge = LibraryDetailsPane.ActualWidth - leftEdge - artworkFrame.ActualWidth;
+            var frameWidth = ((RectangleGeometry)viewport.Clip).Rect.Width;
+            check(WithinDisplayPixel(LibraryDetailsPane.ActualWidth, 360) && leftEdge <= 2 && rightEdge <= 2
+                && WithinDisplayPixel(frameWidth, artworkFrame.ActualWidth),
+                $"The fixed detail pane has edge-to-edge title artwork ({LibraryDetailsPane.ActualWidth:F2} DIP, edges {leftEdge:F2}/{rightEdge:F2} DIP, artwork {frameWidth:F2}/{artworkFrame.ActualWidth:F2} DIP)");
+            await CapturePolishAsync(Path.Combine(screenshots, "detail-sidebar.png"), 1, LibraryDetailsPane);
             var originalWidth = artworkFrame.Width;
             var originalHeight = artworkFrame.Height;
             try
@@ -526,8 +575,9 @@ public sealed partial class MainPage
             ViewModel.SelectedGame.ShowNextImage();
             await CaptureArtworkAsync("gallery-screenshot-whole");
             check(!viewport.IsTitleArtwork && WithinDisplayPixel(image.ActualWidth, viewport.ActualWidth)
-                && image.ActualHeight < viewport.ActualHeight,
-                "The adjacent screenshot retains its full frame and native aspect ratio");
+                && WithinDisplayPixel(image.ActualHeight, viewport.ActualHeight)
+                && WithinDisplayPixel(image.ActualHeight, image.ActualWidth * 200 / 640),
+                "The adjacent screenshot fills the same width and keeps its native aspect ratio");
 
             await library.SetTitleArtworkAsync(gameId, vgaFile);
             await SelectFixtureAsync();
@@ -574,7 +624,7 @@ public sealed partial class MainPage
         await layout();
         var results = new List<(bool Passed, string Label)>();
         void Verify(bool passed, string label) => results.Add((passed, label));
-        var header = (Grid)HeaderScrollViewer.Content;
+        var header = LibraryHeaderColumns;
         var row = FindDescendants<Grid>(GameList, "").First(grid => grid.Tag is "LibraryColumnGrid");
         Verify(header.ColumnDefinitions.Count == 10 && row.ColumnDefinitions.Count == 10
             && !ColumnLayout.VisibleColumns.Contains("Downloaded") && CollectionColumnLayout.AvailableColumns.Contains("Downloaded"),
@@ -639,9 +689,79 @@ public sealed partial class MainPage
             AchievementBadge.Value = oldBadgeValue;
             AchievementBadge.Visibility = oldBadgeVisibility;
         }
+        var window = _app.MainWindow!.AppWindow;
+        var oldWindowSize = window.Size;
+        var oldWidth = Width;
+        var oldSelectedId = ViewModel.SelectedGame.GameFileId;
+        try
+        {
+            async Task ResizeTableAsync(int width)
+            {
+                window.Resize(new Windows.Graphics.SizeInt32((int)Math.Ceiling(width * XamlRoot.RasterizationScale), oldWindowSize.Height));
+                Width = width;
+                UpdateLayout();
+                ApplyResponsiveLayout();
+                await layout();
+            }
+
+            await ResizeTableAsync(1920);
+            var first = (LibraryItem)GameList.Items[0];
+            GameList.ScrollIntoView(first, ScrollIntoViewAlignment.Leading);
+            GameList.SelectedItem = first;
+            await layout();
+            Verify(HeaderScrollViewer.ScrollableWidth <= 1 && FindDescendant<ScrollViewer>(GameList)?.ScrollableWidth <= 1,
+                "The full Library table fits a wide window without horizontal scrolling");
+            var selectedRow = (FrameworkElement)GameList.ContainerFromItem(first);
+            var path = Path.Combine(screenshots, "library-table-aligned.png");
+            await CapturePolishAsync(path, 1, ListViewHost);
+            using (var bitmap = new System.Drawing.Bitmap(path))
+            {
+                var scale = bitmap.Width / ListViewHost.ActualWidth;
+                int LeftEdge(FrameworkElement element)
+                {
+                    var y = (int)Math.Round((element.TransformToVisual(ListViewHost).TransformPoint(default).Y + 7) * scale);
+                    var inside = (int)Math.Round(12 * scale);
+                    var fill = bitmap.GetPixel(inside, y);
+                    var x = inside;
+                    while (x > 0 && bitmap.GetPixel(x - 1, y) == fill) x--;
+                    return x;
+                }
+                var headerEdge = LeftEdge(header);
+                var rowEdge = LeftEdge(selectedRow);
+                Verify(headerEdge > 0 && Math.Abs(headerEdge - rowEdge) <= 1,
+                    $"The rendered header and selected row start on the same pixel ({headerEdge} and {rowEdge})");
+            }
+            await ResizeTableAsync(1024);
+            Verify(HeaderScrollViewer.ScrollableWidth <= 1, "Compact columns fit the 1024 DIP Library window");
+            await ResizeTableAsync(670);
+            Verify(HeaderScrollViewer.ScrollableWidth > 1 && ReferenceEquals(GameList.SelectedItem, first),
+                "A narrow Library keeps its readable column widths and selected entry");
+        }
+        finally
+        {
+            Width = oldWidth;
+            window.Resize(oldWindowSize);
+            ViewModel.SelectGame(oldSelectedId);
+            SyncSelection();
+            await layout();
+        }
         var failures = results.Where(result => !result.Passed).Select(result => result.Label).ToArray();
         if (failures.Length > 0) check(false, string.Join(Environment.NewLine, failures));
         foreach (var result in results) check(result.Passed, result.Label);
+    }
+
+    private static void CheckModTile(FrameworkElement tile, LibraryItem item, Action<bool, string> check, string location)
+    {
+        var fields = new[] { "ModTileTitle", "ModTileAuthor", "ModTileYear", "ModTileMaps" }
+            .Select(name => FindDescendant<TextBlock>(tile, name)).ToArray();
+        check(fields.All(field => field is { ActualHeight: > 0 })
+            && fields.Select(field => field!.Text).SequenceEqual(new[] { item.Title, item.Author, item.Year, item.TileMapCount })
+            && fields[3]!.Parent is StackPanel levelFooter && levelFooter.Children.OfType<PathIcon>().Any()
+            && fields[1]!.FontSize < fields[0]!.FontSize
+            && fields[1]!.TransformToVisual(tile).TransformPoint(default).Y > fields[0]!.TransformToVisual(tile).TransformPoint(default).Y
+            && Math.Abs(fields[2]!.TransformToVisual(tile).TransformPoint(default).Y
+                - fields[3]!.TransformToVisual(tile).TransformPoint(default).Y) < 1,
+            $"The {location} mod tile displays its title, smaller author and aligned year/map footer");
     }
 
     private static Color BrushColor(string key) => ((SolidColorBrush)Application.Current.Resources[key]).Color;

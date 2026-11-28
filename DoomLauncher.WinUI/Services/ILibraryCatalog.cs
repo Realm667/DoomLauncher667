@@ -10,7 +10,6 @@ public sealed record LibraryCatalogResult(
     string Source,
     int PageSize,
     int HomeItemsPerGroup,
-    IReadOnlySet<string> ConfiguredIwads,
     IReadOnlySet<string> CollectionNames);
 
 public sealed record LibraryCatalogEntry(
@@ -48,4 +47,5 @@ public sealed record LibraryCatalogEntry(
     string Edition = "",
     string VersionGroup = "",
     int? ReleaseOrder = null,
-    string GroupVersionLabel = "");
+    string GroupVersionLabel = "",
+    string? BaseIwadFileName = null);

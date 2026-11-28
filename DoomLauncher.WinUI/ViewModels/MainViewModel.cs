@@ -43,8 +43,7 @@ public sealed partial class MainViewModel(
     private int? _launchOptionsGameFileId;
     private HashSet<int> _favoriteGameFileIds = [];
     private HashSet<int> _finishedGameFileIds = [];
-    private IReadOnlyList<LibraryGroup> _homeGroups = [];
-    private IReadOnlyList<LibraryGroup> _homeIwadGroups = [];
+    private HomeBrowseContent _homeBrowse = new([], [], [], []);
     private IReadOnlyList<LibraryGroup> _collectionGroups = [];
     private IReadOnlySet<string> _collectionNames =
         new HashSet<string>(StringComparer.OrdinalIgnoreCase);
@@ -62,8 +61,6 @@ public sealed partial class MainViewModel(
     private bool _collectionSortDescending;
     private int _filteredCount;
     private int _homeItemsPerGroup = 10;
-    private IReadOnlySet<string> _configuredIwads =
-        new HashSet<string>(StringComparer.OrdinalIgnoreCase);
     private IReadOnlyList<IdGamesItem> _discoverResults = [];
     private string _discoverQuery = string.Empty;
     private int _discoverLimit = DiscoverPageSize;
@@ -310,12 +307,12 @@ public sealed partial class MainViewModel(
     public string SearchPlaceholder => localization.Get(
         _activeSection == LibrarySection.Discover ? "IdGamesSearch" : "Search");
     public LibrarySection ActiveSection => _activeSection;
-    public IReadOnlyList<LibraryGroup> HomeGroups
+    public HomeBrowseContent HomeBrowse
     {
-        get => _homeGroups;
+        get => _homeBrowse;
         private set
         {
-            _homeGroups = value;
+            _homeBrowse = value;
             OnPropertyChanged();
         }
     }
@@ -341,16 +338,6 @@ public sealed partial class MainViewModel(
                 return;
             _selectedSkillOption = value;
             OnPropertyChanged();
-        }
-    }
-    public IReadOnlyList<LibraryGroup> HomeIwadGroups
-    {
-        get => _homeIwadGroups;
-        private set
-        {
-            _homeIwadGroups = value;
-            OnPropertyChanged();
-            OnPropertyChanged(nameof(HomeIwadGroupsVisibility));
         }
     }
     public LibraryItem HomeHero
@@ -396,8 +383,6 @@ public sealed partial class MainViewModel(
         }
     }
     public bool HasIdGamesStatus => !string.IsNullOrWhiteSpace(IdGamesStatus);
-    public Visibility HomeIwadGroupsVisibility =>
-        HomeIwadGroups.Count > 0 ? Visibility.Visible : Visibility.Collapsed;
     public Visibility HomeFeaturedVisibility => HomeHero.IsPlaceholder ? Visibility.Collapsed : Visibility.Visible;
     public Visibility HomeEmptyVisibility => HomeHero.IsPlaceholder && _isInitialized ? Visibility.Visible : Visibility.Collapsed;
     public Visibility HomeRecentVisibility => HomeRecent.Count > 0 ? Visibility.Visible : Visibility.Collapsed;
@@ -1443,7 +1428,6 @@ public sealed partial class MainViewModel(
                 .ToHashSet();
             _librarySourceName = Path.GetFileName(result.Source);
             _homeItemsPerGroup = result.HomeItemsPerGroup;
-            _configuredIwads = result.ConfiguredIwads;
             _collectionNames = result.CollectionNames;
             ApplyFilter(preferredGameFileId);
             if (_activeSection == LibrarySection.Home)
@@ -1618,27 +1602,17 @@ public sealed partial class MainViewModel(
             .Take(_homeItemsPerGroup)
             .ToArray();
 
-        var groups = new List<LibraryGroup>
-        {
-            new(localization.Get("HomeRecommended"), recommendations),
-            new(localization.Get("NewestMods"), newest),
-        };
-        if (favorites.Length > 0)
-            groups.Add(new LibraryGroup(localization.Get("FavoriteMods"), favorites));
-        HomeGroups = groups.Where(group => group.Items.Count > 0).ToArray();
-
-        HomeIwadGroups = mods
-            .Where(game => !string.IsNullOrWhiteSpace(game.Iwad)
-                && _configuredIwads.Contains(game.Iwad))
-            .GroupBy(game => game.Iwad, StringComparer.CurrentCultureIgnoreCase)
+        var games = mods
+            .Where(game => game.BaseIwadFileName is not null)
+            .GroupBy(game => game.BaseIwadFileName!, StringComparer.OrdinalIgnoreCase)
             .OrderBy(group => group.Key, StringComparer.CurrentCultureIgnoreCase)
             .Select(group => new LibraryGroup(
-                localization.Format("ModsForIwad", group.Key),
+                group.Key,
                 group.OrderBy(game => game.Title, StringComparer.CurrentCultureIgnoreCase)
                     .Take(_homeItemsPerGroup)
                     .ToArray()))
-            .Where(group => group.Items.Count > 0)
             .ToArray();
+        HomeBrowse = new(recommendations, newest, favorites, games);
         UpdateSectionSummary();
     }
 
@@ -2167,6 +2141,12 @@ public sealed record IdGamesBulkRefreshResult(
     int Updated,
     int ArtworkImported,
     int Failed);
+
+public sealed record HomeBrowseContent(
+    IReadOnlyList<LibraryItem> Recommendations,
+    IReadOnlyList<LibraryItem> Newest,
+    IReadOnlyList<LibraryItem> Favorites,
+    IReadOnlyList<LibraryGroup> Games);
 
 public enum LibrarySection
 {

@@ -1440,8 +1440,11 @@ public sealed class UiText(UiLocalization localization)
     public string Favorites => this[nameof(Favorites)]; public string Recent => this[nameof(Recent)];
     public string HomeOpenDetails => this[nameof(HomeOpenDetails)];
     public string HomeViewRecent => this[nameof(HomeViewRecent)];
-    public string HomePreviousCards => this[nameof(HomePreviousCards)];
-    public string HomeNextCards => this[nameof(HomeNextCards)];
+    public string HomeBrowseHeading => this[nameof(HomeBrowseHeading)];
+    public string HomeRecommendedTab => this[nameof(HomeRecommendedTab)];
+    public string HomeNewestTab => this[nameof(HomeNewestTab)];
+    public string HomeByGameTab => this[nameof(HomeByGameTab)];
+    public string HomeChooseGame => this[nameof(HomeChooseGame)];
     public string HomeEmptyMods => this[nameof(HomeEmptyMods)];
     public string PlayLater => this[nameof(PlayLater)];
     public string PersonalRating => this[nameof(PersonalRating)];

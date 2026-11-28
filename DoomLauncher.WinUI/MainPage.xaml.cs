@@ -255,6 +255,8 @@ public sealed partial class MainPage : Page
         }
         if (args.PropertyName == nameof(MainViewModel.HomeRecent))
             UpdateHomeShowcase();
+        if (args.PropertyName == nameof(MainViewModel.HomeBrowse))
+            UpdateHomeBrowse();
         if (args.PropertyName != nameof(MainViewModel.LaunchStatus))
             return;
 
@@ -2116,6 +2118,7 @@ public sealed partial class MainPage : Page
         if (Resources[nameof(TileLayout)] is not TileLayout layout || Math.Abs(layout.CardWidth - args.NewValue) < 0.5)
             return;
         layout.SetWidth(args.NewValue);
+        UpdateHomeGalleryLayout();
     }
 
 

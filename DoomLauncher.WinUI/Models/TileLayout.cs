@@ -1,21 +1,20 @@
 using System.ComponentModel;
-using System.Runtime.CompilerServices;
 
 namespace DoomLauncher.WinUI.Models;
 
 public sealed class TileLayout : INotifyPropertyChanged
 {
     private double _cardWidth = 184;
+    public const double CardDetailsHeight = 96;
 
     public event PropertyChangedEventHandler? PropertyChanged;
 
     public double CardWidth => _cardWidth;
-    public double ArtworkHeight => Math.Round(_cardWidth * 0.75);
-    public double CardHeight => ArtworkHeight + 112;
-    public double HomeCardHeight => ArtworkHeight + 68;
-    public double HomeRailHeight => HomeCardHeight + 12;
+    public double CardHeight => HeightAtWidth(CardWidth);
     public double PanelItemWidth => CardWidth + 16;
     public double PanelItemHeight => CardHeight + 16;
+
+    public static double HeightAtWidth(double width) => Math.Round((width - 2) * 0.75) + CardDetailsHeight + 2;
 
     public void SetWidth(double width)
     {
@@ -26,8 +25,7 @@ public sealed class TileLayout : INotifyPropertyChanged
         _cardWidth = width;
         foreach (var property in new[]
                  {
-                     nameof(CardWidth), nameof(ArtworkHeight), nameof(CardHeight),
-                     nameof(HomeCardHeight), nameof(HomeRailHeight),
+                     nameof(CardWidth), nameof(CardHeight),
                      nameof(PanelItemWidth), nameof(PanelItemHeight),
                  })
         {

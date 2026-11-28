@@ -13,12 +13,14 @@ public sealed partial class MultiplayerServerTable : UserControl
     // One column definition drives headers and every virtualized row.
     private static readonly (ServerSortColumn Sort, string Label, double Width, bool Star)[] Columns =
     [
-        (ServerSortColumn.Name, "ServerName", 3, true), (ServerSortColumn.Players, "Players", 76, false),
-        (ServerSortColumn.GameMode, "GameMode", 140, false), (ServerSortColumn.Map, "Map", 85, false),
-        (ServerSortColumn.Iwad, "IWAD", 108, false), (ServerSortColumn.Version, "EngineVersion", 105, false),
-        (ServerSortColumn.Ping, "Ping", 70, false), (ServerSortColumn.Password, "Password", 70, false),
-        (ServerSortColumn.Address, "Address", 155, false),
+        (ServerSortColumn.Name, "ServerName", 1, true), (ServerSortColumn.Players, "Players", 70, false),
+        (ServerSortColumn.GameMode, "GameMode", 116, false), (ServerSortColumn.Map, "Map", 74, false),
+        (ServerSortColumn.Iwad, "IWAD", 96, false), (ServerSortColumn.Version, "EngineVersion", 105, false),
+        (ServerSortColumn.Ping, "Ping", 58, false), (ServerSortColumn.Password, "Password", 70, false),
+        (ServerSortColumn.Address, "Address", 150, false),
     ];
+    private static readonly double MinimumTableWidth =
+        Columns.Sum(column => column.Star ? 210 : column.Width) + 8 * (Columns.Length - 1) + 28;
     private IReadOnlyList<MultiplayerServer> _servers = [];
     private readonly ReconciledCollection<MultiplayerServer> _visibleServers = new();
     private bool _searching;
@@ -35,14 +37,26 @@ public sealed partial class MultiplayerServerTable : UserControl
     internal string FilterText { get => Search.Text; set => Search.Text = value; }
     internal IReadOnlyList<Button> HeaderButtons => Headers.Children.OfType<Button>().ToArray();
 
-    public MultiplayerServerTable() { InitializeComponent(); SetColumns(Headers); ServerList.ItemsSource = _visibleServers; }
+    public MultiplayerServerTable()
+    {
+        InitializeComponent();
+        TableContent.MinWidth = MinimumTableWidth;
+        SetColumns(Headers);
+        ServerList.ItemsSource = _visibleServers;
+    }
     public void Configure(UiText strings, ServerTableState? previous = null)
     {
         _strings = strings; DataContext = strings; Headers.Children.Clear();
         foreach (var (column, label, _, _) in Columns)
         {
-            var button = new Button { Tag = column, HorizontalAlignment = HorizontalAlignment.Stretch, HorizontalContentAlignment = column is ServerSortColumn.Players or ServerSortColumn.Ping ? HorizontalAlignment.Right : HorizontalAlignment.Left,
-                Background = new Microsoft.UI.Xaml.Media.SolidColorBrush(Microsoft.UI.Colors.Transparent), BorderThickness = new Thickness(0), Padding = new Thickness(0, 5, 0, 5) };
+            var button = new Button
+            {
+                Tag = column,
+                Style = (Style)Application.Current.Resources["DataTableHeaderButtonStyle"],
+                HorizontalContentAlignment = column is ServerSortColumn.Players or ServerSortColumn.Ping
+                    ? HorizontalAlignment.Right : HorizontalAlignment.Left,
+                Padding = new Thickness(0),
+            };
             ToolTipService.SetToolTip(button, strings["SortServers"]); Grid.SetColumn(button, Headers.Children.Count);
             button.Click += (_, _) => SortBy(column); Headers.Children.Add(button);
         }
@@ -101,7 +115,8 @@ public sealed partial class MultiplayerServerTable : UserControl
 
     private static SolidColorBrush[] MetricBrushes(params int[] colors) => colors.Select(color =>
         new SolidColorBrush(Color.FromArgb(255, (byte)(color >> 16), (byte)(color >> 8), (byte)color))).ToArray();
-    private void Viewport_SizeChanged(object sender, SizeChangedEventArgs args) => TableContent.Width = Math.Max(1160, args.NewSize.Width);
+    private void Viewport_SizeChanged(object sender, SizeChangedEventArgs args) =>
+        TableContent.Width = Math.Max(MinimumTableWidth, args.NewSize.Width);
     private void Filter_Changed(object sender, RoutedEventArgs args) { if (!_updating && _strings is not null) Apply(); }
     private void Selection_Changed(object sender, SelectionChangedEventArgs args) { if (!_updating) SelectedServerChanged?.Invoke(this, EventArgs.Empty); }
     private void Apply(string? address = null)

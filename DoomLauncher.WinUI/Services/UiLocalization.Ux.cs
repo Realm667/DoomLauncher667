@@ -6,11 +6,18 @@ public sealed partial class UiLocalization
     {
         string[][] rows =
         [
-            ["HomeRecommended", "Recommended for you", "Empfehlungen für dich", "Recommandations pour vous", "Recomendaciones para ti"],
+            ["HomeBrowseHeading", "Browse your mods", "Mods entdecken", "Explorer vos mods", "Explorar tus mods"],
+            ["TileLevelCount", "Levels", "Levels", "Niveaux", "Niveles"],
+            ["HomeRecommendedTab", "For you", "Für dich", "Pour vous", "Para ti"],
+            ["HomeNewestTab", "Newest", "Neueste", "Plus récents", "Más recientes"],
+            ["HomeByGameTab", "By game", "Nach Spiel", "Par jeu", "Por juego"],
+            ["HomeChooseGame", "Choose a game", "Spiel auswählen", "Choisir un jeu", "Elegir un juego"],
+            ["HomeNoRecommendations", "Add more mods to get recommendations here.", "Importiere weitere Mods, um hier Empfehlungen zu sehen.", "Ajoutez des mods pour obtenir des recommandations.", "Añade más mods para ver recomendaciones aquí."],
+            ["HomeNoDatedMods", "None of your mods has a release date yet.", "Deine Mods haben noch keine Veröffentlichungsdaten.", "Vos mods n’ont pas encore de date de sortie.", "Tus mods aún no tienen fecha de lanzamiento."],
+            ["HomeNoFavorites", "Mark mods as favorites to find them here.", "Markiere Mods als Favoriten, damit sie hier erscheinen.", "Ajoutez des mods aux favoris pour les retrouver ici.", "Marca mods como favoritos para encontrarlos aquí."],
+            ["HomeNoGameMods", "No mods are linked to a configured game yet.", "Deinen Mods ist noch kein eingerichtetes Spiel zugeordnet.", "Aucun mod n’est associé à un jeu configuré.", "Ningún mod está vinculado a un juego configurado."],
             ["HomeOpenDetails", "Open details", "Details öffnen", "Ouvrir les détails", "Abrir detalles"],
             ["HomeViewRecent", "View all recently played", "Zuletzt gespielte Mods anzeigen", "Voir les jeux joués récemment", "Ver todos los juegos recientes"],
-            ["HomePreviousCards", "Previous cards", "Vorherige Kacheln", "Cartes précédentes", "Tarjetas anteriores"],
-            ["HomeNextCards", "Next cards", "Nächste Kacheln", "Cartes suivantes", "Tarjetas siguientes"],
             ["HomeEmptyMods", "No mods in your library yet", "Du hast noch keine Mods in der Bibliothek", "Votre bibliothèque ne contient pas encore de mods", "Tu biblioteca aún no contiene mods"],
             ["GroupVersions", "Group versions", "Versionen gruppieren", "Grouper les versions", "Agrupar versiones"],
             ["EditIwadGrouping", "Edit version grouping", "Versionsgruppe bearbeiten", "Modifier le groupe de versions", "Editar grupo de versiones"],

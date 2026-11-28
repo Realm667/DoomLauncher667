@@ -27,6 +27,10 @@ public sealed class ArtworkViewport : Panel
         nameof(CorrectDoomPixels), typeof(bool), typeof(ArtworkViewport),
         new PropertyMetadata(false, OnLayoutChanged));
 
+    public static readonly DependencyProperty FitHeightToWidthProperty = DependencyProperty.Register(
+        nameof(FitHeightToWidth), typeof(bool), typeof(ArtworkViewport),
+        new PropertyMetadata(false, OnLayoutChanged));
+
     private readonly Image _image = new() { Stretch = Stretch.Fill };
     private readonly RectangleGeometry _clip = new();
 
@@ -56,12 +60,28 @@ public sealed class ArtworkViewport : Panel
         set => SetValue(CorrectDoomPixelsProperty, value);
     }
 
+    public bool FitHeightToWidth
+    {
+        get => (bool)GetValue(FitHeightToWidthProperty);
+        set => SetValue(FitHeightToWidthProperty, value);
+    }
+
     public event ExceptionRoutedEventHandler? ImageFailed;
 
     protected override Size MeasureOverride(Size availableSize)
     {
-        var viewport = new Size(double.IsFinite(availableSize.Width) ? availableSize.Width : 0,
-            double.IsFinite(availableSize.Height) ? availableSize.Height : 0);
+        var width = double.IsFinite(availableSize.Width) ? availableSize.Width : 0;
+        var height = double.IsFinite(availableSize.Height) ? availableSize.Height : 0;
+        if (FitHeightToWidth && width > 0)
+        {
+            var aspect = !IsTitleArtwork && Source is { PixelWidth: > 0, PixelHeight: > 0 } source
+                ? (double)source.PixelWidth / source.PixelHeight
+                : TitleAspectRatio;
+            // Round up so the arranged height never introduces a one-pixel side gutter.
+            var scale = XamlRoot?.RasterizationScale ?? 1;
+            height = Math.Min(Math.Ceiling(width / aspect * scale) / scale, availableSize.Height);
+        }
+        var viewport = new Size(width, height);
         _image.Measure(ImageSize(FrameSize(viewport)));
         return viewport;
     }

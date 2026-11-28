@@ -19,7 +19,6 @@ public sealed partial class GameDetailsPane : UserControl
         InitializeComponent();
         SizeChanged += (_, _) =>
         {
-            ArtworkFrame.Height = Math.Clamp(ActualHeight * .25, 100, 200);
             LaunchOptionsContent.Width = Math.Max(220, Math.Min(300, (XamlRoot?.Size.Width ?? 420) - 100));
         };
     }

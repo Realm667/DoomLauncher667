@@ -1,7 +1,8 @@
+using DoomLauncher.WinUI.Models;
 using DoomLauncher.WinUI.ViewModels;
 using Microsoft.UI.Xaml;
-using Microsoft.UI.Xaml.Automation;
 using Microsoft.UI.Xaml.Controls;
+using Microsoft.UI.Xaml.Controls.Primitives;
 
 namespace DoomLauncher.WinUI;
 
@@ -54,55 +55,84 @@ public sealed partial class MainPage
             .First(item => item.Tag as string == nameof(LibrarySection.Recent));
     }
 
-    private void HomeRail_Loaded(object sender, RoutedEventArgs args)
+
+    private enum HomeBrowseSection { Recommended, Newest, Favorites, Game }
+    private HomeBrowseSection _homeBrowseSection;
+    private string? _selectedHomeGame;
+    private bool _updatingHomeBrowse;
+
+    private void HomeBrowseTab_Click(object sender, RoutedEventArgs args)
     {
-        if (sender is not GridView { Parent: Grid panel } rail)
-            return;
-        rail.ApplyTemplate();
-        if (FindDescendant<ScrollViewer>(rail) is not { } scroll
-            || panel.FindName("HomeRailNavigation") is not StackPanel navigation
-            || panel.FindName("HomeRailPrevious") is not Button previous
-            || panel.FindName("HomeRailNext") is not Button next)
+        if (sender is not ToggleButton { Tag: string tag } || !Enum.TryParse<HomeBrowseSection>(tag, out var section))
             return;
 
-        previous.Tag = rail;
-        next.Tag = rail;
-        AutomationProperties.SetName(previous, Strings.HomePreviousCards);
-        AutomationProperties.SetName(next, Strings.HomeNextCards);
-        ToolTipService.SetToolTip(previous, Strings.HomePreviousCards);
-        ToolTipService.SetToolTip(next, Strings.HomeNextCards);
+        _homeBrowseSection = section;
+        UpdateHomeBrowse();
+    }
 
-        void UpdateNavigation()
+    private void HomeGamePicker_SelectionChanged(object sender, SelectionChangedEventArgs args)
+    {
+        if (_updatingHomeBrowse || HomeGamePicker.SelectedItem is not LibraryGroup group)
+            return;
+
+        _selectedHomeGame = group.Title;
+        UpdateHomeBrowse();
+    }
+
+    private void UpdateHomeBrowse()
+    {
+        if (_updatingHomeBrowse)
+            return;
+
+        _updatingHomeBrowse = true;
+        try
         {
-            navigation.Visibility = scroll.ScrollableWidth > 1 ? Visibility.Visible : Visibility.Collapsed;
-            previous.IsEnabled = scroll.HorizontalOffset > 1;
-            next.IsEnabled = scroll.ScrollableWidth - scroll.HorizontalOffset > 1;
+            foreach (var button in HomeBrowseTabs.Children.OfType<ToggleButton>())
+                button.IsChecked = button.Tag as string == _homeBrowseSection.ToString();
+
+            var data = ViewModel.HomeBrowse;
+            var isByGame = _homeBrowseSection == HomeBrowseSection.Game;
+            HomeGamePicker.Visibility = isByGame && data.Games.Count > 0 ? Visibility.Visible : Visibility.Collapsed;
+
+            if (isByGame && !ReferenceEquals(HomeGamePicker.ItemsSource, data.Games))
+            {
+                HomeGamePicker.ItemsSource = data.Games;
+                HomeGamePicker.SelectedItem = data.Games.FirstOrDefault(group => group.Title == _selectedHomeGame)
+                    ?? data.Games.FirstOrDefault();
+                _selectedHomeGame = (HomeGamePicker.SelectedItem as LibraryGroup)?.Title;
+            }
+
+            var (items, emptyMessage) = _homeBrowseSection switch
+            {
+                HomeBrowseSection.Newest => (data.Newest, "HomeNoDatedMods"),
+                HomeBrowseSection.Favorites => (data.Favorites, "HomeNoFavorites"),
+                HomeBrowseSection.Game => ((HomeGamePicker.SelectedItem as LibraryGroup)?.Items ?? [], "HomeNoGameMods"),
+                _ => (data.Recommendations, "HomeNoRecommendations"),
+            };
+            if (!ReferenceEquals(HomeGallery.ItemsSource, items))
+                HomeGallery.ItemsSource = items;
+            HomeBrowseEmpty.Text = Strings[emptyMessage];
+            HomeBrowseEmpty.Visibility = items.Count == 0 ? Visibility.Visible : Visibility.Collapsed;
         }
-
-        void OnViewChanged(object? source, ScrollViewerViewChangedEventArgs eventArgs) => UpdateNavigation();
-        var widthCallback = scroll.RegisterPropertyChangedCallback(ScrollViewer.ScrollableWidthProperty, (_, _) => UpdateNavigation());
-        scroll.ViewChanged += OnViewChanged;
-        rail.Unloaded += OnUnloaded;
-        UpdateNavigation();
-
-        void OnUnloaded(object source, RoutedEventArgs eventArgs)
+        finally
         {
-            scroll.UnregisterPropertyChangedCallback(ScrollViewer.ScrollableWidthProperty, widthCallback);
-            scroll.ViewChanged -= OnViewChanged;
-            rail.Unloaded -= OnUnloaded;
+            _updatingHomeBrowse = false;
         }
     }
 
-    private void HomeRailPage_Click(object sender, RoutedEventArgs args)
+    private void HomeGallery_SizeChanged(object sender, SizeChangedEventArgs args) => UpdateHomeGalleryLayout();
+
+    private void UpdateHomeGalleryLayout()
     {
-        if (sender is not Button { Tag: GridView rail } button
-            || FindDescendant<ScrollViewer>(rail) is not { } scroll)
+        if (HomeGallery?.ActualWidth is not > 0)
             return;
 
-        var tileWidth = TileWidth + 12;
-        var pageSize = Math.Max(1, Math.Floor(scroll.ViewportWidth / tileWidth)) * tileWidth;
-        var direction = button.Name == "HomeRailPrevious" ? -1 : 1;
-        var offset = Math.Clamp(scroll.HorizontalOffset + direction * pageSize, 0, scroll.ScrollableWidth);
-        scroll.ChangeView(offset, null, null);
+        const double gap = 12;
+        var width = HomeGallery.ActualWidth;
+        var columns = Math.Max(1, (int)Math.Floor((width + gap) / (TileWidth + gap)));
+        var cardWidth = (width - gap * (columns - 1)) / columns;
+        HomeGalleryLayout.MaximumRowsOrColumns = columns;
+        HomeGalleryLayout.MinItemWidth = Math.Min(TileWidth, width);
+        HomeGalleryLayout.MinItemHeight = TileLayout.HeightAtWidth(cardWidth);
     }
 }

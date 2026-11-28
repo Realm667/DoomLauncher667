@@ -60,6 +60,7 @@ public sealed partial class LibraryItem : INotifyPropertyChanged
         DescriptionPreview = CreateDescriptionPreview(entry.Description);
         SourcePort = entry.SourcePort;
         Iwad = entry.Iwad;
+        BaseIwadFileName = entry.BaseIwadFileName;
         Playtime = entry.Playtime;
         LastPlayed = entry.LastPlayed;
         MinutesPlayed = entry.MinutesPlayed;
@@ -187,6 +188,10 @@ public sealed partial class LibraryItem : INotifyPropertyChanged
         NotifyImageChanged();
     }
     public int MapCount { get; }
+    public string TileMapCount => MapCount > 0 ? MapCount.ToString("N0") : "—";
+    public string TileYearLabel => $"{_localization?.Get("ReleaseDate") ?? "Release date"}: {Year}";
+    public string TileMapsLabel => $"{_localization?.Get("TileLevelCount") ?? "Levels"}: {TileMapCount}";
+    public string? BaseIwadFileName { get; }
     public double RatingValue { get; }
     public string HomeCardMetadata
     {

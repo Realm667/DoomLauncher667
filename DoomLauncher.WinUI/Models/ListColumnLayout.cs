@@ -1,5 +1,4 @@
 using System.ComponentModel;
-using System.Runtime.CompilerServices;
 using DoomLauncher.WinUI.Services;
 using Microsoft.UI.Xaml;
 
@@ -7,6 +6,21 @@ namespace DoomLauncher.WinUI.Models;
 
 public sealed class ListColumnLayout : INotifyPropertyChanged
 {
+    private static readonly IReadOnlyDictionary<string, (double Preferred, double Minimum)> ColumnWidths =
+        new Dictionary<string, (double, double)>(StringComparer.OrdinalIgnoreCase)
+        {
+            ["Artwork"] = (72, 72),
+            ["Title"] = (280, 172),
+            ["Author"] = (160, 104),
+            ["ReleaseDate"] = (106, 106),
+            ["Maps"] = (50, 50),
+            ["Rating"] = (72, 72),
+            ["Downloaded"] = (120, 120),
+            ["SourcePort"] = (140, 104),
+            ["Playtime"] = (76, 76),
+            ["Finished"] = (90, 90),
+            ["Favorites"] = (90, 68),
+        };
     private static readonly IReadOnlyList<string> LibraryColumns = UserLibraryState.DefaultVisibleColumns
         .Where(column => column != "Downloaded").ToArray();
     private readonly HashSet<string> _visible = new(
@@ -19,26 +33,28 @@ public sealed class ListColumnLayout : INotifyPropertyChanged
     public IReadOnlyList<string> AvailableColumns => IncludeDownloaded
         ? UserLibraryState.DefaultVisibleColumns : LibraryColumns;
 
-    public GridLength ArtworkWidth => Width("Artwork", 72);
     private double _availableWidth;
-    public GridLength TitleWidth => Width("Title", Math.Max(280, _availableWidth - OtherColumnsWidth));
-    private double OtherColumnsWidth => new[] { ArtworkWidth, AuthorWidth, ReleaseDateWidth, MapsWidth,
-        RatingWidth, DownloadedWidth, SourcePortWidth, PlaytimeWidth, FinishedWidth, FavoritesWidth }.Sum(value => value.Value);
+    private double _fitRatio = 1;
+    private double _extraTitleWidth;
+
+    public GridLength ArtworkWidth => Width("Artwork");
+    public GridLength TitleWidth => Width("Title");
+    public GridLength AuthorWidth => Width("Author");
+    public GridLength ReleaseDateWidth => Width("ReleaseDate");
+    public GridLength MapsWidth => Width("Maps");
+    public GridLength RatingWidth => Width("Rating");
+    public GridLength DownloadedWidth => Width("Downloaded");
+    public GridLength SourcePortWidth => Width("SourcePort");
+    public GridLength PlaytimeWidth => Width("Playtime");
+    public GridLength FinishedWidth => Width("Finished");
+    public GridLength FavoritesWidth => Width("Favorites");
+
     public void SetAvailableWidth(double width)
     {
-        if (Math.Abs(_availableWidth - width) < 1) return;
+        if (Math.Abs(_availableWidth - width) < 0.25) return;
         _availableWidth = width;
-        PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(TitleWidth)));
+        NotifyAll();
     }
-    public GridLength AuthorWidth => Width("Author", 160);
-    public GridLength ReleaseDateWidth => Width("ReleaseDate", 132);
-    public GridLength MapsWidth => Width("Maps", 80);
-    public GridLength RatingWidth => Width("Rating", 90);
-    public GridLength DownloadedWidth => IncludeDownloaded ? Width("Downloaded", 120) : new GridLength(0);
-    public GridLength SourcePortWidth => Width("SourcePort", 140);
-    public GridLength PlaytimeWidth => Width("Playtime", 110);
-    public GridLength FinishedWidth => Width("Finished", 90);
-    public GridLength FavoritesWidth => Width("Favorites", 90);
 
     public IReadOnlySet<string> VisibleColumns => _visible;
 
@@ -67,11 +83,28 @@ public sealed class ListColumnLayout : INotifyPropertyChanged
         return true;
     }
 
-    private GridLength Width(string column, double width) =>
-        _visible.Contains(column) ? new GridLength(width) : new GridLength(0);
+    private bool IsVisible(string column) => (IncludeDownloaded || column != "Downloaded") && _visible.Contains(column);
+
+    private GridLength Width(string column)
+    {
+        if (!IsVisible(column))
+            return new GridLength(0);
+
+        var size = ColumnWidths[column];
+        var width = size.Minimum + (size.Preferred - size.Minimum) * _fitRatio;
+        return new GridLength(column == "Title" ? width + _extraTitleWidth : width);
+    }
 
     private void NotifyAll()
     {
+        var visible = ColumnWidths.Where(entry => IsVisible(entry.Key)).Select(entry => entry.Value).ToArray();
+        var preferred = visible.Sum(size => size.Preferred);
+        var minimum = visible.Sum(size => size.Minimum);
+        _fitRatio = _availableWidth <= 0 || preferred <= minimum
+            ? 1
+            : Math.Clamp((_availableWidth - minimum) / (preferred - minimum), 0, 1);
+        _extraTitleWidth = Math.Max(0, _availableWidth - preferred);
+
         foreach (var property in new[]
                  {
                      nameof(ArtworkWidth), nameof(TitleWidth), nameof(AuthorWidth),

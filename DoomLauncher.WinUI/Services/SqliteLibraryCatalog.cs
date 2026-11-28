@@ -41,9 +41,6 @@ public sealed class SqliteLibraryCatalog(
                 connection,
                 cancellationToken);
         await IwadVersionDetector.EnsureLoadedAsync(cancellationToken);
-        var configuredIwads = await GetConfiguredIwadsAsync(
-            connection,
-            cancellationToken);
         var collectionNames = await GetCollectionNamesAsync(
             connection,
             cancellationToken);
@@ -290,7 +287,7 @@ public sealed class SqliteLibraryCatalog(
                 SplitTags(GetNullableString(reader, "TagNames")),
                 IwadVersionDetector.StoredVersion(md5, DatabaseTextSanitizer.SingleLine(version)),
                 IwadVersionDetector.StoredEdition(md5, catalogLabel),
-                grouping.Key, grouping.Order, grouping.Label));
+                grouping.Key, grouping.Order, grouping.Label, baseIwad));
         }
 
         return new LibraryCatalogResult(
@@ -298,7 +295,6 @@ public sealed class SqliteLibraryCatalog(
             databasePath,
             pageSize,
             homeItemsPerGroup,
-            configuredIwads,
             collectionNames);
     }
 
@@ -347,24 +343,6 @@ public sealed class SqliteLibraryCatalog(
             StringComparison.OrdinalIgnoreCase)
             ? "colored"
             : "grayscale";
-    }
-
-    private static async Task<IReadOnlySet<string>> GetConfiguredIwadsAsync(
-        SqliteConnection connection,
-        CancellationToken cancellationToken)
-    {
-        var result = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
-        await using var command = connection.CreateCommand();
-        command.CommandText =
-            """
-            SELECT FileName
-            FROM IWads
-            WHERE NULLIF(TRIM(FileName), '') IS NOT NULL;
-            """;
-        await using var reader = await command.ExecuteReaderAsync(cancellationToken);
-        while (await reader.ReadAsync(cancellationToken))
-            result.Add(DatabaseTextSanitizer.SingleLine(reader.GetString(0)));
-        return result;
     }
 
     private static async Task<IReadOnlySet<string>> GetCollectionNamesAsync(

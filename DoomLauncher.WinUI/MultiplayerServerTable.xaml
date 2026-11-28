@@ -20,26 +20,26 @@
             <CheckBox x:Name="HideFull" Grid.Column="2" Content="{Binding HideFullServers}" Click="Filter_Changed" />
         </Grid>
         <ScrollViewer x:Name="HorizontalViewport" Grid.Row="1" HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Disabled" SizeChanged="Viewport_SizeChanged">
-            <Grid x:Name="TableContent" MinWidth="1160">
+            <Grid x:Name="TableContent">
                 <Grid.RowDefinitions>
                     <RowDefinition Height="Auto" />
                     <RowDefinition Height="340" />
                 </Grid.RowDefinitions>
-                <Border Background="{StaticResource DoomSurfaceElevatedBrush}" CornerRadius="6,6,0,0">
-                    <Grid x:Name="Headers" Padding="10,6,26,6" ColumnSpacing="12" />
-                </Border>
+                <Grid MinHeight="38">
+                    <Border Style="{StaticResource DataTableHeaderSurfaceStyle}" />
+                    <Grid x:Name="Headers" Padding="10,0,18,0" ColumnSpacing="8">
+                        <Grid.Resources>
+                            <SolidColorBrush x:Key="ButtonBackgroundPointerOver" Color="Transparent" />
+                            <SolidColorBrush x:Key="ButtonBorderBrushPointerOver" Color="Transparent" />
+                        </Grid.Resources>
+                    </Grid>
+                </Grid>
                 <ListView x:Name="ServerList" Grid.Row="1" SelectionMode="Single" SelectionChanged="Selection_Changed"
-                    AutomationProperties.Name="{Binding MultiplayerServers}" ScrollViewer.HorizontalScrollBarVisibility="Disabled">
-                    <ListView.ItemContainerStyle>
-                        <Style TargetType="ListViewItem">
-                            <Setter Property="HorizontalContentAlignment" Value="Stretch" />
-                            <Setter Property="Padding" Value="0" />
-                            <Setter Property="MinHeight" Value="38" />
-                        </Style>
-                    </ListView.ItemContainerStyle>
+                    AutomationProperties.Name="{Binding MultiplayerServers}" ScrollViewer.HorizontalScrollBarVisibility="Disabled"
+                    ItemContainerStyle="{StaticResource DataTableRowStyle}">
                     <ListView.ItemTemplate>
                         <DataTemplate>
-                            <Grid Padding="10,8" ColumnSpacing="12" Loaded="ServerRow_Loaded" DataContextChanged="ServerRow_DataContextChanged"
+                            <Grid Padding="10,8,18,8" MinHeight="38" ColumnSpacing="8" Loaded="ServerRow_Loaded" DataContextChanged="ServerRow_DataContextChanged"
                                 ActualThemeChanged="ServerRow_ThemeChanged" AutomationProperties.Name="{Binding Label}">
                                 <TextBlock Text="{Binding Name}" TextTrimming="CharacterEllipsis" FontWeight="SemiBold" ToolTipService.ToolTip="{Binding Name}" />
                                 <TextBlock x:Name="PlayerCountText" Grid.Column="1" Text="{Binding PlayersText}" TextAlignment="Right" />

@@ -117,6 +117,59 @@
                 <Setter Property="Margin" Value="0,0,8,0" />
                 <Setter Property="CornerRadius" Value="6" />
             </Style>
+            <Style x:Key="DataTableHeaderSurfaceStyle" TargetType="Border">
+                <Setter Property="Margin" Value="4,0" />
+                <Setter Property="Background" Value="{ThemeResource DoomSurfaceElevatedBrush}" />
+                <Setter Property="BorderBrush" Value="{ThemeResource DoomSubtleStrokeBrush}" />
+                <Setter Property="BorderThickness" Value="0,0,0,1" />
+                <Setter Property="IsHitTestVisible" Value="False" />
+            </Style>
+            <Style x:Key="DataTableHeaderLabelStyle" TargetType="TextBlock">
+                <Setter Property="Margin" Value="7,0" />
+                <Setter Property="VerticalAlignment" Value="Center" />
+                <Setter Property="FontSize" Value="12" />
+                <Setter Property="FontWeight" Value="SemiBold" />
+                <Setter Property="TextTrimming" Value="CharacterEllipsis" />
+            </Style>
+            <Style x:Key="DataTableHeaderButtonStyle" TargetType="Button">
+                <Setter Property="Background" Value="Transparent" />
+                <Setter Property="BorderThickness" Value="0" />
+                <Setter Property="Padding" Value="7,0" />
+                <Setter Property="HorizontalAlignment" Value="Stretch" />
+                <Setter Property="HorizontalContentAlignment" Value="Left" />
+                <Setter Property="FontSize" Value="12" />
+                <Setter Property="FontWeight" Value="SemiBold" />
+            </Style>
+
+            <Style x:Key="DataTableRowStyle" TargetType="ListViewItem">
+                <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+                <Setter Property="MinHeight" Value="0" />
+                <Setter Property="Padding" Value="0" />
+                <Setter Property="Margin" Value="0" />
+                <Setter Property="Template">
+                    <Setter.Value>
+                        <ControlTemplate TargetType="ListViewItem">
+                            <ListViewItemPresenter
+                                Content="{TemplateBinding Content}"
+                                ContentTemplate="{TemplateBinding ContentTemplate}"
+                                ContentTransitions="{TemplateBinding ContentTransitions}"
+                                ContentMargin="0"
+                                CornerRadius="0"
+                                HorizontalContentAlignment="Stretch"
+                                PointerOverBackground="{ThemeResource ListViewItemBackgroundPointerOver}"
+                                PressedBackground="{ThemeResource ListViewItemBackgroundPressed}"
+                                SelectedBackground="{ThemeResource ListViewItemBackgroundSelected}"
+                                SelectedPointerOverBackground="{ThemeResource ListViewItemBackgroundSelectedPointerOver}"
+                                SelectedPressedBackground="{ThemeResource ListViewItemBackgroundSelectedPressed}"
+                                SelectionIndicatorBrush="{ThemeResource ListViewItemSelectionIndicatorBrush}"
+                                SelectionIndicatorPointerOverBrush="{ThemeResource ListViewItemSelectionIndicatorPointerOverBrush}"
+                                SelectionIndicatorPressedBrush="{ThemeResource ListViewItemSelectionIndicatorPressedBrush}"
+                                SelectionIndicatorVisualEnabled="True"
+                                VerticalContentAlignment="Center" />
+                        </ControlTemplate>
+                    </Setter.Value>
+                </Setter>
+            </Style>
         </ResourceDictionary>
     </Application.Resources>
 </Application>

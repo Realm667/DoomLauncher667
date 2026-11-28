@@ -19,14 +19,14 @@
         CornerRadius="14">
         <Grid x:Name="DetailsLayout">
             <Grid.RowDefinitions><RowDefinition Height="*" /><RowDefinition Height="Auto" /></Grid.RowDefinitions>
-        <ScrollViewer x:Name="DetailsScroll" HorizontalScrollBarVisibility="Disabled">
-            <StackPanel Margin="16" Spacing="12">
+        <ScrollViewer x:Name="DetailsScroll" HorizontalScrollBarVisibility="Disabled" HorizontalContentAlignment="Stretch">
+            <StackPanel Spacing="12">
                 <Border
-                    x:Name="ArtworkFrame" Height="180"
+                    x:Name="ArtworkFrame"
                     Background="{ThemeResource DoomSurfaceBrush}"
-                    CornerRadius="10">
+                    CornerRadius="13,13,0,0">
                     <Grid>
-                        <local:ArtworkViewport x:Name="DetailsArtworkViewport"
+                        <local:ArtworkViewport x:Name="DetailsArtworkViewport" FitHeightToWidth="True"
                             Background="{ThemeResource DoomSurfaceElevatedBrush}"
                             IsTitleArtwork="{Binding ViewModel.SelectedGame.CurrentImageIsTitle, ElementName=DetailsRoot}"
                             CorrectDoomPixels="{Binding ViewModel.SelectedGame.CorrectTitlePixelAspect, ElementName=DetailsRoot}"
@@ -63,219 +63,221 @@
                     </Grid>
                 </Border>
 
-                <StackPanel Spacing="4">
-                    <TextBlock
-                        FontFamily="{StaticResource DoomHeadlineFontFamily}"
-                        FontSize="23"
-                        FontWeight="SemiBold"
-                        ToolTipService.ToolTip="{Binding ViewModel.SelectedGame.Title, ElementName=DetailsRoot}" Text="{Binding ViewModel.SelectedGame.Title, ElementName=DetailsRoot}"
-                        TextWrapping="Wrap" />
-                    <TextBlock
-                        Foreground="{ThemeResource TextFillColorSecondaryBrush}"
-                        Text="{Binding ViewModel.SelectedGame.Subtitle, ElementName=DetailsRoot}" TextWrapping="Wrap" />
-                </StackPanel>
-
-                <StackPanel Orientation="Horizontal" Spacing="8">
-                    <Border
-                        Padding="10,5"
-                        Background="{ThemeResource AccentFillColorSecondaryBrush}"
-                        CornerRadius="12">
+                <StackPanel Margin="16,0,16,16" Spacing="12">
+                    <StackPanel Spacing="4">
                         <TextBlock
-                            FontSize="12"
-                            Text="{Binding ViewModel.SelectedGame.Category, ElementName=DetailsRoot}" />
-                    </Border>
-                    <Border
-                        Padding="10,5"
-                        Background="{ThemeResource ControlFillColorDefaultBrush}"
-                        CornerRadius="12">
-                        <TextBlock
-                            FontSize="12"
-                            Text="{Binding ViewModel.SelectedGame.Year, ElementName=DetailsRoot}" />
-                    </Border>
-                </StackPanel>
-
-                <Grid x:Name="LaunchDefinitionSummary" ColumnSpacing="10" RowSpacing="10">
-                    <Grid.ColumnDefinitions>
-                        <ColumnDefinition Width="*" />
-                        <ColumnDefinition Width="*" />
-                    </Grid.ColumnDefinitions>
-                    <Grid.RowDefinitions>
-                        <RowDefinition Height="Auto" />
-                        <RowDefinition Height="Auto" />
-                    </Grid.RowDefinitions>
-                    <StackPanel>
-                        <TextBlock Style="{StaticResource MetaTextStyle}" Text="{Binding SourcePort}" />
-                        <Button
-                                AutomationProperties.Name="{Binding SourcePort}" ToolTipService.ToolTip="{Binding LaunchOptions}"
-                                Click="ChooseLaunchDefinition_Click">
-                            <TextBlock Text="{Binding ViewModel.SelectedGame.SourcePort, ElementName=DetailsRoot}" TextWrapping="Wrap" MaxLines="2" TextTrimming="CharacterEllipsis" ToolTipService.ToolTip="{Binding ViewModel.SelectedGame.SourcePort, ElementName=DetailsRoot}" />
-                        </Button>
-                    </StackPanel>
-                    <StackPanel Grid.Column="1">
-                        <TextBlock Style="{StaticResource MetaTextStyle}" Text="{Binding Iwad}" />
-                        <Button
-                                AutomationProperties.Name="{Binding Iwad}" ToolTipService.ToolTip="{Binding LaunchOptions}"
-                                Click="ChooseLaunchDefinition_Click">
-                            <TextBlock Text="{Binding ViewModel.SelectedGame.Iwad, ElementName=DetailsRoot}" TextWrapping="Wrap" MaxLines="2" TextTrimming="CharacterEllipsis" ToolTipService.ToolTip="{Binding ViewModel.SelectedGame.Iwad, ElementName=DetailsRoot}" />
-                        </Button>
-                    </StackPanel>
-                    <StackPanel Grid.Row="1">
-                        <TextBlock Style="{StaticResource MetaTextStyle}" Text="{Binding Playtime}" />
-                        <TextBlock Text="{Binding ViewModel.SelectedGame.Playtime, ElementName=DetailsRoot}" />
-                    </StackPanel>
-                    <StackPanel Grid.Row="1" Grid.Column="1">
-                        <TextBlock Style="{StaticResource MetaTextStyle}" Text="{Binding LastPlayed}" />
-                        <TextBlock Text="{Binding ViewModel.SelectedGame.LastPlayed, ElementName=DetailsRoot}" />
-                    </StackPanel>
-                </Grid>
-                <TextBlock Text="{Binding ViewModel.LaunchSetupHint, ElementName=DetailsRoot}" TextWrapping="Wrap"
-                           Visibility="{Binding ViewModel.LaunchSetupHintVisibility, ElementName=DetailsRoot}" />
-
-                <Grid x:Name="PersonalRatingRow" ColumnSpacing="12">
-                    <Grid.ColumnDefinitions>
-                        <ColumnDefinition Width="Auto" />
-                        <ColumnDefinition Width="*" />
-                    </Grid.ColumnDefinitions>
-                    <TextBlock x:Name="PersonalRatingLabel" Text="{Binding PersonalRating}" Style="{StaticResource MetaTextStyle}" VerticalAlignment="Center" />
-                    <RatingControl x:Name="PersonalRatingStars" Grid.Column="1" HorizontalAlignment="Right" VerticalAlignment="Center"
-                        MaxRating="5" IsClearEnabled="True" AutomationProperties.Name="{Binding PersonalRating}"
-                        IsEnabled="{Binding ViewModel.CanLaunch, ElementName=DetailsRoot}"
-                        Value="{Binding ViewModel.PersonalRatingValue, ElementName=DetailsRoot, Mode=OneWay}"
-                        ValueChanged="PersonalRating_Changed" />
-                </Grid>
-                <Grid ColumnSpacing="8">
-                    <Grid.ColumnDefinitions>
-                        <ColumnDefinition Width="*" />
-                        <ColumnDefinition Width="*" />
-                    </Grid.ColumnDefinitions>
-                    <Button
-                        HorizontalAlignment="Stretch"
-                        AutomationProperties.Name="{Binding ViewModel.FavoriteButtonText, ElementName=DetailsRoot}"
-                        Click="FavoriteButton_Click"
-                        IsEnabled="{Binding ViewModel.CanLaunch, ElementName=DetailsRoot}">
-                        <Grid ColumnSpacing="7"><Grid.ColumnDefinitions><ColumnDefinition Width="Auto" /><ColumnDefinition Width="*" /></Grid.ColumnDefinitions>
-                            <FontIcon
-                                FontSize="14"
-                                Foreground="{StaticResource DoomAccentBrush}"
-                                Glyph="{Binding ViewModel.FavoriteGlyph, ElementName=DetailsRoot}" />
-                            <TextBlock Grid.Column="1" Text="{Binding ViewModel.FavoriteButtonText, ElementName=DetailsRoot}" TextWrapping="Wrap" TextAlignment="Center" />
-                        </Grid>
-                    </Button>
-                    <Button
-                        Grid.Column="1"
-                        HorizontalAlignment="Stretch"
-                        AutomationProperties.Name="{Binding ViewModel.FinishedButtonText, ElementName=DetailsRoot}"
-                        Click="FinishedButton_Click"
-                        IsEnabled="{Binding ViewModel.CanLaunch, ElementName=DetailsRoot}">
-                        <Grid ColumnSpacing="7"><Grid.ColumnDefinitions><ColumnDefinition Width="Auto" /><ColumnDefinition Width="*" /></Grid.ColumnDefinitions>
-                            <FontIcon
-                                FontSize="14"
-                                Foreground="{ThemeResource DoomSuccessBrush}"
-                                Glyph="{Binding ViewModel.FinishedGlyph, ElementName=DetailsRoot}" />
-                            <TextBlock Grid.Column="1" Text="{Binding ViewModel.FinishedButtonText, ElementName=DetailsRoot}" TextWrapping="Wrap" TextAlignment="Center" />
-                        </Grid>
-                    </Button>
-                </Grid>
-
-                <Grid x:Name="CollectionActionsRow" ColumnSpacing="8">
-                    <Grid.ColumnDefinitions>
-                        <ColumnDefinition Width="*" />
-                        <ColumnDefinition Width="*" />
-                    </Grid.ColumnDefinitions>
-                    <Button
-                        x:Name="PlayLaterButton"
-                        HorizontalAlignment="Stretch"
-                        VerticalAlignment="Stretch"
-                        AutomationProperties.Name="{Binding ViewModel.QueueActionText, ElementName=DetailsRoot}"
-                        Click="QueueButton_Click"
-                        IsEnabled="{Binding ViewModel.CanLaunch, ElementName=DetailsRoot}"
-                        ToolTipService.ToolTip="{Binding ViewModel.QueueActionText, ElementName=DetailsRoot}">
-                        <TextBlock
-                            Text="{Binding ViewModel.QueueActionText, ElementName=DetailsRoot}"
-                            TextAlignment="Center"
+                            FontFamily="{StaticResource DoomHeadlineFontFamily}"
+                            FontSize="23"
+                            FontWeight="SemiBold"
+                            ToolTipService.ToolTip="{Binding ViewModel.SelectedGame.Title, ElementName=DetailsRoot}" Text="{Binding ViewModel.SelectedGame.Title, ElementName=DetailsRoot}"
                             TextWrapping="Wrap" />
-                    </Button>
+                        <TextBlock
+                            Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                            Text="{Binding ViewModel.SelectedGame.Subtitle, ElementName=DetailsRoot}" TextWrapping="Wrap" />
+                    </StackPanel>
+
+                    <StackPanel Orientation="Horizontal" Spacing="8">
+                        <Border
+                            Padding="10,5"
+                            Background="{ThemeResource AccentFillColorSecondaryBrush}"
+                            CornerRadius="12">
+                            <TextBlock
+                                FontSize="12"
+                                Text="{Binding ViewModel.SelectedGame.Category, ElementName=DetailsRoot}" />
+                        </Border>
+                        <Border
+                            Padding="10,5"
+                            Background="{ThemeResource ControlFillColorDefaultBrush}"
+                            CornerRadius="12">
+                            <TextBlock
+                                FontSize="12"
+                                Text="{Binding ViewModel.SelectedGame.Year, ElementName=DetailsRoot}" />
+                        </Border>
+                    </StackPanel>
+
+                    <Grid x:Name="LaunchDefinitionSummary" ColumnSpacing="10" RowSpacing="10">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="*" />
+                        </Grid.ColumnDefinitions>
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="Auto" />
+                        </Grid.RowDefinitions>
+                        <StackPanel>
+                            <TextBlock Style="{StaticResource MetaTextStyle}" Text="{Binding SourcePort}" />
+                            <Button
+                                    AutomationProperties.Name="{Binding SourcePort}" ToolTipService.ToolTip="{Binding LaunchOptions}"
+                                    Click="ChooseLaunchDefinition_Click">
+                                <TextBlock Text="{Binding ViewModel.SelectedGame.SourcePort, ElementName=DetailsRoot}" TextWrapping="Wrap" MaxLines="2" TextTrimming="CharacterEllipsis" ToolTipService.ToolTip="{Binding ViewModel.SelectedGame.SourcePort, ElementName=DetailsRoot}" />
+                            </Button>
+                        </StackPanel>
+                        <StackPanel Grid.Column="1">
+                            <TextBlock Style="{StaticResource MetaTextStyle}" Text="{Binding Iwad}" />
+                            <Button
+                                    AutomationProperties.Name="{Binding Iwad}" ToolTipService.ToolTip="{Binding LaunchOptions}"
+                                    Click="ChooseLaunchDefinition_Click">
+                                <TextBlock Text="{Binding ViewModel.SelectedGame.Iwad, ElementName=DetailsRoot}" TextWrapping="Wrap" MaxLines="2" TextTrimming="CharacterEllipsis" ToolTipService.ToolTip="{Binding ViewModel.SelectedGame.Iwad, ElementName=DetailsRoot}" />
+                            </Button>
+                        </StackPanel>
+                        <StackPanel Grid.Row="1">
+                            <TextBlock Style="{StaticResource MetaTextStyle}" Text="{Binding Playtime}" />
+                            <TextBlock Text="{Binding ViewModel.SelectedGame.Playtime, ElementName=DetailsRoot}" />
+                        </StackPanel>
+                        <StackPanel Grid.Row="1" Grid.Column="1">
+                            <TextBlock Style="{StaticResource MetaTextStyle}" Text="{Binding LastPlayed}" />
+                            <TextBlock Text="{Binding ViewModel.SelectedGame.LastPlayed, ElementName=DetailsRoot}" />
+                        </StackPanel>
+                    </Grid>
+                    <TextBlock Text="{Binding ViewModel.LaunchSetupHint, ElementName=DetailsRoot}" TextWrapping="Wrap"
+                               Visibility="{Binding ViewModel.LaunchSetupHintVisibility, ElementName=DetailsRoot}" />
+
+                    <Grid x:Name="PersonalRatingRow" ColumnSpacing="12">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="Auto" />
+                            <ColumnDefinition Width="*" />
+                        </Grid.ColumnDefinitions>
+                        <TextBlock x:Name="PersonalRatingLabel" Text="{Binding PersonalRating}" Style="{StaticResource MetaTextStyle}" VerticalAlignment="Center" />
+                        <RatingControl x:Name="PersonalRatingStars" Grid.Column="1" HorizontalAlignment="Right" VerticalAlignment="Center"
+                            MaxRating="5" IsClearEnabled="True" AutomationProperties.Name="{Binding PersonalRating}"
+                            IsEnabled="{Binding ViewModel.CanLaunch, ElementName=DetailsRoot}"
+                            Value="{Binding ViewModel.PersonalRatingValue, ElementName=DetailsRoot, Mode=OneWay}"
+                            ValueChanged="PersonalRating_Changed" />
+                    </Grid>
+                    <Grid ColumnSpacing="8">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="*" />
+                        </Grid.ColumnDefinitions>
+                        <Button
+                            HorizontalAlignment="Stretch"
+                            AutomationProperties.Name="{Binding ViewModel.FavoriteButtonText, ElementName=DetailsRoot}"
+                            Click="FavoriteButton_Click"
+                            IsEnabled="{Binding ViewModel.CanLaunch, ElementName=DetailsRoot}">
+                            <Grid ColumnSpacing="7"><Grid.ColumnDefinitions><ColumnDefinition Width="Auto" /><ColumnDefinition Width="*" /></Grid.ColumnDefinitions>
+                                <FontIcon
+                                    FontSize="14"
+                                    Foreground="{StaticResource DoomAccentBrush}"
+                                    Glyph="{Binding ViewModel.FavoriteGlyph, ElementName=DetailsRoot}" />
+                                <TextBlock Grid.Column="1" Text="{Binding ViewModel.FavoriteButtonText, ElementName=DetailsRoot}" TextWrapping="Wrap" TextAlignment="Center" />
+                            </Grid>
+                        </Button>
+                        <Button
+                            Grid.Column="1"
+                            HorizontalAlignment="Stretch"
+                            AutomationProperties.Name="{Binding ViewModel.FinishedButtonText, ElementName=DetailsRoot}"
+                            Click="FinishedButton_Click"
+                            IsEnabled="{Binding ViewModel.CanLaunch, ElementName=DetailsRoot}">
+                            <Grid ColumnSpacing="7"><Grid.ColumnDefinitions><ColumnDefinition Width="Auto" /><ColumnDefinition Width="*" /></Grid.ColumnDefinitions>
+                                <FontIcon
+                                    FontSize="14"
+                                    Foreground="{ThemeResource DoomSuccessBrush}"
+                                    Glyph="{Binding ViewModel.FinishedGlyph, ElementName=DetailsRoot}" />
+                                <TextBlock Grid.Column="1" Text="{Binding ViewModel.FinishedButtonText, ElementName=DetailsRoot}" TextWrapping="Wrap" TextAlignment="Center" />
+                            </Grid>
+                        </Button>
+                    </Grid>
+
+                    <Grid x:Name="CollectionActionsRow" ColumnSpacing="8">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="*" />
+                        </Grid.ColumnDefinitions>
+                        <Button
+                            x:Name="PlayLaterButton"
+                            HorizontalAlignment="Stretch"
+                            VerticalAlignment="Stretch"
+                            AutomationProperties.Name="{Binding ViewModel.QueueActionText, ElementName=DetailsRoot}"
+                            Click="QueueButton_Click"
+                            IsEnabled="{Binding ViewModel.CanLaunch, ElementName=DetailsRoot}"
+                            ToolTipService.ToolTip="{Binding ViewModel.QueueActionText, ElementName=DetailsRoot}">
+                            <TextBlock
+                                Text="{Binding ViewModel.QueueActionText, ElementName=DetailsRoot}"
+                                TextAlignment="Center"
+                                TextWrapping="Wrap" />
+                        </Button>
+                        <Button
+                            x:Name="AddToCollectionButton"
+                            Grid.Column="1"
+                            HorizontalAlignment="Stretch"
+                            VerticalAlignment="Stretch"
+                            AutomationProperties.Name="{Binding ManageCollections}"
+                            Click="ManageCollectionsButton_Click"
+                            IsEnabled="{Binding ViewModel.CanLaunch, ElementName=DetailsRoot}"
+                            ToolTipService.ToolTip="{Binding ManageCollections}">
+                            <Grid ColumnSpacing="8">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="Auto" />
+                                    <ColumnDefinition Width="*" />
+                                </Grid.ColumnDefinitions>
+                                <FontIcon FontSize="14" Glyph="&#xE8B7;" />
+                                <TextBlock Grid.Column="1" Text="{Binding ManageCollections}" TextAlignment="Center" TextWrapping="Wrap" />
+                            </Grid>
+                        </Button>
+                    </Grid>
+
+
+                    <StackPanel Spacing="6">
+                        <TextBlock
+                            Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                            LineHeight="21"
+                            Text="{Binding ViewModel.SelectedGame.DescriptionPreview, ElementName=DetailsRoot}"
+                            TextWrapping="Wrap" />
+                        <Button
+                            Padding="0,4"
+                            HorizontalAlignment="Left"
+                            Background="Transparent"
+                            BorderThickness="0"
+                            Click="ReadMoreButton_Click"
+                            Content="{Binding ReadMore}"
+                            Foreground="{ThemeResource DoomControlAccentBrush}"
+                            Visibility="{Binding ViewModel.SelectedGame.ReadMoreVisibility, ElementName=DetailsRoot}" />
+                    </StackPanel>
+
+                    <StackPanel Spacing="4">
+                        <TextBlock Style="{StaticResource MetaTextStyle}" Text="{Binding Tags}" />
+                        <TextBlock
+                            Text="{Binding ViewModel.SelectedGame.TagsText, ElementName=DetailsRoot}"
+                            TextWrapping="Wrap" />
+                    </StackPanel>
+
+
+
+
+                    <Expander x:Name="EntryToolsExpander" Header="{Binding EntryTools}" HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch" IsExpanded="False">
+                        <StackPanel Spacing="8">
                     <Button
-                        x:Name="AddToCollectionButton"
-                        Grid.Column="1"
                         HorizontalAlignment="Stretch"
-                        VerticalAlignment="Stretch"
-                        AutomationProperties.Name="{Binding ManageCollections}"
-                        Click="ManageCollectionsButton_Click"
-                        IsEnabled="{Binding ViewModel.CanLaunch, ElementName=DetailsRoot}"
-                        ToolTipService.ToolTip="{Binding ManageCollections}">
-                        <Grid ColumnSpacing="8">
-                            <Grid.ColumnDefinitions>
-                                <ColumnDefinition Width="Auto" />
-                                <ColumnDefinition Width="*" />
-                            </Grid.ColumnDefinitions>
-                            <FontIcon FontSize="14" Glyph="&#xE8B7;" />
-                            <TextBlock Grid.Column="1" Text="{Binding ManageCollections}" TextAlignment="Center" TextWrapping="Wrap" />
-                        </Grid>
+                        AutomationProperties.Name="{Binding EditEntry}"
+                        Click="EditButton_Click"
+                        IsEnabled="{Binding ViewModel.CanLaunch, ElementName=DetailsRoot}">
+                        <StackPanel Orientation="Horizontal" Spacing="8">
+                            <FontIcon FontSize="14" Glyph="&#xE70F;" />
+                            <TextBlock Text="{Binding EditEntry}" />
+                        </StackPanel>
                     </Button>
-                </Grid>
 
-
-                <StackPanel Spacing="6">
-                    <TextBlock
-                        Foreground="{ThemeResource TextFillColorSecondaryBrush}"
-                        LineHeight="21"
-                        Text="{Binding ViewModel.SelectedGame.DescriptionPreview, ElementName=DetailsRoot}"
-                        TextWrapping="Wrap" />
                     <Button
-                        Padding="0,4"
-                        HorizontalAlignment="Left"
-                        Background="Transparent"
-                        BorderThickness="0"
-                        Click="ReadMoreButton_Click"
-                        Content="{Binding ReadMore}"
-                        Foreground="{ThemeResource DoomControlAccentBrush}"
-                        Visibility="{Binding ViewModel.SelectedGame.ReadMoreVisibility, ElementName=DetailsRoot}" />
+                        HorizontalAlignment="Stretch"
+                        AutomationProperties.HelpText="{Binding RescrapeIdGamesToolTip}"
+                        x:Name="RefreshModMetadataButton"
+                        AutomationProperties.Name="{Binding RescrapeIdGames}"
+                        Click="RescrapeIdGamesButton_Click"
+                        IsEnabled="{Binding ViewModel.CanRefreshModMetadata, ElementName=DetailsRoot}"
+                        ToolTipService.ToolTip="{Binding RescrapeIdGamesToolTip}">
+                        <StackPanel Orientation="Horizontal" Spacing="8">
+                            <FontIcon FontSize="14" Glyph="&#xE71C;" />
+                            <TextBlock Text="{Binding RescrapeIdGames}" />
+                        </StackPanel>
+                    </Button>
+
+                    <Button x:Name="MapsProgressButton" Content="{Binding ViewModel.MapsActionText, ElementName=DetailsRoot}" Click="MapsButton_Click" HorizontalAlignment="Stretch" />
+                    <TextBlock x:Name="MapProgressSummary" Text="{Binding ViewModel.SelectedMapProgressText, ElementName=DetailsRoot}" Visibility="{Binding ViewModel.MapProgressVisibility, ElementName=DetailsRoot}" Style="{StaticResource MetaTextStyle}" />
+                    <Button Content="{Binding SaveGames}" Click="SavesButton_Click" HorizontalAlignment="Stretch" />
+                    <Button Content="{Binding MetadataHistory}" Click="HistoryButton_Click" HorizontalAlignment="Stretch" />
+                        </StackPanel>
+                    </Expander>
                 </StackPanel>
-
-                <StackPanel Spacing="4">
-                    <TextBlock Style="{StaticResource MetaTextStyle}" Text="{Binding Tags}" />
-                    <TextBlock
-                        Text="{Binding ViewModel.SelectedGame.TagsText, ElementName=DetailsRoot}"
-                        TextWrapping="Wrap" />
-                </StackPanel>
-
-
-
-
-                <Expander x:Name="EntryToolsExpander" Header="{Binding EntryTools}" HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch" IsExpanded="False">
-                    <StackPanel Spacing="8">
-                <Button
-                    HorizontalAlignment="Stretch"
-                    AutomationProperties.Name="{Binding EditEntry}"
-                    Click="EditButton_Click"
-                    IsEnabled="{Binding ViewModel.CanLaunch, ElementName=DetailsRoot}">
-                    <StackPanel Orientation="Horizontal" Spacing="8">
-                        <FontIcon FontSize="14" Glyph="&#xE70F;" />
-                        <TextBlock Text="{Binding EditEntry}" />
-                    </StackPanel>
-                </Button>
-
-                <Button
-                    HorizontalAlignment="Stretch"
-                    AutomationProperties.HelpText="{Binding RescrapeIdGamesToolTip}"
-                    x:Name="RefreshModMetadataButton"
-                    AutomationProperties.Name="{Binding RescrapeIdGames}"
-                    Click="RescrapeIdGamesButton_Click"
-                    IsEnabled="{Binding ViewModel.CanRefreshModMetadata, ElementName=DetailsRoot}"
-                    ToolTipService.ToolTip="{Binding RescrapeIdGamesToolTip}">
-                    <StackPanel Orientation="Horizontal" Spacing="8">
-                        <FontIcon FontSize="14" Glyph="&#xE71C;" />
-                        <TextBlock Text="{Binding RescrapeIdGames}" />
-                    </StackPanel>
-                </Button>
-
-                <Button x:Name="MapsProgressButton" Content="{Binding ViewModel.MapsActionText, ElementName=DetailsRoot}" Click="MapsButton_Click" HorizontalAlignment="Stretch" />
-                <TextBlock x:Name="MapProgressSummary" Text="{Binding ViewModel.SelectedMapProgressText, ElementName=DetailsRoot}" Visibility="{Binding ViewModel.MapProgressVisibility, ElementName=DetailsRoot}" Style="{StaticResource MetaTextStyle}" />
-                <Button Content="{Binding SaveGames}" Click="SavesButton_Click" HorizontalAlignment="Stretch" />
-                <Button Content="{Binding MetadataHistory}" Click="HistoryButton_Click" HorizontalAlignment="Stretch" />
-                    </StackPanel>
-                </Expander>
             </StackPanel>
         </ScrollViewer>
         <Border x:Name="LaunchFooter" Grid.Row="1" Padding="16,12" BorderThickness="0,1,0,0" BorderBrush="{ThemeResource DoomStrokeBrush}" Background="{ThemeResource DoomSurfaceBrush}">
