@@ -29,6 +29,9 @@ For Freedoom Demo 0.6.1 and 0.6.2, the dates refer to the exact binaries publish
 in the original SourceForge archive. The NEWS entries describe earlier dates for
 the nominal versions. Delaweare 1.0.0.0 matches the developer's Macintosh image.
 The developer gives June 2014 without a day, so the day-precision date remains blank.
+The initial registered Heretic release uses the mail-order date in id Software's
+original Heretic 1.0 readme. The first US retail release of Strife uses the date
+of Velocity's availability announcement preserved by DoomGate.
 
 The All, IWADs and Unplayed lists show version groups and identity information.
 Unplayed groups contain only versions that satisfy the filter. The launch-option and definition selectors
@@ -64,6 +67,8 @@ Sources (catalog entries retain individual source URLs):
 - [Blasphemer's original download index](https://storage.googleapis.com/google-code-archive/v2/code.google.com/blasphemer/downloads-page-1.json)
 - [Chex Quest 3 archived releases](https://www.chexquest3.com/downloads/)
 - [Debian Heretic definitions](https://sources.debian.org/src/game-data-packager/73/data/heretic.yaml/)
+- [Original Heretic 1.0 package and readme](https://www.classicdosgames.com/files/games/raven/htic_v10.zip)
+- [Velocity's Strife release announcement](https://www.gamers.org/games/strife/press_release.html)
 - [HHexen historical checksum references](https://code.nephatrine.net/QuakeArchive/hhexen/src/branch/master/README)
 - [UZDoom 5.0.3 logfile implementation](https://github.com/UZDoom/UZDoom/blob/5.0.3/src/common/console/c_enginecmds.cpp)
 

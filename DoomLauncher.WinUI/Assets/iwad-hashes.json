@@ -291,7 +291,9 @@
     "authorSource": "https://www.ravensoftware.com/our-games; https://store.steampowered.com/app/2390/Heretic_Shadow_of_the_Serpent_Riders/",
     "releaseOrder": 1,
     "groupEdition": "Heretic",
-    "mapCount": 28
+    "mapCount": 28,
+    "releaseDate": "1994-12-28",
+    "releaseDateSource": "https://www.classicdosgames.com/files/games/raven/htic_v10.zip"
   },
   {
     "md5": "1e4cb4ef075ad344dd63971637307e04",
@@ -1311,7 +1313,9 @@
     "authorSource": "https://store.steampowered.com/app/317040/Strife_Veteran_Edition/",
     "releaseOrder": 1,
     "groupEdition": "Strife: Quest for the Sigil",
-    "mapCount": 34
+    "mapCount": 34,
+    "releaseDate": "1996-05-15",
+    "releaseDateSource": "https://www.gamers.org/games/strife/press_release.html"
   },
   {
     "md5": "de2c8dcad7cca206292294bdab524292",
