@@ -1004,12 +1004,27 @@
                                         <TextBlock x:Name="VersionSelectionHint" x:Load="{x:Bind IsVersionGroup, Mode=OneWay}" Grid.Column="1" Margin="37,32,7,0" VerticalAlignment="Center" FontSize="11"
                                             Foreground="{ThemeResource TextFillColorSecondaryBrush}" TextTrimming="CharacterEllipsis"
                                             Text="{x:Bind SelectedVersionLabel, Mode=OneWay}" ToolTipService.ToolTip="{x:Bind SelectedVersionLabel, Mode=OneWay}" />
-                                        <Border Grid.Column="1" Width="2" Margin="15,2,0,2" Tag="VersionGroupDecoration"
-                                            HorizontalAlignment="Left" Background="{ThemeResource DoomAccentBrush}" Opacity="0.65"
-                                            IsHitTestVisible="False" Visibility="{x:Bind VersionMemberMarkerVisibility, Mode=OneWay}" />
-                                        <Border Grid.Column="1" Grid.ColumnSpan="10" Height="1" Margin="15,0,7,0" Tag="VersionGroupDecoration"
-                                            VerticalAlignment="Bottom" Background="{ThemeResource DoomAccentBrush}" Opacity="0.45"
-                                            IsHitTestVisible="False" Visibility="{x:Bind VersionGroupEndVisibility, Mode=OneWay}" />
+                                        <Grid x:Name="VersionTreeRoot" x:Load="{x:Bind VersionsExpanded, Mode=OneWay}" Grid.Column="1"
+                                            Margin="{Binding VersionTreeMargin, Source={StaticResource ListDensityLayout}}"
+                                            Width="1" HorizontalAlignment="Left" IsHitTestVisible="False">
+                                            <Grid.RowDefinitions>
+                                                <RowDefinition />
+                                                <RowDefinition />
+                                            </Grid.RowDefinitions>
+                                            <Border Grid.Row="1" Margin="0,9,0,0" Background="{ThemeResource ControlStrongStrokeColorDefaultBrush}" />
+                                        </Grid>
+                                        <Grid x:Name="VersionTreeBranch" x:Load="{x:Bind IsVisibleVersionMember, Mode=OneWay}" Grid.Column="1"
+                                            Margin="{Binding VersionTreeMargin, Source={StaticResource ListDensityLayout}}"
+                                            Width="10" HorizontalAlignment="Left" IsHitTestVisible="False">
+                                            <Grid.RowDefinitions>
+                                                <RowDefinition />
+                                                <RowDefinition />
+                                            </Grid.RowDefinitions>
+                                            <Border Width="1" HorizontalAlignment="Left" Background="{ThemeResource ControlStrongStrokeColorDefaultBrush}" />
+                                            <Border Grid.Row="1" Width="1" HorizontalAlignment="Left" Background="{ThemeResource ControlStrongStrokeColorDefaultBrush}"
+                                                Visibility="{x:Bind VersionBranchContinuationVisibility, Mode=OneWay}" Tag="VersionTreeContinuation" />
+                                            <Border Grid.Row="1" Height="1" VerticalAlignment="Top" Background="{ThemeResource ControlStrongStrokeColorDefaultBrush}" />
+                                        </Grid>
                                         <Button x:Name="VersionToggle" x:Load="{x:Bind IsVersionGroup, Mode=OneWay}" Grid.Column="1" HorizontalAlignment="Left" VerticalAlignment="Center"
                                             Width="30" Height="30" Padding="0" Background="Transparent" BorderThickness="0"
                                             Visibility="{x:Bind VersionToggleVisibility, Mode=OneWay}"

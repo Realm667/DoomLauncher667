@@ -24,8 +24,8 @@ public sealed partial class LibraryItem
     private bool _isLastVisibleVersion;
     public string LibraryListTitle => _listTitle ?? Title;
     public string DisplayVersion => _listVersionLabel ?? IwadVersionDetector.DisplayVersion(Edition, Version);
-    public Visibility VersionMemberMarkerVisibility => _isVisibleVersionMember ? Visibility.Visible : Visibility.Collapsed;
-    public Visibility VersionGroupEndVisibility => _isLastVisibleVersion ? Visibility.Visible : Visibility.Collapsed;
+    public bool IsVisibleVersionMember => _isVisibleVersionMember;
+    public Visibility VersionBranchContinuationVisibility => _isLastVisibleVersion ? Visibility.Collapsed : Visibility.Visible;
 
     internal LibraryItem CreateVersionHeader(LibraryCatalogEntry placement) =>
         new(placement with { Title = placement.VersionGroup }, _localization!, isVersionHeader: true)
@@ -36,12 +36,12 @@ public sealed partial class LibraryItem
         if (_isVisibleVersionMember != member)
         {
             _isVisibleVersionMember = member;
-            OnPropertyChanged(nameof(VersionMemberMarkerVisibility));
+            OnPropertyChanged(nameof(IsVisibleVersionMember));
         }
         if (_isLastVisibleVersion != last)
         {
             _isLastVisibleVersion = last;
-            OnPropertyChanged(nameof(VersionGroupEndVisibility));
+            OnPropertyChanged(nameof(VersionBranchContinuationVisibility));
         }
     }
 
@@ -60,7 +60,12 @@ public sealed partial class LibraryItem
         IsFavorite = VersionGroupTarget!.IsFavorite;
         IsFinished = VersionGroupTarget.IsFinished;
         if (VersionGroupTarget._personal is not null) SetPersonalData(VersionGroupTarget._personal);
-        VersionMembers = members; VersionsExpanded = expanded; MatchingVersionCount = matches;
+        VersionMembers = members; MatchingVersionCount = matches;
+        if (VersionsExpanded != expanded)
+        {
+            VersionsExpanded = expanded;
+            OnPropertyChanged(nameof(VersionsExpanded));
+        }
         VersionGroupSummary = "  · " + _localization!.Format(matches == members.Count ? "VersionCount" : "MatchingVersionCount", matches, members.Count);
         SelectedVersionLabel = members.Contains(selected) && !ReferenceEquals(selected, VersionGroupTarget) && !expanded
             ? _localization.Format("SelectedVersion", selected.DisplayVersion.Length > 0 ? selected.DisplayVersion : selected.Title) : "";

@@ -33,8 +33,15 @@ public sealed class ListDensityLayout : INotifyPropertyChanged
     public Thickness LibraryRowPadding
     {
         get => _libraryRowPadding;
-        private set => Set(ref _libraryRowPadding, value);
+        private set
+        {
+            if (_libraryRowPadding == value) return;
+            Set(ref _libraryRowPadding, value);
+            PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(VersionTreeMargin)));
+        }
     }
+
+    public Thickness VersionTreeMargin => new(14, -LibraryRowPadding.Top, 0, -LibraryRowPadding.Bottom);
 
     public Thickness CollectionRowPadding
     {

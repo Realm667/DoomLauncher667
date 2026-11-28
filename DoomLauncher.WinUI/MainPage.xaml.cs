@@ -1856,8 +1856,6 @@ public sealed partial class MainPage : Page
     {
         foreach (var child in grid.Children.OfType<FrameworkElement>())
         {
-            if (child.Tag as string == "VersionGroupDecoration")
-                continue;
             var column = Grid.GetColumn(child);
             var key = column switch
             {

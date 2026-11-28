@@ -52,6 +52,22 @@ public sealed partial class MainPage
             var targetBefore=ViewModel.SelectedGame;
             var scroll=FindDescendant<ScrollViewer>(GameList);var horizontal=scroll?.HorizontalOffset??0;
             await CapturePolishAsync(Path.Combine(root,"visual-qa","version-groups-expanded.png"),1);
+            var treeRoot = FindDescendants<Grid>(GameList, "VersionTreeRoot").Single();
+            var branches = ViewModel.ListRows.Skip(1).Select(GameList.ContainerFromItem)
+                .Select(container => FindDescendant<Grid>(container, "VersionTreeBranch")!).ToArray();
+            var spans = branches.Prepend(treeRoot).Select(element =>
+            {
+                var top = element.TransformToVisual(GameList).TransformPoint(new Windows.Foundation.Point()).Y;
+                return (Top: top, Bottom: top + element.ActualHeight);
+            }).ToArray();
+            check(spans.Zip(spans.Skip(1)).All(pair => Math.Abs(pair.First.Bottom - pair.Second.Top) < 1),
+                "Version branches join across row spacing");
+            check(branches.Select(branch => branch.Children.OfType<Border>().Single(element => element.Tag is "VersionTreeContinuation").Visibility)
+                .SequenceEqual(new[] { Visibility.Visible, Visibility.Visible, Visibility.Collapsed }),
+                "The neutral tree line ends at the last version instead of extending past the group");
+            ThemeManager.Apply(this, "Light"); await layout();
+            await CapturePolishAsync(Path.Combine(root,"visual-qa","version-groups-expanded-light.png"),1);
+            ThemeManager.Apply(this, state.Theme); await layout();
             var titlePositions = ViewModel.ListRows.Select(GameList.ContainerFromItem)
                 .OfType<DependencyObject>().SelectMany(Descendants).OfType<TextBlock>()
                 .Where(block => block.Tag is "LibraryRowTitle")
@@ -68,6 +84,8 @@ public sealed partial class MainPage
             await layout(); await Task.Delay(100); await layout();
             check(!header.VersionsExpanded && ReferenceEquals(ViewModel.SelectedGame,targetBefore) && ReferenceEquals(GameList.SelectedItem,header),
                 "Collapsing through the real chevron preserves the older launch target and highlights its group");
+            check(!FindDescendants<Grid>(GameList, "VersionTreeRoot").Any() && !FindDescendants<Grid>(GameList, "VersionTreeBranch").Any(),
+                "Collapsed groups remove all branch decorations");
             check(header.SelectedVersionLabel.Contains("1.666") && ViewModel.LaunchButtonText.EndsWith("1.666"),"Collapsed older selection and Play action explicitly name the retained version");
             check(Math.Abs((scroll?.HorizontalOffset??0)-horizontal)<1,"Collapsing retains the horizontal viewport");
             await CapturePolishAsync(Path.Combine(root,"visual-qa","version-groups-selected-older.png"),1);
