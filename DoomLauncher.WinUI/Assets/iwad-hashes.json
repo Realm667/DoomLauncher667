@@ -639,7 +639,9 @@
     "authorSource": "https://github.com/id-Software/DOOM",
     "releaseOrder": 3,
     "groupEdition": "Doom Shareware",
-    "mapCount": 9
+    "mapCount": 9,
+    "releaseDate": "1994",
+    "releaseDateSource": "https://www.gamers.org/pub/idgames/historic/doom1_25.txt"
   },
   {
     "md5": "a21ae40c388cb6f2c3cc1b95589ee693",
@@ -1200,7 +1202,9 @@
     "authorSource": "https://drnostromo.com/hacx/page.php?content=credits",
     "groupEdition": "Hacx",
     "releaseOrder": 2,
-    "mapCount": 35
+    "mapCount": 35,
+    "releaseDate": "2012-07-23",
+    "releaseDateSource": "https://web.archive.org/web/20150418112820/http://forum.drdteam.org/viewtopic.php?f=169&t=5771"
   },
   {
     "md5": "48ebb49b52f6a3020d174dbcc1b9aeaf",
@@ -1277,7 +1281,7 @@
   {
     "md5": "c88a2bb3d783e2ad7b599a8e301e099e",
     "size": 20428208,
-    "version": "",
+    "version": "Beta",
     "edition": "Hexen Beta",
     "label": "https://raw.githubusercontent.com/Doom-Utils/iwad-patches/471ec9be0babbb7b5dcb3aff696c2802b95955a2/hexen.wad/README.txt",
     "sha1": "ae797f5fdce845be24a7a24dd5bfc3e762a17bbe",
@@ -1286,7 +1290,10 @@
     "authorSource": "https://www.ravensoftware.com/our-games; https://store.steampowered.com/app/2390/Heretic_Shadow_of_the_Serpent_Riders/",
     "groupEdition": "Hexen",
     "groupVersionLabel": "Beta",
-    "mapCount": 32
+    "mapCount": 32,
+    "releaseDate": "1995-09",
+    "releaseDateSource": "https://www.classicdosgames.com/forum/viewtopic.php?p=9045; https://hiddenpalace.org/Hexen_(Sep_27,_1994_prototype)",
+    "versionSource": "https://www.wad-archive.com/wad/ae797f5fdce845be24a7a24dd5bfc3e762a17bbe"
   },
   {
     "md5": "a66ae0448436a990b3aecd018bc2708a",
@@ -2271,7 +2278,9 @@
     "author": "Blasphemer contributors",
     "authorSource": "https://github.com/Blasphemer/blasphemer",
     "groupEdition": "Blasphemer",
-    "mapCount": 48
+    "mapCount": 48,
+    "releaseDate": "2021-08-17",
+    "releaseDateSource": "https://api.github.com/repos/Blasphemer/blasphemer/releases/tags/v0.0.1"
   },
   {
     "md5": "4922378002190472a5fa942ccfa2c3f3",

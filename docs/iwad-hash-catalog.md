@@ -33,6 +33,15 @@ accept `YYYY`, `YYYY-MM`, and `YYYY-MM-DD` and display the recorded precision.
 The initial registered Heretic release uses the mail-order date in id Software's
 original Heretic 1.0 readme. The first US retail release of Strife uses the date
 of Velocity's availability announcement preserved by DoomGate.
+The Blasphemer 0.1.4 fingerprint in this catalog uses the upload date of its
+historical GitHub release asset, August 17, 2021. The 2012 Google Code package
+with the same version number contains a different WAD.
+Hacx 2.0 r61 uses the date in the developer's updated download post. The
+Sybex Doom Shareware 1.25 entry records the publication year. The preserved
+installer dates its matching WAD to April 21, while the disk-image catalog lists
+a different publication date. The Hexen Retail Store Beta is identified as
+`Beta` and dated to September 1995. The original executable's documented
+build and the start of its date window fall on different days.
 
 The Tapwave Zodiac Doom II 1.2 package contains the matching WAD and a Palm
 application with a `tver` resource of `1.2`. The revised id Anthology Doom CD
