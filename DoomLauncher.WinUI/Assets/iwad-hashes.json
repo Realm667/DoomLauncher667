@@ -463,6 +463,8 @@
     "format": "wad",
     "author": "Stephen Browning (Scuba Steve); Action Doom team",
     "authorSource": "https://archive.org/details/actiondoom2_urbanbrawl",
+    "releaseDate": "2008-09-08",
+    "releaseDateSource": "Collection date for this exact early Urban Brawl WAD",
     "baseVersion": "1.0",
     "baseVersionSource": "https://archive.org/details/actiondoom2_urbanbrawl",
     "baseVersionEvidence": "Early data from the same 1.0 line. Map names and resource names match the documented first release. Eight maps and five other resources differ in content."
@@ -1773,7 +1775,9 @@
     "authorSource": "https://github.com/id-Software/DOOM",
     "groupEdition": "Doom II",
     "groupVersionLabel": "1.8 (French)",
-    "mapCount": 32
+    "mapCount": 32,
+    "releaseDate": "1995-01-16",
+    "releaseDateSource": "Collection date supplied for the French Doom II 1.8 WAD"
   },
   {
     "md5": "023b52175d2f260c3bdc5528df5d0a8c",

@@ -1,7 +1,7 @@
 # IWAD identities and versions
 
 The portable catalogs are `DoomLauncher.WinUI/Assets/iwad-hashes.json` and
-`iwad-identities.json`. They contain **164 distinct content fingerprints** and
+`iwad-identities.json`. They contain **165 distinct content fingerprints** and
 all **45 ordered IWad definitions** from UZDoom **5.0.3**. The search aliases
 combine its Names block with every IWADName, including square.pk3 and square1.pk3.
 
@@ -33,6 +33,9 @@ accept `YYYY`, `YYYY-MM`, and `YYYY-MM-DD` and display the recorded precision.
 The initial registered Heretic release uses the mail-order date in id Software's
 original Heretic 1.0 readme. The first US retail release of Strife uses the date
 of Velocity's availability announcement preserved by DoomGate.
+The French Doom II 1.8 and early Urban Brawl entries preserve the collection
+dates `1995-01-16` and `2008-09-08` for their exact fingerprints. The catalog
+identifies these dates as collection records.
 The Blasphemer 0.1.4 fingerprint in this catalog uses the upload date of its
 historical GitHub release asset, August 17, 2021. The 2012 Google Code package
 with the same version number contains a different WAD.

@@ -16,6 +16,21 @@ internal static class IwadIdentityTests
                 && !MapTrackingService.IsUnsupportedLogProtocol("GZDoom", "4.14.2"), "Unvalidated UZDoom log protocols must not enable automatic progress.");
             await IwadVersionDetector.EnsureLoadedAsync();
             using var hashes = System.Text.Json.JsonDocument.Parse(await File.ReadAllTextAsync(Path.Combine(AppContext.BaseDirectory, "Assets", "iwad-hashes.json")));
+            using var versionNotes = System.Text.Json.JsonDocument.Parse(await File.ReadAllTextAsync(Path.Combine(AppContext.BaseDirectory, "Assets", "iwad-version-notes.json")));
+            var exact = hashes.RootElement.EnumerateArray().Where(entry => !string.IsNullOrEmpty(entry.GetProperty("md5").GetString()))
+                .ToDictionary(entry => (entry.GetProperty("md5").GetString(), entry.GetProperty("size").GetInt64()));
+            foreach (var note in versionNotes.RootElement.EnumerateArray())
+            {
+                var key = (note.GetProperty("md5").GetString(), note.GetProperty("size").GetInt64());
+                Require(exact.TryGetValue(key, out var releaseEntry)
+                    && releaseEntry.GetProperty("sha1").GetString() == note.GetProperty("sha1").GetString()
+                    && !string.IsNullOrWhiteSpace(releaseEntry.GetProperty("version").GetString())
+                    && releaseEntry.TryGetProperty("releaseDate", out var date)
+                    && PublicationDate.ParseIso(date.GetString()).HasValue
+                    && !string.IsNullOrWhiteSpace(note.GetProperty("de").GetString())
+                    && !string.IsNullOrWhiteSpace(note.GetProperty("en").GetString()),
+                    $"Each IWAD with version notes must retain the exact fingerprint, version and a displayable date: {key.Item1}.");
+            }
             var legacyMd5 = new[] { "54978d12de87f162b9bcc011676cb3c0", "11e1cd216801ea2657723abc86ecb01f", "740901119ba2953e3c7f3764eca6e128", "dae9b1eea1a8e090fdfa5707187f4a43", "b6afa12a8b22e2726a8ff5bd249223de", "9c877480b8ef33b7074f1f0c07ed6487", "049e32f18d9c9529630366cfc72726ea", "981b03e6d1dc033301aa3095acc437ce", "792fd1fea023d61210857089a7c1e351", "c4fe9fd920207691a9f493668e0a2083", "1cd63c5ddff1bf8ce844237f580e9cf3", "fb35c4a5a9fd49ec29ab6e900572c524", "e4f120eab6fb410a5b6e11c947832357", "0c8758f102ccafe26a3040bee8ba5021", "f0cefca49926d00903cf57551d901abe", "25e1459ca71d321525f84628f45ca8cd", "c3bea40570c23e511a7ed3ebcd9865f7", "4e158d9953c79ccf97bd0663244cc6b6", "75c8cf89566741fa9d22447604053bd7", "023b52175d2f260c3bdc5528df5d0a8c", "ae779722390ec32fa37b0d361f7d82f8", "3117e399cdb4298eaa3941625f4b2923", "1e4cb4ef075ad344dd63971637307e04", "66d686b1ed6d35ff103f15dbd30e0341", "876a5a44c7b68f04b3bb9bc7a5bd69d6", "b2543a03521365261d0a0f74d5dd90f0", "abb033caf81e26f12a2103e1fa25453f", "1077432e2690d390c256ac908b5f4efa", "78d5898e99e220e4de64edaa0e479593", "2fed2031a5b03892106e0f117f17901f", "25485721882b050afa96a56e5758dd52" };
             Require(legacyMd5.All(md5 => hashes.RootElement.EnumerateArray().Any(e => e.GetProperty("md5").GetString() == md5)), "All 31 previously supported content identities must survive catalog expansion.");
             Require(hashes.RootElement.EnumerateArray().Where(e => e.TryGetProperty("sha1",out _)).All(e => System.Text.RegularExpressions.Regex.IsMatch(e.GetProperty("sha1").GetString()!, "^[a-f0-9]{40}$")), "Catalog SHA-1 fingerprints must be well formed.");
