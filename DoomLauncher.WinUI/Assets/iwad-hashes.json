@@ -154,7 +154,7 @@
   {
     "md5": "fb35c4a5a9fd49ec29ab6e900572c524",
     "size": 12487824,
-    "version": "",
+    "version": "1.9",
     "edition": "The Ultimate Doom BFG Edition",
     "label": "https://raw.githubusercontent.com/Doom-Utils/iwad-patches/471ec9be0babbb7b5dcb3aff696c2802b95955a2/doom.wad/README.txt",
     "sha1": "e5ec79505530e151ff0e6f517f3ce1fd65969c46",
@@ -165,12 +165,14 @@
     "groupVersionLabel": "BFG Edition",
     "releaseDate": "2012-10-16",
     "releaseDateSource": "https://ttabvue.uspto.gov/ttabvue/ttabvue-91264597-OPP-1.pdf",
-    "mapCount": 36
+    "mapCount": 36,
+    "baseVersionSource": "https://raw.githubusercontent.com/Doom-Utils/iwad-patches/471ec9be0babbb7b5dcb3aff696c2802b95955a2/doom.wad/README.txt",
+    "baseVersion": "1.9ud"
   },
   {
     "md5": "e4f120eab6fb410a5b6e11c947832357",
     "size": 12474561,
-    "version": "",
+    "version": "1.9",
     "edition": "The Ultimate Doom PlayStation Network",
     "label": "https://raw.githubusercontent.com/Doom-Utils/iwad-patches/471ec9be0babbb7b5dcb3aff696c2802b95955a2/doom.wad/README.txt",
     "sha1": "117015379c529573510be08cf59810aa10bb934e",
@@ -181,12 +183,14 @@
     "groupVersionLabel": "PS Network",
     "mapCount": 36,
     "releaseDate": "2012-11-20",
-    "releaseDateSource": "https://blog.playstation.com/2012/11/20/playstation-store-update-266/"
+    "releaseDateSource": "https://blog.playstation.com/2012/11/20/playstation-store-update-266/",
+    "baseVersionSource": "https://raw.githubusercontent.com/Doom-Utils/iwad-patches/471ec9be0babbb7b5dcb3aff696c2802b95955a2/doom.wad/README.txt",
+    "baseVersion": "1.9ud"
   },
   {
     "md5": "0c8758f102ccafe26a3040bee8ba5021",
     "size": 12538385,
-    "version": "",
+    "version": "1.9",
     "edition": "The Ultimate Doom Xbox",
     "label": "https://raw.githubusercontent.com/Doom-Utils/iwad-patches/471ec9be0babbb7b5dcb3aff696c2802b95955a2/doom.wad/README.txt",
     "sha1": "1d1d4f69fe14fa255228d8243470678b1b4efdc5",
@@ -197,7 +201,9 @@
     "groupVersionLabel": "Xbox",
     "mapCount": 37,
     "releaseDate": "2005-04-04",
-    "releaseDateSource": "https://toynewsi.com/115-6674"
+    "releaseDateSource": "https://toynewsi.com/115-6674",
+    "baseVersionSource": "https://raw.githubusercontent.com/Doom-Utils/iwad-patches/471ec9be0babbb7b5dcb3aff696c2802b95955a2/doom.wad/README.txt",
+    "baseVersion": "1.9ud"
   },
   {
     "md5": "f0cefca49926d00903cf57551d901abe",
@@ -234,7 +240,7 @@
   {
     "md5": "c3bea40570c23e511a7ed3ebcd9865f7",
     "size": 14691821,
-    "version": "",
+    "version": "1.9",
     "edition": "Doom II BFG Edition",
     "label": "https://raw.githubusercontent.com/Doom-Utils/iwad-patches/471ec9be0babbb7b5dcb3aff696c2802b95955a2/doom2.wad/README.txt",
     "sha1": "a59548125f59f6aa1a41c22f615557d3dd2e85a9",
@@ -245,7 +251,9 @@
     "groupVersionLabel": "BFG Edition",
     "releaseDate": "2012-10-16",
     "releaseDateSource": "https://ttabvue.uspto.gov/ttabvue/ttabvue-91264597-OPP-1.pdf",
-    "mapCount": 33
+    "mapCount": 33,
+    "baseVersionSource": "https://raw.githubusercontent.com/Doom-Utils/iwad-patches/471ec9be0babbb7b5dcb3aff696c2802b95955a2/doom2.wad/README.txt",
+    "baseVersion": "1.9"
   },
   {
     "md5": "4e158d9953c79ccf97bd0663244cc6b6",
@@ -446,6 +454,20 @@
     "releaseDateSource": "https://www.generalmills.co.uk/news/stories/ready-aim-zorch-chex-quest-is-back"
   },
   {
+    "md5": "42f685f119c776c8099b5c2fce525872",
+    "size": 143201318,
+    "version": "1.0",
+    "edition": "Action Doom 2: Urban Brawl",
+    "label": "https://archive.org/details/actiondoom2_urbanbrawl",
+    "sha1": "a4d4d80626067a1f623577f1856de08e97731a73",
+    "format": "wad",
+    "author": "Stephen Browning (Scuba Steve); Action Doom team",
+    "authorSource": "https://archive.org/details/actiondoom2_urbanbrawl",
+    "baseVersion": "1.0",
+    "baseVersionSource": "https://archive.org/details/actiondoom2_urbanbrawl",
+    "baseVersionEvidence": "Early data from the same 1.0 line. Map names and resource names match the documented first release. Eight maps and five other resources differ in content."
+  },
+  {
     "md5": "35f12b439cc475e8ffcba8c42a5bba6c",
     "size": 209908382,
     "version": "1.2.1",
@@ -587,7 +609,7 @@
   {
     "md5": "dae77aff77a0491e3b7254c9c8401aa8",
     "size": 14445632,
-    "version": "",
+    "version": "1.9",
     "edition": "Doom (PocketPC)",
     "label": "https://raw.githubusercontent.com/libretro/libretro-database/f89f09cbe13f9f7863ecf20d0ebf2c5ce53be029/dat/DOOM.dat",
     "sha1": "a89b39d91122882214c3088b8cd6b308713bd7c2",
@@ -596,7 +618,10 @@
     "authorSource": "https://github.com/id-Software/DOOM",
     "groupEdition": "The Ultimate Doom",
     "groupVersionLabel": "Pocket PC",
-    "mapCount": 36
+    "mapCount": 36,
+    "baseVersionSource": "https://raw.githubusercontent.com/Doom-Utils/iwad-patches/471ec9be0babbb7b5dcb3aff696c2802b95955a2/doom.wad/README.txt",
+    "baseVersion": "1.9ud",
+    "baseVersionEvidence": "All 36 maps match Ultimate Doom 1.9ud."
   },
   {
     "md5": "52cbc8882f445573ce421fa5453513c1",
@@ -745,7 +770,7 @@
   {
     "md5": "97573aaf26957099ed45e61d81a0a1a3",
     "size": 14603212,
-    "version": "",
+    "version": "1.9",
     "edition": "Doom II PlayStation Network (Europe)",
     "label": "https://raw.githubusercontent.com/Doom-Utils/iwad-patches/471ec9be0babbb7b5dcb3aff696c2802b95955a2/doom2.wad/README.txt",
     "sha1": "f1b6ba94352d53f646b67c01d2da88c5c40e3179",
@@ -756,12 +781,14 @@
     "groupVersionLabel": "PS Network (Europe)",
     "mapCount": 32,
     "releaseDate": "2012-11-21",
-    "releaseDateSource": "https://blog.playstation.com/archive/2012/11/21/heads-up-store-update-21st-november-2012/"
+    "releaseDateSource": "https://blog.playstation.com/archive/2012/11/21/heads-up-store-update-21st-november-2012/",
+    "baseVersionSource": "https://raw.githubusercontent.com/Doom-Utils/iwad-patches/471ec9be0babbb7b5dcb3aff696c2802b95955a2/doom2.wad/README.txt",
+    "baseVersion": "1.9"
   },
   {
     "md5": "f617591a6c5d07037eb716dc4863e26b",
     "size": 14677988,
-    "version": "",
+    "version": "1.9",
     "edition": "Doom II Xbox 360 BFG Edition",
     "label": "https://raw.githubusercontent.com/Doom-Utils/iwad-patches/471ec9be0babbb7b5dcb3aff696c2802b95955a2/doom2.wad/README.txt",
     "sha1": "b7ba1c68631023ea1aab1d7b9f7f6e9afc508f39",
@@ -772,12 +799,14 @@
     "groupVersionLabel": "Xbox 360 BFG Edition",
     "releaseDate": "2012-10-16",
     "releaseDateSource": "https://ttabvue.uspto.gov/ttabvue/ttabvue-91264597-OPP-1.pdf",
-    "mapCount": 33
+    "mapCount": 33,
+    "baseVersionSource": "https://raw.githubusercontent.com/Doom-Utils/iwad-patches/471ec9be0babbb7b5dcb3aff696c2802b95955a2/doom2.wad/README.txt",
+    "baseVersion": "1.9"
   },
   {
     "md5": "4c3db5f23b145fccd24c9b84aba3b7dd",
     "size": 14599800,
-    "version": "",
+    "version": "1.9",
     "edition": "Doom II PlayStation Network (USA)",
     "label": "https://raw.githubusercontent.com/Doom-Utils/iwad-patches/471ec9be0babbb7b5dcb3aff696c2802b95955a2/doom2.wad/README.txt",
     "sha1": "ca8db908a7c9fbac764f34c148f0bcc78d18553e",
@@ -788,7 +817,9 @@
     "groupVersionLabel": "PS Network (USA)",
     "mapCount": 32,
     "releaseDate": "2012-11-20",
-    "releaseDateSource": "https://blog.playstation.com/2012/11/20/playstation-store-update-266/"
+    "releaseDateSource": "https://blog.playstation.com/2012/11/20/playstation-store-update-266/",
+    "baseVersionSource": "https://raw.githubusercontent.com/Doom-Utils/iwad-patches/471ec9be0babbb7b5dcb3aff696c2802b95955a2/doom2.wad/README.txt",
+    "baseVersion": "1.9"
   },
   {
     "md5": "64a4c88a871da67492aaa2020a068cd8",
@@ -922,7 +953,7 @@
   {
     "md5": "43c2df32dc6c740cb11f34dc5ab693fa",
     "size": 14685034,
-    "version": "",
+    "version": "1.9",
     "edition": "Doom II Xbox Live Arcade",
     "label": "https://raw.githubusercontent.com/Doom-Utils/iwad-patches/471ec9be0babbb7b5dcb3aff696c2802b95955a2/doom2.wad/README.txt",
     "sha1": "55e445badd63d8841ebea887910c26c62c7f525e",
@@ -933,12 +964,14 @@
     "groupVersionLabel": "Xbox Live Arcade",
     "mapCount": 31,
     "releaseDate": "2010-05-26",
-    "releaseDateSource": "https://news.xbox.com/en-us/2010/05/26/arcade-doom-ii-voodoo-dice-amp-ben-10-the-rise-of-hex/"
+    "releaseDateSource": "https://news.xbox.com/en-us/2010/05/26/arcade-doom-ii-voodoo-dice-amp-ben-10-the-rise-of-hex/",
+    "baseVersionSource": "https://raw.githubusercontent.com/Doom-Utils/iwad-patches/471ec9be0babbb7b5dcb3aff696c2802b95955a2/doom2.wad/README.txt",
+    "baseVersion": "1.9"
   },
   {
     "md5": "a793ebcdd790afad4a1f39cc39a893bd",
     "size": 14683458,
-    "version": "",
+    "version": "1.9",
     "edition": "Doom II Xbox",
     "label": "https://raw.githubusercontent.com/Doom-Utils/iwad-patches/471ec9be0babbb7b5dcb3aff696c2802b95955a2/doom2.wad/README.txt",
     "sha1": "1c91d86cd8a2f3817227986503a6672a5e1613f0",
@@ -949,12 +982,14 @@
     "groupVersionLabel": "Xbox",
     "mapCount": 33,
     "releaseDate": "2005-04-04",
-    "releaseDateSource": "https://toynewsi.com/115-6674"
+    "releaseDateSource": "https://toynewsi.com/115-6674",
+    "baseVersionSource": "https://raw.githubusercontent.com/Doom-Utils/iwad-patches/471ec9be0babbb7b5dcb3aff696c2802b95955a2/doom2.wad/README.txt",
+    "baseVersion": "1.9"
   },
   {
     "md5": "be626c12b7c9d94b1dfb9c327566b4ff",
     "size": 18222568,
-    "version": "",
+    "version": "1.9",
     "edition": "Final Doom: TNT Evilution PlayStation Network (USA)",
     "label": "https://raw.githubusercontent.com/Doom-Utils/iwad-patches/471ec9be0babbb7b5dcb3aff696c2802b95955a2/tnt.wad/README.txt",
     "sha1": "139e26d801a64b404b8d898defca10227a61867b",
@@ -965,7 +1000,9 @@
     "groupVersionLabel": "PS Network (USA)",
     "mapCount": 32,
     "releaseDate": "2012-11-20",
-    "releaseDateSource": "https://blog.playstation.com/2012/11/20/playstation-store-update-266/"
+    "releaseDateSource": "https://blog.playstation.com/2012/11/20/playstation-store-update-266/",
+    "baseVersion": "1.9",
+    "baseVersionSource": "https://raw.githubusercontent.com/Doom-Utils/iwad-patches/471ec9be0babbb7b5dcb3aff696c2802b95955a2/tnt.wad/README.txt"
   },
   {
     "md5": "1d39e405bf6ee3df69a8d2646c8d5c49",
@@ -1019,7 +1056,7 @@
   {
     "md5": "b77ca6a809c4fae086162dad8e7a1335",
     "size": 17417800,
-    "version": "",
+    "version": "1.9",
     "edition": "Final Doom: Plutonia PlayStation Network (USA)",
     "label": "https://raw.githubusercontent.com/Doom-Utils/iwad-patches/471ec9be0babbb7b5dcb3aff696c2802b95955a2/plutonia.wad/README.txt",
     "sha1": "327f8c41ebd4138354e9fca63cebbbd1b9489749",
@@ -1030,7 +1067,9 @@
     "groupVersionLabel": "PS Network (USA)",
     "mapCount": 32,
     "releaseDate": "2012-11-20",
-    "releaseDateSource": "https://blog.playstation.com/2012/11/20/playstation-store-update-266/"
+    "releaseDateSource": "https://blog.playstation.com/2012/11/20/playstation-store-update-266/",
+    "baseVersion": "1.9",
+    "baseVersionSource": "https://raw.githubusercontent.com/Doom-Utils/iwad-patches/471ec9be0babbb7b5dcb3aff696c2802b95955a2/plutonia.wad/README.txt"
   },
   {
     "md5": "3493be7e1e2588bc9c8b31eab2587a04",
@@ -1241,7 +1280,7 @@
   {
     "md5": "9178a32a496ff5befebfe6c47dac106c",
     "size": 10615976,
-    "version": "",
+    "version": "1.0",
     "edition": "Hexen - Beyond Heretic (Beta) Shareware",
     "label": "https://raw.githubusercontent.com/libretro/libretro-database/f89f09cbe13f9f7863ecf20d0ebf2c5ce53be029/dat/DOOM.dat",
     "sha1": "f1015d659329733a237c00f2c6208243fa95e2f7",
@@ -1250,7 +1289,10 @@
     "authorSource": "https://www.ravensoftware.com/our-games; https://store.steampowered.com/app/2390/Heretic_Shadow_of_the_Serpent_Riders/",
     "mapCount": 4,
     "releaseDate": "1995-10-02",
-    "releaseDateSource": "https://www.gamers.org/pub/idgames/historic/hexdemo.txt"
+    "releaseDateSource": "https://www.gamers.org/pub/idgames/historic/hexdemo.txt",
+    "baseVersion": "1.0",
+    "baseVersionSource": "https://www.classicdosgames.com/files/games/raven/hexdemo.zip",
+    "baseVersionEvidence": "Four-level beta from the Hexen Demo 1.0 development line."
   },
   {
     "md5": "b68140a796f6fd7f3a5d3226a32b93be",
@@ -1444,7 +1486,7 @@
   {
     "md5": "7912931e44c7d56e021084a256659800",
     "size": 12474561,
-    "version": "",
+    "version": "1.9",
     "edition": "The Ultimate Doom (BFG Edition) (Xbox 360)",
     "label": "https://raw.githubusercontent.com/libretro/libretro-database/f89f09cbe13f9f7863ecf20d0ebf2c5ce53be029/dat/DOOM.dat",
     "sha1": "d6a9f0172eca101471128ec61be975361f2ad28e",
@@ -1455,7 +1497,9 @@
     "groupVersionLabel": "Xbox 360 BFG Edition",
     "releaseDate": "2012-10-16",
     "releaseDateSource": "https://ttabvue.uspto.gov/ttabvue/ttabvue-91264597-OPP-1.pdf",
-    "mapCount": 36
+    "mapCount": 36,
+    "baseVersionSource": "https://raw.githubusercontent.com/Doom-Utils/iwad-patches/471ec9be0babbb7b5dcb3aff696c2802b95955a2/doom.wad/README.txt",
+    "baseVersion": "1.9ud"
   },
   {
     "md5": "21b200688d0fa7c1b6f63703d2bdd455",
@@ -1476,7 +1520,7 @@
   {
     "md5": "72286ddc680d47b9138053dd944b2a3d",
     "size": 12475196,
-    "version": "",
+    "version": "1.9",
     "edition": "The Ultimate Doom Xbox Live Arcade",
     "label": "https://raw.githubusercontent.com/Doom-Utils/iwad-patches/471ec9be0babbb7b5dcb3aff696c2802b95955a2/doom.wad/README.txt",
     "sha1": "37de4510216eb3ce9a835dd939109443375d10c5",
@@ -1487,7 +1531,9 @@
     "groupVersionLabel": "Xbox Live Arcade",
     "mapCount": 36,
     "releaseDate": "2006-09-27",
-    "releaseDateSource": "https://news.xbox.com/en-us/2006/09/27/doom-on-xbox-live-arcade/"
+    "releaseDateSource": "https://news.xbox.com/en-us/2006/09/27/doom-on-xbox-live-arcade/",
+    "baseVersionSource": "https://raw.githubusercontent.com/Doom-Utils/iwad-patches/471ec9be0babbb7b5dcb3aff696c2802b95955a2/doom.wad/README.txt",
+    "baseVersion": "1.9ud"
   },
   {
     "md5": "",
@@ -1764,16 +1810,19 @@
     "sha1": "e3d56700ecc3fefbd19cafba5bac3b115120d465",
     "size": 4095992,
     "edition": "Heretic Wide Area Beta",
-    "version": "",
+    "version": "1.0",
     "format": "wad",
     "label": "https://raw.githubusercontent.com/libretro/libretro-database/f89f09cbe13f9f7863ecf20d0ebf2c5ce53be029/dat/DOOM.dat",
     "author": "Raven Software",
     "authorSource": "https://www.ravensoftware.com/our-games; https://store.steampowered.com/app/2390/Heretic_Shadow_of_the_Serpent_Riders/",
     "groupEdition": "Heretic",
-    "groupVersionLabel": "Beta",
+    "groupVersionLabel": "Wide Area Beta",
     "mapCount": 3,
     "releaseDate": "1994-12-20",
-    "releaseDateSource": "https://www.gamers.org/pub/idgames/historic/ht_beta.txt"
+    "releaseDateSource": "https://www.gamers.org/pub/idgames/historic/ht_beta.txt",
+    "baseVersion": "1.0",
+    "baseVersionSource": "https://ftp.fu-berlin.de/pc/games/idgames/historic/ht_beta.zip",
+    "baseVersionEvidence": "Three-level beta from the Heretic Shareware 1.0 development line."
   },
   {
     "md5": "3250aad8b1d40fb7b25b7df6573eb29f",

@@ -328,7 +328,7 @@ public sealed record NativeIwadDefinition(
         get
         {
             var title = IwadVersionDetector.DisplayTitle(Name);
-            var suffix = IwadVersionDetector.IdentitySuffix(Name, Edition, Version);
+            var suffix = IwadVersionDetector.IdentitySuffix(Name, Edition, Version, IwadVersionDetector.StoredBaseVersion(Md5));
             return suffix.Length > 0 ? $"{title} · {suffix}" : title;
         }
     }
@@ -340,11 +340,13 @@ public sealed record IwadVersionDetection(
     string Edition,
     string Md5,
     long FileSize,
-    string CatalogLabel)
+    string CatalogLabel,
+    string BaseVersion = "")
 {
-    public string DisplayVersion => string.IsNullOrWhiteSpace(Edition)
-        ? Version
-        : $"{Version} · {Edition}";
+    public string DisplayVersion => string.Join(" · ", new[]
+    {
+        BaseVersion.Length == 0 ? Version : IwadVersionDetector.WithBaseVersion("", BaseVersion), Edition,
+    }.Where(value => !string.IsNullOrWhiteSpace(value)));
 }
 
 public sealed record IwadLibraryStatistic(

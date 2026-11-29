@@ -23,7 +23,8 @@ public sealed partial class LibraryItem
     private bool _isVisibleVersionMember;
     private bool _isLastVisibleVersion;
     public string LibraryListTitle => _listTitle ?? Title;
-    public string DisplayVersion => _listVersionLabel ?? IwadVersionDetector.DisplayVersion(Edition, Version);
+    public string DisplayVersion => _listVersionLabel
+        ?? IwadVersionDetector.DisplayVersion(Edition, Version, _entry?.BaseVersion ?? "");
     public bool IsVisibleVersionMember => _isVisibleVersionMember;
     public Visibility VersionBranchContinuationVisibility => _isLastVisibleVersion ? Visibility.Collapsed : Visibility.Visible;
 

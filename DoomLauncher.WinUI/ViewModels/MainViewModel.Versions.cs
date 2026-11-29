@@ -66,7 +66,8 @@ public sealed partial class MainViewModel
         var placement = VersionPlacement(item);
         return placement.VersionGroup.Contains(query, StringComparison.CurrentCultureIgnoreCase)
             || IwadVersionDetector.DisplayTitle(placement.VersionGroup).Contains(query, StringComparison.CurrentCultureIgnoreCase)
-            || placement.GroupVersionLabel.Contains(query, StringComparison.CurrentCultureIgnoreCase);
+            || placement.GroupVersionLabel.Contains(query, StringComparison.CurrentCultureIgnoreCase)
+            || placement.BaseVersion.Contains(query, StringComparison.CurrentCultureIgnoreCase);
     }
 
     private LibraryItem? RetainSelectedVersion(int? gameFileId, IReadOnlyList<LibraryItem> matches)
@@ -147,7 +148,7 @@ public sealed partial class MainViewModel
             var hasLabel = placement.GroupVersionLabel.Length > 0;
             var catalogTitle = placement.VersionGroup == "The Ultimate Doom"
                 || StringComparer.OrdinalIgnoreCase.Equals(item.CatalogEntry.Title, item.Edition);
-            item.SetListVersion(hasLabel ? placement.GroupVersionLabel : null,
+            item.SetListVersion(hasLabel ? IwadVersionDetector.WithBaseVersion(placement.GroupVersionLabel, placement.BaseVersion) : null,
                 hasLabel && catalogTitle && placement.VersionGroup.Length > 0
                     && item.CatalogEntry.VersionGroup == placement.VersionGroup
                     ? IwadVersionDetector.DisplayTitle(placement.VersionGroup, groupHeader: true) : null);
@@ -167,7 +168,9 @@ public sealed partial class MainViewModel
             var members = definitions.Select(entry => byId[entry.GameFileId]).ToArray();
             var latest = members[0];
             var representative = definitions[0];
-            var label = representative.GroupVersionLabel.Length > 0 ? representative.GroupVersionLabel : latest.Version;
+            var releaseLabel = representative.GroupVersionLabel.Length > 0 ? representative.GroupVersionLabel : latest.Version;
+            var label = representative.BaseVersion.Length == 0 ? releaseLabel
+                : IwadVersionDetector.WithBaseVersion(representative.GroupVersionLabel, representative.BaseVersion);
             if (!_versionHeaders.TryGetValue(key, out var header) || !ReferenceEquals(header.VersionGroupTarget, latest))
                 _versionHeaders[key] = header = latest.CreateVersionHeader(representative);
             header.SetListVersion(label);

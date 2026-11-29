@@ -1,4 +1,5 @@
 using System.Buffers.Binary;
+using System.Globalization;
 using System.Security.Cryptography;
 using System.Text;
 using System.Text.Json;
@@ -51,6 +52,8 @@ internal static class IwadVersionDetector
     internal static string StoredVersion(string md5, string storedVersion)
         => md5.Length == 0 ? storedVersion : _catalog?.FirstOrDefault(item => item.Md5.Length > 0
             && item.Md5.Equals(md5, StringComparison.OrdinalIgnoreCase))?.Version ?? storedVersion;
+
+    internal static string StoredBaseVersion(string md5) => FindStoredHash(md5)?.BaseVersion ?? "";
 
     internal static string StoredAuthor(string md5, string label)
     {
@@ -160,17 +163,30 @@ internal static class IwadVersionDetector
         _ => title,
     };
 
-    internal static string DisplayVersion(string edition, string version) => edition switch
+    internal static string WithBaseVersion(string label, string baseVersion)
     {
-        "Heretic Wide Area Beta" or "Hexen Beta" or "Hexen - Beyond Heretic (Beta) Shareware" => "Beta",
-        "Hexen Mac" or "Hexen - Beyond Heretic (Mac Edition) Shareware" => "Mac",
-        "Hexen Demo" => version.Length == 0 ? "Demo" : version + " (Demo)",
-        "Strife: Teaser (Old Version)" => "Teaser 1.0",
-        "Strife: Teaser (New Version)" => "Teaser 1.1",
-        _ => version,
-    };
+        if (baseVersion.Length == 0) return label;
+        var prefix = CultureInfo.CurrentUICulture.TwoLetterISOLanguageName == "de" ? "Basis" : "Base";
+        var basis = $"{prefix} {baseVersion}";
+        return label.Length == 0 ? basis : $"{label} · {basis}";
+    }
 
-    internal static string IdentitySuffix(string title, string edition, string version)
+    internal static string DisplayVersion(string edition, string version, string baseVersion = "")
+    {
+        var release = baseVersion.Length == 0 ? version : "";
+        var label = edition switch
+        {
+            "Heretic Wide Area Beta" or "Hexen Beta" or "Hexen - Beyond Heretic (Beta) Shareware" => "Beta",
+            "Hexen Mac" or "Hexen - Beyond Heretic (Mac Edition) Shareware" => "Mac",
+            "Hexen Demo" => release.Length == 0 ? "Demo" : release + " (Demo)",
+            "Strife: Teaser (Old Version)" => "Teaser 1.0",
+            "Strife: Teaser (New Version)" => "Teaser 1.1",
+            _ => release,
+        };
+        return WithBaseVersion(label, baseVersion);
+    }
+
+    internal static string IdentitySuffix(string title, string edition, string version, string baseVersion = "")
     {
         static string Normalize(string value)
         {
@@ -187,7 +203,7 @@ internal static class IwadVersionDetector
         }
         var displayEdition = DisplayTitle(edition);
         var identity = edition.Length == 0 || Normalize(DisplayTitle(title)) == Normalize(displayEdition) ? "" : displayEdition;
-        return string.Join(" ", new[] { identity, DisplayVersion(edition, version) }.Where(value => !string.IsNullOrWhiteSpace(value)));
+        return string.Join(" ", new[] { identity, DisplayVersion(edition, version, baseVersion) }.Where(value => !string.IsNullOrWhiteSpace(value)));
     }
 
     internal static (string Edition, string Version)? IdentifyHash(string md5, string sha1, long size)
@@ -209,7 +225,7 @@ internal static class IwadVersionDetector
         await using var stream = await OpenIwadStreamAsync(archivePath, requested, token);
         var fileName = requested.Length > 0 ? requested : Path.GetFileName(archivePath);
         var info = await InspectAsync(stream, fileName, token);
-        return new(info.Known, info.Version, info.Edition, info.Md5, stream.Length, info.Label);
+        return new(info.Known, info.Version, info.Edition, info.Md5, stream.Length, info.Label, info.BaseVersion);
     }
 
     internal static bool IsPayload(string path) => Path.GetExtension(path).ToLowerInvariant() is ".wad" or ".pk3" or ".ipk3";
@@ -267,7 +283,7 @@ internal static class IwadVersionDetector
         var match = FindHash(digest, sha, input.Length);
         if (match is not null)
             return new(true, true, match.Edition, match.Version, digest, MakeLabel(match.Edition, match.Required,
-                match.Label, match.Author, match.GroupEdition, match.ReleaseOrder, verifiedEdition: true));
+                match.Label, match.Author, match.GroupEdition, match.ReleaseOrder, verifiedEdition: true), match.BaseVersion);
         input.Position = 0;
         var names = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
         var iwadHeader = false; string customName = "";
@@ -371,12 +387,13 @@ internal static class IwadVersionDetector
     private sealed record IwadHashEntry(string Md5, long Size, string Version, string Edition, string Label,
         string Sha1 = "", string Format = "wad", string Required = "", string Author = "", string AuthorSource = "",
         string GroupEdition = "", int? ReleaseOrder = null, string GroupVersionLabel = "",
-        string? ReleaseDate = null, int? MapCount = null, string[]? MapNames = null);
+        string? ReleaseDate = null, int? MapCount = null, string[]? MapNames = null, string BaseVersion = "");
     private sealed record IdentityCatalog(string Source, string[] Names, IdentityRule[] Rules, IdentityGame[]? Games);
     private sealed record IdentityRule(string Edition, string[] Names, string[] MustContain, string Required);
     private sealed record IdentityGame(string[] Editions, string Author, string Description, string GroupEdition = "");
     private sealed record IwadVersionNote(string Md5, long Size, string De, string En);
     private sealed record IdentityLabel(string Edition, string Required, string Source, string Author = "",
         string GroupEdition = "", int? ReleaseOrder = null, bool VerifiedEdition = false);
-    private sealed record Inspection(bool IsIwad, bool Known, string Edition, string Version, string Md5, string Label);
+    private sealed record Inspection(bool IsIwad, bool Known, string Edition, string Version, string Md5, string Label,
+        string BaseVersion = "");
 }

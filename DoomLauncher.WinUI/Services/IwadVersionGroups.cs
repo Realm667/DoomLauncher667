@@ -37,7 +37,7 @@ internal static class IwadVersionGroups
     private static (Version? Number, int Stage, int Revision) VersionKey(LibraryCatalogEntry entry)
     {
         var release = VersionPrefix.Match(entry.GroupVersionLabel);
-        if (!release.Success)
+        if (!release.Success && entry.BaseVersion.Length == 0)
             release = VersionPrefix.Match(IwadVersionDetector.DisplayVersion(entry.Edition, entry.Version));
         if (!release.Success)
             return default;

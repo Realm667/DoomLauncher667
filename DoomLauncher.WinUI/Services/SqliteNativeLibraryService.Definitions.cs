@@ -28,7 +28,8 @@ public sealed partial class SqliteNativeLibraryService
             var name = IwadVersionDetector.DisplayTitle(DatabaseTextSanitizer.SingleLine(reader.GetString(1)));
             var suffix = IwadVersionDetector.IdentitySuffix(name,
                 IwadVersionDetector.StoredEdition(reader.GetString(3), reader.GetString(4)),
-                IwadVersionDetector.StoredVersion(reader.GetString(3), reader.GetString(2)));
+                IwadVersionDetector.StoredVersion(reader.GetString(3), reader.GetString(2)),
+                IwadVersionDetector.StoredBaseVersion(reader.GetString(3)));
             choices.Add(new(reader.GetInt32(0), suffix.Length > 0 ? $"{name} · {suffix}" : name));
         }
         return choices;

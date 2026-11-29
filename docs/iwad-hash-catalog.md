@@ -61,6 +61,11 @@ relationship to the release. A comparison can use the closest verified edition
 when the direct predecessor is unavailable. Entries without a verified reference
 describe the contents of the available file. Map slots include bonus and other
 maps present in the file that a particular engine or menu might not expose.
+
+Exact entries can specify a `baseVersion` alongside the numeric `version` when
+the number describes the underlying data or the prerelease development line.
+The launcher labels this value as the base and retains the edition and its place
+in the release group. `baseVersionSource` documents the underlying reference.
 Existing titles, archive references, collections and launch settings are preserved.
 The same labels are used in Edit Entry. Content-recognized IWADs are excluded
 from Mod metadata updates even when an old entry has not been registered as an IWAD.

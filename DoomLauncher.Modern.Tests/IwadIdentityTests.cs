@@ -74,6 +74,20 @@ internal static class IwadIdentityTests
                 && packageDetails.Author == "BigBrik Games" && packageDetails.Description.Contains("Circle of Evil"),
                 "A recognized IPK3 imports source-backed credits and counts only its own maps, with no unverified release date.");
             var catalog = new SqliteLibraryCatalog(locator, new UiLocalization());
+            var basisEntries = hashes.RootElement.EnumerateArray().Where(entry => entry.TryGetProperty("baseVersion", out _)).ToArray();
+            Require(basisEntries.Length == 17 && basisEntries.All(entry => Version.TryParse(entry.GetProperty("version").GetString(), out _)),
+                "Each of the 17 ports and prereleases with a base version must have a numeric version field.");
+            var bfgHash = "fb35c4a5a9fd49ec29ab6e900572c524";
+            var bfg = new NativeIwadDefinition(2, "Doom 3 BFG Edition", "bfg.zip", "DOOM.WAD",
+                IwadVersionDetector.StoredVersion(bfgHash, ""), bfgHash);
+            Require(bfg.Version == "1.9" && bfg.DisplayLabel.EndsWith("Base 1.9ud")
+                && IwadVersionDetector.DisplayVersion("Heretic Wide Area Beta", "1.0", "1.0") == "Beta · Base 1.0",
+                "A base version must supplement the port or beta label.");
+            var port = packageEntry with { GameFileId = -1, VersionGroup = "The Ultimate Doom", GroupVersionLabel = "Xbox",
+                Edition = "The Ultimate Doom Xbox", Version = "1.9", BaseVersion = "1.9ud" };
+            var release = port with { GameFileId = -2, Edition = "The Ultimate Doom KEX", GroupVersionLabel = "", Version = "1.1", BaseVersion = "" };
+            Require(IwadVersionGroups.Build([port, release])["The Ultimate Doom"][0] == release,
+                "A port's base version must not change the chronological release grouping.");
             const string noteHash = "c4fe9fd920207691a9f493668e0a2083";
             const long noteSize = 12408292;
             Require(IwadVersionDetector.StoredVersionNotes(noteHash.ToUpperInvariant(), noteSize, "de-DE")

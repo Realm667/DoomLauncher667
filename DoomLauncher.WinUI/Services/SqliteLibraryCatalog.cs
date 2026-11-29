@@ -289,7 +289,7 @@ public sealed class SqliteLibraryCatalog(
                 SplitTags(GetNullableString(reader, "TagNames")),
                 IwadVersionDetector.StoredVersion(md5, DatabaseTextSanitizer.SingleLine(version)),
                 IwadVersionDetector.StoredEdition(md5, catalogLabel),
-                grouping.Key, grouping.Order, grouping.Label, baseIwad));
+                grouping.Key, grouping.Order, grouping.Label, baseIwad, IwadVersionDetector.StoredBaseVersion(md5)));
         }
 
         return new LibraryCatalogResult(

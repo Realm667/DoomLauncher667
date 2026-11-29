@@ -338,8 +338,8 @@
     "reference": "Urban Brawl 1.0 (2008)",
     "referenceSha1": "4dbb7b0c4600ffa1c6f3fe9e052b071176498eeb",
     "relation": "reference",
-    "de": "Versionsunterschiede\nDie Prüfsumme dieser Fassung unterscheidet sich von der belegten Erstveröffentlichung v1.0. Vergleichsfassung Urban Brawl 1.0 (2008). Kartendaten geändert in 8 Slots (MAP01, MAP02, MAP03, MAP04, MAP07, MAP08, MAP09, MAP10). Layout-/Sektordaten geändert in 2 Slots (MAP07, MAP09). Skripte oder Dialogdaten geändert in 8 Slots (MAP01, MAP02, MAP03, MAP04, MAP07, MAP08, MAP09, MAP10). Unter den übrigen Ressourcen sind 0 Namen hinzugekommen, 0 entfallen und 5 geändert (z. B. LANGUAGE, AD2LIB, LIBSRC, OBJECTS, WEAPONS).",
-    "en": "Version differences\nThe checksum of this edition differs from the documented v1.0 first release. Reference edition Urban Brawl 1.0 (2008). Map data changed in 8 slots (MAP01, MAP02, MAP03, MAP04, MAP07, MAP08, MAP09, MAP10). Layout/sector data changed in 2 slots (MAP07, MAP09). Scripts or dialogue changed in 8 slots (MAP01, MAP02, MAP03, MAP04, MAP07, MAP08, MAP09, MAP10). For other resources, 0 names were added, 0 removed and 5 changed (e.g. LANGUAGE, AD2LIB, LIBSRC, OBJECTS, WEAPONS)."
+    "de": "Versionsunterschiede\nFrüher Datenstand derselben 1.0-Linie. Kartennamen und Ressourcennamen decken sich mit der belegten Erstausgabe. Acht Karten und fünf weitere Ressourcen unterscheiden sich im Inhalt. Die Prüfsumme dieser Fassung unterscheidet sich von der belegten Erstveröffentlichung v1.0. Vergleichsfassung Urban Brawl 1.0 (2008). Kartendaten geändert in 8 Slots (MAP01, MAP02, MAP03, MAP04, MAP07, MAP08, MAP09, MAP10). Layout-/Sektordaten geändert in 2 Slots (MAP07, MAP09). Skripte oder Dialogdaten geändert in 8 Slots (MAP01, MAP02, MAP03, MAP04, MAP07, MAP08, MAP09, MAP10). Unter den übrigen Ressourcen sind 0 Namen hinzugekommen, 0 entfallen und 5 geändert (z. B. LANGUAGE, AD2LIB, LIBSRC, OBJECTS, WEAPONS).",
+    "en": "Version differences\nEarly data from the same 1.0 line. Map names and resource names match the documented first release. Eight maps and five other resources differ in content. The checksum of this edition differs from the documented v1.0 first release. Reference edition Urban Brawl 1.0 (2008). Map data changed in 8 slots (MAP01, MAP02, MAP03, MAP04, MAP07, MAP08, MAP09, MAP10). Layout/sector data changed in 2 slots (MAP07, MAP09). Scripts or dialogue changed in 8 slots (MAP01, MAP02, MAP03, MAP04, MAP07, MAP08, MAP09, MAP10). For other resources, 0 names were added, 0 removed and 5 changed (e.g. LANGUAGE, AD2LIB, LIBSRC, OBJECTS, WEAPONS)."
   },
   {
     "md5": "43c2df32dc6c740cb11f34dc5ab693fa",
@@ -762,8 +762,8 @@
     "size": 10615976,
     "sha1": "f1015d659329733a237c00f2c6208243fa95e2f7",
     "relation": "earliest-verified",
-    "de": "Versionsunterschiede\nShareware Beta ist die Vorabdemo von Hexen. Für diese Ausgabe liegt keine verifizierte frühere Vergleichsdatei vor. Die Datei enthält 4 Kartenslots (MAP01, MAP02, MAP03, MAP04) und Ressourcen wie MAPINFO, SNDINFO, ANIMDEFS, TEXTURE1, TEXTURE2.",
-    "en": "Version differences\nShareware Beta is the prerelease demo of Hexen. No verified earlier file is available for comparison. The file contains 4 map slots (MAP01, MAP02, MAP03, MAP04) and resources including MAPINFO, SNDINFO, ANIMDEFS, TEXTURE1, TEXTURE2."
+    "de": "Versionsunterschiede\nVierkarten-Beta aus der Entwicklungslinie der Hexen-Demo 1.0. Shareware Beta ist die Vorabdemo von Hexen. Für diese Ausgabe liegt keine verifizierte frühere Vergleichsdatei vor. Die Datei enthält 4 Kartenslots (MAP01, MAP02, MAP03, MAP04) und Ressourcen wie MAPINFO, SNDINFO, ANIMDEFS, TEXTURE1, TEXTURE2.",
+    "en": "Version differences\nFour-level beta from the Hexen Demo 1.0 development line. Shareware Beta is the prerelease demo of Hexen. No verified earlier file is available for comparison. The file contains 4 map slots (MAP01, MAP02, MAP03, MAP04) and resources including MAPINFO, SNDINFO, ANIMDEFS, TEXTURE1, TEXTURE2."
   },
   {
     "md5": "91de79621a393a08c39a9ab2c034b766",
@@ -1266,8 +1266,8 @@
     "reference": "The Ultimate Doom 1.9",
     "referenceSha1": "9b07b02ab3c275a6a7570c3f73cc20d63a0e3833",
     "relation": "reference",
-    "de": "Versionsunterschiede\nIm PocketPC-Menü fehlt der Eintrag für die vierte Episode. Ihre Karten sind in der Datei vorhanden. Vergleichsfassung The Ultimate Doom 1.9. Die Kartendaten aller 36 Slots stimmen überein. Dateikopf geändert von IWAD zu PWAD. Unter den übrigen Ressourcen sind 0 Namen hinzugekommen, 1 entfallen und 15 geändert (z. B. TITLEPIC, M_EPI4, CREDIT, HELP1, M_EPI1, M_EPI2).",
-    "en": "Version differences\nThe PocketPC menu omits the fourth episode. Its maps remain in the file. Reference edition The Ultimate Doom 1.9. Map data matches across all 36 slots. File header changed from IWAD to PWAD. For other resources, 0 names were added, 1 removed and 15 changed (e.g. TITLEPIC, M_EPI4, CREDIT, HELP1, M_EPI1, M_EPI2)."
+    "de": "Versionsunterschiede\nDie 36 Karten stimmen mit Ultimate Doom 1.9ud überein. Im PocketPC-Menü fehlt der Eintrag für die vierte Episode. Ihre Karten sind in der Datei vorhanden. Vergleichsfassung The Ultimate Doom 1.9. Die Kartendaten aller 36 Slots stimmen überein. Dateikopf geändert von IWAD zu PWAD. Unter den übrigen Ressourcen sind 0 Namen hinzugekommen, 1 entfallen und 15 geändert (z. B. TITLEPIC, M_EPI4, CREDIT, HELP1, M_EPI1, M_EPI2).",
+    "en": "Version differences\nAll 36 maps match Ultimate Doom 1.9ud. The PocketPC menu omits the fourth episode. Its maps remain in the file. Reference edition The Ultimate Doom 1.9. Map data matches across all 36 slots. File header changed from IWAD to PWAD. For other resources, 0 names were added, 1 removed and 15 changed (e.g. TITLEPIC, M_EPI4, CREDIT, HELP1, M_EPI1, M_EPI2)."
   },
   {
     "md5": "dd9c9e73f5f50d3778c85573cd08d9a4",
@@ -1450,7 +1450,7 @@
     "size": 4095992,
     "sha1": "e3d56700ecc3fefbd19cafba5bac3b115120d465",
     "relation": "earliest-verified",
-    "de": "Versionsunterschiede\nWide Area Beta ist eine Vorabfassung der Heretic-Shareware. Für diese Ausgabe liegt keine verifizierte frühere Vergleichsdatei vor. Die Datei enthält 3 Kartenslots (E1M1, E1M2, E1M3) und Ressourcen wie TEXTURE1, PNAMES, PLAYPAL, COLORMAP, DEMO1.",
-    "en": "Version differences\nWide Area Beta is a prerelease of Heretic Shareware. No verified earlier file is available for comparison. The file contains 3 map slots (E1M1, E1M2, E1M3) and resources including TEXTURE1, PNAMES, PLAYPAL, COLORMAP, DEMO1."
+    "de": "Versionsunterschiede\nDreikarten-Beta aus der Entwicklungslinie der Heretic-Shareware 1.0. Wide Area Beta ist eine Vorabfassung der Heretic-Shareware. Für diese Ausgabe liegt keine verifizierte frühere Vergleichsdatei vor. Die Datei enthält 3 Kartenslots (E1M1, E1M2, E1M3) und Ressourcen wie TEXTURE1, PNAMES, PLAYPAL, COLORMAP, DEMO1.",
+    "en": "Version differences\nThree-level beta from the Heretic Shareware 1.0 development line. Wide Area Beta is a prerelease of Heretic Shareware. No verified earlier file is available for comparison. The file contains 3 map slots (E1M1, E1M2, E1M3) and resources including TEXTURE1, PNAMES, PLAYPAL, COLORMAP, DEMO1."
   }
 ]
