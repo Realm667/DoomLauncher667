@@ -241,7 +241,7 @@ internal static class IwadLibraryTests
             ["Doom II Xbox"] = "Xbox",
             ["Doom II Xbox Live Arcade"] = "Xbox Live Arcade",
             ["Doom II Xbox 360 BFG Edition"] = "Xbox 360 BFG Edition",
-            ["Doom II Tapwave Zodiac"] = "Tapwave Zodiac"
+            ["Doom II Tapwave Zodiac"] = "v1.2 (Tapwave Zodiac)"
         };
         foreach (var entry in catalog.RootElement.EnumerateArray())
         {
