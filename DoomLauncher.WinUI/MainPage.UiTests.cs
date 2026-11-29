@@ -174,21 +174,7 @@ public sealed partial class MainPage
                 && navigationItems[multiplayerIndex - 1] is NavigationViewItemSeparator
                 && navigationItems[multiplayerIndex - 2] is NavigationViewItem { Tag: "Downloads" },
                 "Multiplayer is separated from both Latest and Achievements");
-            var ratingRow = (Grid)LibraryDetailsPane.FindName("PersonalRatingRow");
-            var ratingLabel = (TextBlock)LibraryDetailsPane.FindName("PersonalRatingLabel");
-            var ratingStars = (RatingControl)LibraryDetailsPane.FindName("PersonalRatingStars");
-            var labelTop = ratingLabel.TransformToVisual(ratingRow).TransformPoint(new Windows.Foundation.Point()).Y;
-            var starsTop = ratingStars.TransformToVisual(ratingRow).TransformPoint(new Windows.Foundation.Point()).Y;
-            Check(Grid.GetColumn(ratingLabel) == 0 && Grid.GetColumn(ratingStars) == 1
-                && Math.Abs(labelTop + ratingLabel.ActualHeight / 2 - starsTop - ratingStars.ActualHeight / 2) < 1,
-                "My rating label and stars share one vertically centered native row");
-            var actions = (Grid)LibraryDetailsPane.FindName("CollectionActionsRow");
-            var queueButton = (Button)LibraryDetailsPane.FindName("PlayLaterButton");
-            var collectionButton = (Button)LibraryDetailsPane.FindName("AddToCollectionButton");
-            Check(actions.ColumnDefinitions.Count == 2 && actions.ColumnDefinitions.All(column => column.Width.IsStar)
-                && Grid.GetColumn(queueButton) == 0 && Grid.GetColumn(collectionButton) == 1
-                && Math.Abs(queueButton.ActualWidth - collectionButton.ActualWidth) < 1,
-                "Play later and collection actions share an equal-width native row");
+            await VerifySidebarLayoutAsync(root, Check, Layout);
             Check(KeyboardAccelerators.Any(item => item.Key == Windows.System.VirtualKey.I)
                 && KeyboardAccelerators.Any(item => item.Key == Windows.System.VirtualKey.Escape), "Import/search/back keyboard navigation is registered");
             ViewModel.Filter("Seed"); SearchBox.Text = "Seed";

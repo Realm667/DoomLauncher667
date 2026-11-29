@@ -1,5 +1,6 @@
 using DoomLauncher.WinUI.Services;
 using DoomLauncher.Modern.Core.Launch;
+using Microsoft.UI.Xaml;
 
 namespace DoomLauncher.WinUI.ViewModels;
 
@@ -17,6 +18,7 @@ public sealed partial class MainViewModel
     public PersonalModData SelectedPersonalData => _personalData.GetValueOrDefault(SelectedGame.GameFileId) ?? PersonalModData.Empty(SelectedGame.GameFileId);
     public double PersonalRatingValue => SelectedPersonalData.Rating ?? -1;
     public string QueueActionText => localization.Get(SelectedPersonalData.QueuePosition.HasValue ? "RemovePlayLater" : "AddPlayLater");
+    public Visibility QueueBadgeVisibility => SelectedPersonalData.QueuePosition.HasValue ? Visibility.Visible : Visibility.Collapsed;
     private IReadOnlySet<int> _trackingGameIds = new HashSet<int>();
     public bool CanTrackSelectedGame => !SelectedGame.IsPlaceholder && _trackingGameIds.Contains(SelectedGame.GameFileId);
     public Microsoft.UI.Xaml.Visibility MapProgressVisibility => CanTrackSelectedGame
@@ -29,6 +31,7 @@ public sealed partial class MainViewModel
     private void NotifyPersonalSelection()
     {
         OnPropertyChanged(nameof(PersonalRatingValue)); OnPropertyChanged(nameof(QueueActionText));
+        OnPropertyChanged(nameof(QueueBadgeVisibility));
         OnPropertyChanged(nameof(SelectedMapProgressText)); OnPropertyChanged(nameof(SelectedPersonalData));
         OnPropertyChanged(nameof(CanTrackSelectedGame)); OnPropertyChanged(nameof(MapProgressVisibility));
         OnPropertyChanged(nameof(MapsActionText));

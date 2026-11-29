@@ -133,9 +133,7 @@ public sealed partial class MainViewModel(
             OnPropertyChanged(nameof(IsSelectedFavorite));
             OnPropertyChanged(nameof(FavoriteButtonText));
             OnPropertyChanged(nameof(TrashButtonText));
-            OnPropertyChanged(nameof(FavoriteGlyph));
             OnPropertyChanged(nameof(FinishedButtonText));
-            OnPropertyChanged(nameof(FinishedGlyph));
             OnPropertyChanged(nameof(LaunchSetupHint));
             OnPropertyChanged(nameof(LaunchSetupHintVisibility));
             NotifyPersonalSelection();
@@ -302,13 +300,11 @@ public sealed partial class MainViewModel(
         !SelectedGame.IsPlaceholder && _favoriteGameFileIds.Contains(SelectedGame.GameFileId);
     public string FavoriteButtonText =>
         IsSelectedFavorite ? localization.Get("RemoveFavorite") : localization.Get("AddFavorite");
-    public string FavoriteGlyph => IsSelectedFavorite ? "\uE735" : "\uE734";
     public bool HideTrash { get; private set; }
     public string TrashButtonText => localization.Get(SelectedGame.IsTrash ? "RemoveTrash" : "MarkTrash");
     public string FinishedButtonText => SelectedGame.IsFinished
         ? localization.Get("MarkUnfinished")
         : localization.Get("MarkFinished");
-    public string FinishedGlyph => SelectedGame.IsFinished ? "\uE73E" : "\uE739";
     public string SearchPlaceholder => localization.Get(
         _activeSection == LibrarySection.Discover ? "IdGamesSearch" : "Search");
     public LibrarySection ActiveSection => _activeSection;
@@ -758,7 +754,6 @@ public sealed partial class MainViewModel(
             Finished = Math.Max(0, _statistics.Finished + (isFinished ? 1 : -1)),
         };
         OnPropertyChanged(nameof(FinishedButtonText));
-        OnPropertyChanged(nameof(FinishedGlyph));
         RebuildHomeGroups();
         RebuildCollectionGroups();
         RebuildAchievements();
@@ -866,7 +861,6 @@ public sealed partial class MainViewModel(
             }
             OnPropertyChanged(nameof(IsSelectedFavorite));
             OnPropertyChanged(nameof(FavoriteButtonText));
-            OnPropertyChanged(nameof(FavoriteGlyph));
             OnPropertyChanged(nameof(TrashButtonText));
 
             if (HideTrash && wasTrash != isTrash)
