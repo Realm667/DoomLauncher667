@@ -619,6 +619,8 @@
     "groupEdition": "The Ultimate Doom",
     "groupVersionLabel": "Pocket PC",
     "mapCount": 36,
+    "releaseDate": "2002-01",
+    "releaseDateSource": "https://web.archive.org/web/20020206113220id_/http://www.doompda.com:80/home_news.htm",
     "baseVersionSource": "https://raw.githubusercontent.com/Doom-Utils/iwad-patches/471ec9be0babbb7b5dcb3aff696c2802b95955a2/doom.wad/README.txt",
     "baseVersion": "1.9ud",
     "baseVersionEvidence": "All 36 maps match Ultimate Doom 1.9ud."
