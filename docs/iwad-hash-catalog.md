@@ -34,6 +34,13 @@ The initial registered Heretic release uses the mail-order date in id Software's
 original Heretic 1.0 readme. The first US retail release of Strife uses the date
 of Velocity's availability announcement preserved by DoomGate.
 
+The Tapwave Zodiac Doom II 1.2 package contains the matching WAD and a Palm
+application with a `tver` resource of `1.2`. The revised id Anthology Doom CD
+ships both matching Final Doom WADs with the same revised 1.9 DOS executable.
+Heretic (KEX) uses the product version `1.0.4575.0` of the original
+`heretic.exe`, paired with the exact IWAD hash in the release fingerprint
+table. These links are stored in each entry's `versionSource`.
+
 The All, IWADs and Unplayed lists show version groups and identity information.
 Unplayed groups contain only versions that satisfy the filter. The launch-option and definition selectors
 show the same detected edition and version while retaining custom aliases and IDs.
