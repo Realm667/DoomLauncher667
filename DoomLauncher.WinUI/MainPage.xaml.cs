@@ -154,14 +154,11 @@ public sealed partial class MainPage : Page
             stateChanged = true;
         if (stateChanged)
         {
-            _userState = _userState with
+            _userState = await _app.UserLibraryStateStore.UpdateAsync(current => current with
             {
                 TestedThemes = testedThemes,
                 LibraryFilterTags = filtersWithoutFinished,
-            };
-            await _app.UserLibraryStateStore.SaveAsync(
-                _userState,
-                _loadCancellation.Token);
+            }, _loadCancellation.Token);
         }
         _app.Localization.SetLanguage(_userState.Language);
         ViewModel.NotifyLocalizationChanged();
@@ -797,6 +794,7 @@ public sealed partial class MainPage : Page
         }
 
         Add(item.IsFavorite ? "RemoveFavorite" : "AddFavorite", ContextFavorite_Click);
+        Add(item.IsTrash ? "RemoveTrash" : "MarkTrash", ContextTrash_Click);
         Add(item.IsFinished ? "MarkUnfinished" : "MarkFinished", ContextFinished_Click);
         menu.Items.Add(new MenuFlyoutSeparator());
         Add("ManageCollections", ContextCollections_Click);
@@ -875,6 +873,7 @@ public sealed partial class MainPage : Page
     {
         SelectContextItem(sender);
         await ViewModel.ToggleSelectedFavoriteAsync(_loadCancellation.Token);
+        RefreshSelectedCollectionGroup();
         SyncSelection();
     }
 
@@ -986,6 +985,7 @@ public sealed partial class MainPage : Page
     private async void FavoriteButton_Click(object sender, RoutedEventArgs args)
     {
         await ViewModel.ToggleSelectedFavoriteAsync(_loadCancellation.Token);
+        RefreshSelectedCollectionGroup();
         SyncSelection();
     }
 
@@ -1742,12 +1742,10 @@ public sealed partial class MainPage : Page
         }
 
         RefreshColumnGrids(ListViewHost, ColumnLayout, "LibraryColumnGrid");
-        var currentState = await _app.UserLibraryStateStore.LoadAsync(_loadCancellation.Token);
-        _userState = currentState with
+        _userState = await _app.UserLibraryStateStore.UpdateAsync(current => current with
         {
             VisibleColumns = ColumnLayout.VisibleColumns.Order(StringComparer.OrdinalIgnoreCase).ToArray(),
-        };
-        await _app.UserLibraryStateStore.SaveAsync(_userState, _loadCancellation.Token);
+        }, _loadCancellation.Token);
     }
 
     private async void CollectionColumnToggle_Click(
@@ -1774,17 +1772,12 @@ public sealed partial class MainPage : Page
             CollectionDetailListHost,
             CollectionColumnLayout,
             "CollectionColumnGrid");
-        var currentState =
-            await _app.UserLibraryStateStore.LoadAsync(_loadCancellation.Token);
-        _userState = currentState with
+        _userState = await _app.UserLibraryStateStore.UpdateAsync(current => current with
         {
             CollectionVisibleColumns = CollectionColumnLayout.VisibleColumns
                 .Order(StringComparer.OrdinalIgnoreCase)
                 .ToArray(),
-        };
-        await _app.UserLibraryStateStore.SaveAsync(
-            _userState,
-            _loadCancellation.Token);
+        }, _loadCancellation.Token);
     }
 
     private void SyncColumnMenu()
@@ -2210,9 +2203,7 @@ public sealed partial class MainPage : Page
                 _loadCancellation.Token);
             if (editor.ShowAsFilter.IsChecked == true)
             {
-                var state = await _app.UserLibraryStateStore.LoadAsync(
-                    _loadCancellation.Token);
-                _userState = state with
+                _userState = await _app.UserLibraryStateStore.UpdateAsync(state => state with
                 {
                     LibraryFilterTags = state.LibraryFilterTags
                         .Append(collectionName)
@@ -2221,10 +2212,7 @@ public sealed partial class MainPage : Page
                             name => name,
                             StringComparer.CurrentCultureIgnoreCase)
                         .ToArray(),
-                };
-                await _app.UserLibraryStateStore.SaveAsync(
-                    _userState,
-                    _loadCancellation.Token);
+                }, _loadCancellation.Token);
                 RebuildCollectionFilterButtons();
             }
             if (!string.IsNullOrWhiteSpace(editor.ArtworkPath))

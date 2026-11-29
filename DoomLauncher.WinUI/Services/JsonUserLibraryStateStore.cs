@@ -26,62 +26,79 @@ public sealed class JsonUserLibraryStateStore : IUserLibraryStateStore
     public async Task<UserLibraryState> LoadAsync(CancellationToken cancellationToken = default)
     {
         await _gate.WaitAsync(cancellationToken);
+        try { return await LoadCoreAsync(cancellationToken); }
+        finally { _gate.Release(); }
+    }
+
+    public async Task<UserLibraryState> UpdateAsync(Func<UserLibraryState, UserLibraryState> update, CancellationToken cancellationToken = default)
+    {
+        await _gate.WaitAsync(cancellationToken);
         try
         {
-            try { var state = await ReadStateAsync(_statePath, cancellationToken); _hasKnownState = true; return state; }
-            catch (Exception error) when (error is JsonException or IOException or UnauthorizedAccessException)
-            {
-                if (File.Exists(_statePath + ".bak"))
-                {
-                    var recovered = await ReadStateAsync(_statePath + ".bak", cancellationToken);
-                    RecoveryNoticeKey = "StateRecovered";
-                    _hasKnownState = true;
-                    return recovered;
-                }
-                if (!_hasKnownState && error is (FileNotFoundException or DirectoryNotFoundException)
-                    && Directory.Exists(Path.GetPathRoot(_statePath)))
-                    return UserLibraryState.Empty;
-                throw new IOException("Launcher settings could not be read. Check storage access; no settings have been reset.", error);
-            }
+            var state = update(await LoadCoreAsync(cancellationToken));
+            await SaveCoreAsync(state, cancellationToken);
+            return state;
         }
         finally { _gate.Release(); }
     }
 
+    private async Task<UserLibraryState> LoadCoreAsync(CancellationToken cancellationToken)
+    {
+        try { var state = await ReadStateAsync(_statePath, cancellationToken); _hasKnownState = true; return state; }
+        catch (Exception error) when (error is JsonException or IOException or UnauthorizedAccessException)
+        {
+            if (File.Exists(_statePath + ".bak"))
+            {
+                var recovered = await ReadStateAsync(_statePath + ".bak", cancellationToken);
+                RecoveryNoticeKey = "StateRecovered";
+                _hasKnownState = true;
+                return recovered;
+            }
+            if (!_hasKnownState && error is (FileNotFoundException or DirectoryNotFoundException)
+                && Directory.Exists(Path.GetPathRoot(_statePath)))
+                return UserLibraryState.Empty;
+            throw new IOException("Launcher settings could not be read. Check storage access; no settings have been reset.", error);
+        }
+    }
+
     private static async Task<UserLibraryState> ReadStateAsync(string path, CancellationToken cancellationToken)
     {
-            await using var stream = File.OpenRead(path);
-            var state = await JsonSerializer.DeserializeAsync<PersistedState>(
-                stream,
-                cancellationToken: cancellationToken);
-            if (state is null) throw new JsonException("Settings file is empty.");
-            var visibleColumns = NormalizeColumns(state?.VisibleColumns);
-            return new UserLibraryState(
-                new HashSet<int>(state?.FavoriteGameFileIds ?? []),
-                new HashSet<int>(state?.FinishedGameFileIds ?? []),
-                NormalizeTheme(state?.Theme),
-                NormalizeLanguage(state?.Language),
-                visibleColumns,
-                state?.CollectionVisibleColumns is null
-                    ? visibleColumns
-                    : NormalizeColumns(state.CollectionVisibleColumns),
-                NormalizeListDensity(state?.ListDensity),
-                NormalizeListDensity(state?.AccordionDensity),
-                NormalizeFilterTags(state?.LibraryFilterTags),
-                NormalizeThemes(state?.TestedThemes, state?.Theme),
-                Math.Max(0, state?.OriginalIwadLaunches ?? 0),
-                Math.Max(0, state?.ImportedCollectionCount ?? 0),
-                state?.AchievementNotificationsInitialized ?? false,
-                NormalizeAchievementKeys(state?.NotifiedAchievementKeys),
-                NormalizeAchievementKeys(state?.UnseenAchievementKeys),
-                NormalizeCollectionNames(state?.CollapsedCollectionNames),
-                NormalizeCollectionArtworkPaths(state?.CollectionArtworkPaths),
-                NormalizeWindowDimension(state?.WindowWidth),
-                NormalizeWindowDimension(state?.WindowHeight),
-                state?.GroupIwadVersions ?? true,
-                new HashSet<string>((state?.ExpandedIwadVersionGroups ?? []).Where(key => key.Length is > 0 and <= 256), StringComparer.OrdinalIgnoreCase),
-                NormalizeIwadGroupingOverrides(state?.IwadGroupingOverrides),
-                NormalizeAchievementQueue(state?.PendingAchievementPopups ?? state?.UnseenAchievementKeys),
-                state?.TileWidth);
+        await using var stream = File.OpenRead(path);
+        var state = await JsonSerializer.DeserializeAsync<PersistedState>(
+            stream,
+            cancellationToken: cancellationToken);
+        if (state is null) throw new JsonException("Settings file is empty.");
+        var visibleColumns = NormalizeColumns(state.VisibleColumns);
+        var trash = new HashSet<int>((state.TrashGameFileIds ?? []).Where(id => id > 0));
+        return new UserLibraryState(
+            new HashSet<int>((state.FavoriteGameFileIds ?? []).Where(id => !trash.Contains(id))),
+            new HashSet<int>(state.FinishedGameFileIds ?? []),
+            NormalizeTheme(state.Theme),
+            NormalizeLanguage(state.Language),
+            visibleColumns,
+            state.CollectionVisibleColumns is null
+                ? visibleColumns
+                : NormalizeColumns(state.CollectionVisibleColumns),
+            NormalizeListDensity(state.ListDensity),
+            NormalizeListDensity(state.AccordionDensity),
+            NormalizeFilterTags(state.LibraryFilterTags),
+            NormalizeThemes(state.TestedThemes, state.Theme),
+            Math.Max(0, state.OriginalIwadLaunches ?? 0),
+            Math.Max(0, state.ImportedCollectionCount ?? 0),
+            state.AchievementNotificationsInitialized ?? false,
+            NormalizeAchievementKeys(state.NotifiedAchievementKeys),
+            NormalizeAchievementKeys(state.UnseenAchievementKeys),
+            NormalizeCollectionNames(state.CollapsedCollectionNames),
+            NormalizeCollectionArtworkPaths(state.CollectionArtworkPaths),
+            NormalizeWindowDimension(state.WindowWidth),
+            NormalizeWindowDimension(state.WindowHeight),
+            state.GroupIwadVersions ?? true,
+            new HashSet<string>((state.ExpandedIwadVersionGroups ?? []).Where(key => key.Length is > 0 and <= 256), StringComparer.OrdinalIgnoreCase),
+            NormalizeIwadGroupingOverrides(state.IwadGroupingOverrides),
+            NormalizeAchievementQueue(state.PendingAchievementPopups ?? state.UnseenAchievementKeys),
+            state.TileWidth,
+            trash,
+            state.HideTrash);
     }
 
     public async Task SaveAsync(
@@ -89,15 +106,19 @@ public sealed class JsonUserLibraryStateStore : IUserLibraryStateStore
         CancellationToken cancellationToken = default)
     {
         await _gate.WaitAsync(cancellationToken);
+        try { await SaveCoreAsync(state, cancellationToken); }
+        finally { _gate.Release(); }
+    }
+
+    private async Task SaveCoreAsync(UserLibraryState state, CancellationToken cancellationToken)
+    {
+        if (_hasKnownState && !File.Exists(_statePath) && !File.Exists(_statePath + ".bak"))
+            throw new IOException("The settings storage disappeared. Check the connection before saving again.");
+        var directory = Path.GetDirectoryName(_statePath)!;
+        Directory.CreateDirectory(directory);
+        var temporaryPath = _statePath + "." + Guid.NewGuid().ToString("N") + ".tmp";
         try
         {
-            if (_hasKnownState && !File.Exists(_statePath) && !File.Exists(_statePath + ".bak"))
-                throw new IOException("The settings storage disappeared. Check the connection before saving again.");
-            var directory = Path.GetDirectoryName(_statePath)!;
-            Directory.CreateDirectory(directory);
-            var temporaryPath = _statePath + "." + Guid.NewGuid().ToString("N") + ".tmp";
-            try
-            {
             await using (var stream = File.Create(temporaryPath))
             {
                 await JsonSerializer.SerializeAsync(
@@ -130,7 +151,9 @@ public sealed class JsonUserLibraryStateStore : IUserLibraryStateStore
                         state.ExpandedIwadVersionGroups?.Order(StringComparer.Ordinal).ToArray(),
                         NormalizeIwadGroupingOverrides(state.IwadGroupingOverrides),
                         NormalizeAchievementQueue(state.PendingAchievementPopups),
-                        state.TileWidth),
+                        state.TileWidth,
+                        state.TrashGameFileIds?.Order().ToArray(),
+                        state.HideTrash),
                     cancellationToken: cancellationToken);
                 await stream.FlushAsync(cancellationToken);
                 stream.Flush(flushToDisk: true);
@@ -152,16 +175,11 @@ public sealed class JsonUserLibraryStateStore : IUserLibraryStateStore
             File.Move(temporaryPath, _statePath, overwrite: true);
             if (!File.Exists(_statePath + ".bak")) File.Copy(_statePath, _statePath + ".bak");
             _hasKnownState = true;
-            }
-            finally
-            {
-                if (File.Exists(temporaryPath)) File.Delete(temporaryPath);
-                if (File.Exists(temporaryPath + ".bak")) File.Delete(temporaryPath + ".bak");
-            }
         }
         finally
         {
-            _gate.Release();
+            if (File.Exists(temporaryPath)) File.Delete(temporaryPath);
+            if (File.Exists(temporaryPath + ".bak")) File.Delete(temporaryPath + ".bak");
         }
     }
 
@@ -311,5 +329,7 @@ public sealed class JsonUserLibraryStateStore : IUserLibraryStateStore
         string[]? ExpandedIwadVersionGroups = null,
         IReadOnlyDictionary<int, IwadGroupingOverride>? IwadGroupingOverrides = null,
         string[]? PendingAchievementPopups = null,
-        double? TileWidth = null);
+        double? TileWidth = null,
+        int[]? TrashGameFileIds = null,
+        bool HideTrash = false);
 }

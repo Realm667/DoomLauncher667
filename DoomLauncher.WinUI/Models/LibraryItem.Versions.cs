@@ -60,6 +60,7 @@ public sealed partial class LibraryItem
     {
         IsFavorite = VersionGroupTarget!.IsFavorite;
         IsFinished = VersionGroupTarget.IsFinished;
+        IsTrash = VersionGroupTarget.IsTrash;
         if (VersionGroupTarget._personal is not null) SetPersonalData(VersionGroupTarget._personal);
         VersionMembers = members; MatchingVersionCount = matches;
         if (VersionsExpanded != expanded)

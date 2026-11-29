@@ -313,20 +313,14 @@ public sealed partial class MainPage
                     PlaceholderArtworkStyle = placeholderArtworkStyle,
                 },
                 _loadCancellation.Token);
-            var currentState =
-                await _app.UserLibraryStateStore.LoadAsync(_loadCancellation.Token);
-            var testedThemesAfterSave = currentState.TestedThemes.ToHashSet(
-                StringComparer.OrdinalIgnoreCase);
-            testedThemesAfterSave.Add(theme);
-            _userState = currentState with
+            _userState = await _app.UserLibraryStateStore.UpdateAsync(current => current with
             {
                 Theme = theme,
                 Language = language,
                 ListDensity = listDensity,
                 AccordionDensity = accordionDensity,
-                TestedThemes = testedThemesAfterSave,
-            };
-            await _app.UserLibraryStateStore.SaveAsync(_userState, _loadCancellation.Token);
+                TestedThemes = current.TestedThemes.Append(theme).ToHashSet(StringComparer.OrdinalIgnoreCase),
+            }, _loadCancellation.Token);
             _app.Localization.SetLanguage(language);
             DataContext = null;
             DataContext = Strings;

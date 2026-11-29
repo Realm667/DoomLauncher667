@@ -211,15 +211,13 @@ public sealed partial class MainPage
             StringComparer.OrdinalIgnoreCase);
         if (!tags.Add("Generated"))
             return;
-        _userState = _userState with
+        _userState = await _app.UserLibraryStateStore.UpdateAsync(current => current with
         {
-            LibraryFilterTags = tags
+            LibraryFilterTags = current.LibraryFilterTags.Append("Generated")
+                .Distinct(StringComparer.OrdinalIgnoreCase)
                 .OrderBy(tag => tag, StringComparer.CurrentCultureIgnoreCase)
                 .ToArray(),
-        };
-        await _app.UserLibraryStateStore.SaveAsync(
-            _userState,
-            _loadCancellation.Token);
+        }, _loadCancellation.Token);
         RebuildCollectionFilterButtons();
     }
 

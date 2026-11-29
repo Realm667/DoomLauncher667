@@ -42,6 +42,7 @@ public sealed partial class GameDetailsPane : UserControl
     public event RoutedEventHandler? LaunchOptionsRequested;
     public event RoutedEventHandler? LaunchWithOptionsRequested;
     public event RoutedEventHandler? FavoriteRequested;
+    public event RoutedEventHandler? TrashRequested;
     public event RoutedEventHandler? FinishedRequested;
     public event RoutedEventHandler? EditRequested;
     public event RoutedEventHandler? RescrapeRequested;
@@ -117,6 +118,9 @@ public sealed partial class GameDetailsPane : UserControl
 
     private void FavoriteButton_Click(object sender, RoutedEventArgs args) =>
         FavoriteRequested?.Invoke(this, args);
+
+    private void TrashButton_Click(object sender, RoutedEventArgs args) =>
+        TrashRequested?.Invoke(this, args);
 
     private void FinishedButton_Click(object sender, RoutedEventArgs args) =>
         FinishedRequested?.Invoke(this, args);

@@ -133,6 +133,11 @@
                     Visibility="{x:Bind FinishedBadgeVisibility, Mode=OneWay}">
                     <FontIcon Glyph="&#xE73E;" FontSize="11" />
                 </Border>
+                <Border Width="24" Height="24" CornerRadius="12" Background="{ThemeResource DoomSurfaceElevatedBrush}"
+                    Visibility="{x:Bind TrashBadgeVisibility, Mode=OneWay}"
+                    AutomationProperties.Name="{x:Bind TrashBadgeLabel}" ToolTipService.ToolTip="{x:Bind TrashBadgeLabel}">
+                    <FontIcon Glyph="&#xE74D;" FontSize="11" />
+                </Border>
             </StackPanel>
         </DataTemplate>
 
@@ -265,7 +270,7 @@
                 ContextRequested="LibraryItem_ContextRequested"
                 ColumnSpacing="0"
                 Loaded="CollectionColumnGrid_Loaded"
-                Opacity="{x:Bind FinishedOpacity, Mode=OneWay}"
+                Opacity="{x:Bind TableRowOpacity, Mode=OneWay}"
                 Tag="CollectionColumnGrid">
                 <Grid.ColumnDefinitions>
                     <ColumnDefinition Width="{Binding ArtworkWidth, Source={StaticResource CollectionListColumnLayout}}" />
@@ -532,6 +537,7 @@
                     <DropDownButton x:Name="LibraryToolsButton" AutomationProperties.Name="{Binding LibraryTools}" ToolTipService.ToolTip="{Binding LibraryTools}">
                         <FontIcon Glyph="&#xE713;" />
                         <DropDownButton.Flyout><MenuFlyout Opening="LibraryTools_Opening">
+                            <ToggleMenuFlyoutItem x:Name="HideTrashMenuItem" Tag="HideTrash" Click="HideTrash_Click" />
                             <MenuFlyoutItem Tag="RandomMod" Click="LibraryTool_Click" />
                             <MenuFlyoutItem Tag="BulkEdit" Click="LibraryTool_Click" />
                             <MenuFlyoutItem Tag="PlayLater" Click="LibraryTool_Click" />
@@ -903,7 +909,7 @@
                                         ColumnSpacing="0"
                                         Loaded="LibraryColumnGrid_Loaded"
                                         Tag="LibraryColumnGrid"
-                                        Opacity="{x:Bind FinishedOpacity, Mode=OneWay}">
+                                        Opacity="{x:Bind TableRowOpacity, Mode=OneWay}">
                                         <Grid.ColumnDefinitions>
                                             <ColumnDefinition Width="{Binding ArtworkWidth, Source={StaticResource ListColumnLayout}}" />
                                             <ColumnDefinition Width="{Binding TitleWidth, Source={StaticResource ListColumnLayout}}" />
@@ -1060,6 +1066,7 @@
                     ViewModel="{x:Bind ViewModel}"
                     EditRequested="EditButton_Click"
                     FavoriteRequested="FavoriteButton_Click"
+                    TrashRequested="TrashButton_Click"
                     FinishedRequested="FinishedButton_Click"
                     LaunchOptionsRequested="LaunchOptionsButton_Click"
                     LaunchWithOptionsRequested="LaunchWithOptionsButton_Click"
@@ -1202,9 +1209,9 @@
                         Background="{ThemeResource DoomSurfaceBrush}"
                         Visibility="{x:Bind ViewModel.HomeEmptyVisibility, Mode=OneWay}">
                         <StackPanel Spacing="12">
-                            <TextBlock Text="{Binding HomeEmptyMods}" FontFamily="{StaticResource DoomHeadlineFontFamily}"
+                            <TextBlock Text="{x:Bind ViewModel.HomeEmptyMessage, Mode=OneWay}" FontFamily="{StaticResource DoomHeadlineFontFamily}"
                                 FontSize="23" FontWeight="SemiBold" TextWrapping="Wrap" />
-                            <Button Click="ImportButton_Click" Content="{Binding ImportTooltip}" Style="{StaticResource AccentButtonStyle}" />
+                            <Button Click="HomeEmptyAction_Click" Content="{x:Bind ViewModel.HomeEmptyActionText, Mode=OneWay}" Style="{StaticResource AccentButtonStyle}" />
                         </StackPanel>
                     </Border>
 
@@ -1471,6 +1478,7 @@
                                     ViewModel="{x:Bind ViewModel}"
                                     EditRequested="EditButton_Click"
                                     FavoriteRequested="FavoriteButton_Click"
+                                    TrashRequested="TrashButton_Click"
                                     FinishedRequested="FinishedButton_Click"
                                     LaunchOptionsRequested="LaunchOptionsButton_Click"
                                     LaunchWithOptionsRequested="LaunchWithOptionsButton_Click"
@@ -1520,6 +1528,7 @@
                                     ViewModel="{x:Bind ViewModel}"
                                     EditRequested="EditButton_Click"
                                     FavoriteRequested="FavoriteButton_Click"
+                                    TrashRequested="TrashButton_Click"
                                     FinishedRequested="FinishedButton_Click"
                                     LaunchOptionsRequested="LaunchOptionsButton_Click"
                                     LaunchWithOptionsRequested="LaunchWithOptionsButton_Click"

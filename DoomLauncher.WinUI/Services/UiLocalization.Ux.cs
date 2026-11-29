@@ -8,6 +8,13 @@ public sealed partial class UiLocalization
         [
             ["HomeBrowseHeading", "Browse your mods", "Mods entdecken", "Explorer vos mods", "Explorar tus mods"],
             ["TileLevelCount", "Levels", "Levels", "Niveaux", "Niveles"],
+            ["Trash", "Trash", "Trash", "À écarter", "Descartado"],
+            ["MarkTrash", "Mark as trash", "Als Trash markieren", "Marquer comme à écarter", "Marcar como descartado"],
+            ["RemoveTrash", "Remove trash mark", "Trash-Markierung entfernen", "Retirer le marquage", "Quitar marca de descartado"],
+            ["HideTrash", "Hide trash", "Trash ausblenden", "Masquer les éléments écartés", "Ocultar descartados"],
+            ["ShowTrash", "Show trash", "Trash anzeigen", "Afficher les éléments écartés", "Mostrar descartados"],
+            ["HomeModsHidden", "Trash is hidden in this view", "Trash ist in dieser Ansicht ausgeblendet", "Les éléments écartés sont masqués", "Los descartados están ocultos"],
+            ["TrashSaveFailed", "The trash mark could not be saved: {0}", "Die Trash-Markierung konnte nicht gespeichert werden: {0}", "Impossible d’enregistrer le marquage : {0}", "No se pudo guardar la marca: {0}"],
             ["PublicationDateFormats", "YYYY, YYYY-MM or YYYY-MM-DD", "JJJJ, JJJJ-MM oder JJJJ-MM-TT", "AAAA, AAAA-MM ou AAAA-MM-JJ", "AAAA, AAAA-MM o AAAA-MM-DD"],
             ["InvalidPublicationDate", "Enter a valid date using YYYY, YYYY-MM or YYYY-MM-DD.", "Gib ein gültiges Datum im Format JJJJ, JJJJ-MM oder JJJJ-MM-TT ein.", "Saisissez une date valide au format AAAA, AAAA-MM ou AAAA-MM-JJ.", "Introduce una fecha válida con el formato AAAA, AAAA-MM o AAAA-MM-DD."],
             ["HomeRecommendedTab", "For you", "Für dich", "Pour vous", "Para ti"],

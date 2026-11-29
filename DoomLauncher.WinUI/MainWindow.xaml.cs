@@ -99,10 +99,8 @@ public sealed partial class MainWindow : Window
         args.Cancel = true;
         try
         {
-            var latestState = await _app.UserLibraryStateStore.LoadAsync(
-                CancellationToken.None);
-            await _app.UserLibraryStateStore.SaveAsync(
-                latestState with
+            await _app.UserLibraryStateStore.UpdateAsync(
+                latestState => latestState with
                 {
                     WindowWidth = sender.Size.Width,
                     WindowHeight = sender.Size.Height,

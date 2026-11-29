@@ -41,7 +41,9 @@ public sealed partial class MainViewModel(
     private bool _isDiscoverLoaded;
     private bool _isDiscoverLoading;
     private int? _launchOptionsGameFileId;
-    private HashSet<int> _favoriteGameFileIds = [];
+    private IReadOnlySet<int> _favoriteGameFileIds = new HashSet<int>();
+    private IReadOnlySet<int> _trashGameFileIds = new HashSet<int>();
+    private readonly SemaphoreSlim _libraryMarksGate = new(1, 1);
     private HashSet<int> _finishedGameFileIds = [];
     private HomeBrowseContent _homeBrowse = new([], [], [], []);
     private IReadOnlyList<LibraryGroup> _collectionGroups = [];
@@ -130,6 +132,7 @@ public sealed partial class MainViewModel(
             OnPropertyChanged(nameof(CanRefreshModMetadata));
             OnPropertyChanged(nameof(IsSelectedFavorite));
             OnPropertyChanged(nameof(FavoriteButtonText));
+            OnPropertyChanged(nameof(TrashButtonText));
             OnPropertyChanged(nameof(FavoriteGlyph));
             OnPropertyChanged(nameof(FinishedButtonText));
             OnPropertyChanged(nameof(FinishedGlyph));
@@ -300,6 +303,8 @@ public sealed partial class MainViewModel(
     public string FavoriteButtonText =>
         IsSelectedFavorite ? localization.Get("RemoveFavorite") : localization.Get("AddFavorite");
     public string FavoriteGlyph => IsSelectedFavorite ? "\uE735" : "\uE734";
+    public bool HideTrash { get; private set; }
+    public string TrashButtonText => localization.Get(SelectedGame.IsTrash ? "RemoveTrash" : "MarkTrash");
     public string FinishedButtonText => SelectedGame.IsFinished
         ? localization.Get("MarkUnfinished")
         : localization.Get("MarkFinished");
@@ -385,6 +390,9 @@ public sealed partial class MainViewModel(
     public bool HasIdGamesStatus => !string.IsNullOrWhiteSpace(IdGamesStatus);
     public Visibility HomeFeaturedVisibility => HomeHero.IsPlaceholder ? Visibility.Collapsed : Visibility.Visible;
     public Visibility HomeEmptyVisibility => HomeHero.IsPlaceholder && _isInitialized ? Visibility.Visible : Visibility.Collapsed;
+    public bool HomeHasHiddenMods => HideTrash && HomeHero.IsPlaceholder && _catalog.Any(game => game.Category == "Mod" && game.IsTrash);
+    public string HomeEmptyMessage => localization.Get(HomeHasHiddenMods ? "HomeModsHidden" : "HomeEmptyMods");
+    public string HomeEmptyActionText => localization.Get(HomeHasHiddenMods ? "ShowTrash" : "ImportTooltip");
     public Visibility HomeRecentVisibility => HomeRecent.Count > 0 ? Visibility.Visible : Visibility.Collapsed;
     public string TotalEntriesValue => !_isInitialized ? "…" : _catalog.Count.ToString("N0");
     public string TotalMapsValue => !_isInitialized ? "…" : _catalog.Sum(game => game.MapCount).ToString("N0");
@@ -454,7 +462,7 @@ public sealed partial class MainViewModel(
         LibrarySection.Debug => localization.Get("Debug"),
         _ => localization.Get("MyLibrary"),
     };
-    public string EmptyStateMessage => !string.IsNullOrWhiteSpace(_searchText) || _categoryFilter != LibraryCategoryFilter.All || _collectionFilterTag is not null
+    public string EmptyStateMessage => !string.IsNullOrWhiteSpace(_searchText) || _categoryFilter != LibraryCategoryFilter.All || _collectionFilterTag is not null || (HideTrash && _trashGameFileIds.Count > 0)
         ? localization.Get("FilterNoMatches")
         : _activeSection switch
         {
@@ -599,32 +607,26 @@ public sealed partial class MainViewModel(
             || result.CollectionArtworkPaths.Count > 0
             || result.LibraryFilterCollections.Count > 0)
         {
-            var state = await userLibraryStateStore.LoadAsync(cancellationToken);
-            _importedCollectionCount = result.Collections.Count > 0
-                ? state.ImportedCollectionCount + 1
-                : state.ImportedCollectionCount;
-            var favorites = new HashSet<int>(state.FavoriteGameFileIds);
-            favorites.UnionWith(result.FavoriteGameFileIds);
-            var artworkPaths = new Dictionary<string, string>(
-                state.CollectionArtworkPaths,
-                StringComparer.OrdinalIgnoreCase);
-            foreach (var pair in result.CollectionArtworkPaths)
-                artworkPaths[pair.Key] = pair.Value;
-            var libraryFilters = new HashSet<string>(
-                state.LibraryFilterTags,
-                StringComparer.OrdinalIgnoreCase);
-            libraryFilters.UnionWith(result.LibraryFilterCollections);
-            await userLibraryStateStore.SaveAsync(
-                state with
+            var saved = await userLibraryStateStore.UpdateAsync(state =>
+            {
+                var favorites = new HashSet<int>(state.FavoriteGameFileIds);
+                favorites.UnionWith(result.FavoriteGameFileIds);
+                if (state.TrashGameFileIds is { } trash)
+                    favorites.ExceptWith(trash);
+                var artworkPaths = new Dictionary<string, string>(state.CollectionArtworkPaths, StringComparer.OrdinalIgnoreCase);
+                foreach (var pair in result.CollectionArtworkPaths)
+                    artworkPaths[pair.Key] = pair.Value;
+                return state with
                 {
-                    ImportedCollectionCount = _importedCollectionCount,
+                    ImportedCollectionCount = state.ImportedCollectionCount + (result.Collections.Count > 0 ? 1 : 0),
                     FavoriteGameFileIds = favorites,
                     CollectionArtworkPaths = artworkPaths,
-                    LibraryFilterTags = libraryFilters
+                    LibraryFilterTags = state.LibraryFilterTags.Union(result.LibraryFilterCollections, StringComparer.OrdinalIgnoreCase)
                         .OrderBy(name => name, StringComparer.OrdinalIgnoreCase)
                         .ToArray(),
-                },
-                cancellationToken);
+                };
+            }, cancellationToken);
+            _importedCollectionCount = saved.ImportedCollectionCount;
         }
         await LoadCatalogAsync(true, null, cancellationToken);
         if (result.ImportedEntries > 0)
@@ -823,53 +825,129 @@ public sealed partial class MainViewModel(
         await LoadCatalogAsync(true, selectedId, cancellationToken);
     }
 
-    public async Task ToggleSelectedFavoriteAsync(
-        CancellationToken cancellationToken = default)
+    public Task ToggleSelectedFavoriteAsync(CancellationToken cancellationToken = default) =>
+        ToggleLibraryMarkAsync(SelectedGame.GameFileId, trash: false, cancellationToken);
+
+    public Task ToggleTrashAsync(int gameFileId, CancellationToken cancellationToken = default) =>
+        ToggleLibraryMarkAsync(gameFileId, trash: true, cancellationToken);
+
+    private async Task ToggleLibraryMarkAsync(int gameFileId, bool trash, CancellationToken cancellationToken)
     {
-        if (SelectedGame.IsPlaceholder)
-            return;
-
-        var gameFileId = SelectedGame.GameFileId;
-        var wasFavorite = _favoriteGameFileIds.Contains(gameFileId);
-        if (wasFavorite)
-            _favoriteGameFileIds.Remove(gameFileId);
-        else
-            _favoriteGameFileIds.Add(gameFileId);
-        var item = _catalog.FirstOrDefault(game => game.GameFileId == gameFileId);
-        if (item is not null)
-            item.IsFavorite = !wasFavorite;
-
-        OnPropertyChanged(nameof(IsSelectedFavorite));
-        OnPropertyChanged(nameof(FavoriteButtonText));
-        OnPropertyChanged(nameof(FavoriteGlyph));
-
+        var acquired = false;
         try
         {
-            var currentState = await userLibraryStateStore.LoadAsync(cancellationToken);
-            await userLibraryStateStore.SaveAsync(
-                currentState with { FavoriteGameFileIds = new HashSet<int>(_favoriteGameFileIds) },
-                cancellationToken);
-        }
-        catch (Exception exception)
-        {
-            if (wasFavorite)
-                _favoriteGameFileIds.Add(gameFileId);
-            else
-                _favoriteGameFileIds.Remove(gameFileId);
-            if (item is not null)
-                item.IsFavorite = wasFavorite;
+            await _libraryMarksGate.WaitAsync(cancellationToken);
+            acquired = true;
+            if (!_catalog.Any(game => game.GameFileId == gameFileId))
+                return;
 
+            var state = await userLibraryStateStore.UpdateAsync(current =>
+            {
+                var favorites = new HashSet<int>(current.FavoriteGameFileIds);
+                var trashed = new HashSet<int>(current.TrashGameFileIds ?? Enumerable.Empty<int>());
+                var (mark, opposite) = trash ? (trashed, favorites) : (favorites, trashed);
+                if (!mark.Remove(gameFileId))
+                {
+                    mark.Add(gameFileId);
+                    opposite.Remove(gameFileId);
+                }
+
+                return current with { FavoriteGameFileIds = favorites, TrashGameFileIds = trashed };
+            }, cancellationToken);
+
+            var wasTrash = _trashGameFileIds.Contains(gameFileId);
+            ApplyLibraryMarks(state);
+            var isTrash = _trashGameFileIds.Contains(gameFileId);
+            var item = _catalog.FirstOrDefault(game => game.GameFileId == gameFileId);
+            if (item is not null)
+            {
+                item.IsFavorite = _favoriteGameFileIds.Contains(gameFileId);
+                item.IsTrash = isTrash;
+            }
             OnPropertyChanged(nameof(IsSelectedFavorite));
             OnPropertyChanged(nameof(FavoriteButtonText));
             OnPropertyChanged(nameof(FavoriteGlyph));
-            LaunchErrorMessage = localization.Format("FavoriteSaveFailed", exception.Message);
-            return;
-        }
+            OnPropertyChanged(nameof(TrashButtonText));
 
-        if (_activeSection == LibrarySection.Favorites)
-            ApplyFilter();
+            if (HideTrash && wasTrash != isTrash)
+                RefreshTrashVisibility();
+            else
+            {
+                if (_activeSection == LibrarySection.Favorites)
+                    ApplyFilter();
+                else if (item?.Category == "IWAD")
+                    RebuildVersionRows();
+                RebuildHomeGroups();
+            }
+            RebuildAchievements();
+        }
+        catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
+        {
+        }
+        catch (Exception exception)
+        {
+            LaunchErrorMessage = localization.Format(trash ? "TrashSaveFailed" : "FavoriteSaveFailed", exception.Message);
+        }
+        finally
+        {
+            if (acquired)
+                _libraryMarksGate.Release();
+        }
+    }
+
+    public async Task SetHideTrashAsync(bool hideTrash, CancellationToken cancellationToken = default)
+    {
+        await _libraryMarksGate.WaitAsync(cancellationToken);
+        try
+        {
+            if (HideTrash == hideTrash)
+                return;
+
+            var state = await userLibraryStateStore.UpdateAsync(current => current with { HideTrash = hideTrash }, cancellationToken);
+            ApplyLibraryMarks(state);
+            RefreshTrashVisibility();
+        }
+        finally
+        {
+            _libraryMarksGate.Release();
+        }
+    }
+
+    private async Task<UserLibraryState> LoadLibraryMarksAsync(CancellationToken cancellationToken)
+    {
+        await _libraryMarksGate.WaitAsync(cancellationToken);
+        try
+        {
+            var state = await userLibraryStateStore.LoadAsync(cancellationToken);
+            ApplyLibraryMarks(state);
+            return state;
+        }
+        finally
+        {
+            _libraryMarksGate.Release();
+        }
+    }
+
+    private void ApplyLibraryMarks(UserLibraryState state)
+    {
+        _favoriteGameFileIds = state.FavoriteGameFileIds;
+        _trashGameFileIds = state.TrashGameFileIds ?? new HashSet<int>();
+        if (HideTrash == state.HideTrash)
+            return;
+
+        HideTrash = state.HideTrash;
+        OnPropertyChanged(nameof(HideTrash));
+    }
+
+    private IEnumerable<LibraryItem> VisibleCatalog() =>
+        HideTrash ? _catalog.Where(game => !game.IsTrash) : _catalog;
+
+    private void RefreshTrashVisibility()
+    {
+        ApplyFilter();
+        RebuildCollectionGroups();
         RebuildHomeGroups();
-        RebuildAchievements();
+        OnPropertyChanged(nameof(EmptyStateMessage));
     }
 
     public Task ImportFileAsync(
@@ -1117,6 +1195,7 @@ public sealed partial class MainViewModel(
         OnPropertyChanged(nameof(SectionTitle));
         OnPropertyChanged(nameof(EmptyStateMessage));
         OnPropertyChanged(nameof(FavoriteButtonText));
+        OnPropertyChanged(nameof(TrashButtonText));
         OnPropertyChanged(nameof(LaunchButtonText));
         OnPropertyChanged(nameof(FinishedButtonText));
         OnPropertyChanged(nameof(SearchPlaceholder));
@@ -1276,11 +1355,10 @@ public sealed partial class MainViewModel(
                     "IWAD",
                     StringComparison.OrdinalIgnoreCase))
             {
-                var state = await userLibraryStateStore.LoadAsync(cancellationToken);
-                _originalIwadLaunches = state.OriginalIwadLaunches + 1;
-                await userLibraryStateStore.SaveAsync(
-                    state with { OriginalIwadLaunches = _originalIwadLaunches },
+                var state = await userLibraryStateStore.UpdateAsync(
+                    current => current with { OriginalIwadLaunches = current.OriginalIwadLaunches + 1 },
                     cancellationToken);
+                _originalIwadLaunches = state.OriginalIwadLaunches;
             }
 
             IsLaunching = false;
@@ -1352,7 +1430,7 @@ public sealed partial class MainViewModel(
 
         try
         {
-            var userState = await userLibraryStateStore.LoadAsync(cancellationToken);
+            var userState = await LoadLibraryMarksAsync(cancellationToken);
             if (!_isInitialized)
             {
                 _groupIwadVersions = userState.GroupIwadVersions;
@@ -1360,7 +1438,6 @@ public sealed partial class MainViewModel(
                 _expandedVersionGroups = new(userState.ExpandedIwadVersionGroups ?? new HashSet<string>(), StringComparer.OrdinalIgnoreCase);
                 _iwadGroupingOverrides = userState.IwadGroupingOverrides?.ToDictionary() ?? [];
             }
-            _favoriteGameFileIds = new HashSet<int>(userState.FavoriteGameFileIds);
             _collectionArtworkPaths = new Dictionary<string, string>(
                 userState.CollectionArtworkPaths,
                 StringComparer.OrdinalIgnoreCase);
@@ -1381,15 +1458,14 @@ public sealed partial class MainViewModel(
                     StringComparer.Ordinal);
                 _pendingAchievementPopups = userState.PendingAchievementPopups?.ToList() ?? [];
                 NotifyAchievementBadgeChanged();
-                _favoriteGameFileIds = new HashSet<int>(userState.FavoriteGameFileIds);
                 _finishedGameFileIds = new HashSet<int>(userState.FinishedGameFileIds);
                 await nativeLibraryService.MigrateFinishedStateAsync(
                     _finishedGameFileIds,
                     cancellationToken);
                 if (_finishedGameFileIds.Count > 0)
                 {
-                    await userLibraryStateStore.SaveAsync(
-                        userState with { FinishedGameFileIds = new HashSet<int>() },
+                    await userLibraryStateStore.UpdateAsync(
+                        state => state with { FinishedGameFileIds = new HashSet<int>() },
                         cancellationToken);
                 }
             }
@@ -1420,6 +1496,7 @@ public sealed partial class MainViewModel(
             foreach (var item in _catalog)
             {
                 item.IsFavorite = _favoriteGameFileIds.Contains(item.GameFileId);
+                item.IsTrash = _trashGameFileIds.Contains(item.GameFileId);
                 item.SetPersonalData(personalData.GetValueOrDefault(item.GameFileId) ?? PersonalModData.Empty(item.GameFileId));
             }
             _finishedGameFileIds = _catalog
@@ -1480,7 +1557,7 @@ public sealed partial class MainViewModel(
             iwad.SetIwadVersionVisible(CanGroupIwadVersions);
         var currentGameFileId = preferredGameFileId
             ?? (SelectedGame.IsPlaceholder ? null : SelectedGame.GameFileId);
-        IEnumerable<LibraryItem> matches = _catalog;
+        var matches = VisibleCatalog();
         matches = _activeSection switch
         {
             LibrarySection.Favorites => matches.Where(
@@ -1571,7 +1648,7 @@ public sealed partial class MainViewModel(
 
     private void RebuildHomeGroups(bool rotateFeatured = false)
     {
-        var mods = _catalog.Where(game => game.Category == "Mod").ToArray();
+        var mods = VisibleCatalog().Where(game => game.Category == "Mod").ToArray();
         var newest = mods
             .Where(game => game.ReleaseDateAt.HasValue)
             .OrderByDescending(game => game.ReleaseDateAt)
@@ -1613,12 +1690,15 @@ public sealed partial class MainViewModel(
                     .ToArray()))
             .ToArray();
         HomeBrowse = new(recommendations, newest, favorites, games);
+        OnPropertyChanged(nameof(HomeEmptyMessage));
+        OnPropertyChanged(nameof(HomeEmptyActionText));
         UpdateSectionSummary();
     }
 
     private void RebuildCollectionGroups()
     {
         var assignedNames = _catalog.SelectMany(game => game.Tags);
+        var visible = VisibleCatalog();
         CollectionGroups = _collectionNames
             .Concat(assignedNames)
             .Where(name => !string.IsNullOrWhiteSpace(name))
@@ -1626,7 +1706,7 @@ public sealed partial class MainViewModel(
             .OrderBy(name => name, StringComparer.CurrentCultureIgnoreCase)
             .Select(name =>
             {
-                var items = ApplyCollectionSort(_catalog
+                var items = ApplyCollectionSort(visible
                         .Where(game => game.Tags.Contains(
                             name,
                             StringComparer.OrdinalIgnoreCase)))
@@ -2023,8 +2103,7 @@ public sealed partial class MainViewModel(
         await _achievementStateGate.WaitAsync();
         try
         {
-            var state = await userLibraryStateStore.LoadAsync();
-            await userLibraryStateStore.SaveAsync(state with
+            await userLibraryStateStore.UpdateAsync(state => state with
             {
                 AchievementNotificationsInitialized =
                     _achievementNotificationsInitialized,

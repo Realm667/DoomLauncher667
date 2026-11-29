@@ -220,10 +220,11 @@ public sealed partial class MainPage
             var entryActions = menu.Items.OfType<MenuFlyoutItem>().ToArray();
             menu.ShowAt(contextGrid); await Layout();
             Check(entryActions.Length > 0 && entryActions.All(item => !string.IsNullOrWhiteSpace(item.Text)), "Context menu labels populate without restart");
-            Check(entryActions.Length == 7 && entryActions[3].Text == Strings["EditEntry"]
-                && entryActions[4].Text == Strings["ShowInExplorer"]
-                && entryActions[5].Visibility == Visibility.Collapsed
-                && entryActions[4].Tag is LibraryItem contextItem
+            var editIndex = Array.FindIndex(entryActions, action => action.Text == Strings["EditEntry"]);
+            Check(editIndex >= 0 && editIndex + 1 < entryActions.Length
+                && entryActions[editIndex + 1].Text == Strings["ShowInExplorer"]
+                && entryActions.Single(action => action.Text == Strings["EditIwadGrouping"]).Visibility == Visibility.Collapsed
+                && entryActions[editIndex + 1].Tag is LibraryItem contextItem
                 && contextItem.GameFileId == contextTarget.GameFileId,
                 "Show in Explorer follows Edit Entry and targets the context row (" +
                 string.Join(", ", entryActions.Select(item => $"{item.Text}/{item.Visibility}/{(item.Tag as LibraryItem)?.GameFileId}")) + ")");
@@ -318,7 +319,7 @@ public sealed partial class MainPage
                 "Library tools are visible and all feature actions are labeled");
             LibraryToolsButton.Flyout.Hide();
             Check(((MenuFlyout)LibraryToolsButton.Flyout).Items.OfType<MenuFlyoutItem>().Select(item => item.Tag?.ToString())
-                .SequenceEqual(new[] { "RandomMod", "BulkEdit", "PlayLater" })
+                .SequenceEqual(new[] { "HideTrash", "RandomMod", "BulkEdit", "PlayLater" })
                 && typeof(MainPage).Assembly.GetType("DoomLauncher.WinUI.Services.PersonalSyncService") is null,
                 "Retired synchronization is absent from native tools and compiled application");
             Check(Strings["ImportBatchTitle"] != "ImportBatchTitle" && Strings["Maintenance"] != "Maintenance", "New workflow labels resolve");
@@ -336,8 +337,9 @@ public sealed partial class MainPage
             var iwadMenu = CreateLibraryItemContextMenu(GameList)!;
             var iwadActions = iwadMenu.Items.OfType<MenuFlyoutItem>().ToArray();
             iwadMenu.ShowAt(GameList); await Layout();
-            Check(iwadActions.Length == 7 && iwadActions[4].Visibility == Visibility.Visible && iwadActions[5].Visibility == Visibility.Visible
-                && iwadActions[5].Text == Strings["EditIwadGrouping"] && iwadActions[6].Visibility == Visibility.Collapsed,
+            Check(iwadActions.Single(action => action.Text == Strings["ShowInExplorer"]).Visibility == Visibility.Visible
+                && iwadActions.Single(action => action.Text == Strings["EditIwadGrouping"]).Visibility == Visibility.Visible
+                && iwadActions.Single(action => action.Text == Strings["DeleteMod"]).Visibility == Visibility.Collapsed,
                 "IWAD context menu offers Explorer and grouping while hiding deletion");
             iwadMenu.Hide();
             try { await ViewModel.FindSelectedIdGamesMatchesAsync(); throw new Exception("IWAD search was allowed"); }
@@ -430,6 +432,7 @@ public sealed partial class MainPage
             AchievementNotificationBar.IsOpen = false;
             await CheckExternalDefinitionSaveAsync(root, Check, Layout);
             await RunPolishUiChecksAsync(root, Check, Layout);
+            await RunTrashUiChecksAsync(root, Check, Layout);
         }
         catch (Exception error) { failure = error.ToString(); }
         var report = Path.Combine(root, "ui-test-report.json");

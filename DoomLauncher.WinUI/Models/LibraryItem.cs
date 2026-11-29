@@ -249,6 +249,7 @@ public sealed partial class LibraryItem : INotifyPropertyChanged
             OnPropertyChanged(nameof(FinishedText));
             OnPropertyChanged(nameof(FinishedBadgeVisibility));
             OnPropertyChanged(nameof(FinishedOpacity));
+            OnPropertyChanged(nameof(TableRowOpacity));
         }
     }
     public string FinishedText => _localization?.Get(IsFinished ? "Yes" : "No")
@@ -256,6 +257,23 @@ public sealed partial class LibraryItem : INotifyPropertyChanged
     public Visibility FinishedBadgeVisibility =>
         IsFinished ? Visibility.Visible : Visibility.Collapsed;
     public double FinishedOpacity => IsFinished ? 0.85 : 1.0;
+    private bool _isTrash;
+    public bool IsTrash
+    {
+        get => _isTrash;
+        set
+        {
+            if (_isTrash == value)
+                return;
+            _isTrash = value;
+            OnPropertyChanged();
+            OnPropertyChanged(nameof(TableRowOpacity));
+            OnPropertyChanged(nameof(TrashBadgeVisibility));
+        }
+    }
+    public double TableRowOpacity => IsTrash ? 0.25 : FinishedOpacity;
+    public Visibility TrashBadgeVisibility => IsTrash ? Visibility.Visible : Visibility.Collapsed;
+    public string TrashBadgeLabel => _localization?.Get("Trash") ?? "Trash";
     public bool IsFavorite
     {
         get => _isFavorite;

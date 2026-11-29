@@ -5,6 +5,8 @@ public interface IUserLibraryStateStore
     Task<UserLibraryState> LoadAsync(CancellationToken cancellationToken = default);
 
     Task SaveAsync(UserLibraryState state, CancellationToken cancellationToken = default);
+
+    Task<UserLibraryState> UpdateAsync(Func<UserLibraryState, UserLibraryState> update, CancellationToken cancellationToken = default);
 }
 
 public sealed record UserLibraryState(
@@ -31,7 +33,9 @@ public sealed record UserLibraryState(
     IReadOnlySet<string>? ExpandedIwadVersionGroups = null,
     IReadOnlyDictionary<int, IwadGroupingOverride>? IwadGroupingOverrides = null,
     IReadOnlyList<string>? PendingAchievementPopups = null,
-    double? TileWidth = null)
+    double? TileWidth = null,
+    IReadOnlySet<int>? TrashGameFileIds = null,
+    bool HideTrash = false)
 {
     public static IReadOnlyList<string> DefaultVisibleColumns { get; } =
     [

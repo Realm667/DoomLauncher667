@@ -280,36 +280,35 @@ public sealed partial class MainPage
                 return;
 
             await ViewModel.DeleteCollectionAsync(tag.TagId, _loadCancellation.Token);
-            var state = await _app.UserLibraryStateStore.LoadAsync(
-                _loadCancellation.Token);
-            state.CollectionArtworkPaths.TryGetValue(group.Title, out var artwork);
-            _userState = state with
+            string? artwork = null;
+            _userState = await _app.UserLibraryStateStore.UpdateAsync(state =>
             {
-                LibraryFilterTags = state.LibraryFilterTags
-                    .Where(name => !string.Equals(
-                        name,
-                        group.Title,
-                        StringComparison.OrdinalIgnoreCase))
-                    .ToArray(),
-                CollapsedCollectionNames = state.CollapsedCollectionNames
-                    .Where(name => !string.Equals(
-                        name,
-                        group.Title,
-                        StringComparison.OrdinalIgnoreCase))
-                    .ToHashSet(StringComparer.OrdinalIgnoreCase),
-                CollectionArtworkPaths = state.CollectionArtworkPaths
-                    .Where(item => !string.Equals(
-                        item.Key,
-                        group.Title,
-                        StringComparison.OrdinalIgnoreCase))
-                    .ToDictionary(
-                        item => item.Key,
-                        item => item.Value,
-                        StringComparer.OrdinalIgnoreCase),
-            };
-            await _app.UserLibraryStateStore.SaveAsync(
-                _userState,
-                _loadCancellation.Token);
+                state.CollectionArtworkPaths.TryGetValue(group.Title, out artwork);
+                return state with
+                {
+                    LibraryFilterTags = state.LibraryFilterTags
+                        .Where(name => !string.Equals(
+                            name,
+                            group.Title,
+                            StringComparison.OrdinalIgnoreCase))
+                        .ToArray(),
+                    CollapsedCollectionNames = state.CollapsedCollectionNames
+                        .Where(name => !string.Equals(
+                            name,
+                            group.Title,
+                            StringComparison.OrdinalIgnoreCase))
+                        .ToHashSet(StringComparer.OrdinalIgnoreCase),
+                    CollectionArtworkPaths = state.CollectionArtworkPaths
+                        .Where(item => !string.Equals(
+                            item.Key,
+                            group.Title,
+                            StringComparison.OrdinalIgnoreCase))
+                        .ToDictionary(
+                            item => item.Key,
+                            item => item.Value,
+                            StringComparer.OrdinalIgnoreCase),
+                };
+            }, _loadCancellation.Token);
             if (!string.IsNullOrWhiteSpace(artwork))
                 DeleteManagedCollectionArtwork(artwork);
             ViewModel.SetCollectionArtworkPaths(_userState.CollectionArtworkPaths);
@@ -525,14 +524,12 @@ public sealed partial class MainPage
             // Accordion state is a short, atomic user action and must outlive
             // page-load cancellation so it is still saved during navigation
             // or immediately before the window is closed.
-            var current = await _app.UserLibraryStateStore.LoadAsync();
-            _userState = current with
+            _userState = await _app.UserLibraryStateStore.UpdateAsync(current => current with
             {
                 CollapsedCollectionNames = new HashSet<string>(
                     _userState.CollapsedCollectionNames,
                     StringComparer.OrdinalIgnoreCase),
-            };
-            await _app.UserLibraryStateStore.SaveAsync(_userState);
+            });
         }
         finally
         {
@@ -570,20 +567,13 @@ public sealed partial class MainPage
         await _collectionStateGate.WaitAsync(_loadCancellation.Token);
         try
         {
-            var current = await _app.UserLibraryStateStore.LoadAsync(
-                _loadCancellation.Token);
-            var artworkPaths = new Dictionary<string, string>(
-                current.CollectionArtworkPaths,
-                StringComparer.OrdinalIgnoreCase);
-            artworkPaths.TryGetValue(collectionName, out oldReference);
-            artworkPaths[collectionName] = newReference;
-            _userState = current with
+            _userState = await _app.UserLibraryStateStore.UpdateAsync(current =>
             {
-                CollectionArtworkPaths = artworkPaths,
-            };
-            await _app.UserLibraryStateStore.SaveAsync(
-                _userState,
-                _loadCancellation.Token);
+                var artworkPaths = new Dictionary<string, string>(current.CollectionArtworkPaths, StringComparer.OrdinalIgnoreCase);
+                artworkPaths.TryGetValue(collectionName, out oldReference);
+                artworkPaths[collectionName] = newReference;
+                return current with { CollectionArtworkPaths = artworkPaths };
+            }, _loadCancellation.Token);
         }
         finally
         {
@@ -610,20 +600,12 @@ public sealed partial class MainPage
         await _collectionStateGate.WaitAsync(_loadCancellation.Token);
         try
         {
-            var current = await _app.UserLibraryStateStore.LoadAsync(
-                _loadCancellation.Token);
-            var artworkPaths = new Dictionary<string, string>(
-                current.CollectionArtworkPaths,
-                StringComparer.OrdinalIgnoreCase);
-            artworkPaths.TryGetValue(collectionName, out oldReference);
-            artworkPaths.Remove(collectionName);
-            _userState = current with
+            _userState = await _app.UserLibraryStateStore.UpdateAsync(current =>
             {
-                CollectionArtworkPaths = artworkPaths,
-            };
-            await _app.UserLibraryStateStore.SaveAsync(
-                _userState,
-                _loadCancellation.Token);
+                var artworkPaths = new Dictionary<string, string>(current.CollectionArtworkPaths, StringComparer.OrdinalIgnoreCase);
+                artworkPaths.Remove(collectionName, out oldReference);
+                return current with { CollectionArtworkPaths = artworkPaths };
+            }, _loadCancellation.Token);
         }
         finally
         {

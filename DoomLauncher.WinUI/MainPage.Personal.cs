@@ -26,7 +26,48 @@ public sealed partial class MainPage
         ApplyDialogTheme(dialog); FitDialogToViewport(dialog); return dialog;
     }
     private void LibraryTools_Opening(object sender, object args)
-    { foreach (var item in ((MenuFlyout)sender).Items.OfType<MenuFlyoutItem>()) item.Text = Strings[item.Tag.ToString()!]; }
+    {
+        foreach (var item in ((MenuFlyout)sender).Items.OfType<MenuFlyoutItem>().Where(item => item.Tag is string))
+            item.Text = Strings[item.Tag.ToString()!];
+        HideTrashMenuItem.IsChecked = ViewModel.HideTrash;
+        HideTrashMenuItem.Visibility = ViewModel.ActiveSection is LibrarySection.Home or LibrarySection.Collections
+            || ViewModel.LibraryVisibility == Visibility.Visible ? Visibility.Visible : Visibility.Collapsed;
+    }
+
+    private async void HideTrash_Click(object sender, RoutedEventArgs args)
+    {
+        await ApplyTrashChangeAsync(() => ViewModel.SetHideTrashAsync(HideTrashMenuItem.IsChecked, _loadCancellation.Token));
+        HideTrashMenuItem.IsChecked = ViewModel.HideTrash;
+    }
+
+    private async void HomeEmptyAction_Click(object sender, RoutedEventArgs args)
+    {
+        if (ViewModel.HomeHasHiddenMods)
+            await ApplyTrashChangeAsync(() => ViewModel.SetHideTrashAsync(false, _loadCancellation.Token));
+        else
+            ImportButton_Click(sender, args);
+    }
+
+    private async void TrashButton_Click(object sender, RoutedEventArgs args)
+    {
+        var gameFileId = ViewModel.SelectedGame.GameFileId;
+        await ApplyTrashChangeAsync(() => ViewModel.ToggleTrashAsync(gameFileId, _loadCancellation.Token));
+    }
+
+    private async void ContextTrash_Click(object sender, RoutedEventArgs args)
+    {
+        if (sender is MenuFlyoutItem { Tag: LibraryItem item })
+            await ApplyTrashChangeAsync(() => ViewModel.ToggleTrashAsync(item.GameFileId, _loadCancellation.Token));
+    }
+
+    private async Task ApplyTrashChangeAsync(Func<Task> change) => await FeatureActionAsync(async () =>
+    {
+        var groups = ViewModel.CollectionGroups;
+        await change();
+        if (!ReferenceEquals(groups, ViewModel.CollectionGroups))
+            RefreshSelectedCollectionGroup();
+        SyncSelection();
+    });
     private async void LibraryTool_Click(object sender, RoutedEventArgs args) => await FeatureActionAsync(() => ((FrameworkElement)sender).Tag?.ToString() switch
     { "RandomMod" => ShowRandomModAsync(), "BulkEdit" => ShowBulkEditAsync(), "PlayLater" => ShowQueueAsync(), _ => Task.CompletedTask });
     private async void PersonalQueue_Click(object sender, RoutedEventArgs args) => await FeatureActionAsync(() => ViewModel.ToggleQueueAsync(_loadCancellation.Token));

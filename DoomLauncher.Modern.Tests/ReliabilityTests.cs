@@ -152,9 +152,18 @@ internal static class ReliabilityTests
             var migrated = await store.LoadAsync();
             Check(migrated.PendingAchievementPopups!.SequenceEqual(new[] { "first", "second" }),
                 "Previously unseen achievements are queued on the first launch after update");
+            Check(!migrated.HideTrash && migrated.TrashGameFileIds?.Count == 0,
+                "Existing portable settings start with trash visible and no marked items");
             await store.SaveAsync(migrated with { PendingAchievementPopups = ["second"] });
             Check((await new JsonUserLibraryStateStore().LoadAsync()).PendingAchievementPopups!.SequenceEqual(new[] { "second" }),
                 "A shown achievement stays dismissed across restart while the next one remains queued");
+            await Task.WhenAll(
+                store.UpdateAsync(state => state with { TrashGameFileIds = new HashSet<int> { 667 }, HideTrash = true }),
+                store.UpdateAsync(state => state with { TileWidth = 216, FavoriteGameFileIds = new HashSet<int> { 668 } }));
+            var marked = await new JsonUserLibraryStateStore().LoadAsync();
+            Check(marked.HideTrash && marked.TrashGameFileIds?.SetEquals([667]) == true
+                && marked.TileWidth == 216 && marked.FavoriteGameFileIds.SetEquals([668]),
+                "Concurrent portable settings updates preserve trash, favorites and tile size on restart");
             await store.SaveAsync(original);
             await store.SaveAsync(original with { Language = "fr-FR" });
             var folder = Path.GetDirectoryName(path)!;

@@ -18,9 +18,11 @@ public sealed partial class MainPage
 
     private void ResponsiveLayout_SizeChanged(object sender, SizeChangedEventArgs args) => ApplyResponsiveLayout();
 
-    private void EmptyStateAction_Click(object sender, RoutedEventArgs args)
+    private async void EmptyStateAction_Click(object sender, RoutedEventArgs args)
     {
         if (ViewModel.CatalogItems.Count == 0) { ImportButton_Click(sender,args); return; }
+        if (ViewModel.HideTrash)
+            await ApplyTrashChangeAsync(() => ViewModel.SetHideTrashAsync(false, _loadCancellation.Token));
         SearchBox.Text = ""; ViewModel.Filter(""); ViewModel.SetCollectionFilter(null);
         ViewModel.SetCategoryFilter(LibraryCategoryFilter.All); RestoreViewControls();
     }
@@ -141,6 +143,7 @@ public sealed partial class MainPage
         pane.PlayRequested += (_,e) => { flyout.Hide(); PlayButton_Click(this,e); }; pane.LaunchOptionsRequested += LaunchOptionsButton_Click;
         pane.LaunchWithOptionsRequested += LaunchWithOptionsButton_Click;
         pane.FavoriteRequested += FavoriteButton_Click; pane.FinishedRequested += FinishedButton_Click;
+        pane.TrashRequested += (_, e) => { if (ViewModel.HideTrash) flyout.Hide(); TrashButton_Click(pane, e); };
         pane.QueueRequested += PersonalQueue_Click;
         // Other workflows use ContentDialogs. Close the details flyout first to
         // avoid nesting dialogs and preserve the invoking control's focus.

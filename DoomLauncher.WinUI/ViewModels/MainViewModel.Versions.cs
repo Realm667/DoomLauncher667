@@ -49,8 +49,7 @@ public sealed partial class MainViewModel
             var updated = new Dictionary<int, IwadGroupingOverride>(_iwadGroupingOverrides);
             if (placement is null) updated.Remove(gameFileId);
             else updated[gameFileId] = placement;
-            var saved = await userLibraryStateStore.LoadAsync();
-            await userLibraryStateStore.SaveAsync(WithVersionPreferences(saved) with { IwadGroupingOverrides = updated });
+            await userLibraryStateStore.UpdateAsync(saved => WithVersionPreferences(saved) with { IwadGroupingOverrides = updated });
             _iwadGroupingOverrides = updated;
         }
         finally { _versionStateGate.Release(); }
@@ -109,8 +108,7 @@ public sealed partial class MainViewModel
         await _versionStateGate.WaitAsync();
         try
         {
-            var state = await userLibraryStateStore.LoadAsync();
-            await userLibraryStateStore.SaveAsync(WithVersionPreferences(state));
+            await userLibraryStateStore.UpdateAsync(WithVersionPreferences);
         }
         finally { _versionStateGate.Release(); }
     }

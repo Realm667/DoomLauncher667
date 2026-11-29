@@ -217,6 +217,17 @@
                     </Grid>
 
 
+                    <Button x:Name="TrashButton" HorizontalAlignment="Stretch" Click="TrashButton_Click"
+                        AutomationProperties.Name="{Binding ViewModel.TrashButtonText, ElementName=DetailsRoot}"
+                        IsEnabled="{Binding ViewModel.CanLaunch, ElementName=DetailsRoot}">
+                        <Grid ColumnSpacing="7">
+                            <Grid.ColumnDefinitions><ColumnDefinition Width="Auto" /><ColumnDefinition Width="*" /></Grid.ColumnDefinitions>
+                            <FontIcon FontSize="14" Glyph="&#xE74D;" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+                            <TextBlock Grid.Column="1" Text="{Binding ViewModel.TrashButtonText, ElementName=DetailsRoot}"
+                                TextAlignment="Center" TextWrapping="Wrap" />
+                        </Grid>
+                    </Button>
+
                     <StackPanel Spacing="6">
                         <TextBlock
                             Foreground="{ThemeResource TextFillColorSecondaryBrush}"
