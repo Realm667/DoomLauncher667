@@ -448,13 +448,16 @@
   {
     "md5": "35f12b439cc475e8ffcba8c42a5bba6c",
     "size": 209908382,
-    "version": "",
-    "edition": "Action Doom 2 - Urban Brawl",
+    "version": "1.2.1",
+    "edition": "Action Doom 2: Urban Brawl Reloaded",
     "label": "https://raw.githubusercontent.com/libretro/libretro-database/f89f09cbe13f9f7863ecf20d0ebf2c5ce53be029/dat/DOOM.dat",
     "sha1": "0da97921963442f2b22959ab941744d815c4f50d",
     "format": "wad",
     "author": "Stephen Browning (Scuba Steve); Action Doom team",
-    "authorSource": "https://www.mobygames.com/game/36200/urban-brawl-action-doom-2/"
+    "authorSource": "https://vasyan2.itch.io/urban-brawl-reloaded",
+    "versionSource": "https://vasyan2.itch.io/urban-brawl-reloaded/devlog/287743/action-doom-2-urban-brawl-121-fixes",
+    "releaseDate": "2021-08-26",
+    "releaseDateSource": "https://vasyan2.itch.io/urban-brawl-reloaded/devlog/287743/action-doom-2-urban-brawl-121-fixes"
   },
   {
     "md5": "04d49330d26dcbf31abb4a23f9ef28ac",

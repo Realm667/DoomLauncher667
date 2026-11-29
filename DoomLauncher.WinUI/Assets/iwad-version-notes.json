@@ -1,0 +1,1456 @@
+[
+  {
+    "md5": "023b52175d2f260c3bdc5528df5d0a8c",
+    "size": 5120300,
+    "sha1": "5ef073366e5ca523b26a529e843f05c4907c23a4",
+    "reference": "Heretic Wide Area Beta",
+    "referenceSha1": "e3d56700ecc3fefbd19cafba5bac3b115120d465",
+    "relation": "predecessor",
+    "de": "Versionsunterschiede\nVorgänger Heretic Wide Area Beta. 6 Kartenslots hinzugefügt (E1M4, E1M5, E1M6, E1M7, E1M8, E1M9). Kartendaten geändert in 1 Slots (E1M2). Layout-/Sektordaten geändert in 1 Slots (E1M2). Unter den übrigen Ressourcen sind 3 Namen hinzugekommen, 0 entfallen und 54 geändert (z. B. DEMO1, DEMO2, DEMO3, CREDIT, F_SKY1, GFRAG).",
+    "en": "Version differences\nPredecessor Heretic Wide Area Beta. 6 map slots added (E1M4, E1M5, E1M6, E1M7, E1M8, E1M9). Map data changed in 1 slots (E1M2). Layout/sector data changed in 1 slots (E1M2). For other resources, 3 names were added, 0 removed and 54 changed (e.g. DEMO1, DEMO2, DEMO3, CREDIT, F_SKY1, GFRAG)."
+  },
+  {
+    "md5": "04d49330d26dcbf31abb4a23f9ef28ac",
+    "size": 71463305,
+    "sha1": "20b1485b72f810bf98c3af7dfa75e02abb06490d",
+    "relation": "earliest-verified",
+    "de": "Versionsunterschiede\nFür diese Ausgabe liegt keine verifizierte frühere Vergleichsdatei vor. Die Datei enthält 34 Kartenslots (DEBUGMAP, DM01–DM04, E1A1, E1A10, E1A2–E1A9, E1END, E2A1, E2A10–E2A12, E2A2–E2A9, E2END, E2END2, OLDSEWER, THANKMAP, TITLEMAP, TRAINING).",
+    "en": "Version differences\nNo verified earlier file is available for comparison. The file contains 34 map slots (DEBUGMAP, DM01–DM04, E1A1, E1A10, E1A2–E1A9, E1END, E2A1, E2A10–E2A12, E2A2–E2A9, E2END, E2END2, OLDSEWER, THANKMAP, TITLEMAP, TRAINING)."
+  },
+  {
+    "md5": "06a8f99b9b756ac908917c3868b8e3bc",
+    "size": 102621358,
+    "sha1": "4768b23a2d4778862e15a14ef744da121f711d5b",
+    "reference": "Strife: Quest for the Sigil 1.2",
+    "referenceSha1": "64c13b951a845ca7f8081f68138a6181557458d1",
+    "relation": "reference",
+    "de": "Versionsunterschiede\nDiese Veteran Edition ergänzt die klassische Strife-Vollversion. Für den Start wird STRIFE1.WAD benötigt. Vergleichsfassung Strife: Quest for the Sigil 1.2. 4 Kartenslots hinzugefügt (MAP35, MAP36, MAP37, MAP38). Kartendaten geändert in 34 Slots (MAP01–MAP34). Layout-/Sektordaten geändert in 34 Slots (MAP01–MAP34). Objektplatzierung geändert in 32 Slots (MAP01–MAP32). Dateikopf geändert von IWAD zu PWAD. Unter den übrigen Ressourcen sind 533 Namen hinzugekommen, 3197 entfallen und 385 geändert (z. B. TEXTURE1, TEXTURE2, PNAMES, PLAYPAL, COLORMAP, TITLEPIC).",
+    "en": "Version differences\nThis Veteran Edition supplements the classic retail release. It requires STRIFE1.WAD at launch. Reference edition Strife: Quest for the Sigil 1.2. 4 map slots added (MAP35, MAP36, MAP37, MAP38). Map data changed in 34 slots (MAP01–MAP34). Layout/sector data changed in 34 slots (MAP01–MAP34). Object placement changed in 32 slots (MAP01–MAP32). File header changed from IWAD to PWAD. For other resources, 533 names were added, 3197 removed and 385 changed (e.g. TEXTURE1, TEXTURE2, PNAMES, PLAYPAL, COLORMAP, TITLEPIC)."
+  },
+  {
+    "md5": "0b381ff7bae93bde6496f9547463619d",
+    "size": 17421754,
+    "sha1": "54e27b5791fbc5677bf7e83c1de3a92ea3ef935b",
+    "reference": "Final Doom: Plutonia id Anthology 1.9",
+    "referenceSha1": "f131cbe1946d7fddb3caec4aa258c83399c21e60",
+    "relation": "reference",
+    "de": "Versionsunterschiede\nVergleichsfassung Final Doom: Plutonia id Anthology 1.9. Kartendaten geändert in 1 Slots (MAP12). Objektplatzierung geändert in 1 Slots (MAP12). Unter den übrigen Ressourcen sind 1 Namen hinzugekommen, 0 entfallen und 10 geändert (z. B. MEDIA0, STIMA0, DMAPINFO, DSSSSIT, PSTRA0, WOLF17).",
+    "en": "Version differences\nReference edition Final Doom: Plutonia id Anthology 1.9. Map data changed in 1 slots (MAP12). Object placement changed in 1 slots (MAP12). For other resources, 1 names were added, 0 removed and 10 changed (e.g. MEDIA0, STIMA0, DMAPINFO, DSSSSIT, PSTRA0, WOLF17)."
+  },
+  {
+    "md5": "0c5f8ff45cc3538d368a0f8d8fc11ce3",
+    "size": 27284988,
+    "sha1": "351a207b5fe520ea618bc8659d176f4c39047d20",
+    "reference": "Freedoom - Phase 1 0.11.3",
+    "referenceSha1": "36db0eb476486fa56c43f24d9b23e9d8afdbbff5",
+    "relation": "predecessor",
+    "de": "Versionsunterschiede\nVorgänger Freedoom - Phase 1 0.11.3. Kartendaten geändert in 25 Slots (E1M1–E1M7, E1M9, E2M4–E2M7, E2M9, E3M2–E3M7, E3M9, E4M2, E4M4, E4M7–E4M9). Layout-/Sektordaten geändert in 24 Slots (E1M1–E1M7, E1M9, E2M4–E2M7, E2M9, E3M2–E3M7, E3M9, E4M2, E4M4, E4M7, E4M8). Objektplatzierung geändert in 22 Slots (E1M1–E1M7, E1M9, E2M5–E2M7, E2M9, E3M2–E3M7, E4M2, E4M7–E4M9). Unter den übrigen Ressourcen sind 380 Namen hinzugekommen, 2 entfallen und 305 geändert (z. B. DEHACKED, TEXTURE1, TEXTURE2, PNAMES, PLAYPAL, COLORMAP).",
+    "en": "Version differences\nPredecessor Freedoom - Phase 1 0.11.3. Map data changed in 25 slots (E1M1–E1M7, E1M9, E2M4–E2M7, E2M9, E3M2–E3M7, E3M9, E4M2, E4M4, E4M7–E4M9). Layout/sector data changed in 24 slots (E1M1–E1M7, E1M9, E2M4–E2M7, E2M9, E3M2–E3M7, E3M9, E4M2, E4M4, E4M7, E4M8). Object placement changed in 22 slots (E1M1–E1M7, E1M9, E2M5–E2M7, E2M9, E3M2–E3M7, E4M2, E4M7–E4M9). For other resources, 380 names were added, 2 removed and 305 changed (e.g. DEHACKED, TEXTURE1, TEXTURE2, PNAMES, PLAYPAL, COLORMAP)."
+  },
+  {
+    "md5": "0c8758f102ccafe26a3040bee8ba5021",
+    "size": 12538385,
+    "sha1": "1d1d4f69fe14fa255228d8243470678b1b4efdc5",
+    "reference": "The Ultimate Doom 1.9",
+    "referenceSha1": "9b07b02ab3c275a6a7570c3f73cc20d63a0e3833",
+    "relation": "reference",
+    "de": "Versionsunterschiede\nDie Xbox-Ausgabe aus Doom 3: Collector’s Edition enthält das Bonuslevel Sewers (E1M10). Vergleichsfassung The Ultimate Doom 1.9. 1 Kartenslots hinzugefügt (E1M10). Kartendaten geändert in 2 Slots (E1M1, E4M1). Layout-/Sektordaten geändert in 2 Slots (E1M1, E4M1). Unter den übrigen Ressourcen sind 1 Namen hinzugekommen, 0 entfallen und 0 geändert (z. B. SEWERS).",
+    "en": "Version differences\nThe Xbox release included with Doom 3: Collector’s Edition adds the bonus level Sewers (E1M10). Reference edition The Ultimate Doom 1.9. 1 map slots added (E1M10). Map data changed in 2 slots (E1M1, E4M1). Layout/sector data changed in 2 slots (E1M1, E4M1). For other resources, 1 names were added, 0 removed and 0 changed (e.g. SEWERS)."
+  },
+  {
+    "md5": "1077432e2690d390c256ac908b5f4efa",
+    "size": 4429700,
+    "sha1": "c3065527d62b05a930fe75fe8181a64fb1982976",
+    "relation": "earliest-verified",
+    "de": "Versionsunterschiede\nFür diese Ausgabe liegt keine verifizierte frühere Vergleichsdatei vor. Die Datei enthält 26 Kartenslots (MAP33–MAP38, MAP41–MAP60) und Ressourcen wie MAPINFO, DEMO1, DEMO2, DEMO3.",
+    "en": "Version differences\nNo verified earlier file is available for comparison. The file contains 26 map slots (MAP33–MAP38, MAP41–MAP60) and resources including MAPINFO, DEMO1, DEMO2, DEMO3."
+  },
+  {
+    "md5": "11e1cd216801ea2657723abc86ecb01f",
+    "size": 11159840,
+    "sha1": "2c8212631b37f21ad06d18b5638c733a75e179ff",
+    "reference": "Doom Registered 1.666",
+    "referenceSha1": "2e89b86859acd9fc1e552f587b710751efcffa8e",
+    "relation": "predecessor",
+    "de": "Versionsunterschiede\nVorgänger Doom Registered 1.666. Die Kartendaten aller 27 Slots stimmen überein. Unter den übrigen Ressourcen sind 0 Namen hinzugekommen, 0 entfallen und 3 geändert (z. B. DEMO1, DEMO2, DEMO3).",
+    "en": "Version differences\nPredecessor Doom Registered 1.666. Map data matches across all 27 slots. For other resources, 0 names were added, 0 removed and 3 changed (e.g. DEMO1, DEMO2, DEMO3)."
+  },
+  {
+    "md5": "148367e53ff7f4f814e54b5ac9ff0ab3",
+    "size": 19258591,
+    "sha1": "ef27173d01180f7732e2cd74b5f75ba8153aa278",
+    "reference": "Chex Quest 3 1.2",
+    "referenceSha1": "992cf6491994cdab59879262df74d229b4db9b90",
+    "relation": "predecessor",
+    "de": "Versionsunterschiede\nVorgänger Chex Quest 3 1.2. Kartendaten geändert in 15 Slots (E1M1–E1M5, E2M1–E2M5, E3M1–E3M5). Layout-/Sektordaten geändert in 15 Slots (E1M1–E1M5, E2M1–E2M5, E3M1–E3M5). Objektplatzierung geändert in 15 Slots (E1M1–E1M5, E2M1–E2M5, E3M1–E3M5). Unter den übrigen Ressourcen sind 15 Namen hinzugekommen, 0 entfallen und 48 geändert (z. B. DECORATE, TEXTURE1, TEXTURE2, PNAMES, ART1, BAZOIK1).",
+    "en": "Version differences\nPredecessor Chex Quest 3 1.2. Map data changed in 15 slots (E1M1–E1M5, E2M1–E2M5, E3M1–E3M5). Layout/sector data changed in 15 slots (E1M1–E1M5, E2M1–E2M5, E3M1–E3M5). Object placement changed in 15 slots (E1M1–E1M5, E2M1–E2M5, E3M1–E3M5). For other resources, 15 names were added, 0 removed and 48 changed (e.g. DECORATE, TEXTURE1, TEXTURE2, PNAMES, ART1, BAZOIK1)."
+  },
+  {
+    "md5": "1715d1ce852dcd0b2239bab626a3c10c",
+    "size": 18461611,
+    "sha1": "cfe235f50b7a7a0c965951dab970b79238e142d7",
+    "reference": "Chex Quest 3 1.0.3",
+    "referenceSha1": "5204462358e24adfb1290bf310cc6d55b3fc8845",
+    "relation": "predecessor",
+    "de": "Versionsunterschiede\nVorgänger Chex Quest 3 1.0.3. Kartendaten geändert in 15 Slots (E1M1–E1M5, E2M1–E2M5, E3M1–E3M5). Layout-/Sektordaten geändert in 15 Slots (E1M1–E1M5, E2M1–E2M5, E3M1–E3M5). Objektplatzierung geändert in 14 Slots (E1M1–E1M5, E2M1–E2M5, E3M1–E3M4). Unter den übrigen Ressourcen sind 0 Namen hinzugekommen, 66 entfallen und 8 geändert (z. B. LANGUAGE, DECORATE, TEXTURE1, TEXTURE2, CEIL1_1, CEIL1_2).",
+    "en": "Version differences\nPredecessor Chex Quest 3 1.0.3. Map data changed in 15 slots (E1M1–E1M5, E2M1–E2M5, E3M1–E3M5). Layout/sector data changed in 15 slots (E1M1–E1M5, E2M1–E2M5, E3M1–E3M5). Object placement changed in 14 slots (E1M1–E1M5, E2M1–E2M5, E3M1–E3M4). For other resources, 0 names were added, 66 removed and 8 changed (e.g. LANGUAGE, DECORATE, TEXTURE1, TEXTURE2, CEIL1_1, CEIL1_2)."
+  },
+  {
+    "md5": "17aebd6b5f2ed8ce07aa526a32af8d99",
+    "size": 4225460,
+    "sha1": "72caf585f7ce56861d25f8580c1cc82bf50abd1b",
+    "reference": "Doom Shareware 1.2",
+    "referenceSha1": "77ef34de7f13dc36b792fb82ed6805e9c1dc7afc",
+    "relation": "reference",
+    "de": "Versionsunterschiede\nSybex-Shareware-Ausgabe v1.25. Angaben zur Engine beziehen sich auf das Release-Paket. Vergleichsfassung Doom Shareware 1.2. Kartendaten geändert in 3 Slots (E1M4, E1M5, E1M6). Layout-/Sektordaten geändert in 2 Slots (E1M4, E1M5). Objektplatzierung geändert in 3 Slots (E1M4, E1M5, E1M6). Unter den übrigen Ressourcen sind 2 Namen hinzugekommen, 0 entfallen und 49 geändert (z. B. DPTINK, DSBAREXP, DSBGACT, DSBGDTH1, DSBGDTH2, DSBGSIT1).",
+    "en": "Version differences\nSybex shareware v1.25. Engine details apply to the release package. Reference edition Doom Shareware 1.2. Map data changed in 3 slots (E1M4, E1M5, E1M6). Layout/sector data changed in 2 slots (E1M4, E1M5). Object placement changed in 3 slots (E1M4, E1M5, E1M6). For other resources, 2 names were added, 0 removed and 49 changed (e.g. DPTINK, DSBAREXP, DSBGACT, DSBGDTH1, DSBGDTH2, DSBGSIT1)."
+  },
+  {
+    "md5": "1cd63c5ddff1bf8ce844237f580e9cf3",
+    "size": 11159840,
+    "sha1": "7742089b4468a736cadb659a7deca3320fe6dcbd",
+    "reference": "Doom Registered 1.8",
+    "referenceSha1": "2c8212631b37f21ad06d18b5638c733a75e179ff",
+    "relation": "predecessor",
+    "de": "Versionsunterschiede\nVorgänger Doom Registered 1.8. Kartendaten geändert in 1 Slots (E3M9). Layout-/Sektordaten geändert in 1 Slots (E3M9). Unter den übrigen Ressourcen sind 0 Namen hinzugekommen, 0 entfallen und 3 geändert (z. B. DEMO1, DEMO2, DEMO3).",
+    "en": "Version differences\nPredecessor Doom Registered 1.8. Map data changed in 1 slots (E3M9). Layout/sector data changed in 1 slots (E3M9). For other resources, 0 names were added, 0 removed and 3 changed (e.g. DEMO1, DEMO2, DEMO3)."
+  },
+  {
+    "md5": "1d39e405bf6ee3df69a8d2646c8d5c49",
+    "size": 18654796,
+    "sha1": "4a65c8b960225505187c36040b41a40b152f8f3e",
+    "reference": "Final Doom: TNT Evilution 1.9",
+    "referenceSha1": "9fbc66aedef7fe3bae0986cdb9323d2b8db4c9d3",
+    "relation": "predecessor",
+    "de": "Versionsunterschiede\nVorgänger Final Doom: TNT Evilution 1.9. Kartendaten geändert in 2 Slots (MAP10, MAP31). Layout-/Sektordaten geändert in 1 Slots (MAP10). Objektplatzierung geändert in 1 Slots (MAP31). Unter den übrigen Ressourcen sind 1 Namen hinzugekommen, 0 entfallen und 0 geändert (z. B. _DEUTEX_).",
+    "en": "Version differences\nPredecessor Final Doom: TNT Evilution 1.9. Map data changed in 2 slots (MAP10, MAP31). Layout/sector data changed in 1 slots (MAP10). Object placement changed in 1 slots (MAP31). For other resources, 1 names were added, 0 removed and 0 changed (e.g. _DEUTEX_)."
+  },
+  {
+    "md5": "1e4cb4ef075ad344dd63971637307e04",
+    "size": 11095516,
+    "sha1": "a54c5d30629976a649119c5ce8babae2ddfb1a60",
+    "reference": "Heretic 1.0",
+    "referenceSha1": "b5a6cc79cde48d97905b44282e82c4c966a23a87",
+    "relation": "predecessor",
+    "de": "Versionsunterschiede\nVorgänger Heretic 1.0. Kartendaten geändert in 3 Slots (E1M1, E1M6, E2M9). Layout-/Sektordaten geändert in 2 Slots (E1M1, E1M6). Objektplatzierung geändert in 1 Slots (E2M9). Unter den übrigen Ressourcen sind 0 Namen hinzugekommen, 3 entfallen und 1 geändert (z. B. FX08I0, FX08J0, FX08K0, WALL56).",
+    "en": "Version differences\nPredecessor Heretic 1.0. Map data changed in 3 slots (E1M1, E1M6, E2M9). Layout/sector data changed in 2 slots (E1M1, E1M6). Object placement changed in 1 slots (E2M9). For other resources, 0 names were added, 3 removed and 1 changed (e.g. FX08I0, FX08J0, FX08K0, WALL56)."
+  },
+  {
+    "md5": "21a4707fc25d29edf4b098bd400c5c42",
+    "size": 23463640,
+    "sha1": "9e38dcc0d1e9fbd20382ba19a6bdf11f7a2b0502",
+    "reference": "Freedoom - Phase 1 0.10.1",
+    "referenceSha1": "ffcc7f7b568a7864d1a11a8d724b97127ea3c688",
+    "relation": "predecessor",
+    "de": "Versionsunterschiede\nVorgänger Freedoom - Phase 1 0.10.1. Kartendaten geändert in 29 Slots (E1M1, E1M2, E1M4–E1M8, E2M1–E2M4, E2M6–E2M9, E3M2–E3M9, E4M1, E4M3, E4M4, E4M6, E4M7, E4M9). Layout-/Sektordaten geändert in 29 Slots (E1M1, E1M2, E1M4–E1M8, E2M1–E2M4, E2M6–E2M9, E3M2–E3M9, E4M1, E4M3, E4M4, E4M6, E4M7, E4M9). Objektplatzierung geändert in 14 Slots (E1M1, E1M2, E1M4–E1M6, E2M2–E2M4, E2M7, E3M2, E3M3, E3M9, E4M1, E4M9). Unter den übrigen Ressourcen sind 254 Namen hinzugekommen, 0 entfallen und 250 geändert (z. B. DEHACKED, TEXTURE1, TEXTURE2, PNAMES, TITLEPIC, M_EPI4).",
+    "en": "Version differences\nPredecessor Freedoom - Phase 1 0.10.1. Map data changed in 29 slots (E1M1, E1M2, E1M4–E1M8, E2M1–E2M4, E2M6–E2M9, E3M2–E3M9, E4M1, E4M3, E4M4, E4M6, E4M7, E4M9). Layout/sector data changed in 29 slots (E1M1, E1M2, E1M4–E1M8, E2M1–E2M4, E2M6–E2M9, E3M2–E3M9, E4M1, E4M3, E4M4, E4M6, E4M7, E4M9). Object placement changed in 14 slots (E1M1, E1M2, E1M4–E1M6, E2M2–E2M4, E2M7, E3M2, E3M3, E3M9, E4M1, E4M9). For other resources, 254 names were added, 0 removed and 250 changed (e.g. DEHACKED, TEXTURE1, TEXTURE2, PNAMES, TITLEPIC, M_EPI4)."
+  },
+  {
+    "md5": "21b200688d0fa7c1b6f63703d2bdd455",
+    "size": 12468955,
+    "sha1": "08ab2507e1d525c4c06b6df4f6d5862568a6b009",
+    "reference": "The Ultimate Doom BFG Edition",
+    "referenceSha1": "e5ec79505530e151ff0e6f517f3ce1fd65969c46",
+    "relation": "reference",
+    "de": "Versionsunterschiede\nVergleichsfassung The Ultimate Doom BFG Edition. Kartendaten geändert in 2 Slots (E1M4, E4M1). Layout-/Sektordaten geändert in 2 Slots (E1M4, E4M1). Dateikopf geändert von PWAD zu IWAD. Unter den übrigen Ressourcen sind 0 Namen hinzugekommen, 5 entfallen und 5 geändert (z. B. MEDIA0, STIMA0, M_ACPT, M_CAN, M_CHG, M_EXITO).",
+    "en": "Version differences\nReference edition The Ultimate Doom BFG Edition. Map data changed in 2 slots (E1M4, E4M1). Layout/sector data changed in 2 slots (E1M4, E4M1). File header changed from PWAD to IWAD. For other resources, 0 names were added, 5 removed and 5 changed (e.g. MEDIA0, STIMA0, M_ACPT, M_CAN, M_CHG, M_EXITO)."
+  },
+  {
+    "md5": "25485721882b050afa96a56e5758dd52",
+    "size": 12361532,
+    "sha1": "eca9cff1014ce5081804e193588d96c6ddb35432",
+    "relation": "earliest-verified",
+    "de": "Versionsunterschiede\nDie ursprüngliche Chex-Quest-Kampagne umfasst fünf Level. Weitere Doom-Kartenslots sind in der Datei enthalten. Für diese Ausgabe liegt keine verifizierte frühere Vergleichsdatei vor. Die Datei enthält 36 Kartenslots (E1M1–E1M9, E2M1–E2M9, E3M1–E3M9, E4M1–E4M9) und Ressourcen wie TEXTURE1, TEXTURE2, PNAMES, PLAYPAL, COLORMAP.",
+    "en": "Version differences\nThe original Chex Quest campaign has five levels. Additional Doom map slots are present in the file. No verified earlier file is available for comparison. The file contains 36 map slots (E1M1–E1M9, E2M1–E2M9, E3M1–E3M9, E4M1–E4M9) and resources including TEXTURE1, TEXTURE2, PNAMES, PLAYPAL, COLORMAP."
+  },
+  {
+    "md5": "25e1459ca71d321525f84628f45ca8cd",
+    "size": 14604584,
+    "sha1": "7ec7652fcfce8ddc6e801839291f0e28ef1d5ae7",
+    "reference": "Doom II 1.8",
+    "referenceSha1": "79c283b18e61b9a989cfd3e0f19a42ea98fda551",
+    "relation": "predecessor",
+    "de": "Versionsunterschiede\nVorgänger Doom II 1.8. Kartendaten geändert in 7 Slots (MAP01, MAP02, MAP03, MAP05, MAP11, MAP31, MAP32). Layout-/Sektordaten geändert in 7 Slots (MAP01, MAP02, MAP03, MAP05, MAP11, MAP31, MAP32). Objektplatzierung geändert in 4 Slots (MAP01, MAP02, MAP03, MAP11). Unter den übrigen Ressourcen sind 0 Namen hinzugekommen, 0 entfallen und 3 geändert (z. B. DEMO1, DEMO2, DEMO3).",
+    "en": "Version differences\nPredecessor Doom II 1.8. Map data changed in 7 slots (MAP01, MAP02, MAP03, MAP05, MAP11, MAP31, MAP32). Layout/sector data changed in 7 slots (MAP01, MAP02, MAP03, MAP05, MAP11, MAP31, MAP32). Object placement changed in 4 slots (MAP01, MAP02, MAP03, MAP11). For other resources, 0 names were added, 0 removed and 3 changed (e.g. DEMO1, DEMO2, DEMO3)."
+  },
+  {
+    "md5": "26a8998ecdaa983f8e6c363b4b95bf55",
+    "size": 18708791,
+    "sha1": "992cf6491994cdab59879262df74d229b4db9b90",
+    "reference": "Chex Quest 3 1.1",
+    "referenceSha1": "00b1d5e6d1baad22fbcfbc857f6bd6b36859728b",
+    "relation": "predecessor",
+    "de": "Versionsunterschiede\nVorgänger Chex Quest 3 1.1. Kartendaten geändert in 14 Slots (E1M1–E1M5, E2M1–E2M5, E3M2–E3M5). Layout-/Sektordaten geändert in 14 Slots (E1M1–E1M5, E2M1–E2M5, E3M2–E3M5). Objektplatzierung geändert in 12 Slots (E1M1–E1M5, E2M1, E2M2, E2M4, E2M5, E3M2–E3M4). Unter den übrigen Ressourcen sind 10 Namen hinzugekommen, 0 entfallen und 23 geändert (z. B. LANGUAGE, TEXTURE1, TEXTURE2, PNAMES, BLASTER, CARPET_A).",
+    "en": "Version differences\nPredecessor Chex Quest 3 1.1. Map data changed in 14 slots (E1M1–E1M5, E2M1–E2M5, E3M2–E3M5). Layout/sector data changed in 14 slots (E1M1–E1M5, E2M1–E2M5, E3M2–E3M5). Object placement changed in 12 slots (E1M1–E1M5, E2M1, E2M2, E2M4, E2M5, E3M2–E3M4). For other resources, 10 names were added, 0 removed and 23 changed (e.g. LANGUAGE, TEXTURE1, TEXTURE2, PNAMES, BLASTER, CARPET_A)."
+  },
+  {
+    "md5": "2bb0f56ab1f98000990524c1b67e8759",
+    "size": 4639055,
+    "sha1": "a20c58783cb082b3af1102631176d704061df320",
+    "reference": "Hexen: Deathkings 1.1",
+    "referenceSha1": "081f6a2024643b54ef4a436a85508539b6d20a1e",
+    "relation": "reference",
+    "de": "Versionsunterschiede\nVergleichsfassung Hexen: Deathkings 1.1. Die Kartendaten aller 26 Slots stimmen überein. Dateikopf geändert von IWAD zu PWAD. Unter den übrigen Ressourcen sind 4 Namen hinzugekommen, 0 entfallen und 5 geändert (z. B. MAPINFO, GAMECONF, CREDIT, HELP1, HELP2, LVSELECT).",
+    "en": "Version differences\nReference edition Hexen: Deathkings 1.1. Map data matches across all 26 slots. File header changed from IWAD to PWAD. For other resources, 4 names were added, 0 removed and 5 changed (e.g. MAPINFO, GAMECONF, CREDIT, HELP1, HELP2, LVSELECT)."
+  },
+  {
+    "md5": "2c0a712d3e39b010519c879f734d79ae",
+    "size": 102621358,
+    "sha1": "08ba56e6171cec65c10c9feff8705124e72421f3",
+    "reference": "Strife - Veteran Edition 1.0",
+    "referenceSha1": "4768b23a2d4778862e15a14ef744da121f711d5b",
+    "relation": "predecessor",
+    "de": "Versionsunterschiede\nVorgänger Strife - Veteran Edition 1.0. Die Kartendaten aller 38 Slots stimmen überein. Unter den übrigen Ressourcen sind 1 Namen hinzugekommen, 1 entfallen und 0 geändert (z. B. DECALDEF, DECLDEF).",
+    "en": "Version differences\nPredecessor Strife - Veteran Edition 1.0. Map data matches across all 38 slots. For other resources, 1 names were added, 1 removed and 0 changed (e.g. DECALDEF, DECLDEF)."
+  },
+  {
+    "md5": "2d0d2c413132e93ef1a91e07034856bd",
+    "size": 20417448,
+    "sha1": "9d071480b3e882cce13fc9be627fb6ea2ec0c2eb",
+    "reference": "Blasphemer 0.1.7",
+    "referenceSha1": "cb5b47301c3ea8e0eca38a819b83770b3889fdd1",
+    "relation": "predecessor",
+    "de": "Versionsunterschiede\nVorgänger Blasphemer 0.1.7. Kartendaten geändert in 3 Slots (E1M1, E1M6, E3M2). Layout-/Sektordaten geändert in 2 Slots (E1M1, E3M2). Objektplatzierung geändert in 3 Slots (E1M1, E1M6, E3M2). Unter den übrigen Ressourcen sind 27 Namen hinzugekommen, 26 entfallen und 308 geändert (z. B. TEXTURE2, PNAMES, ADVISOR, ARTIEGGC, AUTOPAGE, BEAKA0).",
+    "en": "Version differences\nPredecessor Blasphemer 0.1.7. Map data changed in 3 slots (E1M1, E1M6, E3M2). Layout/sector data changed in 2 slots (E1M1, E3M2). Object placement changed in 3 slots (E1M1, E1M6, E3M2). For other resources, 27 names were added, 26 removed and 308 changed (e.g. TEXTURE2, PNAMES, ADVISOR, ARTIEGGC, AUTOPAGE, BEAKA0)."
+  },
+  {
+    "md5": "2e1af223cad142e3487c4327cf0ac8bd",
+    "size": 11080240,
+    "sha1": "fa834f8b99326c4b9372e804d68eb493f1dfa5ec",
+    "reference": "Freedoom Demo 0.6.2",
+    "referenceSha1": "c18eb7e3e3abaa76ece34380516c32fccea7b0c7",
+    "relation": "predecessor",
+    "de": "Versionsunterschiede\nVorgänger Freedoom Demo 0.6.2. 27 Kartenslots hinzugefügt (E2M1–E2M9, E3M1–E3M9, E4M1–E4M9). Kartendaten geändert in 1 Slots (E1M2). Layout-/Sektordaten geändert in 1 Slots (E1M2). Objektplatzierung geändert in 1 Slots (E1M2). Unter den übrigen Ressourcen sind 765 Namen hinzugekommen, 1 entfallen und 29 geändert (z. B. TEXTURE1, PNAMES, COLORMAP, TITLEPIC, M_EPI4, ENDOOM).",
+    "en": "Version differences\nPredecessor Freedoom Demo 0.6.2. 27 map slots added (E2M1–E2M9, E3M1–E3M9, E4M1–E4M9). Map data changed in 1 slots (E1M2). Layout/sector data changed in 1 slots (E1M2). Object placement changed in 1 slots (E1M2). For other resources, 765 names were added, 1 removed and 29 changed (e.g. TEXTURE1, PNAMES, COLORMAP, TITLEPIC, M_EPI4, ENDOOM)."
+  },
+  {
+    "md5": "2fed2031a5b03892106e0f117f17901f",
+    "size": 28377364,
+    "sha1": "64c13b951a845ca7f8081f68138a6181557458d1",
+    "reference": "Strife: Quest for the Sigil 1.1",
+    "referenceSha1": "eb0f3e157b35c34d5a598701f775e789ec85b4ae",
+    "relation": "predecessor",
+    "de": "Versionsunterschiede\nVorgänger Strife: Quest for the Sigil 1.1. Kartendaten geändert in 10 Slots (MAP02, MAP07–MAP12, MAP18, MAP20, MAP24). Layout-/Sektordaten geändert in 8 Slots (MAP02, MAP07, MAP08, MAP09, MAP10, MAP11, MAP12, MAP24). Objektplatzierung geändert in 8 Slots (MAP07, MAP09, MAP10, MAP11, MAP12, MAP18, MAP20, MAP24). Unter den übrigen Ressourcen sind 0 Namen hinzugekommen, 0 entfallen und 10 geändert (z. B. TEXTURE2, TITLEPIC, ENDSTRF, LOG1011, LOG1016, P_ARRRG1).",
+    "en": "Version differences\nPredecessor Strife: Quest for the Sigil 1.1. Map data changed in 10 slots (MAP02, MAP07–MAP12, MAP18, MAP20, MAP24). Layout/sector data changed in 8 slots (MAP02, MAP07, MAP08, MAP09, MAP10, MAP11, MAP12, MAP24). Object placement changed in 8 slots (MAP07, MAP09, MAP10, MAP11, MAP12, MAP18, MAP20, MAP24). For other resources, 0 names were added, 0 removed and 10 changed (e.g. TEXTURE2, TITLEPIC, ENDSTRF, LOG1011, LOG1016, P_ARRRG1)."
+  },
+  {
+    "md5": "30aa5beb9e5ebfbbe1e1765561c08f38",
+    "size": 4225504,
+    "sha1": "77ef34de7f13dc36b792fb82ed6805e9c1dc7afc",
+    "reference": "Doom Shareware 1.1",
+    "referenceSha1": "d4dc6806abd96bd93570c8df436fb6956e13d910",
+    "relation": "predecessor",
+    "de": "Versionsunterschiede\nVorgänger Doom Shareware 1.1. Kartendaten geändert in 5 Slots (E1M1, E1M3, E1M4, E1M5, E1M9). Layout-/Sektordaten geändert in 5 Slots (E1M1, E1M3, E1M4, E1M5, E1M9). Objektplatzierung geändert in 2 Slots (E1M1, E1M5). Unter den übrigen Ressourcen sind 3 Namen hinzugekommen, 32 entfallen und 7 geändert (z. B. TITLEPIC, DEMO1, DEMO2, DEMO3, CREDIT, D_INTROA).",
+    "en": "Version differences\nPredecessor Doom Shareware 1.1. Map data changed in 5 slots (E1M1, E1M3, E1M4, E1M5, E1M9). Layout/sector data changed in 5 slots (E1M1, E1M3, E1M4, E1M5, E1M9). Object placement changed in 2 slots (E1M1, E1M5). For other resources, 3 names were added, 32 removed and 7 changed (e.g. TITLEPIC, DEMO1, DEMO2, DEMO3, CREDIT, D_INTROA)."
+  },
+  {
+    "md5": "30e3c2d0350b67bfbf47271970b74b2f",
+    "size": 14943400,
+    "sha1": "6d559b7ceece4f5ad457415049711992370d520a",
+    "relation": "earliest-verified",
+    "de": "Versionsunterschiede\nFür diese Ausgabe liegt keine verifizierte frühere Vergleichsdatei vor. Die Datei enthält 32 Kartenslots (MAP01–MAP32) und Ressourcen wie TEXTURE1, PNAMES, PLAYPAL, COLORMAP, TITLEPIC.",
+    "en": "Version differences\nNo verified earlier file is available for comparison. The file contains 32 map slots (MAP01–MAP32) and resources including TEXTURE1, PNAMES, PLAYPAL, COLORMAP, TITLEPIC."
+  },
+  {
+    "md5": "3117e399cdb4298eaa3941625f4b2923",
+    "size": 11096488,
+    "sha1": "b5a6cc79cde48d97905b44282e82c4c966a23a87",
+    "reference": "Heretic Shareware 1.0",
+    "referenceSha1": "5ef073366e5ca523b26a529e843f05c4907c23a4",
+    "relation": "reference",
+    "de": "Versionsunterschiede\nVergleichsfassung Heretic Shareware 1.0. 19 Kartenslots hinzugefügt (E2M1–E2M9, E3M1–E3M9, E4M1). Unter den übrigen Ressourcen sind 847 Namen hinzugekommen, 1 entfallen und 10 geändert (z. B. TEXTURE2, DEMO1, DEMO2, DEMO3, AMB1, AMB2).",
+    "en": "Version differences\nReference edition Heretic Shareware 1.0. 19 map slots added (E2M1–E2M9, E3M1–E3M9, E4M1). For other resources, 847 names were added, 1 removed and 10 changed (e.g. TEXTURE2, DEMO1, DEMO2, DEMO3, AMB1, AMB2)."
+  },
+  {
+    "md5": "3250aad8b1d40fb7b25b7df6573eb29f",
+    "size": 21824448,
+    "sha1": "3ea8429890c3fe5455783575598d52ff4a72758d",
+    "reference": "FreeDM 0.11.3",
+    "referenceSha1": "7e979209685ff81f4d709e0926ba585a37d2e35a",
+    "relation": "predecessor",
+    "de": "Versionsunterschiede\nVorgänger FreeDM 0.11.3. Kartendaten geändert in 21 Slots (MAP01, MAP04–MAP18, MAP21, MAP24, MAP27, MAP31, MAP32). Layout-/Sektordaten geändert in 21 Slots (MAP01, MAP04–MAP18, MAP21, MAP24, MAP27, MAP31, MAP32). Objektplatzierung geändert in 21 Slots (MAP01, MAP04–MAP18, MAP21, MAP24, MAP27, MAP31, MAP32). Unter den übrigen Ressourcen sind 52 Namen hinzugekommen, 1 entfallen und 637 geändert (z. B. DEHACKED, TEXTURE1, PNAMES, PLAYPAL, COLORMAP, TITLEPIC).",
+    "en": "Version differences\nPredecessor FreeDM 0.11.3. Map data changed in 21 slots (MAP01, MAP04–MAP18, MAP21, MAP24, MAP27, MAP31, MAP32). Layout/sector data changed in 21 slots (MAP01, MAP04–MAP18, MAP21, MAP24, MAP27, MAP31, MAP32). Object placement changed in 21 slots (MAP01, MAP04–MAP18, MAP21, MAP24, MAP27, MAP31, MAP32). For other resources, 52 names were added, 1 removed and 637 changed (e.g. DEHACKED, TEXTURE1, PNAMES, PLAYPAL, COLORMAP, TITLEPIC)."
+  },
+  {
+    "md5": "3493be7e1e2588bc9c8b31eab2587a04",
+    "size": 18240172,
+    "sha1": "f131cbe1946d7fddb3caec4aa258c83399c21e60",
+    "reference": "Final Doom: Plutonia 1.9",
+    "referenceSha1": "90361e2a538d2388506657252ae41aceeb1ba360",
+    "relation": "predecessor",
+    "de": "Versionsunterschiede\nVorgänger Final Doom: Plutonia 1.9. Kartendaten geändert in 2 Slots (MAP12, MAP23). Objektplatzierung geändert in 2 Slots (MAP12, MAP23). Die übrigen benannten Einträge mit Dateiinhalt sind gleich.",
+    "en": "Version differences\nPredecessor Final Doom: Plutonia 1.9. Map data changed in 2 slots (MAP12, MAP23). Object placement changed in 2 slots (MAP12, MAP23). The remaining named entries with file data match."
+  },
+  {
+    "md5": "35312e99d2473297aabe0602700bee8a",
+    "size": 23553928,
+    "sha1": "f81e8bb84000daecd682abf95357cf55fb57fbb7",
+    "reference": "Freedoom - Phase 1 0.11",
+    "referenceSha1": "9e38dcc0d1e9fbd20382ba19a6bdf11f7a2b0502",
+    "relation": "predecessor",
+    "de": "Versionsunterschiede\nVorgänger Freedoom - Phase 1 0.11. Kartendaten geändert in 5 Slots (E1M1, E1M7, E2M2, E2M8, E3M1). Layout-/Sektordaten geändert in 4 Slots (E1M7, E2M2, E2M8, E3M1). Objektplatzierung geändert in 4 Slots (E1M1, E1M7, E2M8, E3M1). Unter den übrigen Ressourcen sind 24 Namen hinzugekommen, 21 entfallen und 61 geändert (z. B. DEHACKED, TEXTURE1, TITLEPIC, DEMO4, BLOODMAP, BLUEMAP).",
+    "en": "Version differences\nPredecessor Freedoom - Phase 1 0.11. Map data changed in 5 slots (E1M1, E1M7, E2M2, E2M8, E3M1). Layout/sector data changed in 4 slots (E1M7, E2M2, E2M8, E3M1). Object placement changed in 4 slots (E1M1, E1M7, E2M8, E3M1). For other resources, 24 names were added, 21 removed and 61 changed (e.g. DEHACKED, TEXTURE1, TITLEPIC, DEMO4, BLOODMAP, BLUEMAP)."
+  },
+  {
+    "md5": "35f12b439cc475e8ffcba8c42a5bba6c",
+    "size": 209908382,
+    "sha1": "0da97921963442f2b22959ab941744d815c4f50d",
+    "reference": "Urban Brawl Reloaded 1.2",
+    "referenceSha1": "77afaa7a63e59190398869ae72dfe24ea04f3921",
+    "relation": "predecessor",
+    "de": "Versionsunterschiede\nVersion 1.2.1 korrigiert Skriptfehler in MAP01 und einen Türfehler in Dead of Winter. Sie überarbeitet den Hugo-Boss sowie das Greifen und Werfen von Gegenständen. Vorgänger Urban Brawl Reloaded 1.2. Kartendaten geändert in 12 Slots (CREDTS, MAP01–MAP04, MAP06–MAP10, WINTER1, WINTER2). Layout-/Sektordaten geändert in 10 Slots (MAP02–MAP04, MAP06–MAP10, WINTER1, WINTER2). Skripte oder Dialogdaten geändert in 8 Slots (CREDTS, MAP01, MAP02, MAP03, MAP07, MAP09, MAP10, WINTER2). Unter den übrigen Ressourcen sind 159 Namen hinzugekommen, 9 entfallen und 37 geändert (z. B. MAPINFO, DEHACKED, DECORATE, SNDINFO, AD2LIB, OBJECTS).",
+    "en": "Version differences\nVersion 1.2.1 fixes MAP01 scripting and a door in Dead of Winter. It updates the Hugo boss and the way objects are grabbed and thrown. Predecessor Urban Brawl Reloaded 1.2. Map data changed in 12 slots (CREDTS, MAP01–MAP04, MAP06–MAP10, WINTER1, WINTER2). Layout/sector data changed in 10 slots (MAP02–MAP04, MAP06–MAP10, WINTER1, WINTER2). Scripts or dialogue changed in 8 slots (CREDTS, MAP01, MAP02, MAP03, MAP07, MAP09, MAP10, WINTER2). For other resources, 159 names were added, 9 removed and 37 changed (e.g. MAPINFO, DEHACKED, DECORATE, SNDINFO, AD2LIB, OBJECTS)."
+  },
+  {
+    "md5": "3b37188f6337f15718b617c16e6e7a9c",
+    "size": 12996515,
+    "sha1": "87651324502044f9a6eed403e48853aa16c93e49",
+    "reference": "The Ultimate Doom Unity 1.3",
+    "referenceSha1": "2a8a1ce0f29497a2781b2902c76115fd60d8bbf8",
+    "relation": "reference",
+    "de": "Versionsunterschiede\nDie unmittelbare KEX-Vorgängerdatei 1.0 lag nicht verifiziert vor. Vergleichsfassung The Ultimate Doom Unity 1.3. Kartendaten geändert in 3 Slots (E1M4, E2M4, E4M7). Layout-/Sektordaten geändert in 2 Slots (E1M4, E2M4). Objektplatzierung geändert in 1 Slots (E4M7). Unter den übrigen Ressourcen sind 1 Namen hinzugekommen, 0 entfallen und 12 geändert (z. B. GAMECONF, TITLEPIC, CREDIT, ENDPIC, HELP1, INTERPIC).",
+    "en": "Version differences\nThe immediate KEX 1.0 predecessor could not be verified. Reference edition The Ultimate Doom Unity 1.3. Map data changed in 3 slots (E1M4, E2M4, E4M7). Layout/sector data changed in 2 slots (E1M4, E2M4). Object placement changed in 1 slots (E4M7). For other resources, 1 names were added, 0 removed and 12 changed (e.g. GAMECONF, TITLEPIC, CREDIT, ENDPIC, HELP1, INTERPIC)."
+  },
+  {
+    "md5": "3cb02349b3df649c86290907eed64e7b",
+    "size": 14607420,
+    "sha1": "d510c877031bbd5f3d198581a2c8651e09b9861f",
+    "reference": "Doom II 1.8",
+    "referenceSha1": "79c283b18e61b9a989cfd3e0f19a42ea98fda551",
+    "relation": "reference",
+    "de": "Versionsunterschiede\nVergleichsfassung Doom II 1.8. Die Kartendaten aller 32 Slots stimmen überein. Unter den übrigen Ressourcen sind 1 Namen hinzugekommen, 6 entfallen und 71 geändert (z. B. ENDOOM, CWILV00, CWILV01, CWILV02, CWILV03, CWILV04).",
+    "en": "Version differences\nReference edition Doom II 1.8. Map data matches across all 32 slots. For other resources, 1 names were added, 6 removed and 71 changed (e.g. ENDOOM, CWILV00, CWILV01, CWILV02, CWILV03, CWILV04)."
+  },
+  {
+    "md5": "40ac9a1f4b35b8493e2a29846609ec36",
+    "size": 5742816,
+    "sha1": "d0bca71923e4ec9e4edf3cf913af5e95643a16fa",
+    "reference": "Freedoom Demo 0.6",
+    "referenceSha1": "fb2ff600f492e49f54aa7fb5c4b6ac3e7c1bd233",
+    "relation": "predecessor",
+    "de": "Versionsunterschiede\nVorgänger Freedoom Demo 0.6. Die Kartendaten aller 9 Slots stimmen überein. Unter den übrigen Ressourcen sind 0 Namen hinzugekommen, 0 entfallen und 7 geändert (z. B. TITLEPIC, DSBAREXP, DSBRSSIT, DSRLAUNC, DSSGTDTH, FREEDOOM).",
+    "en": "Version differences\nPredecessor Freedoom Demo 0.6. Map data matches across all 9 slots. For other resources, 0 names were added, 0 removed and 7 changed (e.g. TITLEPIC, DSBAREXP, DSBRSSIT, DSRLAUNC, DSSGTDTH, FREEDOOM)."
+  },
+  {
+    "md5": "42f685f119c776c8099b5c2fce525872",
+    "size": 143201318,
+    "sha1": "a4d4d80626067a1f623577f1856de08e97731a73",
+    "reference": "Urban Brawl 1.0 (2008)",
+    "referenceSha1": "4dbb7b0c4600ffa1c6f3fe9e052b071176498eeb",
+    "relation": "reference",
+    "de": "Versionsunterschiede\nDie Prüfsumme dieser Fassung unterscheidet sich von der belegten Erstveröffentlichung v1.0. Vergleichsfassung Urban Brawl 1.0 (2008). Kartendaten geändert in 8 Slots (MAP01, MAP02, MAP03, MAP04, MAP07, MAP08, MAP09, MAP10). Layout-/Sektordaten geändert in 2 Slots (MAP07, MAP09). Skripte oder Dialogdaten geändert in 8 Slots (MAP01, MAP02, MAP03, MAP04, MAP07, MAP08, MAP09, MAP10). Unter den übrigen Ressourcen sind 0 Namen hinzugekommen, 0 entfallen und 5 geändert (z. B. LANGUAGE, AD2LIB, LIBSRC, OBJECTS, WEAPONS).",
+    "en": "Version differences\nThe checksum of this edition differs from the documented v1.0 first release. Reference edition Urban Brawl 1.0 (2008). Map data changed in 8 slots (MAP01, MAP02, MAP03, MAP04, MAP07, MAP08, MAP09, MAP10). Layout/sector data changed in 2 slots (MAP07, MAP09). Scripts or dialogue changed in 8 slots (MAP01, MAP02, MAP03, MAP04, MAP07, MAP08, MAP09, MAP10). For other resources, 0 names were added, 0 removed and 5 changed (e.g. LANGUAGE, AD2LIB, LIBSRC, OBJECTS, WEAPONS)."
+  },
+  {
+    "md5": "43c2df32dc6c740cb11f34dc5ab693fa",
+    "size": 14685034,
+    "sha1": "55e445badd63d8841ebea887910c26c62c7f525e",
+    "reference": "Doom II Xbox",
+    "referenceSha1": "1c91d86cd8a2f3817227986503a6672a5e1613f0",
+    "relation": "reference",
+    "de": "Versionsunterschiede\nXbox-Live-Arcade-Fassung auf Basis von Doom II v1.9. Betray liegt als MAP33 in der Datei. No Rest for the Living gehört zu einer separaten WAD. Vergleichsfassung Doom II Xbox. Die Kartendaten aller 33 Slots stimmen überein. Unter den übrigen Ressourcen sind 1 Namen hinzugekommen, 1 entfallen und 3 geändert (z. B. TITLEPIC, DMENUPIC, MEDIA0, STIMA0, PSTRA0).",
+    "en": "Version differences\nXbox Live Arcade release based on Doom II v1.9. Betray is stored as MAP33. No Rest for the Living uses a separate WAD. Reference edition Doom II Xbox. Map data matches across all 33 slots. For other resources, 1 names were added, 1 removed and 3 changed (e.g. TITLEPIC, DMENUPIC, MEDIA0, STIMA0, PSTRA0)."
+  },
+  {
+    "md5": "45a01be8dfb8c875d75ae9aa524b0fce",
+    "size": 12075544,
+    "sha1": "456e2506d1955076760f195213df82c4fe92cab2",
+    "reference": "BlasphDM 0.1.7",
+    "referenceSha1": "441ef3e9c686a42a869def84a3199bb0ad4a8431",
+    "relation": "predecessor",
+    "de": "Versionsunterschiede\nVorgänger BlasphDM 0.1.7. Die Kartendaten aller 48 Slots stimmen überein. Unter den übrigen Ressourcen sind 27 Namen hinzugekommen, 26 entfallen und 307 geändert (z. B. TEXTURE2, PNAMES, ADVISOR, ARTIEGGC, AUTOPAGE, BEAKA0).",
+    "en": "Version differences\nPredecessor BlasphDM 0.1.7. Map data matches across all 48 slots. For other resources, 27 names were added, 26 removed and 307 changed (e.g. TEXTURE2, PNAMES, ADVISOR, ARTIEGGC, AUTOPAGE, BEAKA0)."
+  },
+  {
+    "md5": "47958a4fea8a54116e4b51fc155799c0",
+    "size": 102407969,
+    "sha1": "539ff0d7d9971c2c33e663dca8072c629e177dfb",
+    "reference": "Strife - Veteran Edition 1.1",
+    "referenceSha1": "08ba56e6171cec65c10c9feff8705124e72421f3",
+    "relation": "predecessor",
+    "de": "Versionsunterschiede\nVorgänger Strife - Veteran Edition 1.1. Kartendaten geändert in 1 Slots (MAP19). Objektplatzierung geändert in 1 Slots (MAP19). Unter den übrigen Ressourcen sind 0 Namen hinzugekommen, 2 entfallen und 4 geändert (z. B. LM_CELLS, LM_LMAPS, LM_SURFS, LM_TXCRD, P_TSTAN1, P_TSTAN2).",
+    "en": "Version differences\nPredecessor Strife - Veteran Edition 1.1. Map data changed in 1 slots (MAP19). Object placement changed in 1 slots (MAP19). For other resources, 0 names were added, 2 removed and 4 changed (e.g. LM_CELLS, LM_LMAPS, LM_SURFS, LM_TXCRD, P_TSTAN1, P_TSTAN2)."
+  },
+  {
+    "md5": "48ebb49b52f6a3020d174dbcc1b9aeaf",
+    "size": 58396393,
+    "sha1": "d7c5f9095fd5f1ebfe14ecd97ca31503e2a02964",
+    "relation": "earliest-verified",
+    "de": "Versionsunterschiede\nFür diese Ausgabe liegt keine verifizierte frühere Vergleichsdatei vor. Die Datei enthält 11 Kartenslots (MAP01–MAP11) und Ressourcen wie MAPINFO, LANGUAGE, DEHACKED, TEXTURE1, PNAMES.",
+    "en": "Version differences\nNo verified earlier file is available for comparison. The file contains 11 map slots (MAP01–MAP11) and resources including MAPINFO, LANGUAGE, DEHACKED, TEXTURE1, PNAMES."
+  },
+  {
+    "md5": "4922378002190472a5fa942ccfa2c3f3",
+    "size": 18627052,
+    "sha1": "5204462358e24adfb1290bf310cc6d55b3fc8845",
+    "reference": "Chex Quest 3 1.0.2",
+    "referenceSha1": "5f59e7284eaf05ce890af46ed6da45fdbe2a3d52",
+    "relation": "predecessor",
+    "de": "Versionsunterschiede\nVorgänger Chex Quest 3 1.0.2. Kartendaten geändert in 15 Slots (E1M1–E1M5, E2M1–E2M5, E3M1–E3M5). Layout-/Sektordaten geändert in 15 Slots (E1M1–E1M5, E2M1–E2M5, E3M1–E3M5). Objektplatzierung geändert in 11 Slots (E1M1–E1M4, E2M1, E2M2, E3M1–E3M5). Skripte oder Dialogdaten geändert in 5 Slots (E2M5, E3M1, E3M2, E3M3, E3M5). Unter den übrigen Ressourcen sind 27 Namen hinzugekommen, 80 entfallen und 1167 geändert (z. B. MAPINFO, LANGUAGE, DECORATE, SNDINFO, ANIMDEFS, TEXTURE1).",
+    "en": "Version differences\nPredecessor Chex Quest 3 1.0.2. Map data changed in 15 slots (E1M1–E1M5, E2M1–E2M5, E3M1–E3M5). Layout/sector data changed in 15 slots (E1M1–E1M5, E2M1–E2M5, E3M1–E3M5). Object placement changed in 11 slots (E1M1–E1M4, E2M1, E2M2, E3M1–E3M5). Scripts or dialogue changed in 5 slots (E2M5, E3M1, E3M2, E3M3, E3M5). For other resources, 27 names were added, 80 removed and 1167 changed (e.g. MAPINFO, LANGUAGE, DECORATE, SNDINFO, ANIMDEFS, TEXTURE1)."
+  },
+  {
+    "md5": "4c3db5f23b145fccd24c9b84aba3b7dd",
+    "size": 14599800,
+    "sha1": "ca8db908a7c9fbac764f34c148f0bcc78d18553e",
+    "reference": "Doom II Xbox 360 BFG Edition",
+    "referenceSha1": "b7ba1c68631023ea1aab1d7b9f7f6e9afc508f39",
+    "relation": "reference",
+    "de": "Versionsunterschiede\nUS-PSN-Ausgabe auf Basis von Doom II v1.9 mit IWAD-Dateikopf. Vergleichsfassung Doom II Xbox 360 BFG Edition. 1 Kartenslots entfernt (MAP33). Kartendaten geändert in 1 Slots (MAP02). Layout-/Sektordaten geändert in 1 Slots (MAP02). Unter den übrigen Ressourcen sind 1 Namen hinzugekommen, 2 entfallen und 4 geändert (z. B. TITLEPIC, DMENUPIC, MEDIA0, STIMA0, CWILV32, PSTRA0).",
+    "en": "Version differences\nUS PSN release based on Doom II v1.9 with an IWAD header. Reference edition Doom II Xbox 360 BFG Edition. 1 map slots removed (MAP33). Map data changed in 1 slots (MAP02). Layout/sector data changed in 1 slots (MAP02). For other resources, 1 names were added, 2 removed and 4 changed (e.g. TITLEPIC, DMENUPIC, MEDIA0, STIMA0, CWILV32, PSTRA0)."
+  },
+  {
+    "md5": "4e158d9953c79ccf97bd0663244cc6b6",
+    "size": 18195736,
+    "sha1": "9fbc66aedef7fe3bae0986cdb9323d2b8db4c9d3",
+    "relation": "earliest-verified",
+    "de": "Versionsunterschiede\nFür diese Ausgabe liegt keine verifizierte frühere Vergleichsdatei vor. Die Datei enthält 32 Kartenslots (MAP01–MAP32) und Ressourcen wie TEXTURE1, PNAMES, PLAYPAL, COLORMAP, TITLEPIC.",
+    "en": "Version differences\nNo verified earlier file is available for comparison. The file contains 32 map slots (MAP01–MAP32) and resources including TEXTURE1, PNAMES, PLAYPAL, COLORMAP, TITLEPIC."
+  },
+  {
+    "md5": "52cbc8882f445573ce421fa5453513c1",
+    "size": 4274218,
+    "sha1": "d4dc6806abd96bd93570c8df436fb6956e13d910",
+    "reference": "Doom Shareware 1.0",
+    "referenceSha1": "fc0359e191bd257b3507863ae412ef3250515866",
+    "relation": "predecessor",
+    "de": "Versionsunterschiede\nVorgänger Doom Shareware 1.0. Kartendaten geändert in 7 Slots (E1M2, E1M3, E1M4, E1M5, E1M6, E1M7, E1M8). Layout-/Sektordaten geändert in 7 Slots (E1M2, E1M3, E1M4, E1M5, E1M6, E1M7, E1M8). Unter den übrigen Ressourcen sind 0 Namen hinzugekommen, 0 entfallen und 6 geändert (z. B. DEMO1, DEMO2, DEMO3, CREDIT, HELP1, HELP2).",
+    "en": "Version differences\nPredecessor Doom Shareware 1.0. Map data changed in 7 slots (E1M2, E1M3, E1M4, E1M5, E1M6, E1M7, E1M8). Layout/sector data changed in 7 slots (E1M2, E1M3, E1M4, E1M5, E1M6, E1M7, E1M8). For other resources, 0 names were added, 0 removed and 6 changed (e.g. DEMO1, DEMO2, DEMO3, CREDIT, HELP1, HELP2)."
+  },
+  {
+    "md5": "54978d12de87f162b9bcc011676cb3c0",
+    "size": 11159840,
+    "sha1": "2e89b86859acd9fc1e552f587b710751efcffa8e",
+    "reference": "Doom Registered 1.2",
+    "referenceSha1": "b5f86a559642a2b3bdfb8a75e91c8da97f057fe6",
+    "relation": "predecessor",
+    "de": "Versionsunterschiede\nVorgänger Doom Registered 1.2. Kartendaten geändert in 22 Slots (E1M1, E1M2, E1M4–E1M9, E2M1, E2M2, E2M4, E2M6–E2M9, E3M1, E3M3, E3M4, E3M6–E3M9). Layout-/Sektordaten geändert in 10 Slots (E1M2, E1M4–E1M8, E2M4, E3M1, E3M4, E3M6). Objektplatzierung geändert in 5 Slots (E1M4, E1M5, E1M6, E1M8, E3M6). Unter den übrigen Ressourcen sind 45 Namen hinzugekommen, 18 entfallen und 260 geändert (z. B. ENDOOM, D_INTRO, DEMO1, DEMO2, DEMO3, APBXA0).",
+    "en": "Version differences\nPredecessor Doom Registered 1.2. Map data changed in 22 slots (E1M1, E1M2, E1M4–E1M9, E2M1, E2M2, E2M4, E2M6–E2M9, E3M1, E3M3, E3M4, E3M6–E3M9). Layout/sector data changed in 10 slots (E1M2, E1M4–E1M8, E2M4, E3M1, E3M4, E3M6). Object placement changed in 5 slots (E1M4, E1M5, E1M6, E1M8, E3M6). For other resources, 45 names were added, 18 removed and 260 changed (e.g. ENDOOM, D_INTRO, DEMO1, DEMO2, DEMO3, APBXA0)."
+  },
+  {
+    "md5": "582cbe67ebd506dd55786552482099f8",
+    "size": 45202919,
+    "sha1": "a4bd92bde933fccc1761d749a2a0ee855f436c83",
+    "reference": "The Adventures of Square 2.0",
+    "referenceSha1": "20b1485b72f810bf98c3af7dfa75e02abb06490d",
+    "relation": "predecessor",
+    "de": "Versionsunterschiede\nVorgänger The Adventures of Square 2.0. 2 Kartenslots hinzugefügt (DM05, DM06). Kartendaten geändert in 21 Slots (E1A1, E1A10, E1A2–E1A6, E1A8, E1A9, E2A1, E2A10–E2A12, E2A2–E2A9). Layout-/Sektordaten geändert in 21 Slots (E1A1, E1A10, E1A2–E1A6, E1A8, E1A9, E2A1, E2A10–E2A12, E2A2–E2A9). Skripte oder Dialogdaten geändert in 18 Slots (E1A1, E1A10, E1A2–E1A6, E1A8, E1A9, E2A10, E2A12, E2A3–E2A9). Unter den übrigen Ressourcen sind 791 Namen hinzugekommen, 723 entfallen und 65 geändert (z. B. ACS/SQCOMMON.O, ACTORS/SQUARE/BASE/ENEMIES/ANGLEFISH.TXT, ACTORS/SQUARE/BASE/ENEMIES/CHATTERBOXES.TXT, ACTORS/SQUARE/BASE/ENEMIES/CIRCLEJERKS.TXT, ACTORS/SQUARE/BASE/ENEMIES/COLORCUBE.TXT, ACTORS/SQUARE/BASE/ENEMIES/CYBANDIT.TXT).",
+    "en": "Version differences\nPredecessor The Adventures of Square 2.0. 2 map slots added (DM05, DM06). Map data changed in 21 slots (E1A1, E1A10, E1A2–E1A6, E1A8, E1A9, E2A1, E2A10–E2A12, E2A2–E2A9). Layout/sector data changed in 21 slots (E1A1, E1A10, E1A2–E1A6, E1A8, E1A9, E2A1, E2A10–E2A12, E2A2–E2A9). Scripts or dialogue changed in 18 slots (E1A1, E1A10, E1A2–E1A6, E1A8, E1A9, E2A10, E2A12, E2A3–E2A9). For other resources, 791 names were added, 723 removed and 65 changed (e.g. ACS/SQCOMMON.O, ACTORS/SQUARE/BASE/ENEMIES/ANGLEFISH.TXT, ACTORS/SQUARE/BASE/ENEMIES/CHATTERBOXES.TXT, ACTORS/SQUARE/BASE/ENEMIES/CIRCLEJERKS.TXT, ACTORS/SQUARE/BASE/ENEMIES/COLORCUBE.TXT, ACTORS/SQUARE/BASE/ENEMIES/CYBANDIT.TXT)."
+  },
+  {
+    "md5": "5f4eb849b1af12887dec04a2a12e5e62",
+    "size": 4196020,
+    "sha1": "c6612ac5a8ac2e2a1d707f9b2869af820efb7c50",
+    "reference": "Doom Shareware 1.666",
+    "referenceSha1": "81535778d0d4c0c7aa8616fbfd3607dfb3dfd643",
+    "relation": "predecessor",
+    "de": "Versionsunterschiede\nVorgänger Doom Shareware 1.666. Kartendaten geändert in 2 Slots (E1M1, E1M5). Unter den übrigen Ressourcen sind 0 Namen hinzugekommen, 0 entfallen und 3 geändert (z. B. DEMO1, DEMO2, DEMO3).",
+    "en": "Version differences\nPredecessor Doom Shareware 1.666. Map data changed in 2 slots (E1M1, E1M5). For other resources, 0 names were added, 0 removed and 3 changed (e.g. DEMO1, DEMO2, DEMO3)."
+  },
+  {
+    "md5": "64a4c88a871da67492aaa2020a068cd8",
+    "size": 14951361,
+    "sha1": "2921cf667359fd3a80aba3c0cf62ab39297e7e9e",
+    "reference": "Doom II Unity 1.3",
+    "referenceSha1": "9574851209c9dfbede56db0dee0660ecd51e6150",
+    "relation": "reference",
+    "de": "Versionsunterschiede\nDie unmittelbare KEX-Vorgängerdatei 1.0 lag nicht verifiziert vor. Vergleichsfassung Doom II Unity 1.3. Kartendaten geändert in 2 Slots (MAP06, MAP20). Layout-/Sektordaten geändert in 2 Slots (MAP06, MAP20). Objektplatzierung geändert in 1 Slots (MAP06). Unter den übrigen Ressourcen sind 6 Namen hinzugekommen, 0 entfallen und 8 geändert (z. B. GAMECONF, TITLEPIC, BOSSBACK, CREDIT, D_EVIL, D_ULTIMA).",
+    "en": "Version differences\nThe immediate KEX 1.0 predecessor could not be verified. Reference edition Doom II Unity 1.3. Map data changed in 2 slots (MAP06, MAP20). Layout/sector data changed in 2 slots (MAP06, MAP20). Object placement changed in 1 slots (MAP06). For other resources, 6 names were added, 0 removed and 8 changed (e.g. GAMECONF, TITLEPIC, BOSSBACK, CREDIT, D_EVIL, D_ULTIMA)."
+  },
+  {
+    "md5": "65456a723a2b08318b394cd78e425834",
+    "size": 5477945,
+    "sha1": "3aca37c9069a8d96c13e4ed530ccab513aa724b5",
+    "reference": "Freedoom Demo 0.3",
+    "referenceSha1": "2f121750a6ca88700dfc5a624f969cec8f46784b",
+    "relation": "predecessor",
+    "de": "Versionsunterschiede\nVorgänger Freedoom Demo 0.3. Kartendaten geändert in 2 Slots (E1M1, E1M8). Layout-/Sektordaten geändert in 2 Slots (E1M1, E1M8). Objektplatzierung geändert in 1 Slots (E1M1). Unter den übrigen Ressourcen sind 48 Namen hinzugekommen, 0 entfallen und 49 geändert (z. B. TEXTURE1, PNAMES, TITLEPIC, BLOOD1, BLOOD2, BLOOD3).",
+    "en": "Version differences\nPredecessor Freedoom Demo 0.3. Map data changed in 2 slots (E1M1, E1M8). Layout/sector data changed in 2 slots (E1M1, E1M8). Object placement changed in 1 slots (E1M1). For other resources, 48 names were added, 0 removed and 49 changed (e.g. TEXTURE1, PNAMES, TITLEPIC, BLOOD1, BLOOD2, BLOOD3)."
+  },
+  {
+    "md5": "65ed74d522bdf6649c2831b13b9e02b4",
+    "size": 19321722,
+    "sha1": "9fd331b9d53006af1884e89eaeb97b17b8572b71",
+    "reference": "Hacx 1.1",
+    "referenceSha1": "1125a16243d1e1d5259e0f387d955382432f1424",
+    "relation": "predecessor",
+    "de": "Versionsunterschiede\nVorgänger Hacx 1.1. 1 Kartenslots hinzugefügt (MAP21). Kartendaten geändert in 15 Slots (MAP01–MAP03, MAP05, MAP06, MAP10–MAP15, MAP17–MAP20). Layout-/Sektordaten geändert in 15 Slots (MAP01–MAP03, MAP05, MAP06, MAP10–MAP15, MAP17–MAP20). Objektplatzierung geändert in 8 Slots (MAP01, MAP03, MAP05, MAP06, MAP10, MAP12, MAP14, MAP17). Dateikopf geändert von PWAD zu IWAD. Unter den übrigen Ressourcen sind 152 Namen hinzugekommen, 27 entfallen und 1473 geändert (z. B. MAPINFO, LANGUAGE, DEHACKED, DECORATE, TEXTURE1, PNAMES).",
+    "en": "Version differences\nPredecessor Hacx 1.1. 1 map slots added (MAP21). Map data changed in 15 slots (MAP01–MAP03, MAP05, MAP06, MAP10–MAP15, MAP17–MAP20). Layout/sector data changed in 15 slots (MAP01–MAP03, MAP05, MAP06, MAP10–MAP15, MAP17–MAP20). Object placement changed in 8 slots (MAP01, MAP03, MAP05, MAP06, MAP10, MAP12, MAP14, MAP17). File header changed from PWAD to IWAD. For other resources, 152 names were added, 27 removed and 1473 changed (e.g. MAPINFO, LANGUAGE, DEHACKED, DECORATE, TEXTURE1, PNAMES)."
+  },
+  {
+    "md5": "66d686b1ed6d35ff103f15dbd30e0341",
+    "size": 14189976,
+    "sha1": "f489d479371df32f6d280a0cb23b59a35ba2b833",
+    "reference": "Heretic 1.2",
+    "referenceSha1": "a54c5d30629976a649119c5ce8babae2ddfb1a60",
+    "relation": "predecessor",
+    "de": "Versionsunterschiede\nShadow of the Serpent Riders ergänzt die beiden Episoden The Ossuary und The Stagnant Demesne. Vorgänger Heretic 1.2. 20 Kartenslots hinzugefügt (E4M2–E4M9, E5M1–E5M9, E6M1–E6M3). Kartendaten geändert in 7 Slots (E1M2, E2M2, E2M3, E2M6, E2M8, E3M4, E4M1). Layout-/Sektordaten geändert in 1 Slots (E4M1). Objektplatzierung geändert in 1 Slots (E4M1). Unter den übrigen Ressourcen sind 1 Namen hinzugekommen, 0 entfallen und 3 geändert (z. B. CREDIT, ENDTEXT, EXTENDED, TITLE).",
+    "en": "Version differences\nShadow of the Serpent Riders adds The Ossuary and The Stagnant Demesne. Predecessor Heretic 1.2. 20 map slots added (E4M2–E4M9, E5M1–E5M9, E6M1–E6M3). Map data changed in 7 slots (E1M2, E2M2, E2M3, E2M6, E2M8, E3M4, E4M1). Layout/sector data changed in 1 slots (E4M1). Object placement changed in 1 slots (E4M1). For other resources, 1 names were added, 0 removed and 3 changed (e.g. CREDIT, ENDTEXT, EXTENDED, TITLE)."
+  },
+  {
+    "md5": "6d00c49520be26f08a6bd001814a32ab",
+    "size": 23559728,
+    "sha1": "7931a41e6b1c6b7c701ab16d7355e7685f96b1cc",
+    "reference": "Freedoom - Phase 1 0.11.1",
+    "referenceSha1": "f81e8bb84000daecd682abf95357cf55fb57fbb7",
+    "relation": "predecessor",
+    "de": "Versionsunterschiede\nVorgänger Freedoom - Phase 1 0.11.1. Kartendaten geändert in 4 Slots (E2M6, E3M1, E3M4, E4M2). Layout-/Sektordaten geändert in 2 Slots (E3M1, E4M2). Objektplatzierung geändert in 4 Slots (E2M6, E3M1, E3M4, E4M2). Unter den übrigen Ressourcen sind 0 Namen hinzugekommen, 0 entfallen und 11 geändert (z. B. DEHACKED, TITLEPIC, M_DOOM, ARM1A0, ARM1B0, FREEDOOM).",
+    "en": "Version differences\nPredecessor Freedoom - Phase 1 0.11.1. Map data changed in 4 slots (E2M6, E3M1, E3M4, E4M2). Layout/sector data changed in 2 slots (E3M1, E4M2). Object placement changed in 4 slots (E2M6, E3M1, E3M4, E4M2). For other resources, 0 names were added, 0 removed and 11 changed (e.g. DEHACKED, TITLEPIC, M_DOOM, ARM1A0, ARM1B0, FREEDOOM)."
+  },
+  {
+    "md5": "6f49b8557b39c3a863341cadfc3a420f",
+    "size": 9799976,
+    "sha1": "13ef440dba4aaf8e3cbf77d6993bfdbbc8f7531d",
+    "relation": "earliest-verified",
+    "de": "Versionsunterschiede\nFür diese Ausgabe liegt keine verifizierte frühere Vergleichsdatei vor. Die Datei enthält 32 Kartenslots (MAP01–MAP32) und Ressourcen wie TEXTURE1, PNAMES, PLAYPAL, COLORMAP, TITLEPIC.",
+    "en": "Version differences\nNo verified earlier file is available for comparison. The file contains 32 map slots (MAP01–MAP32) and resources including TEXTURE1, PNAMES, PLAYPAL, COLORMAP, TITLEPIC."
+  },
+  {
+    "md5": "72286ddc680d47b9138053dd944b2a3d",
+    "size": 12475196,
+    "sha1": "37de4510216eb3ce9a835dd939109443375d10c5",
+    "reference": "The Ultimate Doom Xbox",
+    "referenceSha1": "1d1d4f69fe14fa255228d8243470678b1b4efdc5",
+    "relation": "reference",
+    "de": "Versionsunterschiede\nEigenständiger Xbox-Live-Arcade-Port auf Basis von The Ultimate Doom v1.9. Vergleichsfassung The Ultimate Doom Xbox. 1 Kartenslots entfernt (E1M10). Kartendaten geändert in 2 Slots (E1M1, E4M1). Layout-/Sektordaten geändert in 2 Slots (E1M1, E4M1). Unter den übrigen Ressourcen sind 1 Namen hinzugekommen, 1 entfallen und 0 geändert (z. B. DMENUPIC, SEWERS).",
+    "en": "Version differences\nStandalone Xbox Live Arcade port based on The Ultimate Doom v1.9. Reference edition The Ultimate Doom Xbox. 1 map slots removed (E1M10). Map data changed in 2 slots (E1M1, E4M1). Layout/sector data changed in 2 slots (E1M1, E4M1). For other resources, 1 names were added, 1 removed and 0 changed (e.g. DMENUPIC, SEWERS)."
+  },
+  {
+    "md5": "75c8cf89566741fa9d22447604053bd7",
+    "size": 17420824,
+    "sha1": "90361e2a538d2388506657252ae41aceeb1ba360",
+    "relation": "earliest-verified",
+    "de": "Versionsunterschiede\nFür diese Ausgabe liegt keine verifizierte frühere Vergleichsdatei vor. Die Datei enthält 32 Kartenslots (MAP01–MAP32) und Ressourcen wie TEXTURE1, PNAMES, PLAYPAL, COLORMAP, TITLEPIC.",
+    "en": "Version differences\nNo verified earlier file is available for comparison. The file contains 32 map slots (MAP01–MAP32) and resources including TEXTURE1, PNAMES, PLAYPAL, COLORMAP, TITLEPIC."
+  },
+  {
+    "md5": "762fd6d4b960d4b759730f01387a50a1",
+    "size": 4211660,
+    "sha1": "1437fc1ac25a17d5b3cef4c9d2f74e40cae3d231",
+    "reference": "Doom Shareware 1.5 Beta",
+    "referenceSha1": "b559ba93d0a96e242eb6ded9deeedbd6f79d40fc",
+    "relation": "predecessor",
+    "de": "Versionsunterschiede\nVorgänger Doom Shareware 1.5 Beta. Kartendaten geändert in 1 Slots (E1M4). Objektplatzierung geändert in 1 Slots (E1M4). Unter den übrigen Ressourcen sind 0 Namen hinzugekommen, 0 entfallen und 7 geändert (z. B. DEMO1, DEMO2, DEMO3, SHTGA0, SHTGB0, SHTGC0).",
+    "en": "Version differences\nPredecessor Doom Shareware 1.5 Beta. Map data changed in 1 slots (E1M4). Object placement changed in 1 slots (E1M4). For other resources, 0 names were added, 0 removed and 7 changed (e.g. DEMO1, DEMO2, DEMO3, SHTGA0, SHTGB0, SHTGC0)."
+  },
+  {
+    "md5": "76f313a02afd03fdb4a647e352585846",
+    "size": 4802456,
+    "sha1": "175c3549f9dd38836c8479e1dcc81377b83ecefe",
+    "reference": "Freedoom Demo 0.1",
+    "referenceSha1": "3430fd04fea5dc99ca914ed437053fc125adf8d1",
+    "relation": "predecessor",
+    "de": "Versionsunterschiede\nVorgänger Freedoom Demo 0.1. Kartendaten geändert in 9 Slots (E1M1–E1M9). Layout-/Sektordaten geändert in 5 Slots (E1M3, E1M4, E1M6, E1M7, E1M9). Objektplatzierung geändert in 7 Slots (E1M1, E1M2, E1M3, E1M4, E1M5, E1M6, E1M8). Unter den übrigen Ressourcen sind 59 Namen hinzugekommen, 1 entfallen und 46 geändert (z. B. TEXTURE1, PNAMES, TITLEPIC, CEIL1_1, CEIL3_3, CEIL4_1).",
+    "en": "Version differences\nPredecessor Freedoom Demo 0.1. Map data changed in 9 slots (E1M1–E1M9). Layout/sector data changed in 5 slots (E1M3, E1M4, E1M6, E1M7, E1M9). Object placement changed in 7 slots (E1M1, E1M2, E1M3, E1M4, E1M5, E1M6, E1M8). For other resources, 59 names were added, 1 removed and 46 changed (e.g. TEXTURE1, PNAMES, TITLEPIC, CEIL1_1, CEIL3_3, CEIL4_1)."
+  },
+  {
+    "md5": "77ba9c0f75c32e4a729490688bb99241",
+    "size": 21103512,
+    "sha1": "884c0c67a062780c40d7264215c3e7c858ea19ef",
+    "reference": "FreeDM 0.11",
+    "referenceSha1": "09e952395598de163ecd60d846d1ad8f06567e8e",
+    "relation": "predecessor",
+    "de": "Versionsunterschiede\nVorgänger FreeDM 0.11. Kartendaten geändert in 1 Slots (MAP10). Layout-/Sektordaten geändert in 1 Slots (MAP10). Unter den übrigen Ressourcen sind 56 Namen hinzugekommen, 37 entfallen und 110 geändert (z. B. DEHACKED, TEXTURE1, TITLEPIC, BLOODMAP, BLUEMAP, BON2A0).",
+    "en": "Version differences\nPredecessor FreeDM 0.11. Map data changed in 1 slots (MAP10). Layout/sector data changed in 1 slots (MAP10). For other resources, 56 names were added, 37 removed and 110 changed (e.g. DEHACKED, TEXTURE1, TITLEPIC, BLOODMAP, BLUEMAP, BON2A0)."
+  },
+  {
+    "md5": "7895d10c281305c45a7e5f01b3f7b1d8",
+    "size": 14685607,
+    "sha1": "b723882122e90b61a1d92a11dcfcf9cbf95a407e",
+    "reference": "Doom II BFG Edition",
+    "referenceSha1": "a59548125f59f6aa1a41c22f615557d3dd2e85a9",
+    "relation": "reference",
+    "de": "Versionsunterschiede\nVergleichsfassung Doom II BFG Edition. 1 Kartenslots entfernt (MAP33). Kartendaten geändert in 4 Slots (MAP02, MAP06, MAP31, MAP32). Layout-/Sektordaten geändert in 4 Slots (MAP02, MAP06, MAP31, MAP32). Objektplatzierung geändert in 3 Slots (MAP06, MAP31, MAP32). Dateikopf geändert von PWAD zu IWAD. Unter den übrigen Ressourcen sind 1 Namen hinzugekommen, 5 entfallen und 63 geändert (z. B. TITLEPIC, MEDIA0, STIMA0, CWILV32, DSSSSIT, M_ACPT).",
+    "en": "Version differences\nReference edition Doom II BFG Edition. 1 map slots removed (MAP33). Map data changed in 4 slots (MAP02, MAP06, MAP31, MAP32). Layout/sector data changed in 4 slots (MAP02, MAP06, MAP31, MAP32). Object placement changed in 3 slots (MAP06, MAP31, MAP32). File header changed from PWAD to IWAD. For other resources, 1 names were added, 5 removed and 63 changed (e.g. TITLEPIC, MEDIA0, STIMA0, CWILV32, DSSSSIT, M_ACPT)."
+  },
+  {
+    "md5": "78d5898e99e220e4de64edaa0e479593",
+    "size": 4440584,
+    "sha1": "081f6a2024643b54ef4a436a85508539b6d20a1e",
+    "reference": "Hexen: Deathkings 1.0",
+    "referenceSha1": "c3065527d62b05a930fe75fe8181a64fb1982976",
+    "relation": "predecessor",
+    "de": "Versionsunterschiede\nVorgänger Hexen: Deathkings 1.0. Die Kartendaten aller 26 Slots stimmen überein. Unter den übrigen Ressourcen sind 1 Namen hinzugekommen, 0 entfallen und 0 geändert (z. B. SNDINFO).",
+    "en": "Version differences\nPredecessor Hexen: Deathkings 1.0. Map data matches across all 26 slots. For other resources, 1 names were added, 0 removed and 0 changed (e.g. SNDINFO)."
+  },
+  {
+    "md5": "7912931e44c7d56e021084a256659800",
+    "size": 12474561,
+    "sha1": "d6a9f0172eca101471128ec61be975361f2ad28e",
+    "reference": "The Ultimate Doom BFG Edition",
+    "referenceSha1": "e5ec79505530e151ff0e6f517f3ce1fd65969c46",
+    "relation": "reference",
+    "de": "Versionsunterschiede\nXbox-360-Ausgabe der BFG Edition auf Basis von The Ultimate Doom v1.9. Vergleichsfassung The Ultimate Doom BFG Edition. Die Kartendaten aller 36 Slots stimmen überein. Dateikopf geändert von PWAD zu IWAD. Unter den übrigen Ressourcen sind 0 Namen hinzugekommen, 5 entfallen und 3 geändert (z. B. M_ACPT, M_CAN, M_CHG, M_EXITO, M_GDHIGH, M_MULTI).",
+    "en": "Version differences\nXbox 360 BFG Edition based on The Ultimate Doom v1.9. Reference edition The Ultimate Doom BFG Edition. Map data matches across all 36 slots. File header changed from PWAD to IWAD. For other resources, 0 names were added, 5 removed and 3 changed (e.g. M_ACPT, M_CAN, M_CHG, M_EXITO, M_GDHIGH, M_MULTI)."
+  },
+  {
+    "md5": "792fd1fea023d61210857089a7c1e351",
+    "size": 10399316,
+    "sha1": "b5f86a559642a2b3bdfb8a75e91c8da97f057fe6",
+    "reference": "Doom Registered 1.1",
+    "referenceSha1": "df0040ccb29cc1622e74ceb3b7793a2304cca2c8",
+    "relation": "predecessor",
+    "de": "Versionsunterschiede\nVorgänger Doom Registered 1.1. Kartendaten geändert in 14 Slots (E1M1, E1M3–E1M5, E1M9, E2M1, E2M2, E2M4–E2M7, E2M9, E3M3, E3M6). Layout-/Sektordaten geändert in 11 Slots (E1M1, E1M3–E1M5, E1M9, E2M1, E2M2, E2M4, E2M5, E2M7, E2M9). Objektplatzierung geändert in 9 Slots (E1M1, E1M5, E2M2, E2M4–E2M7, E3M3, E3M6). Unter den übrigen Ressourcen sind 3 Namen hinzugekommen, 32 entfallen und 6 geändert (z. B. DEMO1, DEMO2, DEMO3, CREDIT, D_INTROA, M_NMARE).",
+    "en": "Version differences\nPredecessor Doom Registered 1.1. Map data changed in 14 slots (E1M1, E1M3–E1M5, E1M9, E2M1, E2M2, E2M4–E2M7, E2M9, E3M3, E3M6). Layout/sector data changed in 11 slots (E1M1, E1M3–E1M5, E1M9, E2M1, E2M2, E2M4, E2M5, E2M7, E2M9). Object placement changed in 9 slots (E1M1, E1M5, E2M2, E2M4–E2M7, E3M3, E3M6). For other resources, 3 names were added, 32 removed and 6 changed (e.g. DEMO1, DEMO2, DEMO3, CREDIT, D_INTROA, M_NMARE)."
+  },
+  {
+    "md5": "793f07ebadb3d7353ee5b6b6429d9afa",
+    "size": 51079920,
+    "sha1": "bae5769b52f39e3461cf0fbcaffc4bf1e805107d",
+    "reference": "Hacx: Twitch’n Kill 1.2",
+    "referenceSha1": "9fd331b9d53006af1884e89eaeb97b17b8572b71",
+    "relation": "predecessor",
+    "de": "Versionsunterschiede\nVorgänger Hacx: Twitch’n Kill 1.2. 13 Kartenslots hinzugefügt (MAP22–MAP30, MAP32–MAP35). Kartendaten geändert in 22 Slots (MAP01–MAP21, MAP31). Layout-/Sektordaten geändert in 22 Slots (MAP01–MAP21, MAP31). Objektplatzierung geändert in 13 Slots (MAP01–MAP03, MAP06, MAP11, MAP14, MAP16–MAP21, MAP31). Dateikopf geändert von IWAD zu PWAD. Unter den übrigen Ressourcen sind 2920 Namen hinzugekommen, 1968 entfallen und 518 geändert (z. B. MAPINFO, ZMAPINFO, GAMEINFO, LANGUAGE, DEHACKED, DECORATE).",
+    "en": "Version differences\nPredecessor Hacx: Twitch’n Kill 1.2. 13 map slots added (MAP22–MAP30, MAP32–MAP35). Map data changed in 22 slots (MAP01–MAP21, MAP31). Layout/sector data changed in 22 slots (MAP01–MAP21, MAP31). Object placement changed in 13 slots (MAP01–MAP03, MAP06, MAP11, MAP14, MAP16–MAP21, MAP31). File header changed from IWAD to PWAD. For other resources, 2920 names were added, 1968 removed and 518 changed (e.g. MAPINFO, ZMAPINFO, GAMEINFO, LANGUAGE, DEHACKED, DECORATE)."
+  },
+  {
+    "md5": "8155ccf1b27901a792efdd3d0d6d85d3",
+    "size": 5582992,
+    "sha1": "fb2ff600f492e49f54aa7fb5c4b6ac3e7c1bd233",
+    "reference": "Freedoom Demo 0.5",
+    "referenceSha1": "4f8e6aecf1c6eb9cd6ea128c44268a032788f6e0",
+    "relation": "predecessor",
+    "de": "Versionsunterschiede\nVorgänger Freedoom Demo 0.5. Die Kartendaten aller 9 Slots stimmen überein. Unter den übrigen Ressourcen sind 1 Namen hinzugekommen, 9 entfallen und 28 geändert (z. B. TEXTURE1, PNAMES, TITLEPIC, MEDIA0, STIMA0, BLITB0).",
+    "en": "Version differences\nPredecessor Freedoom Demo 0.5. Map data matches across all 9 slots. For other resources, 1 names were added, 9 removed and 28 changed (e.g. TEXTURE1, PNAMES, TITLEPIC, MEDIA0, STIMA0, BLITB0)."
+  },
+  {
+    "md5": "83560b2963424fa4a2eb971194428bf8",
+    "size": 28552112,
+    "sha1": "18c6ef3f269a80feed16eb46c7577d29d4209098",
+    "reference": "Freedoom - Phase 2 0.11.3",
+    "referenceSha1": "0c03d1f754b98c53f292f66bc9505a29f47c6a9f",
+    "relation": "predecessor",
+    "de": "Versionsunterschiede\nVorgänger Freedoom - Phase 2 0.11.3. Kartendaten geändert in 19 Slots (MAP01, MAP03–MAP06, MAP08–MAP10, MAP15, MAP18, MAP20, MAP23, MAP25–MAP28, MAP30–MAP32). Layout-/Sektordaten geändert in 19 Slots (MAP01, MAP03–MAP06, MAP08–MAP10, MAP15, MAP18, MAP20, MAP23, MAP25–MAP28, MAP30–MAP32). Objektplatzierung geändert in 17 Slots (MAP01, MAP03–MAP06, MAP08–MAP10, MAP15, MAP18, MAP23, MAP25, MAP26, MAP28, MAP30–MAP32). Unter den übrigen Ressourcen sind 55 Namen hinzugekommen, 1 entfallen und 615 geändert (z. B. DEHACKED, TEXTURE1, PNAMES, PLAYPAL, COLORMAP, TITLEPIC).",
+    "en": "Version differences\nPredecessor Freedoom - Phase 2 0.11.3. Map data changed in 19 slots (MAP01, MAP03–MAP06, MAP08–MAP10, MAP15, MAP18, MAP20, MAP23, MAP25–MAP28, MAP30–MAP32). Layout/sector data changed in 19 slots (MAP01, MAP03–MAP06, MAP08–MAP10, MAP15, MAP18, MAP20, MAP23, MAP25–MAP28, MAP30–MAP32). Object placement changed in 17 slots (MAP01, MAP03–MAP06, MAP08–MAP10, MAP15, MAP18, MAP23, MAP25, MAP26, MAP28, MAP30–MAP32). For other resources, 55 names were added, 1 removed and 615 changed (e.g. DEHACKED, TEXTURE1, PNAMES, PLAYPAL, COLORMAP, TITLEPIC)."
+  },
+  {
+    "md5": "83b074d955e88e19a563d593b064c78c",
+    "size": 7318960,
+    "sha1": "92226b3b248b9d658e27cb3e6530d599f8c6ea91",
+    "reference": "Blasphemer 0.1.3",
+    "referenceSha1": "9d250fb59d9aaacbdf16b8bf195a6a7ac33e1d0c",
+    "relation": "predecessor",
+    "de": "Versionsunterschiede\nVorgänger Blasphemer 0.1.3. Die Kartendaten aller 45 Slots stimmen überein. Unter den übrigen Ressourcen sind 0 Namen hinzugekommen, 0 entfallen und 1547 geändert (z. B. ACLOA0, ACLOB0, ACLOC0, ACLOD0, ACLOE0, ADVISOR).",
+    "en": "Version differences\nPredecessor Blasphemer 0.1.3. Map data matches across all 45 slots. For other resources, 0 names were added, 0 removed and 1547 changed (e.g. ACLOA0, ACLOB0, ACLOC0, ACLOD0, ACLOE0, ADVISOR)."
+  },
+  {
+    "md5": "8517c4e8f0eef90b82852667d345eb86",
+    "size": 12702921,
+    "sha1": "2a8a1ce0f29497a2781b2902c76115fd60d8bbf8",
+    "reference": "The Ultimate Doom Unity 1.1",
+    "referenceSha1": "08ab2507e1d525c4c06b6df4f6d5862568a6b009",
+    "relation": "predecessor",
+    "de": "Versionsunterschiede\nVorgänger The Ultimate Doom Unity 1.1. Die Kartendaten aller 36 Slots stimmen überein. Unter den übrigen Ressourcen sind 0 Namen hinzugekommen, 0 entfallen und 12 geändert (z. B. TITLEPIC, CREDIT, ENDPIC, HELP1, INTERPIC, PFUB1).",
+    "en": "Version differences\nPredecessor The Ultimate Doom Unity 1.1. Map data matches across all 36 slots. For other resources, 0 names were added, 0 removed and 12 changed (e.g. TITLEPIC, CREDIT, ENDPIC, HELP1, INTERPIC, PFUB1)."
+  },
+  {
+    "md5": "876a5a44c7b68f04b3bb9bc7a5bd69d6",
+    "size": 10644136,
+    "sha1": "fa89a2475855e43c7f7e3198d6e4c4bee23bfab9",
+    "reference": "Hexen - Beyond Heretic (Beta) Shareware",
+    "referenceSha1": "f1015d659329733a237c00f2c6208243fa95e2f7",
+    "relation": "predecessor",
+    "de": "Versionsunterschiede\nVorgänger Hexen - Beyond Heretic (Beta) Shareware. Kartendaten geändert in 4 Slots (MAP01, MAP02, MAP03, MAP04). Layout-/Sektordaten geändert in 4 Slots (MAP01, MAP02, MAP03, MAP04). Objektplatzierung geändert in 4 Slots (MAP01, MAP02, MAP03, MAP04). Skripte oder Dialogdaten geändert in 4 Slots (MAP01, MAP02, MAP03, MAP04). Unter den übrigen Ressourcen sind 103 Namen hinzugekommen, 10 entfallen und 61 geändert (z. B. MAPINFO, SNDINFO, DEMO1, DEMO2, DEMO3, ACWPA0).",
+    "en": "Version differences\nPredecessor Hexen - Beyond Heretic (Beta) Shareware. Map data changed in 4 slots (MAP01, MAP02, MAP03, MAP04). Layout/sector data changed in 4 slots (MAP01, MAP02, MAP03, MAP04). Object placement changed in 4 slots (MAP01, MAP02, MAP03, MAP04). Scripts or dialogue changed in 4 slots (MAP01, MAP02, MAP03, MAP04). For other resources, 103 names were added, 10 removed and 61 changed (e.g. MAPINFO, SNDINFO, DEMO1, DEMO2, DEMO3, ACWPA0)."
+  },
+  {
+    "md5": "87ee2494d921633420ce9bdb418127c4",
+    "size": 21112116,
+    "sha1": "7e979209685ff81f4d709e0926ba585a37d2e35a",
+    "reference": "FreeDM 0.11.2",
+    "referenceSha1": "05348a5c7801d61cce779940f3e7015e16aadcf4",
+    "relation": "predecessor",
+    "de": "Versionsunterschiede\nVorgänger FreeDM 0.11.2. Die Kartendaten aller 32 Slots stimmen überein. Unter den übrigen Ressourcen sind 0 Namen hinzugekommen, 0 entfallen und 21 geändert (z. B. TITLEPIC, BOSSBACK, CREDIT, FREEDM, FREEDOOM, HELP).",
+    "en": "Version differences\nPredecessor FreeDM 0.11.2. Map data matches across all 32 slots. For other resources, 0 names were added, 0 removed and 21 changed (e.g. TITLEPIC, BOSSBACK, CREDIT, FREEDM, FREEDOOM, HELP)."
+  },
+  {
+    "md5": "8ab6d0527a29efdc1ef200e5687b5cae",
+    "size": 14802843,
+    "sha1": "9574851209c9dfbede56db0dee0660ecd51e6150",
+    "reference": "Doom II Unity 1.1",
+    "referenceSha1": "b723882122e90b61a1d92a11dcfcf9cbf95a407e",
+    "relation": "predecessor",
+    "de": "Versionsunterschiede\nVorgänger Doom II Unity 1.1. Die Kartendaten aller 32 Slots stimmen überein. Unter den übrigen Ressourcen sind 0 Namen hinzugekommen, 0 entfallen und 6 geändert (z. B. TITLEPIC, BOSSBACK, CREDIT, HELP, INTERPIC, STBAR).",
+    "en": "Version differences\nPredecessor Doom II Unity 1.1. Map data matches across all 32 slots. For other resources, 0 names were added, 0 removed and 6 changed (e.g. TITLEPIC, BOSSBACK, CREDIT, HELP, INTERPIC, STBAR)."
+  },
+  {
+    "md5": "8bf4fd43fc37dd5452fe083c3fc9bfe2",
+    "size": 4940392,
+    "sha1": "2f121750a6ca88700dfc5a624f969cec8f46784b",
+    "reference": "Freedoom Demo 0.2",
+    "referenceSha1": "175c3549f9dd38836c8479e1dcc81377b83ecefe",
+    "relation": "predecessor",
+    "de": "Versionsunterschiede\nVorgänger Freedoom Demo 0.2. Kartendaten geändert in 1 Slots (E1M8). Layout-/Sektordaten geändert in 1 Slots (E1M8). Objektplatzierung geändert in 1 Slots (E1M8). Unter den übrigen Ressourcen sind 0 Namen hinzugekommen, 0 entfallen und 89 geändert (z. B. TITLEPIC, CHGFA0, CHGFB0, CHGGA0, CHGGB0, DPBAREXP).",
+    "en": "Version differences\nPredecessor Freedoom Demo 0.2. Map data changed in 1 slots (E1M8). Layout/sector data changed in 1 slots (E1M8). Object placement changed in 1 slots (E1M8). For other resources, 0 names were added, 0 removed and 89 changed (e.g. TITLEPIC, CHGFA0, CHGFB0, CHGGA0, CHGGB0, DPBAREXP)."
+  },
+  {
+    "md5": "8ea1c4aed5f3870d956a19ff9b6e2a56",
+    "size": 15727420,
+    "sha1": "f0c2d303c4858871debf632bb99569a7831fba73",
+    "reference": "Blasphemer 0.1.5 (Release 0.1.6)",
+    "referenceSha1": "9a580a2f1a86e42fab70a4176e7a7f5fce81c51c",
+    "relation": "reference",
+    "de": "Versionsunterschiede\nVergleichsfassung Blasphemer 0.1.5 (Release 0.1.6). Kartendaten geändert in 26 Slots (E1M1–E1M9, E2M1–E2M9, E3M1–E3M3, E4M1–E4M4, E6M1). Layout-/Sektordaten geändert in 26 Slots (E1M1–E1M9, E2M1–E2M9, E3M1–E3M3, E4M1–E4M4, E6M1). Objektplatzierung geändert in 26 Slots (E1M1–E1M9, E2M1–E2M9, E3M1–E3M3, E4M1–E4M4, E6M1). Die übrigen benannten Einträge mit Dateiinhalt sind gleich.",
+    "en": "Version differences\nReference edition Blasphemer 0.1.5 (Release 0.1.6). Map data changed in 26 slots (E1M1–E1M9, E2M1–E2M9, E3M1–E3M3, E4M1–E4M4, E6M1). Layout/sector data changed in 26 slots (E1M1–E1M9, E2M1–E2M9, E3M1–E3M3, E4M1–E4M4, E6M1). Object placement changed in 26 slots (E1M1–E1M9, E2M1–E2M9, E3M1–E3M3, E4M1–E4M4, E6M1). The remaining named entries with file data match."
+  },
+  {
+    "md5": "8f2d3a6a289f5d2f2f9c1eec02b47299",
+    "size": 28372168,
+    "sha1": "eb0f3e157b35c34d5a598701f775e789ec85b4ae",
+    "reference": "Strife: Teaser (New Version) 1.1",
+    "referenceSha1": "bc0a110bf27aee89a0b2fc8111e2391ede891b8d",
+    "relation": "reference",
+    "de": "Versionsunterschiede\nVergleichsfassung Strife: Teaser (New Version) 1.1. 31 Kartenslots hinzugefügt (MAP01–MAP31). Kartendaten geändert in 3 Slots (MAP32, MAP33, MAP34). Objektplatzierung geändert in 1 Slots (MAP32). Unter den übrigen Ressourcen sind 1698 Namen hinzugekommen, 49 entfallen und 1100 geändert (z. B. TEXTURE1, TEXTURE2, PNAMES, TITLEPIC, D_INTRO, DEMO1).",
+    "en": "Version differences\nReference edition Strife: Teaser (New Version) 1.1. 31 map slots added (MAP01–MAP31). Map data changed in 3 slots (MAP32, MAP33, MAP34). Object placement changed in 1 slots (MAP32). For other resources, 1698 names were added, 49 removed and 1100 changed (e.g. TEXTURE1, TEXTURE2, PNAMES, TITLEPIC, D_INTRO, DEMO1)."
+  },
+  {
+    "md5": "8fa57dbc7687f84528eba39dde3a20e0",
+    "size": 30426864,
+    "sha1": "c6df51fa16a0502db77b4eb165155bc56e78dde3",
+    "relation": "earliest-verified",
+    "de": "Versionsunterschiede\nFür diese Ausgabe liegt keine verifizierte frühere Vergleichsdatei vor. Die Datei enthält 32 Kartenslots (MAP01–MAP32) und Ressourcen wie DEHACKED, TEXTURE1, PNAMES, PLAYPAL, COLORMAP.",
+    "en": "Version differences\nNo verified earlier file is available for comparison. The file contains 32 map slots (MAP01–MAP32) and resources including DEHACKED, TEXTURE1, PNAMES, PLAYPAL, COLORMAP."
+  },
+  {
+    "md5": "9039312b393c144bfd6bc04028bc1ddd",
+    "size": 7318960,
+    "sha1": "9d250fb59d9aaacbdf16b8bf195a6a7ac33e1d0c",
+    "reference": "Blasphemer 0.1.2",
+    "referenceSha1": "4a879cfde445ca6601c5f32f0b73b83c7d1600ff",
+    "relation": "predecessor",
+    "de": "Versionsunterschiede\nVorgänger Blasphemer 0.1.2. Kartendaten geändert in 3 Slots (E4M2, E4M3, E4M4). Layout-/Sektordaten geändert in 3 Slots (E4M2, E4M3, E4M4). Objektplatzierung geändert in 3 Slots (E4M2, E4M3, E4M4). Unter den übrigen Ressourcen sind 1 Namen hinzugekommen, 1 entfallen und 1596 geändert (z. B. LANGUAGE, DEHACKED, ACLOA0, ACLOB0, ACLOC0, ACLOD0).",
+    "en": "Version differences\nPredecessor Blasphemer 0.1.2. Map data changed in 3 slots (E4M2, E4M3, E4M4). Layout/sector data changed in 3 slots (E4M2, E4M3, E4M4). Object placement changed in 3 slots (E4M2, E4M3, E4M4). For other resources, 1 names were added, 1 removed and 1596 changed (e.g. LANGUAGE, DEHACKED, ACLOA0, ACLOB0, ACLOC0, ACLOD0)."
+  },
+  {
+    "md5": "90832a872b5bb0aca4ca0b20419aad5d",
+    "size": 29093468,
+    "sha1": "26fba39016c26cf58756aa2cbf715a34f83857d3",
+    "reference": "Freedoom - Phase 2 0.11.1",
+    "referenceSha1": "8b4385450d3c622ca7aae3d00c7e15829da264cf",
+    "relation": "predecessor",
+    "de": "Versionsunterschiede\nVorgänger Freedoom - Phase 2 0.11.1. Kartendaten geändert in 4 Slots (MAP02, MAP09, MAP12, MAP17). Layout-/Sektordaten geändert in 3 Slots (MAP02, MAP09, MAP17). Objektplatzierung geändert in 2 Slots (MAP12, MAP17). Unter den übrigen Ressourcen sind 0 Namen hinzugekommen, 0 entfallen und 7 geändert (z. B. DEHACKED, TITLEPIC, M_DOOM, ARM1A0, ARM1B0, FREEDOOM).",
+    "en": "Version differences\nPredecessor Freedoom - Phase 2 0.11.1. Map data changed in 4 slots (MAP02, MAP09, MAP12, MAP17). Layout/sector data changed in 3 slots (MAP02, MAP09, MAP17). Object placement changed in 2 slots (MAP12, MAP17). For other resources, 0 names were added, 0 removed and 7 changed (e.g. DEHACKED, TITLEPIC, M_DOOM, ARM1A0, ARM1B0, FREEDOOM)."
+  },
+  {
+    "md5": "908dfd77a14cc490c4cea94b62d13449",
+    "size": 22218796,
+    "sha1": "42c36e9d0610bf70c710ca79c7098ef3b1b00059",
+    "reference": "Freedoom - FreeDM 0.12.1",
+    "referenceSha1": "61065a41a391cd2e4bff69488be36773754354ab",
+    "relation": "predecessor",
+    "de": "Versionsunterschiede\nVorgänger Freedoom - FreeDM 0.12.1. Kartendaten geändert in 18 Slots (MAP03, MAP06–MAP09, MAP11, MAP18–MAP20, MAP22–MAP25, MAP28–MAP32). Layout-/Sektordaten geändert in 16 Slots (MAP03, MAP06–MAP08, MAP11, MAP18–MAP20, MAP22–MAP25, MAP28, MAP30–MAP32). Objektplatzierung geändert in 10 Slots (MAP03, MAP08, MAP09, MAP19, MAP22, MAP23, MAP25, MAP29, MAP30, MAP32). Unter den übrigen Ressourcen sind 200 Namen hinzugekommen, 240 entfallen und 1039 geändert (z. B. DEHACKED, TEXTURE1, PNAMES, PLAYPAL, TITLEPIC, MEDIA0).",
+    "en": "Version differences\nPredecessor Freedoom - FreeDM 0.12.1. Map data changed in 18 slots (MAP03, MAP06–MAP09, MAP11, MAP18–MAP20, MAP22–MAP25, MAP28–MAP32). Layout/sector data changed in 16 slots (MAP03, MAP06–MAP08, MAP11, MAP18–MAP20, MAP22–MAP25, MAP28, MAP30–MAP32). Object placement changed in 10 slots (MAP03, MAP08, MAP09, MAP19, MAP22, MAP23, MAP25, MAP29, MAP30, MAP32). For other resources, 200 names were added, 240 removed and 1039 changed (e.g. DEHACKED, TEXTURE1, PNAMES, PLAYPAL, TITLEPIC, MEDIA0)."
+  },
+  {
+    "md5": "90facab21eede7981be10790e3f82da2",
+    "size": 4207819,
+    "sha1": "fc0359e191bd257b3507863ae412ef3250515866",
+    "relation": "earliest-verified",
+    "de": "Versionsunterschiede\nFür diese Ausgabe liegt keine verifizierte frühere Vergleichsdatei vor. Die Datei enthält 9 Kartenslots (E1M1–E1M9) und Ressourcen wie TEXTURE1, PNAMES, PLAYPAL, COLORMAP, TITLEPIC.",
+    "en": "Version differences\nNo verified earlier file is available for comparison. The file contains 9 map slots (E1M1–E1M9) and resources including TEXTURE1, PNAMES, PLAYPAL, COLORMAP, TITLEPIC."
+  },
+  {
+    "md5": "9176043468e10eaa471ae556e8e55745",
+    "size": 20592999,
+    "sha1": "a9cc79f7383dffb5447da109b0bd9e283424cff2",
+    "relation": "earliest-verified",
+    "de": "Versionsunterschiede\nFür diese Ausgabe liegt keine verifizierte frühere Vergleichsdatei vor. Die Datei enthält 22 Kartenslots (B2DED, B3DED, E1M1–E1M6, E2M1–E2M6, E3M1–E3M6, TITLEMAP, WORLDMAP) und Ressourcen wie MAPINFO, GAMEINFO, LANGUAGE, DECORATE, SNDINFO.",
+    "en": "Version differences\nNo verified earlier file is available for comparison. The file contains 22 map slots (B2DED, B3DED, E1M1–E1M6, E2M1–E2M6, E3M1–E3M6, TITLEMAP, WORLDMAP) and resources including MAPINFO, GAMEINFO, LANGUAGE, DECORATE, SNDINFO."
+  },
+  {
+    "md5": "9178a32a496ff5befebfe6c47dac106c",
+    "size": 10615976,
+    "sha1": "f1015d659329733a237c00f2c6208243fa95e2f7",
+    "relation": "earliest-verified",
+    "de": "Versionsunterschiede\nShareware Beta ist die Vorabdemo von Hexen. Für diese Ausgabe liegt keine verifizierte frühere Vergleichsdatei vor. Die Datei enthält 4 Kartenslots (MAP01, MAP02, MAP03, MAP04) und Ressourcen wie MAPINFO, SNDINFO, ANIMDEFS, TEXTURE1, TEXTURE2.",
+    "en": "Version differences\nShareware Beta is the prerelease demo of Hexen. No verified earlier file is available for comparison. The file contains 4 map slots (MAP01, MAP02, MAP03, MAP04) and resources including MAPINFO, SNDINFO, ANIMDEFS, TEXTURE1, TEXTURE2."
+  },
+  {
+    "md5": "91de79621a393a08c39a9ab2c034b766",
+    "size": 21493744,
+    "sha1": "ffcc7f7b568a7864d1a11a8d724b97127ea3c688",
+    "reference": "Freedoom - Phase 1 0.10",
+    "referenceSha1": "b9ea49cac933202f3fd58f90a7510b0807ba05a5",
+    "relation": "predecessor",
+    "de": "Versionsunterschiede\nVorgänger Freedoom - Phase 1 0.10. Kartendaten geändert in 1 Slots (E3M7). Layout-/Sektordaten geändert in 1 Slots (E3M7). Unter den übrigen Ressourcen sind 0 Namen hinzugekommen, 0 entfallen und 2 geändert (z. B. TITLEPIC, FREEDOOM).",
+    "en": "Version differences\nPredecessor Freedoom - Phase 1 0.10. Map data changed in 1 slots (E3M7). Layout/sector data changed in 1 slots (E3M7). For other resources, 0 names were added, 0 removed and 2 changed (e.g. TITLEPIC, FREEDOOM)."
+  },
+  {
+    "md5": "9352b09ae878dc52c6c18aa38acda6eb",
+    "size": 21103364,
+    "sha1": "05348a5c7801d61cce779940f3e7015e16aadcf4",
+    "reference": "FreeDM 0.11.1",
+    "referenceSha1": "884c0c67a062780c40d7264215c3e7c858ea19ef",
+    "relation": "predecessor",
+    "de": "Versionsunterschiede\nVorgänger FreeDM 0.11.1. Kartendaten geändert in 3 Slots (MAP11, MAP17, MAP31). Objektplatzierung geändert in 3 Slots (MAP11, MAP17, MAP31). Unter den übrigen Ressourcen sind 0 Namen hinzugekommen, 0 entfallen und 8 geändert (z. B. DEHACKED, TITLEPIC, ARM1A0, ARM1B0, CWILV03, FREEDM).",
+    "en": "Version differences\nPredecessor FreeDM 0.11.1. Map data changed in 3 slots (MAP11, MAP17, MAP31). Object placement changed in 3 slots (MAP11, MAP17, MAP31). For other resources, 0 names were added, 0 removed and 8 changed (e.g. DEHACKED, TITLEPIC, ARM1A0, ARM1B0, CWILV03, FREEDM)."
+  },
+  {
+    "md5": "9640fc4b2c8447bbd28f2080725d5c51",
+    "size": 14639397,
+    "sha1": "2cda310805397ae44059bbcaed3cd602f4864a82",
+    "reference": "Doom II 1.9",
+    "referenceSha1": "7ec7652fcfce8ddc6e801839291f0e28ef1d5ae7",
+    "relation": "reference",
+    "de": "Versionsunterschiede\nVergleichsfassung Doom II 1.9. Die Kartendaten aller 32 Slots stimmen überein. Dateikopf geändert von IWAD zu PWAD. Unter den übrigen Ressourcen sind 3 Namen hinzugekommen, 1 entfallen und 34 geändert (z. B. TITLEPIC, M_DOOM, D_MESSG2, M_DETAIL, M_EPI1, M_EPI2).",
+    "en": "Version differences\nReference edition Doom II 1.9. Map data matches across all 32 slots. File header changed from IWAD to PWAD. For other resources, 3 names were added, 1 removed and 34 changed (e.g. TITLEPIC, M_DOOM, D_MESSG2, M_DETAIL, M_EPI1, M_EPI2)."
+  },
+  {
+    "md5": "9691100ff85b0902be3851890ec5aca9",
+    "size": 83219726,
+    "sha1": "b1319702b200d95adf8da277fa237c7c0318a1b6",
+    "relation": "earliest-verified",
+    "de": "Versionsunterschiede\nFür diese Ausgabe liegt keine verifizierte frühere Vergleichsdatei vor. Die Datei enthält 2 Kartenslots (MAP01, TITLEMAP) und Ressourcen wie MAPINFO, GAMEINFO, DECORATE, SNDINFO, ANIMDEFS.",
+    "en": "Version differences\nNo verified earlier file is available for comparison. The file contains 2 map slots (MAP01, TITLEMAP) and resources including MAPINFO, GAMEINFO, DECORATE, SNDINFO, ANIMDEFS."
+  },
+  {
+    "md5": "97573aaf26957099ed45e61d81a0a1a3",
+    "size": 14603212,
+    "sha1": "f1b6ba94352d53f646b67c01d2da88c5c40e3179",
+    "reference": "Doom II PlayStation Network (USA)",
+    "referenceSha1": "ca8db908a7c9fbac764f34c148f0bcc78d18553e",
+    "relation": "reference",
+    "de": "Versionsunterschiede\nEuropäische PSN-Ausgabe auf Basis von Doom II v1.9. Die WAD trägt einen PWAD-Dateikopf. Vergleichsfassung Doom II PlayStation Network (USA). Die Kartendaten aller 32 Slots stimmen überein. Dateikopf geändert von IWAD zu PWAD. Unter den übrigen Ressourcen sind 0 Namen hinzugekommen, 0 entfallen und 50 geändert (z. B. SSWVA1, SSWVA2, SSWVA3, SSWVA4, SSWVA5, SSWVA6).",
+    "en": "Version differences\nEuropean PSN release based on Doom II v1.9. The WAD carries a PWAD header. Reference edition Doom II PlayStation Network (USA). Map data matches across all 32 slots. File header changed from IWAD to PWAD. For other resources, 0 names were added, 0 removed and 50 changed (e.g. SSWVA1, SSWVA2, SSWVA3, SSWVA4, SSWVA5, SSWVA6)."
+  },
+  {
+    "md5": "981b03e6d1dc033301aa3095acc437ce",
+    "size": 10396254,
+    "sha1": "df0040ccb29cc1622e74ceb3b7793a2304cca2c8",
+    "reference": "Doom Shareware 1.1",
+    "referenceSha1": "d4dc6806abd96bd93570c8df436fb6956e13d910",
+    "relation": "reference",
+    "de": "Versionsunterschiede\nVergleichsfassung Doom Shareware 1.1. 18 Kartenslots hinzugefügt (E2M1–E2M9, E3M1–E3M9). Unter den übrigen Ressourcen sind 602 Namen hinzugekommen, 0 entfallen und 4 geändert (z. B. TEXTURE2, ENDOOM, DEMO1, DEMO2, DEMO3, BCRATEL1).",
+    "en": "Version differences\nReference edition Doom Shareware 1.1. 18 map slots added (E2M1–E2M9, E3M1–E3M9). For other resources, 602 names were added, 0 removed and 4 changed (e.g. TEXTURE2, ENDOOM, DEMO1, DEMO2, DEMO3, BCRATEL1)."
+  },
+  {
+    "md5": "984f99af08f085e38070f51095ab7c31",
+    "size": 29102220,
+    "sha1": "0c03d1f754b98c53f292f66bc9505a29f47c6a9f",
+    "reference": "Freedoom - Phase 2 0.11.2",
+    "referenceSha1": "26fba39016c26cf58756aa2cbf715a34f83857d3",
+    "relation": "predecessor",
+    "de": "Versionsunterschiede\nVorgänger Freedoom - Phase 2 0.11.2. Die Kartendaten aller 32 Slots stimmen überein. Unter den übrigen Ressourcen sind 0 Namen hinzugekommen, 0 entfallen und 20 geändert (z. B. TITLEPIC, BOSSBACK, CREDIT, FREEDOOM, HELP, INTERPIC).",
+    "en": "Version differences\nPredecessor Freedoom - Phase 2 0.11.2. Map data matches across all 32 slots. For other resources, 0 names were added, 0 removed and 20 changed (e.g. TITLEPIC, BOSSBACK, CREDIT, FREEDOOM, HELP, INTERPIC)."
+  },
+  {
+    "md5": "998db45146b1473b42e0edf26e88c213",
+    "size": 11786512,
+    "sha1": "441ef3e9c686a42a869def84a3199bb0ad4a8431",
+    "reference": "BlasphDM 0.1.5 (Release 0.1.6)",
+    "referenceSha1": "f0c2d303c4858871debf632bb99569a7831fba73",
+    "relation": "predecessor",
+    "de": "Versionsunterschiede\nVorgänger BlasphDM 0.1.5 (Release 0.1.6). Kartendaten geändert in 27 Slots (E3M4–E3M9, E4M1–E4M9, E5M1–E5M9, E6M1–E6M3). Layout-/Sektordaten geändert in 4 Slots (E3M4, E3M5, E3M6, E3M7). Objektplatzierung geändert in 27 Slots (E3M4–E3M9, E4M1–E4M9, E5M1–E5M9, E6M1–E6M3). Unter den übrigen Ressourcen sind 283 Namen hinzugekommen, 41 entfallen und 1045 geändert (z. B. TEXTURE1, DEMO1, DEMO2, DEMO3, ACLOA0, ACLOB0).",
+    "en": "Version differences\nPredecessor BlasphDM 0.1.5 (Release 0.1.6). Map data changed in 27 slots (E3M4–E3M9, E4M1–E4M9, E5M1–E5M9, E6M1–E6M3). Layout/sector data changed in 4 slots (E3M4, E3M5, E3M6, E3M7). Object placement changed in 27 slots (E3M4–E3M9, E4M1–E4M9, E5M1–E5M9, E6M1–E6M3). For other resources, 283 names were added, 41 removed and 1045 changed (e.g. TEXTURE1, DEMO1, DEMO2, DEMO3, ACLOA0, ACLOB0)."
+  },
+  {
+    "md5": "9b8d72b59fd93b2b3e116149baa1b142",
+    "size": 21493744,
+    "sha1": "b9ea49cac933202f3fd58f90a7510b0807ba05a5",
+    "reference": "Freedoom - Phase 1 0.9",
+    "referenceSha1": "b510054f277c3ec786648c1b8bcb9065b802b52a",
+    "relation": "predecessor",
+    "de": "Versionsunterschiede\nVorgänger Freedoom - Phase 1 0.9. Kartendaten geändert in 13 Slots (E1M1, E1M7, E1M9, E2M1, E2M2, E2M4, E2M6, E2M7, E2M9, E3M4, E3M7, E3M9, E4M8). Layout-/Sektordaten geändert in 12 Slots (E1M1, E1M7, E1M9, E2M1, E2M2, E2M4, E2M6, E2M7, E2M9, E3M4, E3M7, E3M9). Objektplatzierung geändert in 12 Slots (E1M7, E1M9, E2M1, E2M2, E2M4, E2M6, E2M7, E2M9, E3M4, E3M7, E3M9, E4M8). Unter den übrigen Ressourcen sind 2 Namen hinzugekommen, 8 entfallen und 408 geändert (z. B. DEHACKED, TITLEPIC, DEMO1, DEMO2, DEMO3, DEMO4).",
+    "en": "Version differences\nPredecessor Freedoom - Phase 1 0.9. Map data changed in 13 slots (E1M1, E1M7, E1M9, E2M1, E2M2, E2M4, E2M6, E2M7, E2M9, E3M4, E3M7, E3M9, E4M8). Layout/sector data changed in 12 slots (E1M1, E1M7, E1M9, E2M1, E2M2, E2M4, E2M6, E2M7, E2M9, E3M4, E3M7, E3M9). Object placement changed in 12 slots (E1M7, E1M9, E2M1, E2M2, E2M4, E2M6, E2M7, E2M9, E3M4, E3M7, E3M9, E4M8). For other resources, 2 names were added, 8 removed and 408 changed (e.g. DEHACKED, TITLEPIC, DEMO1, DEMO2, DEMO3, DEMO4)."
+  },
+  {
+    "md5": "a21ae40c388cb6f2c3cc1b95589ee693",
+    "size": 4261144,
+    "sha1": "b4a8e93f1f9544210a173035a0b04c19eb283a2a",
+    "reference": "Doom Shareware 1.2",
+    "referenceSha1": "77ef34de7f13dc36b792fb82ed6805e9c1dc7afc",
+    "relation": "predecessor",
+    "de": "Versionsunterschiede\nVorgänger Doom Shareware 1.2. Kartendaten geändert in 6 Slots (E1M2, E1M4, E1M5, E1M6, E1M7, E1M8). Layout-/Sektordaten geändert in 6 Slots (E1M2, E1M4, E1M5, E1M6, E1M7, E1M8). Objektplatzierung geändert in 4 Slots (E1M4, E1M5, E1M6, E1M8). Unter den übrigen Ressourcen sind 15 Namen hinzugekommen, 0 entfallen und 63 geändert (z. B. DEMO1, DEMO2, DEMO3, CREDIT, DPBDCLS, DPBDOPN).",
+    "en": "Version differences\nPredecessor Doom Shareware 1.2. Map data changed in 6 slots (E1M2, E1M4, E1M5, E1M6, E1M7, E1M8). Layout/sector data changed in 6 slots (E1M2, E1M4, E1M5, E1M6, E1M7, E1M8). Object placement changed in 4 slots (E1M4, E1M5, E1M6, E1M8). For other resources, 15 names were added, 0 removed and 63 changed (e.g. DEMO1, DEMO2, DEMO3, CREDIT, DPBDCLS, DPBDOPN)."
+  },
+  {
+    "md5": "a5de95a3162e71b5ffc568ba2343cd46",
+    "size": 24912360,
+    "sha1": "1c74bbb19ac0609573a898b40b6f022ccb25d07e",
+    "reference": "Heretic: Shadow of the Serpent Riders 1.3",
+    "referenceSha1": "f489d479371df32f6d280a0cb23b59a35ba2b833",
+    "relation": "reference",
+    "de": "Versionsunterschiede\nVergleichsfassung Heretic: Shadow of the Serpent Riders 1.3. Die Kartendaten aller 48 Slots stimmen überein. Unter den übrigen Ressourcen sind 1068 Namen hinzugekommen, 0 entfallen und 1989 geändert (z. B. GAMECONF, ANIMDEFS, TEXTURE1, TEXTURE2, PNAMES, ABYSS1).",
+    "en": "Version differences\nReference edition Heretic: Shadow of the Serpent Riders 1.3. Map data matches across all 48 slots. For other resources, 1068 names were added, 0 removed and 1989 changed (e.g. GAMECONF, ANIMDEFS, TEXTURE1, TEXTURE2, PNAMES, ABYSS1)."
+  },
+  {
+    "md5": "a6685de59ddf2c07f45deeec95296d98",
+    "size": 18434452,
+    "sha1": "503271390606ebded04a2cfaa1a4e249c0313a9d",
+    "reference": "Final Doom: TNT Evilution id Anthology 1.9",
+    "referenceSha1": "4a65c8b960225505187c36040b41a40b152f8f3e",
+    "relation": "reference",
+    "de": "Versionsunterschiede\nVergleichsfassung Final Doom: TNT Evilution id Anthology 1.9. Die Kartendaten aller 32 Slots stimmen überein. Unter den übrigen Ressourcen sind 1 Namen hinzugekommen, 0 entfallen und 45 geändert (z. B. MEDIA0, STIMA0, DMAPINFO, DSSSSIT, D_ADRIAN, D_AMPIE).",
+    "en": "Version differences\nReference edition Final Doom: TNT Evilution id Anthology 1.9. Map data matches across all 32 slots. For other resources, 1 names were added, 0 removed and 45 changed (e.g. MEDIA0, STIMA0, DMAPINFO, DSSSSIT, D_ADRIAN, D_AMPIE)."
+  },
+  {
+    "md5": "a66ae0448436a990b3aecd018bc2708a",
+    "size": 26668322,
+    "sha1": "a2ee5bc0ac7d9249d8570dc2ee85dd74d2f29936",
+    "reference": "Hexen 1.1",
+    "referenceSha1": "4b53832f0733c1e29e5f1de2428e5475e891af29",
+    "relation": "reference",
+    "de": "Versionsunterschiede\nVergleichsfassung Hexen 1.1. 15 Kartenslots hinzugefügt (MAP07, MAP14, MAP41–MAP43, MAP50, MAP53, MAP60, MAP88, MAP90–MAP93, MAP95, MAP96). Unter den übrigen Ressourcen sind 528 Namen hinzugekommen, 0 entfallen und 3696 geändert (z. B. GAMECONF, ANIMDEFS, TEXTURE1, TEXTURE2, PNAMES, ABATA1).",
+    "en": "Version differences\nReference edition Hexen 1.1. 15 map slots added (MAP07, MAP14, MAP41–MAP43, MAP50, MAP53, MAP60, MAP88, MAP90–MAP93, MAP95, MAP96). For other resources, 528 names were added, 0 removed and 3696 changed (e.g. GAMECONF, ANIMDEFS, TEXTURE1, TEXTURE2, PNAMES, ABATA1)."
+  },
+  {
+    "md5": "a793ebcdd790afad4a1f39cc39a893bd",
+    "size": 14683458,
+    "sha1": "1c91d86cd8a2f3817227986503a6672a5e1613f0",
+    "reference": "Doom II 1.9",
+    "referenceSha1": "7ec7652fcfce8ddc6e801839291f0e28ef1d5ae7",
+    "relation": "reference",
+    "de": "Versionsunterschiede\nDoom II aus der Xbox-Fassung von Resurrection of Evil enthält das Bonuslevel Betray (MAP33). Vergleichsfassung Doom II 1.9. 1 Kartenslots hinzugefügt (MAP33). Kartendaten geändert in 1 Slots (MAP02). Layout-/Sektordaten geändert in 1 Slots (MAP02). Unter den übrigen Ressourcen sind 1 Namen hinzugekommen, 0 entfallen und 0 geändert (z. B. CWILV32).",
+    "en": "Version differences\nDoom II bundled with the Xbox release of Resurrection of Evil adds the bonus level Betray (MAP33). Reference edition Doom II 1.9. 1 map slots added (MAP33). Map data changed in 1 slots (MAP02). Layout/sector data changed in 1 slots (MAP02). For other resources, 1 names were added, 0 removed and 0 changed (e.g. CWILV32)."
+  },
+  {
+    "md5": "a8f57c58fc09c61bcb653d2e577207d1",
+    "size": 4202664,
+    "sha1": "3430fd04fea5dc99ca914ed437053fc125adf8d1",
+    "relation": "earliest-verified",
+    "de": "Versionsunterschiede\nFür diese Ausgabe liegt keine verifizierte frühere Vergleichsdatei vor. Die Datei enthält 9 Kartenslots (E1M1–E1M9) und Ressourcen wie TEXTURE1, PNAMES, PLAYPAL, COLORMAP, TITLEPIC.",
+    "en": "Version differences\nNo verified earlier file is available for comparison. The file contains 9 map slots (E1M1–E1M9) and resources including TEXTURE1, PNAMES, PLAYPAL, COLORMAP, TITLEPIC."
+  },
+  {
+    "md5": "abb033caf81e26f12a2103e1fa25453f",
+    "size": 20083672,
+    "sha1": "4b53832f0733c1e29e5f1de2428e5475e891af29",
+    "reference": "Hexen 1.0",
+    "referenceSha1": "ac129c4331bf26f0f080c4a56aaa40d64969c98a",
+    "relation": "predecessor",
+    "de": "Versionsunterschiede\nVorgänger Hexen 1.0. 1 Kartenslots entfernt (MAP41). Kartendaten geändert in 31 Slots (MAP01–MAP06, MAP08–MAP13, MAP21–MAP28, MAP30–MAP40). Layout-/Sektordaten geändert in 10 Slots (MAP01, MAP08, MAP10, MAP13, MAP22, MAP25, MAP31, MAP35, MAP39, MAP40). Objektplatzierung geändert in 31 Slots (MAP01–MAP06, MAP08–MAP13, MAP21–MAP28, MAP30–MAP40). Skripte oder Dialogdaten geändert in 8 Slots (MAP02, MAP04, MAP05, MAP10, MAP13, MAP22, MAP28, MAP35). Unter den übrigen Ressourcen sind 33 Namen hinzugekommen, 0 entfallen und 22 geändert (z. B. MAPINFO, DEMO1, DEMO2, DEMO3, CLUS1MSG, CLUS2MSG).",
+    "en": "Version differences\nPredecessor Hexen 1.0. 1 map slots removed (MAP41). Map data changed in 31 slots (MAP01–MAP06, MAP08–MAP13, MAP21–MAP28, MAP30–MAP40). Layout/sector data changed in 10 slots (MAP01, MAP08, MAP10, MAP13, MAP22, MAP25, MAP31, MAP35, MAP39, MAP40). Object placement changed in 31 slots (MAP01–MAP06, MAP08–MAP13, MAP21–MAP28, MAP30–MAP40). Scripts or dialogue changed in 8 slots (MAP02, MAP04, MAP05, MAP10, MAP13, MAP22, MAP28, MAP35). For other resources, 33 names were added, 0 removed and 22 changed (e.g. MAPINFO, DEMO1, DEMO2, DEMO3, CLUS1MSG, CLUS2MSG)."
+  },
+  {
+    "md5": "aca90cf5ac36e996edc58bd0329b979a",
+    "size": 20165884,
+    "sha1": "b510054f277c3ec786648c1b8bcb9065b802b52a",
+    "reference": "Freedoom - Phase 1 0.6.4",
+    "referenceSha1": "fa834f8b99326c4b9372e804d68eb493f1dfa5ec",
+    "relation": "reference",
+    "de": "Versionsunterschiede\nVergleichsfassung Freedoom - Phase 1 0.6.4. Kartendaten geändert in 36 Slots (E1M1–E1M9, E2M1–E2M9, E3M1–E3M9, E4M1–E4M9). Layout-/Sektordaten geändert in 36 Slots (E1M1–E1M9, E2M1–E2M9, E3M1–E3M9, E4M1–E4M9). Objektplatzierung geändert in 27 Slots (E1M1–E1M3, E1M5–E1M9, E2M1–E2M5, E2M8, E2M9, E3M4, E3M6, E3M8, E4M1–E4M9). Unter den übrigen Ressourcen sind 239 Namen hinzugekommen, 198 entfallen und 642 geändert (z. B. DEHACKED, TEXTURE1, TEXTURE2, PNAMES, COLORMAP, TITLEPIC).",
+    "en": "Version differences\nReference edition Freedoom - Phase 1 0.6.4. Map data changed in 36 slots (E1M1–E1M9, E2M1–E2M9, E3M1–E3M9, E4M1–E4M9). Layout/sector data changed in 36 slots (E1M1–E1M9, E2M1–E2M9, E3M1–E3M9, E4M1–E4M9). Object placement changed in 27 slots (E1M1–E1M3, E1M5–E1M9, E2M1–E2M5, E2M8, E2M9, E3M4, E3M6, E3M8, E4M1–E4M9). For other resources, 239 names were added, 198 removed and 642 changed (e.g. DEHACKED, TEXTURE1, TEXTURE2, PNAMES, COLORMAP, TITLEPIC)."
+  },
+  {
+    "md5": "ad7885c17a6b9b79b09d7a7634dd7e2c",
+    "size": 18507237,
+    "sha1": "ab4e71e360a1e64e262d77a53e4bb202450d0f6e",
+    "reference": "Final Doom: TNT Evilution Unity 1.3",
+    "referenceSha1": "ca0f0495a6c2813b49620202774c56560d6d7621",
+    "relation": "reference",
+    "de": "Versionsunterschiede\nDie unmittelbare KEX-Vorgängerdatei 1.0 lag nicht verifiziert vor. Vergleichsfassung Final Doom: TNT Evilution Unity 1.3. Kartendaten geändert in 2 Slots (MAP06, MAP31). Layout-/Sektordaten geändert in 2 Slots (MAP06, MAP31). Unter den übrigen Ressourcen sind 3 Namen hinzugekommen, 1 entfallen und 41 geändert (z. B. GAMECONF, TITLEPIC, BOSSBACK, CREDIT, DMAPINFO, D_ADRIAN).",
+    "en": "Version differences\nThe immediate KEX 1.0 predecessor could not be verified. Reference edition Final Doom: TNT Evilution Unity 1.3. Map data changed in 2 slots (MAP06, MAP31). Layout/sector data changed in 2 slots (MAP06, MAP31). For other resources, 3 names were added, 1 removed and 41 changed (e.g. GAMECONF, TITLEPIC, BOSSBACK, CREDIT, DMAPINFO, D_ADRIAN)."
+  },
+  {
+    "md5": "ae76c20366ff685d3bb9fab11b148b84",
+    "size": 17517186,
+    "sha1": "20fd23ee410c466b263a741bbd53bbef573ab47d",
+    "reference": "Final Doom: Plutonia Unity 1.0",
+    "referenceSha1": "54e27b5791fbc5677bf7e83c1de3a92ea3ef935b",
+    "relation": "predecessor",
+    "de": "Versionsunterschiede\nVorgänger Final Doom: Plutonia Unity 1.0. Die Kartendaten aller 32 Slots stimmen überein. Unter den übrigen Ressourcen sind 0 Namen hinzugekommen, 0 entfallen und 4 geändert (z. B. TITLEPIC, BOSSBACK, CREDIT, INTERPIC).",
+    "en": "Version differences\nPredecessor Final Doom: Plutonia Unity 1.0. Map data matches across all 32 slots. For other resources, 0 names were added, 0 removed and 4 changed (e.g. TITLEPIC, BOSSBACK, CREDIT, INTERPIC)."
+  },
+  {
+    "md5": "ae779722390ec32fa37b0d361f7d82f8",
+    "size": 5120920,
+    "sha1": "b4c50ca9bea07f7c35250a1a11906091971c05ae",
+    "reference": "Heretic Shareware 1.0",
+    "referenceSha1": "5ef073366e5ca523b26a529e843f05c4907c23a4",
+    "relation": "predecessor",
+    "de": "Versionsunterschiede\nVorgänger Heretic Shareware 1.0. Kartendaten geändert in 2 Slots (E1M1, E1M6). Layout-/Sektordaten geändert in 2 Slots (E1M1, E1M6). Unter den übrigen Ressourcen sind 18 Namen hinzugekommen, 0 entfallen und 8 geändert (z. B. CREDIT, DMXGUS, FDTHA0, FDTHB0, FDTHC0, FDTHD0).",
+    "en": "Version differences\nPredecessor Heretic Shareware 1.0. Map data changed in 2 slots (E1M1, E1M6). Layout/sector data changed in 2 slots (E1M1, E1M6). For other resources, 18 names were added, 0 removed and 8 changed (e.g. CREDIT, DMXGUS, FDTHA0, FDTHB0, FDTHC0, FDTHD0)."
+  },
+  {
+    "md5": "b1018017c61b06e33c11102d8bafaad0",
+    "size": 29135072,
+    "sha1": "25110745824a107f80b078cf368a1045661df3b5",
+    "reference": "Freedoom - Phase 2 0.10.1",
+    "referenceSha1": "cf3b383245f05bd655a1d2f1c177d0d5837aac26",
+    "relation": "predecessor",
+    "de": "Versionsunterschiede\nVorgänger Freedoom - Phase 2 0.10.1. Kartendaten geändert in 25 Slots (MAP02, MAP04–MAP11, MAP13, MAP14, MAP16–MAP25, MAP27–MAP29, MAP31). Layout-/Sektordaten geändert in 25 Slots (MAP02, MAP04–MAP11, MAP13, MAP14, MAP16–MAP25, MAP27–MAP29, MAP31). Objektplatzierung geändert in 21 Slots (MAP04–MAP06, MAP08–MAP11, MAP13, MAP14, MAP17–MAP25, MAP27, MAP29, MAP31). Unter den übrigen Ressourcen sind 252 Namen hinzugekommen, 1 entfallen und 307 geändert (z. B. DEHACKED, TEXTURE1, PNAMES, TITLEPIC, MEDIA0, STIMA0).",
+    "en": "Version differences\nPredecessor Freedoom - Phase 2 0.10.1. Map data changed in 25 slots (MAP02, MAP04–MAP11, MAP13, MAP14, MAP16–MAP25, MAP27–MAP29, MAP31). Layout/sector data changed in 25 slots (MAP02, MAP04–MAP11, MAP13, MAP14, MAP16–MAP25, MAP27–MAP29, MAP31). Object placement changed in 21 slots (MAP04–MAP06, MAP08–MAP11, MAP13, MAP14, MAP17–MAP25, MAP27, MAP29, MAP31). For other resources, 252 names were added, 1 removed and 307 changed (e.g. DEHACKED, TEXTURE1, PNAMES, TITLEPIC, MEDIA0, STIMA0)."
+  },
+  {
+    "md5": "b2543a03521365261d0a0f74d5dd90f0",
+    "size": 20128392,
+    "sha1": "ac129c4331bf26f0f080c4a56aaa40d64969c98a",
+    "reference": "Hexen Beta",
+    "referenceSha1": "ae797f5fdce845be24a7a24dd5bfc3e762a17bbe",
+    "relation": "predecessor",
+    "de": "Versionsunterschiede\nVorgänger Hexen Beta. Kartendaten geändert in 31 Slots (MAP01–MAP06, MAP08–MAP13, MAP21–MAP28, MAP30–MAP40). Layout-/Sektordaten geändert in 23 Slots (MAP01–MAP05, MAP08–MAP10, MAP12, MAP13, MAP22–MAP24, MAP27, MAP28, MAP33–MAP40). Objektplatzierung geändert in 31 Slots (MAP01–MAP06, MAP08–MAP13, MAP21–MAP28, MAP30–MAP40). Skripte oder Dialogdaten geändert in 31 Slots (MAP01–MAP06, MAP08–MAP13, MAP21–MAP28, MAP30–MAP40). Unter den übrigen Ressourcen sind 117 Namen hinzugekommen, 46 entfallen und 72 geändert (z. B. MAPINFO, SNDINFO, TEXTURE1, TEXTURE2, PNAMES, DEMO1).",
+    "en": "Version differences\nPredecessor Hexen Beta. Map data changed in 31 slots (MAP01–MAP06, MAP08–MAP13, MAP21–MAP28, MAP30–MAP40). Layout/sector data changed in 23 slots (MAP01–MAP05, MAP08–MAP10, MAP12, MAP13, MAP22–MAP24, MAP27, MAP28, MAP33–MAP40). Object placement changed in 31 slots (MAP01–MAP06, MAP08–MAP13, MAP21–MAP28, MAP30–MAP40). Scripts or dialogue changed in 31 slots (MAP01–MAP06, MAP08–MAP13, MAP21–MAP28, MAP30–MAP40). For other resources, 117 names were added, 46 removed and 72 changed (e.g. MAPINFO, SNDINFO, TEXTURE1, TEXTURE2, PNAMES, DEMO1)."
+  },
+  {
+    "md5": "b36aa44a23045e503c19af4b4c438a78",
+    "size": 27284988,
+    "sha1": "e9bf428b73a04423ea7a0e9f4408f71df85ab175",
+    "reference": "Freedoom - Phase 1 0.12.0",
+    "referenceSha1": "351a207b5fe520ea618bc8659d176f4c39047d20",
+    "relation": "predecessor",
+    "de": "Versionsunterschiede\nVorgänger Freedoom - Phase 1 0.12.0. Die Kartendaten aller 36 Slots stimmen überein. Unter den übrigen Ressourcen sind 0 Namen hinzugekommen, 0 entfallen und 2 geändert (z. B. TITLEPIC, FREEDOOM).",
+    "en": "Version differences\nPredecessor Freedoom - Phase 1 0.12.0. Map data matches across all 36 slots. For other resources, 0 names were added, 0 removed and 2 changed (e.g. TITLEPIC, FREEDOOM)."
+  },
+  {
+    "md5": "b68140a796f6fd7f3a5d3226a32b93be",
+    "size": 21078584,
+    "sha1": "4343fbe5aef905ef6d077a1517a50c919e5cc906",
+    "reference": "Hexen 1.1",
+    "referenceSha1": "4b53832f0733c1e29e5f1de2428e5475e891af29",
+    "relation": "reference",
+    "de": "Versionsunterschiede\nVergleichsfassung Hexen 1.1. Die Kartendaten aller 31 Slots stimmen überein. Unter den übrigen Ressourcen sind 291 Namen hinzugekommen, 2 entfallen und 11 geändert (z. B. ARMCLS1, ARTICLS1, CHAIN11, CHAIN12, CHAIN21, CHAIN22).",
+    "en": "Version differences\nReference edition Hexen 1.1. Map data matches across all 31 slots. For other resources, 291 names were added, 2 removed and 11 changed (e.g. ARMCLS1, ARTICLS1, CHAIN11, CHAIN12, CHAIN21, CHAIN22)."
+  },
+  {
+    "md5": "b77ca6a809c4fae086162dad8e7a1335",
+    "size": 17417800,
+    "sha1": "327f8c41ebd4138354e9fca63cebbbd1b9489749",
+    "reference": "Final Doom: Plutonia id Anthology 1.9",
+    "referenceSha1": "f131cbe1946d7fddb3caec4aa258c83399c21e60",
+    "relation": "reference",
+    "de": "Versionsunterschiede\nUS-PSN-Ausgabe auf Basis von Plutonia v1.9 mit bearbeiteten Medikits. Vergleichsfassung Final Doom: Plutonia id Anthology 1.9. Kartendaten geändert in 2 Slots (MAP12, MAP23). Objektplatzierung geändert in 2 Slots (MAP12, MAP23). Unter den übrigen Ressourcen sind 0 Namen hinzugekommen, 0 entfallen und 3 geändert (z. B. MEDIA0, STIMA0, PSTRA0).",
+    "en": "Version differences\nUS PSN release based on Plutonia v1.9 with edited medkits. Reference edition Final Doom: Plutonia id Anthology 1.9. Map data changed in 2 slots (MAP12, MAP23). Object placement changed in 2 slots (MAP12, MAP23). For other resources, 0 names were added, 0 removed and 3 changed (e.g. MEDIA0, STIMA0, PSTRA0)."
+  },
+  {
+    "md5": "b93be13d05148dd01614bc205a03648e",
+    "size": 28795076,
+    "sha1": "97bb88094a51457a8dcad98c58be22a2d0fa9a37",
+    "reference": "Freedoom - Phase 1 0.12.1",
+    "referenceSha1": "e9bf428b73a04423ea7a0e9f4408f71df85ab175",
+    "relation": "predecessor",
+    "de": "Versionsunterschiede\nVorgänger Freedoom - Phase 1 0.12.1. Kartendaten geändert in 36 Slots (E1M1–E1M9, E2M1–E2M9, E3M1–E3M9, E4M1–E4M9). Layout-/Sektordaten geändert in 36 Slots (E1M1–E1M9, E2M1–E2M9, E3M1–E3M9, E4M1–E4M9). Objektplatzierung geändert in 36 Slots (E1M1–E1M9, E2M1–E2M9, E3M1–E3M9, E4M1–E4M9). Unter den übrigen Ressourcen sind 177 Namen hinzugekommen, 95 entfallen und 754 geändert (z. B. DEHACKED, TEXTURE1, TEXTURE2, PNAMES, PLAYPAL, TITLEPIC).",
+    "en": "Version differences\nPredecessor Freedoom - Phase 1 0.12.1. Map data changed in 36 slots (E1M1–E1M9, E2M1–E2M9, E3M1–E3M9, E4M1–E4M9). Layout/sector data changed in 36 slots (E1M1–E1M9, E2M1–E2M9, E3M1–E3M9, E4M1–E4M9). Object placement changed in 36 slots (E1M1–E1M9, E2M1–E2M9, E3M1–E3M9, E4M1–E4M9). For other resources, 177 names were added, 95 removed and 754 changed (e.g. DEHACKED, TEXTURE1, TEXTURE2, PNAMES, PLAYPAL, TITLEPIC)."
+  },
+  {
+    "md5": "bb545b9c4eca0ff92c14d466b3294023",
+    "size": 9934413,
+    "sha1": "bc0a110bf27aee89a0b2fc8111e2391ede891b8d",
+    "reference": "Strife: Teaser (Old Version) 1.0",
+    "referenceSha1": "92a5fcff91fef9f55ce1da00c57e4aa933bd6f8d",
+    "relation": "predecessor",
+    "de": "Versionsunterschiede\nVorgänger Strife: Teaser (Old Version) 1.0. 2 Kartenslots entfernt (MAP35, MAP36). Kartendaten geändert in 3 Slots (MAP32, MAP33, MAP34). Layout-/Sektordaten geändert in 3 Slots (MAP32, MAP33, MAP34). Objektplatzierung geändert in 3 Slots (MAP32, MAP33, MAP34). Unter den übrigen Ressourcen sind 51 Namen hinzugekommen, 89 entfallen und 1229 geändert (z. B. TEXTURE1, PNAMES, TITLEPIC, D_INTRO, DEMO1, AGRDA2).",
+    "en": "Version differences\nPredecessor Strife: Teaser (Old Version) 1.0. 2 map slots removed (MAP35, MAP36). Map data changed in 3 slots (MAP32, MAP33, MAP34). Layout/sector data changed in 3 slots (MAP32, MAP33, MAP34). Object placement changed in 3 slots (MAP32, MAP33, MAP34). For other resources, 51 names were added, 89 removed and 1229 changed (e.g. TEXTURE1, PNAMES, TITLEPIC, D_INTRO, DEMO1, AGRDA2)."
+  },
+  {
+    "md5": "bce163d06521f9d15f9686786e64df13",
+    "size": 19191031,
+    "sha1": "f0581563604543060c1dce2f148fd74412adb8b8",
+    "reference": "Chex Quest 3 1.3",
+    "referenceSha1": "ef27173d01180f7732e2cd74b5f75ba8153aa278",
+    "relation": "predecessor",
+    "de": "Versionsunterschiede\nVorgänger Chex Quest 3 1.3. Kartendaten geändert in 14 Slots (E1M1–E1M5, E2M1–E2M3, E2M5, E3M1–E3M5). Layout-/Sektordaten geändert in 14 Slots (E1M1–E1M5, E2M1–E2M3, E2M5, E3M1–E3M5). Objektplatzierung geändert in 14 Slots (E1M1–E1M5, E2M1–E2M3, E2M5, E3M1–E3M5). Unter den übrigen Ressourcen sind 0 Namen hinzugekommen, 0 entfallen und 39 geändert (z. B. DECORATE, TEXTURE1, TEXTURE2, PNAMES, CJTRAI04, EXIT1).",
+    "en": "Version differences\nPredecessor Chex Quest 3 1.3. Map data changed in 14 slots (E1M1–E1M5, E2M1–E2M3, E2M5, E3M1–E3M5). Layout/sector data changed in 14 slots (E1M1–E1M5, E2M1–E2M3, E2M5, E3M1–E3M5). Object placement changed in 14 slots (E1M1–E1M5, E2M1–E2M3, E2M5, E3M1–E3M5). For other resources, 0 names were added, 0 removed and 39 changed (e.g. DECORATE, TEXTURE1, TEXTURE2, PNAMES, CJTRAI04, EXIT1)."
+  },
+  {
+    "md5": "bd4b0a0e31fee4f9378946b6854811c0",
+    "size": 5719684,
+    "sha1": "4f8e6aecf1c6eb9cd6ea128c44268a032788f6e0",
+    "reference": "Freedoom Demo 0.4.1",
+    "referenceSha1": "88dc44d6e9639f54abc919201f3109435d019fcb",
+    "relation": "predecessor",
+    "de": "Versionsunterschiede\nVorgänger Freedoom Demo 0.4.1. Kartendaten geändert in 3 Slots (E1M1, E1M3, E1M4). Layout-/Sektordaten geändert in 2 Slots (E1M1, E1M3). Objektplatzierung geändert in 2 Slots (E1M3, E1M4). Unter den übrigen Ressourcen sind 27 Namen hinzugekommen, 11 entfallen und 241 geändert (z. B. TEXTURE1, TITLEPIC, BAR1A0, BAR1B0, BCRATEL1, BCRATEM1).",
+    "en": "Version differences\nPredecessor Freedoom Demo 0.4.1. Map data changed in 3 slots (E1M1, E1M3, E1M4). Layout/sector data changed in 2 slots (E1M1, E1M3). Object placement changed in 2 slots (E1M3, E1M4). For other resources, 27 names were added, 11 removed and 241 changed (e.g. TEXTURE1, TITLEPIC, BAR1A0, BAR1B0, BCRATEL1, BCRATEM1)."
+  },
+  {
+    "md5": "bd4f359f1963e388beda014c5548b420",
+    "size": 19127900,
+    "sha1": "cffed419b55732a5dd2ec3366c1ae655471b9414",
+    "reference": "FreeDM 0.10",
+    "referenceSha1": "f1058e38ee3d02ffbbb3ecd5bbced9035ecd330e",
+    "relation": "predecessor",
+    "de": "Versionsunterschiede\nVorgänger FreeDM 0.10. Die Kartendaten aller 32 Slots stimmen überein. Unter den übrigen Ressourcen sind 0 Namen hinzugekommen, 0 entfallen und 148 geändert (z. B. TITLEPIC, FREEDM, FREEDOOM, VILEA1D1, VILEA2D8, VILEA3D7).",
+    "en": "Version differences\nPredecessor FreeDM 0.10. Map data matches across all 32 slots. For other resources, 0 names were added, 0 removed and 148 changed (e.g. TITLEPIC, FREEDM, FREEDOOM, VILEA1D1, VILEA2D8, VILEA3D7)."
+  },
+  {
+    "md5": "be3b96948b523ba1f95ec7411cc9d569",
+    "size": 20210180,
+    "sha1": "cb5b47301c3ea8e0eca38a819b83770b3889fdd1",
+    "reference": "Blasphemer 0.1.5 (Release 0.1.6)",
+    "referenceSha1": "9a580a2f1a86e42fab70a4176e7a7f5fce81c51c",
+    "relation": "predecessor",
+    "de": "Versionsunterschiede\nVorgänger Blasphemer 0.1.5 (Release 0.1.6). Kartendaten geändert in 37 Slots (E1M1, E1M3, E1M5–E1M9, E2M1, E2M4, E2M7–E2M9, E3M1–E3M9, E4M5–E4M9, E5M1–E5M9, E6M2, E6M3). Layout-/Sektordaten geändert in 16 Slots (E1M5–E1M9, E2M4, E2M7, E3M1–E3M8, E6M3). Objektplatzierung geändert in 36 Slots (E1M1, E1M3, E1M6–E1M9, E2M1, E2M4, E2M7–E2M9, E3M1–E3M9, E4M5–E4M9, E5M1–E5M9, E6M2, E6M3). Unter den übrigen Ressourcen sind 284 Namen hinzugekommen, 41 entfallen und 1045 geändert (z. B. TEXTURE1, DEMO1, DEMO2, DEMO3, ACLOA0, ACLOB0).",
+    "en": "Version differences\nPredecessor Blasphemer 0.1.5 (Release 0.1.6). Map data changed in 37 slots (E1M1, E1M3, E1M5–E1M9, E2M1, E2M4, E2M7–E2M9, E3M1–E3M9, E4M5–E4M9, E5M1–E5M9, E6M2, E6M3). Layout/sector data changed in 16 slots (E1M5–E1M9, E2M4, E2M7, E3M1–E3M8, E6M3). Object placement changed in 36 slots (E1M1, E1M3, E1M6–E1M9, E2M1, E2M4, E2M7–E2M9, E3M1–E3M9, E4M5–E4M9, E5M1–E5M9, E6M2, E6M3). For other resources, 284 names were added, 41 removed and 1045 changed (e.g. TEXTURE1, DEMO1, DEMO2, DEMO3, ACLOA0, ACLOB0)."
+  },
+  {
+    "md5": "be626c12b7c9d94b1dfb9c327566b4ff",
+    "size": 18222568,
+    "sha1": "139e26d801a64b404b8d898defca10227a61867b",
+    "reference": "Final Doom: TNT Evilution id Anthology 1.9",
+    "referenceSha1": "4a65c8b960225505187c36040b41a40b152f8f3e",
+    "relation": "reference",
+    "de": "Versionsunterschiede\nUS-PSN-Ausgabe auf Basis von TNT v1.9 mit bearbeiteten Medikits. Der gelbe Schlüssel in MAP31 ist im Einzelspiel verfügbar. Vergleichsfassung Final Doom: TNT Evilution id Anthology 1.9. Kartendaten geändert in 2 Slots (MAP10, MAP31). Layout-/Sektordaten geändert in 2 Slots (MAP10, MAP31). Unter den übrigen Ressourcen sind 0 Namen hinzugekommen, 1 entfallen und 3 geändert (z. B. MEDIA0, STIMA0, PSTRA0, _DEUTEX_).",
+    "en": "Version differences\nUS PSN release based on TNT v1.9 with edited medkits. The yellow key in MAP31 is available in single-player. Reference edition Final Doom: TNT Evilution id Anthology 1.9. Map data changed in 2 slots (MAP10, MAP31). Layout/sector data changed in 2 slots (MAP10, MAP31). For other resources, 0 names were added, 1 removed and 3 changed (e.g. MEDIA0, STIMA0, PSTRA0, _DEUTEX_)."
+  },
+  {
+    "md5": "c236745bb01d89bbb866c8fed81b6f8c",
+    "size": 14612688,
+    "sha1": "79c283b18e61b9a989cfd3e0f19a42ea98fda551",
+    "reference": "Doom II 1.7a",
+    "referenceSha1": "70192b8d5aba65c7e633a7c7bcfe7e3e90640c97",
+    "relation": "predecessor",
+    "de": "Versionsunterschiede\nVorgänger Doom II 1.7a. Kartendaten geändert in 2 Slots (MAP01, MAP02). Layout-/Sektordaten geändert in 2 Slots (MAP01, MAP02). Objektplatzierung geändert in 2 Slots (MAP01, MAP02). Unter den übrigen Ressourcen sind 0 Namen hinzugekommen, 0 entfallen und 3 geändert (z. B. DEMO1, DEMO2, DEMO3).",
+    "en": "Version differences\nPredecessor Doom II 1.7a. Map data changed in 2 slots (MAP01, MAP02). Layout/sector data changed in 2 slots (MAP01, MAP02). Object placement changed in 2 slots (MAP01, MAP02). For other resources, 0 names were added, 0 removed and 3 changed (e.g. DEMO1, DEMO2, DEMO3)."
+  },
+  {
+    "md5": "c3bea40570c23e511a7ed3ebcd9865f7",
+    "size": 14691821,
+    "sha1": "a59548125f59f6aa1a41c22f615557d3dd2e85a9",
+    "reference": "Doom II 1.9",
+    "referenceSha1": "7ec7652fcfce8ddc6e801839291f0e28ef1d5ae7",
+    "relation": "reference",
+    "de": "Versionsunterschiede\nPC-Ausgabe der BFG Edition auf Basis von Doom II v1.9. Die Wolfenstein-Level wurden bearbeitet und DMENUPIC ersetzt TITLEPIC. Vergleichsfassung Doom II 1.9. 1 Kartenslots hinzugefügt (MAP33). Kartendaten geändert in 3 Slots (MAP02, MAP31, MAP32). Layout-/Sektordaten geändert in 3 Slots (MAP02, MAP31, MAP32). Objektplatzierung geändert in 2 Slots (MAP31, MAP32). Dateikopf geändert von IWAD zu PWAD. Unter den übrigen Ressourcen sind 6 Namen hinzugekommen, 1 entfallen und 65 geändert (z. B. TITLEPIC, DMENUPIC, MEDIA0, STIMA0, CWILV30, CWILV31).",
+    "en": "Version differences\nPC BFG Edition based on Doom II v1.9. The Wolfenstein levels were edited and DMENUPIC replaces TITLEPIC. Reference edition Doom II 1.9. 1 map slots added (MAP33). Map data changed in 3 slots (MAP02, MAP31, MAP32). Layout/sector data changed in 3 slots (MAP02, MAP31, MAP32). Object placement changed in 2 slots (MAP31, MAP32). File header changed from IWAD to PWAD. For other resources, 6 names were added, 1 removed and 65 changed (e.g. TITLEPIC, DMENUPIC, MEDIA0, STIMA0, CWILV30, CWILV31)."
+  },
+  {
+    "md5": "c428ea394dc52835f2580d5bfd50d76f",
+    "size": 4234124,
+    "sha1": "81535778d0d4c0c7aa8616fbfd3607dfb3dfd643",
+    "reference": "Doom Shareware 1.6 Beta",
+    "referenceSha1": "1437fc1ac25a17d5b3cef4c9d2f74e40cae3d231",
+    "relation": "predecessor",
+    "de": "Versionsunterschiede\nVorgänger Doom Shareware 1.6 Beta. Die Kartendaten aller 9 Slots stimmen überein. Unter den übrigen Ressourcen sind 27 Namen hinzugekommen, 18 entfallen und 43 geändert (z. B. D_INTRO, APBXA0, APBXB0, APBXC0, APBXD0, APBXE0).",
+    "en": "Version differences\nPredecessor Doom Shareware 1.6 Beta. Map data matches across all 9 slots. For other resources, 27 names were added, 18 removed and 43 changed (e.g. D_INTRO, APBXA0, APBXB0, APBXC0, APBXD0, APBXE0)."
+  },
+  {
+    "md5": "c4fe9fd920207691a9f493668e0a2083",
+    "size": 12408292,
+    "sha1": "9b07b02ab3c275a6a7570c3f73cc20d63a0e3833",
+    "reference": "Doom Registered 1.9",
+    "referenceSha1": "7742089b4468a736cadb659a7deca3320fe6dcbd",
+    "relation": "predecessor",
+    "de": "Versionsunterschiede\nDiese Fassung ergänzt die vierte Episode Thy Flesh Consumed. Vorgänger Doom Registered 1.9. 9 Kartenslots hinzugefügt (E4M1–E4M9). Kartendaten geändert in 1 Slots (E1M1). Layout-/Sektordaten geändert in 1 Slots (E1M1). Objektplatzierung geändert in 1 Slots (E1M1). Unter den übrigen Ressourcen sind 14 Namen hinzugekommen, 1 entfallen und 5 geändert (z. B. TEXTURE2, PNAMES, TITLEPIC, M_EPI4, ENDOOM, DEMO4).",
+    "en": "Version differences\nThis edition adds the fourth episode, Thy Flesh Consumed. Predecessor Doom Registered 1.9. 9 map slots added (E4M1–E4M9). Map data changed in 1 slots (E1M1). Layout/sector data changed in 1 slots (E1M1). Object placement changed in 1 slots (E1M1). For other resources, 14 names were added, 1 removed and 5 changed (e.g. TEXTURE2, PNAMES, TITLEPIC, M_EPI4, ENDOOM, DEMO4)."
+  },
+  {
+    "md5": "c5a4f2d38d78b251d8557cb2d93e40ee",
+    "size": 29182560,
+    "sha1": "f2f03b807057d07adb7091a0e8cdd6290760a8cf",
+    "reference": "Freedoom - Phase 2 0.9",
+    "referenceSha1": "c6df51fa16a0502db77b4eb165155bc56e78dde3",
+    "relation": "predecessor",
+    "de": "Versionsunterschiede\nVorgänger Freedoom - Phase 2 0.9. Kartendaten geändert in 21 Slots (MAP01–MAP06, MAP08, MAP09, MAP14–MAP16, MAP18, MAP22–MAP25, MAP28–MAP32). Layout-/Sektordaten geändert in 21 Slots (MAP01–MAP06, MAP08, MAP09, MAP14–MAP16, MAP18, MAP22–MAP25, MAP28–MAP32). Objektplatzierung geändert in 18 Slots (MAP04–MAP06, MAP08, MAP09, MAP14–MAP16, MAP18, MAP22–MAP25, MAP28–MAP32). Unter den übrigen Ressourcen sind 2 Namen hinzugekommen, 8 entfallen und 503 geändert (z. B. DEHACKED, TITLEPIC, DEMO1, DEMO2, DEMO3, DEMO4).",
+    "en": "Version differences\nPredecessor Freedoom - Phase 2 0.9. Map data changed in 21 slots (MAP01–MAP06, MAP08, MAP09, MAP14–MAP16, MAP18, MAP22–MAP25, MAP28–MAP32). Layout/sector data changed in 21 slots (MAP01–MAP06, MAP08, MAP09, MAP14–MAP16, MAP18, MAP22–MAP25, MAP28–MAP32). Object placement changed in 18 slots (MAP04–MAP06, MAP08, MAP09, MAP14–MAP16, MAP18, MAP22–MAP25, MAP28–MAP32). For other resources, 2 names were added, 8 removed and 503 changed (e.g. DEHACKED, TITLEPIC, DEMO1, DEMO2, DEMO3, DEMO4)."
+  },
+  {
+    "md5": "c88a2bb3d783e2ad7b599a8e301e099e",
+    "size": 20428208,
+    "sha1": "ae797f5fdce845be24a7a24dd5bfc3e762a17bbe",
+    "relation": "earliest-verified",
+    "de": "Versionsunterschiede\nFür diese Ausgabe liegt keine verifizierte frühere Vergleichsdatei vor. Die Datei enthält 32 Kartenslots (MAP01–MAP06, MAP08–MAP13, MAP21–MAP28, MAP30–MAP41) und Ressourcen wie MAPINFO, SNDINFO, ANIMDEFS, TEXTURE1, TEXTURE2.",
+    "en": "Version differences\nNo verified earlier file is available for comparison. The file contains 32 map slots (MAP01–MAP06, MAP08–MAP13, MAP21–MAP28, MAP30–MAP41) and resources including MAPINFO, SNDINFO, ANIMDEFS, TEXTURE1, TEXTURE2."
+  },
+  {
+    "md5": "c98a0eca0187edef40a06cab38949210",
+    "size": 7502640,
+    "sha1": "7fea92986e91e2f7d58e3bb7a34733ef8e0efd9d",
+    "reference": "Blasphemer 0.1.4 (2012)",
+    "referenceSha1": "65e20c93e8064e0f0813c0ca0e74c82372f4d5d7",
+    "relation": "predecessor",
+    "de": "Versionsunterschiede\nVorgänger Blasphemer 0.1.4 (2012). Die Kartendaten aller 45 Slots stimmen überein. Unter den übrigen Ressourcen sind 1 Namen hinzugekommen, 0 entfallen und 14 geändert (z. B. LANGUAGE, DECORATE, FX00A0, FX00B0, FX11A0, FX11B0).",
+    "en": "Version differences\nPredecessor Blasphemer 0.1.4 (2012). Map data matches across all 45 slots. For other resources, 1 names were added, 0 removed and 14 changed (e.g. LANGUAGE, DECORATE, FX00A0, FX00B0, FX11A0, FX11B0)."
+  },
+  {
+    "md5": "ca9a4159a7833544a89144c7f5053412",
+    "size": 28544132,
+    "sha1": "51c997f430dc12abba7888c2d83c237a8e0758a7",
+    "reference": "Freedoom - Phase 2 0.12.0",
+    "referenceSha1": "18c6ef3f269a80feed16eb46c7577d29d4209098",
+    "relation": "predecessor",
+    "de": "Versionsunterschiede\nVorgänger Freedoom - Phase 2 0.12.0. Kartendaten geändert in 1 Slots (MAP23). Objektplatzierung geändert in 1 Slots (MAP23). Unter den übrigen Ressourcen sind 0 Namen hinzugekommen, 0 entfallen und 3 geändert (z. B. TITLEPIC, DEMO1, FREEDOOM).",
+    "en": "Version differences\nPredecessor Freedoom - Phase 2 0.12.0. Map data changed in 1 slots (MAP23). Object placement changed in 1 slots (MAP23). For other resources, 0 names were added, 0 removed and 3 changed (e.g. TITLEPIC, DEMO1, FREEDOOM)."
+  },
+  {
+    "md5": "cb001c34e424687191f299cc1dff4d68",
+    "size": 18458493,
+    "sha1": "e93b73ce5f68e21d9e4fb60f3838b5abddb0aacb",
+    "reference": "Chex Quest 3 1.0.4",
+    "referenceSha1": "cfe235f50b7a7a0c965951dab970b79238e142d7",
+    "relation": "predecessor",
+    "de": "Versionsunterschiede\nVorgänger Chex Quest 3 1.0.4. Die Kartendaten aller 15 Slots stimmen überein. Unter den übrigen Ressourcen sind 0 Namen hinzugekommen, 0 entfallen und 2 geändert (z. B. D_E3M1, D_E3M3).",
+    "en": "Version differences\nPredecessor Chex Quest 3 1.0.4. Map data matches across all 15 slots. For other resources, 0 names were added, 0 removed and 2 changed (e.g. D_E3M1, D_E3M3)."
+  },
+  {
+    "md5": "cbb27c5f3c2c44d34843cf63daa627f6",
+    "size": 18880132,
+    "sha1": "aa71fa61170a021de121fdfceeb80ed08b042b32",
+    "reference": "FreeDM 0.7",
+    "referenceSha1": "79068841f057f1b403415964b9c84a5759b5faa6",
+    "relation": "reference",
+    "de": "Versionsunterschiede\nVergleichsfassung FreeDM 0.7. Kartendaten geändert in 32 Slots (MAP01–MAP32). Layout-/Sektordaten geändert in 32 Slots (MAP01–MAP32). Objektplatzierung geändert in 32 Slots (MAP01–MAP32). Unter den übrigen Ressourcen sind 972 Namen hinzugekommen, 159 entfallen und 686 geändert (z. B. ZMAPINFO, DEHACKED, TEXTURE1, PNAMES, COLORMAP, TITLEPIC).",
+    "en": "Version differences\nReference edition FreeDM 0.7. Map data changed in 32 slots (MAP01–MAP32). Layout/sector data changed in 32 slots (MAP01–MAP32). Object placement changed in 32 slots (MAP01–MAP32). For other resources, 972 names were added, 159 removed and 686 changed (e.g. ZMAPINFO, DEHACKED, TEXTURE1, PNAMES, COLORMAP, TITLEPIC)."
+  },
+  {
+    "md5": "cd666466759b5e5f63af93c5f0ffd0a1",
+    "size": 28787748,
+    "sha1": "975f781e6d801c0a23e3caa33f70493efe68a880",
+    "reference": "Freedoom - Phase 2 0.12.1",
+    "referenceSha1": "51c997f430dc12abba7888c2d83c237a8e0758a7",
+    "relation": "predecessor",
+    "de": "Versionsunterschiede\nVorgänger Freedoom - Phase 2 0.12.1. Kartendaten geändert in 32 Slots (MAP01–MAP32). Layout-/Sektordaten geändert in 32 Slots (MAP01–MAP32). Objektplatzierung geändert in 31 Slots (MAP01–MAP03, MAP05–MAP32). Unter den übrigen Ressourcen sind 200 Namen hinzugekommen, 239 entfallen und 1026 geändert (z. B. DEHACKED, TEXTURE1, PNAMES, PLAYPAL, TITLEPIC, MEDIA0).",
+    "en": "Version differences\nPredecessor Freedoom - Phase 2 0.12.1. Map data changed in 32 slots (MAP01–MAP32). Layout/sector data changed in 32 slots (MAP01–MAP32). Object placement changed in 31 slots (MAP01–MAP03, MAP05–MAP32). For other resources, 200 names were added, 239 removed and 1026 changed (e.g. DEHACKED, TEXTURE1, PNAMES, PLAYPAL, TITLEPIC, MEDIA0)."
+  },
+  {
+    "md5": "d1eafd23cea5e253251f65f0edb13f08",
+    "size": 5458580,
+    "sha1": "88dc44d6e9639f54abc919201f3109435d019fcb",
+    "reference": "Freedoom Demo 0.4",
+    "referenceSha1": "3aca37c9069a8d96c13e4ed530ccab513aa724b5",
+    "relation": "predecessor",
+    "de": "Versionsunterschiede\nVorgänger Freedoom Demo 0.4. Kartendaten geändert in 1 Slots (E1M1). Layout-/Sektordaten geändert in 1 Slots (E1M1). Unter den übrigen Ressourcen sind 0 Namen hinzugekommen, 1 entfallen und 5 geändert (z. B. TITLEPIC, GLASS1, GLASS1B, GLASS2, GLASS2B, _DEUTEX_).",
+    "en": "Version differences\nPredecessor Freedoom Demo 0.4. Map data changed in 1 slots (E1M1). Layout/sector data changed in 1 slots (E1M1). For other resources, 0 names were added, 1 removed and 5 changed (e.g. TITLEPIC, GLASS1, GLASS1B, GLASS2, GLASS2B, _DEUTEX_)."
+  },
+  {
+    "md5": "d40c932a9183ded919afa89f4a729668",
+    "size": 21824448,
+    "sha1": "61065a41a391cd2e4bff69488be36773754354ab",
+    "reference": "FreeDM 0.12.0",
+    "referenceSha1": "3ea8429890c3fe5455783575598d52ff4a72758d",
+    "relation": "predecessor",
+    "de": "Versionsunterschiede\nVorgänger FreeDM 0.12.0. Die Kartendaten aller 32 Slots stimmen überein. Unter den übrigen Ressourcen sind 0 Namen hinzugekommen, 0 entfallen und 3 geändert (z. B. TITLEPIC, FREEDM, FREEDOOM).",
+    "en": "Version differences\nPredecessor FreeDM 0.12.0. Map data matches across all 32 slots. For other resources, 0 names were added, 0 removed and 3 changed (e.g. TITLEPIC, FREEDM, FREEDOOM)."
+  },
+  {
+    "md5": "d76d3973c075b069ecb4e16dc9eacbb4",
+    "size": 21188712,
+    "sha1": "09e952395598de163ecd60d846d1ad8f06567e8e",
+    "reference": "FreeDM 0.10.1",
+    "referenceSha1": "cffed419b55732a5dd2ec3366c1ae655471b9414",
+    "relation": "predecessor",
+    "de": "Versionsunterschiede\nVorgänger FreeDM 0.10.1. Die Kartendaten aller 32 Slots stimmen überein. Unter den übrigen Ressourcen sind 252 Namen hinzugekommen, 6 entfallen und 286 geändert (z. B. DEHACKED, TEXTURE1, PNAMES, TITLEPIC, MEDIA0, STIMA0).",
+    "en": "Version differences\nPredecessor FreeDM 0.10.1. Map data matches across all 32 slots. For other resources, 252 names were added, 6 removed and 286 changed (e.g. DEHACKED, TEXTURE1, PNAMES, TITLEPIC, MEDIA0, STIMA0)."
+  },
+  {
+    "md5": "d77ad21205309c231e25e36b837b9913",
+    "size": 22719500,
+    "sha1": "9a580a2f1a86e42fab70a4176e7a7f5fce81c51c",
+    "reference": "Blasphemer 0.1.5",
+    "referenceSha1": "7fea92986e91e2f7d58e3bb7a34733ef8e0efd9d",
+    "relation": "predecessor",
+    "de": "Versionsunterschiede\nVorgänger Blasphemer 0.1.5. 3 Kartenslots hinzugefügt (E6M1, E6M2, E6M3). Kartendaten geändert in 16 Slots (E1M1–E1M8, E2M1–E2M8). Layout-/Sektordaten geändert in 16 Slots (E1M1–E1M8, E2M1–E2M8). Objektplatzierung geändert in 15 Slots (E1M1–E1M8, E2M2–E2M8). Unter den übrigen Ressourcen sind 377 Namen hinzugekommen, 70 entfallen und 938 geändert (z. B. TEXTURE2, PNAMES, PLAYPAL, COLORMAP, ADVISOR, AMB1).",
+    "en": "Version differences\nPredecessor Blasphemer 0.1.5. 3 map slots added (E6M1, E6M2, E6M3). Map data changed in 16 slots (E1M1–E1M8, E2M1–E2M8). Layout/sector data changed in 16 slots (E1M1–E1M8, E2M1–E2M8). Object placement changed in 15 slots (E1M1–E1M8, E2M2–E2M8). For other resources, 377 names were added, 70 removed and 938 changed (e.g. TEXTURE2, PNAMES, PLAYPAL, COLORMAP, ADVISOR, AMB1)."
+  },
+  {
+    "md5": "d7a07e5d3f4625074312bc299d7ed33f",
+    "size": 14612688,
+    "sha1": "70192b8d5aba65c7e633a7c7bcfe7e3e90640c97",
+    "reference": "Doom II 1.7",
+    "referenceSha1": "78009057420b792eacff482021db6fe13b370dcc",
+    "relation": "predecessor",
+    "de": "Versionsunterschiede\nVorgänger Doom II 1.7. Die Kartendaten aller 32 Slots stimmen überein. Unter den übrigen Ressourcen sind 0 Namen hinzugekommen, 0 entfallen und 1 geändert (z. B. ENDOOM).",
+    "en": "Version differences\nPredecessor Doom II 1.7. Map data matches across all 32 slots. For other resources, 0 names were added, 0 removed and 1 changed (e.g. ENDOOM)."
+  },
+  {
+    "md5": "d9153ced9fd5b898b36cc5844e35b520",
+    "size": 14824716,
+    "sha1": "a4ce5128d57cb129fdd1441c12b58245be55c8ce",
+    "reference": "Doom II 1.666",
+    "referenceSha1": "6d559b7ceece4f5ad457415049711992370d520a",
+    "relation": "reference",
+    "de": "Versionsunterschiede\nVergleichsfassung Doom II 1.666. 2 Kartenslots entfernt (MAP31, MAP32). Kartendaten geändert in 2 Slots (MAP25, MAP29). Layout-/Sektordaten geändert in 1 Slots (MAP25). Objektplatzierung geändert in 1 Slots (MAP29). Die übrigen benannten Einträge mit Dateiinhalt sind gleich.",
+    "en": "Version differences\nReference edition Doom II 1.666. 2 map slots removed (MAP31, MAP32). Map data changed in 2 slots (MAP25, MAP29). Layout/sector data changed in 1 slots (MAP25). Object placement changed in 1 slots (MAP29). The remaining named entries with file data match."
+  },
+  {
+    "md5": "da6ca1bab43edf9fe6a4f14ad060a8d8",
+    "size": 13431132,
+    "sha1": "79068841f057f1b403415964b9c84a5759b5faa6",
+    "reference": "FreeDM 0.6.4",
+    "referenceSha1": "13ef440dba4aaf8e3cbf77d6993bfdbbc8f7531d",
+    "relation": "predecessor",
+    "de": "Versionsunterschiede\nVorgänger FreeDM 0.6.4. Die Kartendaten aller 32 Slots stimmen überein. Unter den übrigen Ressourcen sind 268 Namen hinzugekommen, 0 entfallen und 70 geändert (z. B. TEXTURE1, PNAMES, COLORMAP, TITLEPIC, DEMO1, DEMO2).",
+    "en": "Version differences\nPredecessor FreeDM 0.6.4. Map data matches across all 32 slots. For other resources, 268 names were added, 0 removed and 70 changed (e.g. TEXTURE1, PNAMES, COLORMAP, TITLEPIC, DEMO1, DEMO2)."
+  },
+  {
+    "md5": "dae77aff77a0491e3b7254c9c8401aa8",
+    "size": 14445632,
+    "sha1": "a89b39d91122882214c3088b8cd6b308713bd7c2",
+    "reference": "The Ultimate Doom 1.9",
+    "referenceSha1": "9b07b02ab3c275a6a7570c3f73cc20d63a0e3833",
+    "relation": "reference",
+    "de": "Versionsunterschiede\nIm PocketPC-Menü fehlt der Eintrag für die vierte Episode. Ihre Karten sind in der Datei vorhanden. Vergleichsfassung The Ultimate Doom 1.9. Die Kartendaten aller 36 Slots stimmen überein. Dateikopf geändert von IWAD zu PWAD. Unter den übrigen Ressourcen sind 0 Namen hinzugekommen, 1 entfallen und 15 geändert (z. B. TITLEPIC, M_EPI4, CREDIT, HELP1, M_EPI1, M_EPI2).",
+    "en": "Version differences\nThe PocketPC menu omits the fourth episode. Its maps remain in the file. Reference edition The Ultimate Doom 1.9. Map data matches across all 36 slots. File header changed from IWAD to PWAD. For other resources, 0 names were added, 1 removed and 15 changed (e.g. TITLEPIC, M_EPI4, CREDIT, HELP1, M_EPI1, M_EPI2)."
+  },
+  {
+    "md5": "dd9c9e73f5f50d3778c85573cd08d9a4",
+    "size": 29182140,
+    "sha1": "cf3b383245f05bd655a1d2f1c177d0d5837aac26",
+    "reference": "Freedoom - Phase 2 0.10",
+    "referenceSha1": "f2f03b807057d07adb7091a0e8cdd6290760a8cf",
+    "relation": "predecessor",
+    "de": "Versionsunterschiede\nVorgänger Freedoom - Phase 2 0.10. Die Kartendaten aller 32 Slots stimmen überein. Unter den übrigen Ressourcen sind 0 Namen hinzugekommen, 0 entfallen und 147 geändert (z. B. TITLEPIC, FREEDOOM, VILEA1D1, VILEA2D8, VILEA3D7, VILEA4D6).",
+    "en": "Version differences\nPredecessor Freedoom - Phase 2 0.10. Map data matches across all 32 slots. For other resources, 0 names were added, 0 removed and 147 changed (e.g. TITLEPIC, FREEDOOM, VILEA1D1, VILEA2D8, VILEA3D7, VILEA4D6)."
+  },
+  {
+    "md5": "ddd89285cff329da3b70e00603262980",
+    "size": 5742816,
+    "sha1": "c18eb7e3e3abaa76ece34380516c32fccea7b0c7",
+    "reference": "Freedoom Demo 0.6.1",
+    "referenceSha1": "d0bca71923e4ec9e4edf3cf913af5e95643a16fa",
+    "relation": "predecessor",
+    "de": "Versionsunterschiede\nVorgänger Freedoom Demo 0.6.1. Die Kartendaten aller 9 Slots stimmen überein. Unter den übrigen Ressourcen sind 0 Namen hinzugekommen, 0 entfallen und 3 geändert (z. B. TITLEPIC, FREEDOOM, HELP2).",
+    "en": "Version differences\nPredecessor Freedoom Demo 0.6.1. Map data matches across all 9 slots. For other resources, 0 names were added, 0 removed and 3 changed (e.g. TITLEPIC, FREEDOOM, HELP2)."
+  },
+  {
+    "md5": "de2c8dcad7cca206292294bdab524292",
+    "size": 10493652,
+    "sha1": "92a5fcff91fef9f55ce1da00c57e4aa933bd6f8d",
+    "relation": "earliest-verified",
+    "de": "Versionsunterschiede\nFür diese Ausgabe liegt keine verifizierte frühere Vergleichsdatei vor. Die Datei enthält 5 Kartenslots (MAP32, MAP33, MAP34, MAP35, MAP36) und Ressourcen wie TEXTURE1, PNAMES, PLAYPAL, COLORMAP, TITLEPIC.",
+    "en": "Version differences\nNo verified earlier file is available for comparison. The file contains 5 map slots (MAP32, MAP33, MAP34, MAP35, MAP36) and resources including TEXTURE1, PNAMES, PLAYPAL, COLORMAP, TITLEPIC."
+  },
+  {
+    "md5": "def1b9bd26a9cebeaac2e21f41f1608e",
+    "size": 21014962,
+    "sha1": "c4f6b3553012481c9ee5924cc1c129a6564c5bea",
+    "reference": "Blasphemer 0.1.4 (2012)",
+    "referenceSha1": "65e20c93e8064e0f0813c0ca0e74c82372f4d5d7",
+    "relation": "reference",
+    "de": "Versionsunterschiede\nDas 2021 verbreitete Archiv enthält eine andere Datei als das 2012 veröffentlichte Paket mit derselben Versionsnummer. Vergleichsfassung Blasphemer 0.1.4 (2012). 3 Kartenslots hinzugefügt (E6M1, E6M2, E6M3). Kartendaten geändert in 16 Slots (E1M1–E1M8, E2M1–E2M8). Layout-/Sektordaten geändert in 16 Slots (E1M1–E1M8, E2M1–E2M8). Objektplatzierung geändert in 15 Slots (E1M1–E1M8, E2M2–E2M8). Dateikopf geändert von IWAD zu PWAD. Unter den übrigen Ressourcen sind 379 Namen hinzugekommen, 71 entfallen und 342 geändert (z. B. LANGUAGE, DECORATE, TEXTURE1, PNAMES, PLAYPAL, COLORMAP).",
+    "en": "Version differences\nThe archive distributed in 2021 contains a different file from the 2012 package with the same version number. Reference edition Blasphemer 0.1.4 (2012). 3 map slots added (E6M1, E6M2, E6M3). Map data changed in 16 slots (E1M1–E1M8, E2M1–E2M8). Layout/sector data changed in 16 slots (E1M1–E1M8, E2M1–E2M8). Object placement changed in 15 slots (E1M1–E1M8, E2M2–E2M8). File header changed from IWAD to PWAD. For other resources, 379 names were added, 71 removed and 342 changed (e.g. LANGUAGE, DECORATE, TEXTURE1, PNAMES, PLAYPAL, COLORMAP)."
+  },
+  {
+    "md5": "e280233d533dcc28c1acd6ccdc7742d4",
+    "size": 4271324,
+    "sha1": "b559ba93d0a96e242eb6ded9deeedbd6f79d40fc",
+    "reference": "Doom Shareware 1.4 Beta",
+    "referenceSha1": "b4a8e93f1f9544210a173035a0b04c19eb283a2a",
+    "relation": "predecessor",
+    "de": "Versionsunterschiede\nVorgänger Doom Shareware 1.4 Beta. Kartendaten geändert in 1 Slots (E1M9). Unter den übrigen Ressourcen sind 0 Namen hinzugekommen, 0 entfallen und 11 geändert (z. B. DEMO1, DEMO2, DEMO3, BKEYA0, BKEYB0, COMP03_8).",
+    "en": "Version differences\nPredecessor Doom Shareware 1.4 Beta. Map data changed in 1 slots (E1M9). For other resources, 0 names were added, 0 removed and 11 changed (e.g. DEMO1, DEMO2, DEMO3, BKEYA0, BKEYB0, COMP03_8)."
+  },
+  {
+    "md5": "e47cf6d82a0ccedf8c1c16a284bb5937",
+    "size": 17704206,
+    "sha1": "fbcc140825b507ab88d844c6b1635c60c4b8bcd6",
+    "reference": "Final Doom: Plutonia Unity 1.3",
+    "referenceSha1": "20fd23ee410c466b263a741bbd53bbef573ab47d",
+    "relation": "reference",
+    "de": "Versionsunterschiede\nDie unmittelbare KEX-Vorgängerdatei 1.0 lag nicht verifiziert vor. Vergleichsfassung Final Doom: Plutonia Unity 1.3. Die Kartendaten aller 32 Slots stimmen überein. Unter den übrigen Ressourcen sind 3 Namen hinzugekommen, 1 entfallen und 6 geändert (z. B. GAMECONF, TITLEPIC, BOSSBACK, CREDIT, DMAPINFO, HELP).",
+    "en": "Version differences\nThe immediate KEX 1.0 predecessor could not be verified. Reference edition Final Doom: Plutonia Unity 1.3. Map data matches across all 32 slots. For other resources, 3 names were added, 1 removed and 6 changed (e.g. GAMECONF, TITLEPIC, BOSSBACK, CREDIT, DMAPINFO, HELP)."
+  },
+  {
+    "md5": "e4f120eab6fb410a5b6e11c947832357",
+    "size": 12474561,
+    "sha1": "117015379c529573510be08cf59810aa10bb934e",
+    "reference": "The Ultimate Doom BFG Edition",
+    "referenceSha1": "e5ec79505530e151ff0e6f517f3ce1fd65969c46",
+    "relation": "reference",
+    "de": "Versionsunterschiede\nPlayStation-Network-Ausgabe auf Basis von The Ultimate Doom v1.9. Vergleichsfassung The Ultimate Doom BFG Edition. Die Kartendaten aller 36 Slots stimmen überein. Dateikopf geändert von PWAD zu IWAD. Unter den übrigen Ressourcen sind 0 Namen hinzugekommen, 5 entfallen und 2 geändert (z. B. M_ACPT, M_CAN, M_CHG, M_EXITO, M_GDHIGH, M_MULTI).",
+    "en": "Version differences\nPlayStation Network edition based on The Ultimate Doom v1.9. Reference edition The Ultimate Doom BFG Edition. Map data matches across all 36 slots. File header changed from PWAD to IWAD. For other resources, 0 names were added, 5 removed and 2 changed (e.g. M_ACPT, M_CAN, M_CHG, M_EXITO, M_GDHIGH, M_MULTI)."
+  },
+  {
+    "md5": "ea471a3d38fcee0fb3a69bcd3221e335",
+    "size": 23578720,
+    "sha1": "36db0eb476486fa56c43f24d9b23e9d8afdbbff5",
+    "reference": "Freedoom - Phase 1 0.11.2",
+    "referenceSha1": "7931a41e6b1c6b7c701ab16d7355e7685f96b1cc",
+    "relation": "predecessor",
+    "de": "Versionsunterschiede\nVorgänger Freedoom - Phase 1 0.11.2. Die Kartendaten aller 36 Slots stimmen überein. Unter den übrigen Ressourcen sind 0 Namen hinzugekommen, 0 entfallen und 28 geändert (z. B. TITLEPIC, BOSSBACK, CREDIT, ENDPIC, FREEDOOM, HELP1).",
+    "en": "Version differences\nPredecessor Freedoom - Phase 1 0.11.2. Map data matches across all 36 slots. For other resources, 0 names were added, 0 removed and 28 changed (e.g. TITLEPIC, BOSSBACK, CREDIT, ENDPIC, FREEDOOM, HELP1)."
+  },
+  {
+    "md5": "ea74a47a791fdef2e9f2ea8b8a9da13b",
+    "size": 14612688,
+    "sha1": "78009057420b792eacff482021db6fe13b370dcc",
+    "reference": "Doom II 1.666",
+    "referenceSha1": "6d559b7ceece4f5ad457415049711992370d520a",
+    "relation": "predecessor",
+    "de": "Versionsunterschiede\nVorgänger Doom II 1.666. Kartendaten geändert in 9 Slots (MAP02, MAP14, MAP15, MAP17, MAP18, MAP24, MAP25, MAP28, MAP29). Layout-/Sektordaten geändert in 6 Slots (MAP02, MAP14, MAP17, MAP18, MAP24, MAP25). Objektplatzierung geändert in 3 Slots (MAP15, MAP28, MAP29). Unter den übrigen Ressourcen sind 0 Namen hinzugekommen, 37 entfallen und 3 geändert (z. B. DEMO1, DEMO2, DEMO3, END0, END1, END2).",
+    "en": "Version differences\nPredecessor Doom II 1.666. Map data changed in 9 slots (MAP02, MAP14, MAP15, MAP17, MAP18, MAP24, MAP25, MAP28, MAP29). Layout/sector data changed in 6 slots (MAP02, MAP14, MAP17, MAP18, MAP24, MAP25). Object placement changed in 3 slots (MAP15, MAP28, MAP29). For other resources, 0 names were added, 37 removed and 3 changed (e.g. DEMO1, DEMO2, DEMO3, END0, END1, END2)."
+  },
+  {
+    "md5": "ec5b38b30ba2b70e278205776af3fbb5",
+    "size": 29091820,
+    "sha1": "8b4385450d3c622ca7aae3d00c7e15829da264cf",
+    "reference": "Freedoom - Phase 2 0.11",
+    "referenceSha1": "25110745824a107f80b078cf368a1045661df3b5",
+    "relation": "predecessor",
+    "de": "Versionsunterschiede\nVorgänger Freedoom - Phase 2 0.11. Kartendaten geändert in 1 Slots (MAP06). Layout-/Sektordaten geändert in 1 Slots (MAP06). Unter den übrigen Ressourcen sind 56 Namen hinzugekommen, 37 entfallen und 110 geändert (z. B. DEHACKED, TEXTURE1, TITLEPIC, DEMO2, BLOODMAP, BLUEMAP).",
+    "en": "Version differences\nPredecessor Freedoom - Phase 2 0.11. Map data changed in 1 slots (MAP06). Layout/sector data changed in 1 slots (MAP06). For other resources, 56 names were added, 37 removed and 110 changed (e.g. DEHACKED, TEXTURE1, TITLEPIC, DEMO2, BLOODMAP, BLUEMAP)."
+  },
+  {
+    "md5": "ec79761ff6a9d14f7fa4e75ac3b59c88",
+    "size": 9577278,
+    "sha1": "8ac5ef886f85dcf6ff385cb6ec4ae8f03353beae",
+    "reference": "Chex Quest 3 1.4",
+    "referenceSha1": "f0581563604543060c1dce2f148fd74412adb8b8",
+    "relation": "reference",
+    "de": "Versionsunterschiede\nVergleichsfassung Chex Quest 3 1.4. Kartendaten geändert in 15 Slots (E1M1–E1M5, E2M1–E2M5, E3M1–E3M5). Layout-/Sektordaten geändert in 15 Slots (E1M1–E1M5, E2M1–E2M5, E3M1–E3M5). Objektplatzierung geändert in 15 Slots (E1M1–E1M5, E2M1–E2M5, E3M1–E3M5). Skripte oder Dialogdaten geändert in 14 Slots (E1M1–E1M5, E2M1–E2M5, E3M1–E3M4). Dateikopf geändert von PWAD zu PK3. Unter den übrigen Ressourcen sind 2912 Namen hinzugekommen, 2051 entfallen und 0 geändert (z. B. MAPINFO, LANGUAGE, DECORATE, SNDINFO, ANIMDEFS, TEXTURE1).",
+    "en": "Version differences\nReference edition Chex Quest 3 1.4. Map data changed in 15 slots (E1M1–E1M5, E2M1–E2M5, E3M1–E3M5). Layout/sector data changed in 15 slots (E1M1–E1M5, E2M1–E2M5, E3M1–E3M5). Object placement changed in 15 slots (E1M1–E1M5, E2M1–E2M5, E3M1–E3M5). Scripts or dialogue changed in 14 slots (E1M1–E1M5, E2M1–E2M5, E3M1–E3M4). File header changed from PWAD to PK3. For other resources, 2912 names were added, 2051 removed and 0 changed (e.g. MAPINFO, LANGUAGE, DECORATE, SNDINFO, ANIMDEFS, TEXTURE1)."
+  },
+  {
+    "md5": "f0cefca49926d00903cf57551d901abe",
+    "size": 4196020,
+    "sha1": "5b2e249b9c5133ec987b3ea77596381dc0d6bc1d",
+    "reference": "Doom Shareware 1.8",
+    "referenceSha1": "c6612ac5a8ac2e2a1d707f9b2869af820efb7c50",
+    "relation": "predecessor",
+    "de": "Versionsunterschiede\nVorgänger Doom Shareware 1.8. Die Kartendaten aller 9 Slots stimmen überein. Unter den übrigen Ressourcen sind 0 Namen hinzugekommen, 0 entfallen und 3 geändert (z. B. DEMO1, DEMO2, DEMO3).",
+    "en": "Version differences\nPredecessor Doom Shareware 1.8. Map data matches across all 9 slots. For other resources, 0 names were added, 0 removed and 3 changed (e.g. DEMO1, DEMO2, DEMO3)."
+  },
+  {
+    "md5": "f16088f896c6f7b7beea138eaece0d09",
+    "size": 9000060,
+    "sha1": "4a879cfde445ca6601c5f32f0b73b83c7d1600ff",
+    "relation": "earliest-verified",
+    "de": "Versionsunterschiede\nFür diese Ausgabe liegt keine verifizierte frühere Vergleichsdatei vor. Die Datei enthält 45 Kartenslots (E1M1–E1M9, E2M1–E2M9, E3M1–E3M9, E4M1–E4M9, E5M1–E5M9) und Ressourcen wie DEHACKED, TEXTURE1, TEXTURE2, PNAMES, PLAYPAL.",
+    "en": "Version differences\nNo verified earlier file is available for comparison. The file contains 45 map slots (E1M1–E1M9, E2M1–E2M9, E3M1–E3M9, E4M1–E4M9, E5M1–E5M9) and resources including DEHACKED, TEXTURE1, TEXTURE2, PNAMES, PLAYPAL."
+  },
+  {
+    "md5": "f37b8b70e1394289a7ec404f67cdec1a",
+    "size": 19128320,
+    "sha1": "f1058e38ee3d02ffbbb3ecd5bbced9035ecd330e",
+    "reference": "FreeDM 0.9",
+    "referenceSha1": "aa71fa61170a021de121fdfceeb80ed08b042b32",
+    "relation": "predecessor",
+    "de": "Versionsunterschiede\nVorgänger FreeDM 0.9. Kartendaten geändert in 8 Slots (MAP02, MAP03, MAP04, MAP05, MAP07, MAP08, MAP31, MAP32). Layout-/Sektordaten geändert in 8 Slots (MAP02, MAP03, MAP04, MAP05, MAP07, MAP08, MAP31, MAP32). Objektplatzierung geändert in 5 Slots (MAP02, MAP07, MAP08, MAP31, MAP32). Unter den übrigen Ressourcen sind 2 Namen hinzugekommen, 8 entfallen und 480 geändert (z. B. DEHACKED, TITLEPIC, DEMO1, DEMO2, DEMO3, DEMO4).",
+    "en": "Version differences\nPredecessor FreeDM 0.9. Map data changed in 8 slots (MAP02, MAP03, MAP04, MAP05, MAP07, MAP08, MAP31, MAP32). Layout/sector data changed in 8 slots (MAP02, MAP03, MAP04, MAP05, MAP07, MAP08, MAP31, MAP32). Object placement changed in 5 slots (MAP02, MAP07, MAP08, MAP31, MAP32). For other resources, 2 names were added, 8 removed and 480 changed (e.g. DEHACKED, TITLEPIC, DEMO1, DEMO2, DEMO3, DEMO4)."
+  },
+  {
+    "md5": "f5528f6fd55cf9629141d79eda169630",
+    "size": 18529884,
+    "sha1": "ca0f0495a6c2813b49620202774c56560d6d7621",
+    "reference": "Final Doom: TNT Evilution Unity 1.0",
+    "referenceSha1": "503271390606ebded04a2cfaa1a4e249c0313a9d",
+    "relation": "predecessor",
+    "de": "Versionsunterschiede\nVorgänger Final Doom: TNT Evilution Unity 1.0. Die Kartendaten aller 32 Slots stimmen überein. Unter den übrigen Ressourcen sind 0 Namen hinzugekommen, 0 entfallen und 4 geändert (z. B. TITLEPIC, BOSSBACK, CREDIT, INTERPIC).",
+    "en": "Version differences\nPredecessor Final Doom: TNT Evilution Unity 1.0. Map data matches across all 32 slots. For other resources, 0 names were added, 0 removed and 4 changed (e.g. TITLEPIC, BOSSBACK, CREDIT, INTERPIC)."
+  },
+  {
+    "md5": "f617591a6c5d07037eb716dc4863e26b",
+    "size": 14677988,
+    "sha1": "b7ba1c68631023ea1aab1d7b9f7f6e9afc508f39",
+    "reference": "Doom II BFG Edition",
+    "referenceSha1": "a59548125f59f6aa1a41c22f615557d3dd2e85a9",
+    "relation": "reference",
+    "de": "Versionsunterschiede\nXbox-360-Ausgabe der BFG Edition auf Basis von Doom II v1.9. Vergleichsfassung Doom II BFG Edition. Kartendaten geändert in 1 Slots (MAP33). Objektplatzierung geändert in 1 Slots (MAP33). Dateikopf geändert von PWAD zu IWAD. Unter den übrigen Ressourcen sind 0 Namen hinzugekommen, 4 entfallen und 51 geändert (z. B. M_ACPT, M_CAN, M_CHG, M_EPI1, M_EPI2, M_EPISOD).",
+    "en": "Version differences\nXbox 360 BFG Edition based on Doom II v1.9. Reference edition Doom II BFG Edition. Map data changed in 1 slots (MAP33). Object placement changed in 1 slots (MAP33). File header changed from PWAD to IWAD. For other resources, 0 names were added, 4 removed and 51 changed (e.g. M_ACPT, M_CAN, M_CHG, M_EPI1, M_EPI2, M_EPISOD)."
+  },
+  {
+    "md5": "f85944f55fff094f2ffbd3ecef3fa255",
+    "size": 18513724,
+    "sha1": "00b1d5e6d1baad22fbcfbc857f6bd6b36859728b",
+    "reference": "Chex Quest 3 1.0.5",
+    "referenceSha1": "e93b73ce5f68e21d9e4fb60f3838b5abddb0aacb",
+    "relation": "predecessor",
+    "de": "Versionsunterschiede\nVorgänger Chex Quest 3 1.0.5. Kartendaten geändert in 10 Slots (E1M2–E1M5, E2M3–E2M5, E3M1, E3M2, E3M4). Layout-/Sektordaten geändert in 8 Slots (E1M2, E1M3, E1M4, E1M5, E2M5, E3M1, E3M2, E3M4). Objektplatzierung geändert in 10 Slots (E1M2–E1M5, E2M3–E2M5, E3M1, E3M2, E3M4). Unter den übrigen Ressourcen sind 0 Namen hinzugekommen, 0 entfallen und 2 geändert (z. B. D_E3M4, D_E3M5).",
+    "en": "Version differences\nPredecessor Chex Quest 3 1.0.5. Map data changed in 10 slots (E1M2–E1M5, E2M3–E2M5, E3M1, E3M2, E3M4). Layout/sector data changed in 8 slots (E1M2, E1M3, E1M4, E1M5, E2M5, E3M1, E3M2, E3M4). Object placement changed in 10 slots (E1M2–E1M5, E2M3–E2M5, E3M1, E3M2, E3M4). For other resources, 0 names were added, 0 removed and 2 changed (e.g. D_E3M4, D_E3M5)."
+  },
+  {
+    "md5": "fb35c4a5a9fd49ec29ab6e900572c524",
+    "size": 12487824,
+    "sha1": "e5ec79505530e151ff0e6f517f3ce1fd65969c46",
+    "reference": "The Ultimate Doom 1.9",
+    "referenceSha1": "9b07b02ab3c275a6a7570c3f73cc20d63a0e3833",
+    "relation": "reference",
+    "de": "Versionsunterschiede\nPC-Ausgabe der BFG Edition auf Basis von The Ultimate Doom v1.9. Die Medipacks tragen ein anderes Symbol. Vergleichsfassung The Ultimate Doom 1.9. Die Kartendaten aller 36 Slots stimmen überein. Dateikopf geändert von IWAD zu PWAD. Unter den übrigen Ressourcen sind 6 Namen hinzugekommen, 0 entfallen und 5 geändert (z. B. DMENUPIC, MEDIA0, STIMA0, M_ACPT, M_CAN, M_CHG).",
+    "en": "Version differences\nPC BFG Edition based on The Ultimate Doom v1.9. Medkits use a different symbol. Reference edition The Ultimate Doom 1.9. Map data matches across all 36 slots. File header changed from IWAD to PWAD. For other resources, 6 names were added, 0 removed and 5 changed (e.g. DMENUPIC, MEDIA0, STIMA0, M_ACPT, M_CAN, M_CHG)."
+  },
+  {
+    "md5": "fc7eab659f6ee522bb57acc1a946912f",
+    "size": 4095992,
+    "sha1": "e3d56700ecc3fefbd19cafba5bac3b115120d465",
+    "relation": "earliest-verified",
+    "de": "Versionsunterschiede\nWide Area Beta ist eine Vorabfassung der Heretic-Shareware. Für diese Ausgabe liegt keine verifizierte frühere Vergleichsdatei vor. Die Datei enthält 3 Kartenslots (E1M1, E1M2, E1M3) und Ressourcen wie TEXTURE1, PNAMES, PLAYPAL, COLORMAP, DEMO1.",
+    "en": "Version differences\nWide Area Beta is a prerelease of Heretic Shareware. No verified earlier file is available for comparison. The file contains 3 map slots (E1M1, E1M2, E1M3) and resources including TEXTURE1, PNAMES, PLAYPAL, COLORMAP, DEMO1."
+  }
+]

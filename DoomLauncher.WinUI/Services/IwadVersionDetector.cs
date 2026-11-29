@@ -16,6 +16,7 @@ internal static class IwadVersionDetector
     private static readonly SemaphoreSlim CatalogLock = new(1, 1);
     private static IReadOnlyList<IwadHashEntry>? _catalog;
     private static IdentityCatalog? _identities;
+    private static Dictionary<(string Md5, long Size), IwadVersionNote> _versionNotes = [];
     private static readonly JsonSerializerOptions JsonOptions = new() { PropertyNameCaseInsensitive = true };
 
     internal static async Task EnsureLoadedAsync(CancellationToken token = default)
@@ -31,6 +32,13 @@ internal static class IwadVersionDetector
             _identities = JsonSerializer.Deserialize<IdentityCatalog>(
                 await File.ReadAllTextAsync(Path.Combine(directory, "iwad-identities.json"), token), JsonOptions)
                 ?? throw new InvalidDataException("Missing IWAD identities.");
+            var notesPath = Path.Combine(directory, "iwad-version-notes.json");
+            if (File.Exists(notesPath))
+            {
+                var notes = JsonSerializer.Deserialize<List<IwadVersionNote>>(
+                    await File.ReadAllTextAsync(notesPath, token), JsonOptions) ?? [];
+                _versionNotes = notes.ToDictionary(note => (note.Md5.ToUpperInvariant(), note.Size));
+            }
             _catalog = hashes;
         }
         finally { CatalogLock.Release(); }
@@ -59,6 +67,11 @@ internal static class IwadVersionDetector
         var edition = FindStoredHash(md5)?.Edition ?? (identity?.VerifiedEdition == true ? identity.Edition : "");
         return GameMetadata(edition)?.Description ?? "";
     }
+
+    internal static string StoredVersionNotes(string md5, long size, string language) =>
+        _versionNotes.TryGetValue((md5.ToUpperInvariant(), size), out var note)
+            ? language == "de-DE" ? note.De : note.En
+            : "";
 
     private static IwadHashEntry? FindStoredHash(string md5) =>
         md5.Length == 0 ? null : _catalog?.FirstOrDefault(item => item.Md5.Equals(md5, StringComparison.OrdinalIgnoreCase));
@@ -362,6 +375,7 @@ internal static class IwadVersionDetector
     private sealed record IdentityCatalog(string Source, string[] Names, IdentityRule[] Rules, IdentityGame[]? Games);
     private sealed record IdentityRule(string Edition, string[] Names, string[] MustContain, string Required);
     private sealed record IdentityGame(string[] Editions, string Author, string Description, string GroupEdition = "");
+    private sealed record IwadVersionNote(string Md5, long Size, string De, string En);
     private sealed record IdentityLabel(string Edition, string Required, string Source, string Author = "",
         string GroupEdition = "", int? ReleaseOrder = null, bool VerifiedEdition = false);
     private sealed record Inspection(bool IsIwad, bool Known, string Edition, string Version, string Md5, string Label);

@@ -82,6 +82,10 @@
       <Link>Assets\iwad-hashes.json</Link>
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </Content>
+    <Content Include="..\DoomLauncher.WinUI\Assets\iwad-version-notes.json">
+      <Link>Assets\iwad-version-notes.json</Link>
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
     <Content Include="..\DoomLauncher.WinUI\Assets\DoomLauncher.Empty.sqlite">
       <Link>Assets\DoomLauncher.Empty.sqlite</Link>
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>

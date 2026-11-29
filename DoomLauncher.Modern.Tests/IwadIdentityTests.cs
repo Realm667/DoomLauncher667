@@ -74,6 +74,33 @@ internal static class IwadIdentityTests
                 && packageDetails.Author == "BigBrik Games" && packageDetails.Description.Contains("Circle of Evil"),
                 "A recognized IPK3 imports source-backed credits and counts only its own maps, with no unverified release date.");
             var catalog = new SqliteLibraryCatalog(locator, new UiLocalization());
+            const string noteHash = "c4fe9fd920207691a9f493668e0a2083";
+            const long noteSize = 12408292;
+            Require(IwadVersionDetector.StoredVersionNotes(noteHash.ToUpperInvariant(), noteSize, "de-DE")
+                    .Contains("Thy Flesh Consumed")
+                && IwadVersionDetector.StoredVersionNotes(noteHash, noteSize + 1, "en-US") == ""
+                && IwadVersionDetector.StoredVersionNotes("00000000000000000000000000000000", noteSize, "en-US") == "",
+                "IWAD notes require both the exact hash and file size.");
+            await using (var noteConnection = new Microsoft.Data.Sqlite.SqliteConnection($"Data Source={database};Pooling=False"))
+            {
+                await noteConnection.OpenAsync();
+                await using var noteCommand = noteConnection.CreateCommand();
+                noteCommand.CommandText = "UPDATE WinUI_IwadMetadata SET Md5=$hash, FileSize=$size;";
+                noteCommand.Parameters.AddWithValue("$hash", noteHash);
+                noteCommand.Parameters.AddWithValue("$size", noteSize);
+                Require(await noteCommand.ExecuteNonQueryAsync() == 1, "Expected the single imported IWAD fixture.");
+                var englishDetails = (await catalog.LoadAsync()).Entries.Single().Description;
+                var localized = new UiLocalization();
+                localized.SetLanguage("de-DE");
+                var germanDetails = (await new SqliteLibraryCatalog(locator, localized).LoadAsync()).Entries.Single().Description;
+                localized.SetLanguage("en-US");
+                Require(englishDetails.StartsWith("Version differences\n") && germanDetails.StartsWith("Versionsunterschiede\n")
+                    && englishDetails.EndsWith(packageDetails.Description) && germanDetails.EndsWith(packageDetails.Description),
+                    "Library descriptions prepend localized version notes and preserve the original description.");
+                noteCommand.Parameters["$hash"].Value = identified[0].Md5;
+                noteCommand.Parameters["$size"].Value = identified[0].FileSize;
+                await noteCommand.ExecuteNonQueryAsync();
+            }
             foreach (var (input, stored, display) in new[]
             {
                 ("2014", "2014", "2014"),

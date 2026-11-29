@@ -53,6 +53,14 @@ table. These links are stored in each entry's `versionSource`.
 The All, IWADs and Unplayed lists show version groups and identity information.
 Unplayed groups contain only versions that satisfy the filter. The launch-option and definition selectors
 show the same detected edition and version while retaining custom aliases and IDs.
+
+The description shows version differences from `Assets/iwad-version-notes.json`
+when the stored MD5 and file size match. The original description is preserved.
+Each comparison records the SHA-1 of the reference file and identifies its
+relationship to the release. A comparison can use the closest verified edition
+when the direct predecessor is unavailable. Entries without a verified reference
+describe the contents of the available file. Map slots include bonus and other
+maps present in the file that a particular engine or menu might not expose.
 Existing titles, archive references, collections and launch settings are preserved.
 The same labels are used in Edit Entry. Content-recognized IWADs are excluded
 from Mod metadata updates even when an old entry has not been registered as an IWAD.

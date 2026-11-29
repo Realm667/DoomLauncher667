@@ -230,8 +230,13 @@ public sealed class SqliteLibraryCatalog(
             var catalogLabel = GetString(reader, "OwnIwadCatalogLabel");
             var version = GetString(reader, "OwnIwadVersion");
             var grouping = IwadVersionDetector.StoredGrouping(md5, catalogLabel, version);
+            var description = DatabaseTextSanitizer.Multiline(GetNullableString(reader, "Description"));
             if (ownIwad is not null)
             {
+                var size = reader.GetInt64(reader.GetOrdinal("OwnIwadSize"));
+                var notes = IwadVersionDetector.StoredVersionNotes(md5, size, localization.Language);
+                if (notes.Length > 0)
+                    description = description.Length > 0 ? notes + "\n\n" + description : notes;
                 if (author.Length == 0 && GetInt32(reader, "AuthorLocked") == 0)
                     author = IwadVersionDetector.StoredAuthor(md5, catalogLabel);
                 var needsDate = string.IsNullOrWhiteSpace(storedReleaseDate)
@@ -239,8 +244,7 @@ public sealed class SqliteLibraryCatalog(
                 var needsMaps = mapCount <= 0 && maps is null && GetInt32(reader, "MapsLocked") == 0;
                 if (needsDate || needsMaps)
                 {
-                    var release = IwadVersionDetector.StoredReleaseMetadata(md5,
-                        reader.GetInt64(reader.GetOrdinal("OwnIwadSize")), catalogLabel, version);
+                    var release = IwadVersionDetector.StoredReleaseMetadata(md5, size, catalogLabel, version);
                     if (needsDate) releaseDate = release.ReleaseDate;
                     if (needsMaps && release.MapCount.HasValue) mapCount = release.MapCount.Value;
                 }
@@ -264,10 +268,7 @@ public sealed class SqliteLibraryCatalog(
                 ResolveScreenshots(
                     gameFileDirectory,
                     GetNullableString(reader, "ScreenshotFileNames")),
-                DatabaseTextSanitizer.Multiline(GetNullableString(reader, "Description"))
-                    is { Length: > 0 } description
-                    ? description
-                    : localization.Get("NoDescription"),
+                description.Length > 0 ? description : localization.Get("NoDescription"),
                 DatabaseTextSanitizer.SingleLine(GetNullableString(reader, "SourcePort"))
                     is { Length: > 0 } sourcePort
                     ? sourcePort
