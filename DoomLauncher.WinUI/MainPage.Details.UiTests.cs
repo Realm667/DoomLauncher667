@@ -2,6 +2,7 @@ using DoomLauncher.WinUI.Models;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Automation;
 using Microsoft.UI.Xaml.Controls;
+using Microsoft.UI.Xaml.Media;
 using ShapePath = Microsoft.UI.Xaml.Shapes.Path;
 
 namespace DoomLauncher.WinUI;
@@ -32,8 +33,9 @@ public sealed partial class MainPage
 
         try
         {
-            ViewModel.SelectedGame = new LibraryItem(original.CatalogEntry with { SourcePort = longPort, Iwad = longIwad },
+            var preview = new LibraryItem(original.CatalogEntry with { SourcePort = longPort, Iwad = longIwad },
                 _app.Localization, isFinished: true, isFavorite: original.IsFavorite) { IsTrash = original.IsTrash };
+            ViewModel.SelectedGame = preview;
             scroll.ChangeView(null, 0, null, true);
             foreach (var width in new[] { 360, 250 })
             {
@@ -70,6 +72,48 @@ public sealed partial class MainPage
             pane.Width = 360;
             await layout();
             await CapturePolishAsync(System.IO.Path.Combine(root, "visual-qa", "detail-action-row.png"), 1, pane);
+            var fills = buttons[..4].Select(button => ((Grid)button.Content).Children.OfType<Border>().Single()).ToArray();
+            check(!((Grid)buttons[4].Content).Children.OfType<Border>().Any(),
+                "Collection has no status fill");
+            preview.IsFavorite = false;
+            preview.IsFinished = false;
+            preview.IsTrash = false;
+            await layout();
+            check(fills.Take(3).All(fill => fill.Visibility == Visibility.Collapsed),
+                "Inactive favorite, completion and trash actions use the neutral button");
+
+            var wasQueued = ViewModel.SelectedPersonalData.QueuePosition.HasValue;
+            try
+            {
+                preview.IsFavorite = true;
+                preview.IsFinished = true;
+                if (!wasQueued)
+                    await ViewModel.ToggleQueueAsync();
+                await layout();
+                check(new[] { 0, 1, 3 }.All(index => fills[index].Visibility == Visibility.Visible
+                        && fills[index].ActualWidth >= buttons[index].ActualWidth - 4
+                        && fills[index].ActualHeight >= buttons[index].ActualHeight - 4)
+                    && fills[3].Background is SolidColorBrush queueFill && queueFill.Color == BrushColor("DoomControlAccentBrush"),
+                    "Active favorite, completion and Play later fill their buttons; Play later uses the launcher accent");
+                check(VisualStateManager.GoToState(buttons[0], "PointerOver", false)
+                    && fills[0].Visibility == Visibility.Visible && buttons[0].UseSystemFocusVisuals,
+                    "Active color remains visible on hover and the standard keyboard focus is retained");
+                VisualStateManager.GoToState(buttons[0], "Normal", false);
+                await CapturePolishAsync(System.IO.Path.Combine(root, "visual-qa", "detail-actions-active.png"), 1, pane);
+
+                preview.IsFavorite = false;
+                preview.IsTrash = true;
+                await layout();
+                check(fills[0].Visibility == Visibility.Collapsed && fills[2].Visibility == Visibility.Visible
+                    && fills[2].ActualWidth >= buttons[2].ActualWidth - 4,
+                    "Trash fills the button in place of the favorite status");
+                await CapturePolishAsync(System.IO.Path.Combine(root, "visual-qa", "detail-actions-trash.png"), 1, pane);
+            }
+            finally
+            {
+                if (!wasQueued && ViewModel.SelectedPersonalData.QueuePosition.HasValue)
+                    await ViewModel.ToggleQueueAsync();
+            }
         }
         finally
         {
