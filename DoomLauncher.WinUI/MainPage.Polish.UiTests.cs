@@ -235,6 +235,9 @@ public sealed partial class MainPage
                 && GeneratedModsHeaders.ColumnDefinitions.Count == 5 && GeneratedModsList.IsItemClickEnabled,
                 "Generate shows earlier generated mods in the shared table style with Library navigation");
             await CapturePolishAsync(Path.Combine(screenshots, "generate-history.png"), 1);
+            ViewModel.SetSection(LibrarySection.Library);
+            RestoreActiveNavigationSelection();
+            await layout();
             var sizes=new[] { (800,600),(1024,768),(1280,720),(1440,900),(1920,1080) };
             foreach(var culture in new[] { "en-US","de-DE","fr-FR","es-ES" })
             {
@@ -253,7 +256,7 @@ public sealed partial class MainPage
                         && SearchBox.ActualWidth>80 && PageHeader.ActualWidth<=ContentLayout.ActualWidth+1,
                         $"Native layout bounds and compact details: {culture} {size.Item1}x{size.Item2}");
                     var left=SearchBox.TransformToVisual(PageHeader).TransformPoint(new Windows.Foundation.Point()).X;
-                    check(left>=-1 && left+SearchBox.ActualWidth<=PageHeader.ActualWidth+1,
+                    check(SearchBox.Visibility == Visibility.Visible && left>=-1 && left+SearchBox.ActualWidth<=PageHeader.ActualWidth+1,
                         "Search stays inside the header at "+culture+" "+size.Item1);
                     check(CompactDetailsButton.Content?.ToString()==Strings["Details"]
                         && (profile.InlineDetails || SidebarStatistics.Visibility==Visibility.Collapsed),

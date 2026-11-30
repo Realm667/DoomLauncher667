@@ -153,6 +153,7 @@ public sealed partial class MainPage
         pane.ManageCollectionsRequested += (s,e) => OpenAfterClose(ManageCollectionsButton_Click,s,e);
         pane.ReadMoreRequested += (s,e) => OpenAfterClose(ReadMoreButton_Click,s,e);
         pane.MapsRequested += (s,e) => OpenAfterClose(MapsProgress_Click,s,e);
+        pane.MapCaptureRequested += (s,e) => OpenAfterClose(MapCapture_Click,s,e);
         pane.SavesRequested += (s,e) => OpenAfterClose(Saves_Click,s,e);
         pane.HistoryRequested += (s,e) => OpenAfterClose(MetadataHistory_Click,s,e);
         pane.ScreenshotOpenRequested += (s,e) => { flyout.Hide(); SidebarScreenshotOpen(s,e); };
