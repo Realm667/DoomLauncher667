@@ -827,15 +827,20 @@ public sealed class NativeGameLaunchService(
                 return;
             await using var stream = globals.Open();
             using var document = await JsonDocument.ParseAsync(stream);
-            if (!document.RootElement.TryGetProperty("statistics", out var statistics)
+            var root = document.RootElement;
+            if (root.ValueKind != JsonValueKind.Object
+                || !root.TryGetProperty("statistics", out var statistics)
+                || statistics.ValueKind != JsonValueKind.Object
                 || !statistics.TryGetProperty("levels", out var levels)
                 || levels.ValueKind != JsonValueKind.Array)
             {
                 return;
             }
-            var skill = TryReadZDoomSkill(document.RootElement);
+            var skill = TryReadZDoomSkill(root);
             foreach (var level in levels.EnumerateArray())
             {
+                if (level.ValueKind != JsonValueKind.Object)
+                    continue;
                 var mapName = JsonString(level, "levelname");
                 if (string.IsNullOrWhiteSpace(mapName))
                     continue;
@@ -903,33 +908,38 @@ public sealed class NativeGameLaunchService(
     {
         if (root.TryGetProperty("servercvars", out var cvars)
             && cvars.ValueKind == JsonValueKind.Object
-            && cvars.TryGetProperty("skill", out var skill))
+            && cvars.TryGetProperty("skill", out var skill)
+            && TryReadJsonInt32(skill, out var numeric))
         {
-            if (skill.TryGetInt32(out var numeric))
-                return numeric + 1;
-            if (int.TryParse(skill.ToString(), out numeric))
-                return numeric + 1;
+            return numeric + 1;
         }
-        if (root.TryGetProperty("importantcvars", out var important))
+        if (root.TryGetProperty("importantcvars", out var important)
+            && important.ValueKind == JsonValueKind.String)
         {
-            var parts = important.ToString().Split('\\');
+            var parts = important.GetString()!.Split('\\');
             for (var index = 0; index + 1 < parts.Length; index++)
             {
                 if (parts[index].Equals("skill", StringComparison.OrdinalIgnoreCase)
-                    && int.TryParse(parts[index + 1], out var numeric))
-                    return numeric + 1;
+                    && int.TryParse(parts[index + 1], NumberStyles.Integer, CultureInfo.InvariantCulture, out var legacySkill))
+                    return legacySkill + 1;
             }
         }
         return null;
     }
 
-    private static int JsonInt(JsonElement element, string property)
+    private static int JsonInt(JsonElement element, string property) =>
+        element.TryGetProperty(property, out var value) && TryReadJsonInt32(value, out var numeric)
+            ? numeric
+            : 0;
+
+    private static bool TryReadJsonInt32(JsonElement element, out int numeric)
     {
-        if (!element.TryGetProperty(property, out var value))
-            return 0;
-        if (value.TryGetInt32(out var numeric))
-            return numeric;
-        return int.TryParse(value.ToString(), out numeric) ? numeric : 0;
+        if (element.ValueKind == JsonValueKind.Number)
+            return element.TryGetInt32(out numeric);
+
+        numeric = 0;
+        return element.ValueKind == JsonValueKind.String
+            && int.TryParse(element.GetString(), NumberStyles.Integer, CultureInfo.InvariantCulture, out numeric);
     }
 
     private static string JsonString(JsonElement element, string property) =>

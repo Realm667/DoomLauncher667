@@ -308,6 +308,49 @@ internal static class ExpansionTests
         Check(starter.Info!.ArgumentList.Contains("-join") && !starter.Info.ArgumentList.Contains("+exec") && starter.Info.ArgumentList.Any(value => value.EndsWith("map.wad")), "Multiplayer uses ordered explicit archive entries and excludes saved extra arguments");
         Check(!starter.Info.ArgumentList.Any(value => value.EndsWith("dl667-map-tracker-v1.pk3")), "Multiplayer never injects a single-player completion tracker");
         await launched.Session.WaitForExitAsync();
+        await VerifyZDoomSessionStatisticsAsync(a, launcher, starter, sp, iw.IwadId!.Value, portDirectory);
+    }
+
+    private static async Task VerifyZDoomSessionStatisticsAsync(Fixture a, NativeGameLaunchService launcher, Starter starter,
+        NativeSourcePortDefinition port, int iwadId, string portDirectory)
+    {
+        await a.Library.SaveSourcePortAsync(port with { ScreenshotSupport = "Configured", StatisticsAdapter = "ZDoomSave" });
+        await a.Library.UpdateSettingsAsync((await a.Library.LoadSettingsAsync()) with { ImportScreenshots = true });
+        var launched = await launcher.LaunchAsync(new(a.Mod.GameFileId, "Save statistics", SourcePortId: port.SourcePortId, IwadId: iwadId));
+        var arguments = starter.Info!.ArgumentList.ToList();
+        var saveDirectory = arguments[arguments.IndexOf("-savedir") + 1];
+
+        void WriteSave(string fileName, string globals)
+        {
+            var path = Path.Combine(saveDirectory, fileName);
+            Save(path, fileName);
+            using var zip = ZipFile.Open(path, ZipArchiveMode.Update);
+            using var json = new StreamWriter(zip.CreateEntry("globals.json").Open());
+            json.Write(globals);
+        }
+
+        WriteSave("01-uzdoom-string.zds", """
+            {"servercvars":{"skill":"2"},"statistics":{"levels":[null,{"levelname":"MAP01","killcount":"12","totalkills":30,"leveltime":"140"}]}}
+            """);
+        WriteSave("02-zdoom-number.zds", """
+            {"servercvars":{"skill":1},"statistics":{"levels":[{"levelname":"MAP02","killcount":8,"totalkills":"10","leveltime":70}]}}
+            """);
+        WriteSave("03-unreadable-statistics.zds", """{"statistics":[]}""");
+        await File.WriteAllBytesAsync(Path.Combine(portDirectory, "session-screenshot.png"), [0x89, 0x50, 0x4e, 0x47]);
+
+        await launched.Session.WaitForExitAsync();
+        var media = await a.Library.LoadGameMediaAsync(a.Mod.GameFileId);
+        Check(media.Screenshots.Count == 1 && File.Exists(media.Screenshots[0].FullPath),
+            "The session imports screenshots after reading ZDoom save statistics");
+        await using var db = await a.Store.OpenAsync();
+        await using var command = db.CreateCommand();
+        command.CommandText = "SELECT MapName, Skill, KillCount, TotalKills, LevelTime FROM Stats WHERE GameFileID=$id ORDER BY MapName";
+        command.Parameters.AddWithValue("$id", a.Mod.GameFileId);
+        await using var rows = await command.ExecuteReaderAsync();
+        var recorded = new List<(string Map, int Skill, int Kills, int Total, double Seconds)>();
+        while (await rows.ReadAsync()) recorded.Add((rows.GetString(0), rows.GetInt32(1), rows.GetInt32(2), rows.GetInt32(3), rows.GetDouble(4)));
+        Check(recorded.SequenceEqual(new[] { ("MAP01", 3, 12, 30, 4d), ("MAP02", 2, 8, 10, 2d) }),
+            "The session imports numeric and quoted ZDoom statistics and skips malformed records");
     }
     private static byte[] Reply(byte[] payload)
     { var data = new byte[payload.Length + 4]; BinaryPrimitives.WriteUInt32LittleEndian(data, 5660023); payload.CopyTo(data, 4); return ZandronumHuffman.Encode(data); }
