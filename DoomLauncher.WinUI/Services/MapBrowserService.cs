@@ -426,10 +426,9 @@ public static partial class MapBrowserService
         }
     }
 
-    public static Task<string> RenderPreviewAsync(MapDocument map, string tempDirectory, CancellationToken token = default) => Task.Run(() =>
+    public static Task<byte[]> RenderPreviewAsync(MapDocument map, CancellationToken token = default) => Task.Run(() =>
     {
-        token.ThrowIfCancellationRequested(); Directory.CreateDirectory(tempDirectory);
-        var path = Path.Combine(tempDirectory, Guid.NewGuid().ToString("N") + ".png");
+        token.ThrowIfCancellationRequested();
         using var image = new Bitmap(1400, 1000); using var graphics = Graphics.FromImage(image); graphics.Clear(Color.FromArgb(22, 24, 26));
         if (map.Vertices.Count > 0)
         {
@@ -443,6 +442,8 @@ public static partial class MapBrowserService
                     (float)(30 + (b.X - minX) * scale), (float)(970 - (b.Y - minY) * scale));
             }
         }
-        image.Save(path, ImageFormat.Png); return path;
+        using var output = new MemoryStream();
+        image.Save(output, ImageFormat.Png);
+        return output.ToArray();
     }, token);
 }

@@ -151,7 +151,9 @@ internal static class ExpansionTests
         var map = (await MapBrowserService.ReadAsync(path, true)).Single();
         Check(map.Name == "MAP01" && map.Title == "Readable title" && map.Vertices.Count == 2 && map.Lines.Count == 1 && map.StandardMonsters == 1 && map.StandardItems == 1 && map.Secrets == 1, "Classic map browser extracts geometry, titles and conservative counts");
         Check((await MapBrowserService.ReadAsync(path, false)).Single().StandardMonsters is null, "Non-Doom actor counts are not guessed");
-        var image = await MapBrowserService.RenderPreviewAsync(map, Path.Combine(root, "Previews")); Check(new FileInfo(image).Length > 100, "Automap preview renders a PNG");
+        var image = await MapBrowserService.RenderPreviewAsync(map);
+        Check(image.Length > 100 && image[0] == 137 && image[1] == (byte)'P' && image[2] == (byte)'N' && image[3] == (byte)'G',
+            "Automap preview renders a PNG in memory");
         var udmf = "namespace=\"zdoom\"; /* test */ vertex { x=0; y=0; } vertex { x=64.5; y=128; } linedef { v1=0; v2=1; twosided=true; } thing { type=3001; } sector { secret=true; }";
         await File.WriteAllBytesAsync(path, Wad(("E1M1", []), ("TEXTMAP", Encoding.UTF8.GetBytes(udmf)), ("ENDMAP", [])));
         map = (await MapBrowserService.ReadAsync(path, true)).Single(); Check(map.Format == "UDMF" && map.Vertices[1].X == 64.5 && map.Lines[0].TwoSided && map.Secrets == 1, "UDMF geometry and secret flags are supported");

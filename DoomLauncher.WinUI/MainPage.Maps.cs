@@ -4,6 +4,8 @@ using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Media;
 using Microsoft.UI.Xaml.Media.Imaging;
+using Microsoft.UI.Xaml.Automation;
+using Microsoft.UI.Xaml.Automation.Peers;
 
 namespace DoomLauncher.WinUI;
 
@@ -32,39 +34,71 @@ public sealed partial class MainPage
         var personal = (await _app.LibraryFeatures.LoadAsync(_loadCancellation.Token)).GetValueOrDefault(game.GameFileId) ?? PersonalModData.Empty(game.GameFileId);
         var completed = personal.CompletedMaps.ToHashSet(StringComparer.OrdinalIgnoreCase);
         var narrow = XamlRoot.Size.Width < 960;
-        var list = new ListView { Height = narrow ? 160 : Math.Min(440, UiLayoutPolicy.DialogHeight(XamlRoot.Size.Height) - 100), SelectionMode = ListViewSelectionMode.Single };
-        var preview = new Image { Stretch = Stretch.Uniform };
-        var showPreview = new CheckBox { Content = Strings["ShowMapPreview"] };
-        var stats = new TextBlock { TextWrapping = TextWrapping.Wrap };
-        var status = new TextBlock { TextWrapping = TextWrapping.Wrap };
-        var imageScroll = new ScrollViewer { Content = preview, Height = Math.Min(360, XamlRoot.Size.Height * .35), ZoomMode = ZoomMode.Enabled,
+        var dialogWidth = UiLayoutPolicy.DialogWidth(XamlRoot.Size.Width, 1000);
+        var previewHeight = Math.Clamp(XamlRoot.Size.Height * .32, 132, 320);
+        var list = new ListView { Name = "MapList", Height = narrow ? 144 : Math.Min(440, UiLayoutPolicy.DialogHeight(XamlRoot.Size.Height) - 100), SelectionMode = ListViewSelectionMode.Single };
+        var preview = new Image { Name = "AutomapPreview", Stretch = Stretch.Uniform, Height = previewHeight,
+            Width = Math.Min(previewHeight * 1.4, narrow ? dialogWidth : (dialogWidth - 16) * .7) };
+        AutomationProperties.SetName(preview, Strings["MapPreview"]);
+        var imageScroll = new ScrollViewer { Content = preview, Height = previewHeight, HorizontalContentAlignment = HorizontalAlignment.Center,
+            VerticalContentAlignment = VerticalAlignment.Center, ZoomMode = ZoomMode.Enabled,
             HorizontalScrollBarVisibility = ScrollBarVisibility.Auto, VerticalScrollBarVisibility = ScrollBarVisibility.Auto,
-            MinZoomFactor = .25f, MaxZoomFactor = 5, Visibility = Visibility.Collapsed };
-        CancellationTokenSource? rendering = null; var temporaryFiles = new List<string>();
+            MinZoomFactor = .25f, MaxZoomFactor = 5 };
+        var mapTitle = new TextBlock { Name = "MapTitle", FontSize = 21, FontWeight = Microsoft.UI.Text.FontWeights.SemiBold, TextWrapping = TextWrapping.Wrap };
+        var provenance = new TextBlock { FontSize = 12, TextWrapping = TextWrapping.Wrap, Opacity = .8 };
+        var status = new TextBlock { FontSize = 12, TextWrapping = TextWrapping.Wrap, Opacity = .8, Visibility = Visibility.Collapsed };
+        AutomationProperties.SetLiveSetting(status, AutomationLiveSetting.Polite);
+        var geometry = new StackPanel { Name = "MapGeometryMetrics" };
+        var objects = new StackPanel { Name = "MapObjectMetrics" };
+        var notice = new TextBlock { Text = Strings["MapCountsNotice"], FontSize = 12, Opacity = .8, TextWrapping = TextWrapping.Wrap };
+        var stats = new Border
+        {
+            Background = (Brush)Application.Current.Resources["DoomSurfaceElevatedBrush"],
+            CornerRadius = new CornerRadius(8),
+            Padding = new Thickness(12),
+            Child = new StackPanel { Spacing = 12, Children = { geometry, objects } },
+        };
+        CancellationTokenSource? rendering = null;
+        Task previewTask = Task.CompletedTask;
         foreach (var map in maps)
         {
             list.Items.Add(CreateMapProgressItem(map, completed.Contains(map.Name), trackingAvailable));
         }
         async Task ShowSelection()
         {
-            rendering?.Cancel(); rendering?.Dispose(); rendering = CancellationTokenSource.CreateLinkedTokenSource(_loadCancellation.Token);
+            rendering?.Cancel();
+            rendering?.Dispose();
+            rendering = CancellationTokenSource.CreateLinkedTokenSource(_loadCancellation.Token);
             var token = rendering.Token;
             if (list.SelectedItem is not ListViewItem { Tag: MapDocument map }) return;
-            stats.Text = $"{map.Label} · {map.Format}\n{map.ArchiveEntry}\n{Strings["MapGeometry"]}: {map.Vertices.Count:N0} / {map.Lines.Count:N0} / {map.Sectors:N0}\n{Strings["MapObjects"]}: {map.Things:N0} · {Strings["MapMonsters"]}: {map.StandardMonsters?.ToString() ?? "—"} · {Strings["MapItems"]}: {map.StandardItems?.ToString() ?? "—"} · {Strings["MapSecrets"]}: {map.Secrets?.ToString() ?? "—"}\n{Strings["MapCountsNotice"]}";
-            imageScroll.Visibility = showPreview.IsChecked == true ? Visibility.Visible : Visibility.Collapsed;
-            if (showPreview.IsChecked != true) return;
+            mapTitle.Text = map.Label;
+            provenance.Text = $"{map.Format} · {map.ArchiveEntry}";
+            SetMapMetrics(geometry, "MapGeometry", ("MapVertices", map.Vertices.Count), ("MapLines", map.Lines.Count), ("MapSectors", map.Sectors));
+            SetMapMetrics(objects, "MapObjects", ("MapThings", map.Things), ("MapMonsters", map.StandardMonsters), ("MapItems", map.StandardItems), ("MapSecrets", map.Secrets));
+            preview.Source = null;
+            status.Text = Strings["MapPreviewLoading"];
+            status.Visibility = Visibility.Visible;
             try
             {
-                var file = await MapBrowserService.RenderPreviewAsync(map, Path.Combine(GetPortableRoot(), "Data", "Temp", "MapPreviews"), token);
-                temporaryFiles.Add(file); token.ThrowIfCancellationRequested(); preview.Source = new BitmapImage(new Uri(file));
-                imageScroll.ChangeView(0, 0, .45f, true);
+                var png = await MapBrowserService.RenderPreviewAsync(map, token);
+                token.ThrowIfCancellationRequested();
+                using var stream = new MemoryStream(png, writable: false).AsRandomAccessStream();
+                var bitmap = new BitmapImage();
+                await bitmap.SetSourceAsync(stream);
+                token.ThrowIfCancellationRequested();
+                preview.Source = bitmap;
+                imageScroll.ChangeView(0, 0, 1, true);
+                status.Visibility = Visibility.Collapsed;
             }
             catch (OperationCanceledException) { }
-            catch (Exception error) { status.Text = error.Message; }
+            catch (Exception error)
+            {
+                if (!token.IsCancellationRequested) status.Text = error.Message;
+            }
         }
-        list.SelectionChanged += async (_, _) => await ShowSelection(); showPreview.Click += async (_, _) => await ShowSelection();
-        var right = new StackPanel { Spacing = 8, Children = { stats, showPreview, imageScroll } };
-        var columns = new Grid { Width = UiLayoutPolicy.DialogWidth(XamlRoot.Size.Width, 1000), ColumnSpacing = 16, RowSpacing = 12 };
+        list.SelectionChanged += (_, _) => previewTask = ShowSelection();
+        var right = new StackPanel { Spacing = 10, Children = { new StackPanel { Spacing = 3, Children = { mapTitle, provenance } }, imageScroll, status, stats, notice } };
+        var columns = new Grid { Width = dialogWidth, ColumnSpacing = 16, RowSpacing = 12 };
         columns.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(narrow ? 1 : .3, GridUnitType.Star) });
         columns.ColumnDefinitions.Add(new ColumnDefinition { Width = narrow ? new GridLength(0) : new GridLength(.7, GridUnitType.Star) });
         columns.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
@@ -76,14 +110,39 @@ public sealed partial class MainPage
         content.Children.Add(columns);
         if (scan.Warnings.Count > 0)
             content.Children.Add(new TextBlock { Text = string.Join("\n", scan.Warnings), TextWrapping = TextWrapping.Wrap });
-        content.Children.Add(status);
         var dialog = FeatureDialog(title, new ScrollViewer { Content = content, MaxHeight = 720 }, Strings["LaunchSelectedMap"]);
         if (trackingAvailable) { dialog.SecondaryButtonText = Strings["LaunchNextMap"]; dialog.IsSecondaryButtonEnabled = maps.Any(map => !completed.Contains(map.Name)); }
-        list.SelectedIndex = 0; var result = await dialog.ShowAsync(); rendering?.Cancel();
+        list.SelectedIndex = 0;
+        ContentDialogResult result;
+        try { result = await dialog.ShowAsync(); }
+        finally
+        {
+            rendering?.Cancel();
+            await previewTask;
+            rendering?.Dispose();
+        }
         var selected = result == ContentDialogResult.Primary ? (list.SelectedItem as ListViewItem)?.Tag as MapDocument
             : result == ContentDialogResult.Secondary ? maps.FirstOrDefault(map => !completed.Contains(map.Name)) : null;
         if (selected is not null)
             await ViewModel.LaunchFeatureRequestAsync(new GameLaunchRequest(game.GameFileId, game.Title, Map: selected.Name), _loadCancellation.Token);
-        foreach (var file in temporaryFiles) { try { File.Delete(file); } catch (IOException) { } }
+    }
+
+    private void SetMapMetrics(StackPanel section, string heading, params (string Label, int? Count)[] metrics)
+    {
+        section.Children.Clear();
+        section.Spacing = 6;
+        section.Children.Add(new TextBlock { Text = Strings[heading], FontWeight = Microsoft.UI.Text.FontWeights.SemiBold });
+        var row = new Grid { ColumnSpacing = 8 };
+        for (var index = 0; index < metrics.Length; index++)
+        {
+            var metric = metrics[index];
+            var label = new TextBlock { Text = Strings[metric.Label], FontSize = 12, Opacity = .8, TextWrapping = TextWrapping.Wrap };
+            var value = new TextBlock { Text = metric.Count?.ToString("N0") ?? "—", FontSize = 16, FontWeight = Microsoft.UI.Text.FontWeights.SemiBold };
+            var cell = new StackPanel { Spacing = 2, Children = { value, label } };
+            row.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
+            Grid.SetColumn(cell, index);
+            row.Children.Add(cell);
+        }
+        section.Children.Add(row);
     }
 }
