@@ -57,6 +57,14 @@ public sealed partial class MainPage
             ImportButton_Click(this, new RoutedEventArgs());
         };
         KeyboardAccelerators.Add(import);
+        var refresh = new KeyboardAccelerator { Key = VirtualKey.F5 };
+        refresh.Invoked += (_, args) =>
+        {
+            if (!CanUseLibraryShortcuts || ViewModel.StandardToolbarVisibility != Visibility.Visible) return;
+            args.Handled = true;
+            RefreshButton_Click(this, new RoutedEventArgs());
+        };
+        KeyboardAccelerators.Add(refresh);
         var back = new KeyboardAccelerator { Key = VirtualKey.Left, Modifiers = VirtualKeyModifiers.Menu };
         back.Invoked += (_, args) => { if (CanUseLibraryShortcuts) args.Handled = GoBack(); };
         KeyboardAccelerators.Add(back);

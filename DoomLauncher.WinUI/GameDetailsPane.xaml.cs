@@ -5,6 +5,13 @@ using Microsoft.UI.Xaml.Controls;
 
 namespace DoomLauncher.WinUI;
 
+public sealed class SidebarScreenshotEventArgs(int gameFileId, string title, Uri uri) : EventArgs
+{
+    public int GameFileId { get; } = gameFileId;
+    public string Title { get; } = title;
+    public Uri Uri { get; } = uri;
+}
+
 public sealed partial class GameDetailsPane : UserControl
 {
     public static readonly DependencyProperty ViewModelProperty =
@@ -52,6 +59,36 @@ public sealed partial class GameDetailsPane : UserControl
     public event RoutedEventHandler? MapsRequested;
     public event RoutedEventHandler? SavesRequested;
     public event RoutedEventHandler? HistoryRequested;
+    public event EventHandler<SidebarScreenshotEventArgs>? ScreenshotOpenRequested;
+    public event EventHandler<SidebarScreenshotEventArgs>? ScreenshotDeleteRequested;
+
+    private SidebarScreenshotEventArgs? GetCurrentScreenshot()
+    {
+        var game = ViewModel?.SelectedGame;
+        if (game is null || game.ScreenshotActionsVisibility != Visibility.Visible
+            || game.CurrentImage.UriSource is not { IsFile: true } uri)
+            return null;
+        return new(game.GameFileId, game.Title, uri);
+    }
+
+    private void OpenScreenshot_Click(object sender, RoutedEventArgs args)
+    {
+        if (GetCurrentScreenshot() is { } screenshot)
+            ScreenshotOpenRequested?.Invoke(this, screenshot);
+    }
+
+    private void ScreenshotMenu_Opening(object sender, object args)
+    {
+        DeleteSidebarScreenshotItem.Text = DataContext is UiText strings ? strings["DeleteScreenshot"] : "Delete screenshot";
+        DeleteSidebarScreenshotItem.Tag = GetCurrentScreenshot();
+        DeleteSidebarScreenshotItem.IsEnabled = DeleteSidebarScreenshotItem.Tag is not null;
+    }
+
+    private void DeleteScreenshot_Click(object sender, RoutedEventArgs args)
+    {
+        if (sender is MenuFlyoutItem { Tag: SidebarScreenshotEventArgs screenshot })
+            ScreenshotDeleteRequested?.Invoke(this, screenshot);
+    }
 
     private async void PersonalRating_Changed(RatingControl sender, object args)
     {
@@ -140,4 +177,8 @@ public sealed partial class GameDetailsPane : UserControl
 
     private void ReadMoreButton_Click(object sender, RoutedEventArgs args) =>
         ReadMoreRequested?.Invoke(this, args);
+
+    private void Description_IsTextTrimmedChanged(TextBlock sender, IsTextTrimmedChangedEventArgs args) =>
+        ReadMoreButton.Visibility = sender.IsTextTrimmed ? Visibility.Visible : Visibility.Collapsed;
+
 }

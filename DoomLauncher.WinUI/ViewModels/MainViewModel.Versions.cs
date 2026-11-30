@@ -53,12 +53,30 @@ public sealed partial class MainViewModel
             _iwadGroupingOverrides = updated;
         }
         finally { _versionStateGate.Release(); }
+        _launchOptionsGameFileId = null;
         VersionPreferencesChanged?.Invoke();
         ApplyFilter(gameFileId);
     }
 
     private LibraryCatalogEntry VersionPlacement(LibraryItem item) =>
         IwadVersionGroups.ApplyOverride(item.CatalogEntry, GetIwadGroupingOverride(item.GameFileId));
+
+    internal IReadOnlySet<int> OlderLaunchIwads(IEnumerable<int?> availableIwadIds)
+    {
+        var available = availableIwadIds.OfType<int>().ToHashSet();
+        var entries = _catalog.Where(item => item.CatalogEntry.OwnIwadId is { } id && available.Contains(id))
+            .Select(VersionPlacement);
+        return IwadVersionGroups.Build(entries).Values.SelectMany(group => group.Skip(1))
+            .Select(entry => entry.OwnIwadId!.Value).ToHashSet();
+    }
+
+    internal IReadOnlyList<NativeChoice> ModIwadChoices(IReadOnlyList<NativeChoice> choices, int? assignedIwadId)
+    {
+        var older = OlderLaunchIwads(choices.Select(choice => choice.Id));
+        return choices.Where(choice => choice.Id is not { } id || !older.Contains(id) || id == assignedIwadId)
+            .Select(choice => choice.Id is { } id && older.Contains(id)
+                ? new NativeChoice(id, localization.Get("KeepExisting")) : choice).ToArray();
+    }
 
     private bool MatchesVersionPlacement(LibraryItem item, string query)
     {

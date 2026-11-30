@@ -129,10 +129,10 @@ public sealed partial class MainPage
 
         const double gap = 12;
         var width = HomeGallery.ActualWidth;
-        var columns = Math.Max(1, (int)Math.Floor((width + gap) / (TileWidth + gap)));
+        var columns = Math.Max(1, (int)Math.Floor((width + gap) / (HomeTileWidth + gap)));
         var cardWidth = (width - gap * (columns - 1)) / columns;
         HomeGalleryLayout.MaximumRowsOrColumns = columns;
-        HomeGalleryLayout.MinItemWidth = Math.Min(TileWidth, width);
+        HomeGalleryLayout.MinItemWidth = Math.Min(HomeTileWidth, width);
         HomeGalleryLayout.MinItemHeight = TileLayout.HeightAtWidth(cardWidth);
     }
 }

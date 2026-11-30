@@ -33,7 +33,7 @@ public sealed partial class MainPage
         var settings = await ViewModel.LoadNativeSettingsAsync(_loadCancellation.Token);
         if (generation != _multiplayerGeneration) return;
 
-        var panel = new StackPanel { Spacing = 16, Padding = new Thickness(0, 4, 0, 20) };
+        var panel = new StackPanel { Spacing = 16, Padding = new Thickness(0, 4, 18, 20) };
         TextBlock Heading(string text) => new() { Text = text, FontSize = 18, FontWeight = Microsoft.UI.Text.FontWeights.SemiBold };
         TextBlock Note(string text) => new() { Text = text, TextWrapping = TextWrapping.Wrap };
         Border Card(UIElement content) => new() { Child = content, Padding = new Thickness(16), CornerRadius = new CornerRadius(10),
@@ -267,7 +267,8 @@ public sealed partial class MainPage
             await ViewModel.LaunchFeatureRequestAsync(new GameLaunchRequest(baseGame.GameFileId, "LAN", SourcePortId: source.SourcePortId, IwadId: selectedIwad.IwadId,
                 Multiplayer: new("host", null, (int)hostPort.Value, (int)players.Value, mode.SelectedItem?.ToString() ?? "coop", chosen.Select(item => new MultiplayerModFile(item.GameFileId, "")).ToArray())), _loadCancellation.Token);
         });
-        MultiplayerHost.Content = new ScrollViewer { Content = panel, HorizontalScrollBarVisibility = ScrollBarVisibility.Disabled, VerticalScrollBarVisibility = ScrollBarVisibility.Auto };
+        MultiplayerHost.Content = new ScrollViewer { Content = panel, HorizontalContentAlignment = HorizontalAlignment.Stretch,
+            HorizontalScrollBarVisibility = ScrollBarVisibility.Disabled, VerticalScrollBarVisibility = ScrollBarVisibility.Auto };
         if (_multiplayerAutoRefresh && ViewModel.ActiveSection == LibrarySection.Multiplayer) autoTimer.Start();
     }
 

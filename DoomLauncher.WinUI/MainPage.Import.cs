@@ -1,12 +1,55 @@
 using DoomLauncher.WinUI.Services;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
+using System.Net.Http;
 
 namespace DoomLauncher.WinUI;
 
 public sealed partial class MainPage
 {
+    private static readonly HttpClient ArchiveDownloadClient = new(new HttpClientHandler { UseCookies = false });
     private bool _isImporting;
+
+    private async void ImportUrlButton_Click(object sender, RoutedEventArgs args)
+    {
+        if (_isImporting) return;
+        var url = new TextBox { Name = "ArchiveUrlInput", Header = Strings["ArchiveUrl"], PlaceholderText = "https://…",
+            InputScope = new Microsoft.UI.Xaml.Input.InputScope { Names = { new Microsoft.UI.Xaml.Input.InputScopeName(Microsoft.UI.Xaml.Input.InputScopeNameValue.Url) } } };
+        var error = new TextBlock { Text = Strings["ArchiveUrlInvalid"], TextWrapping = TextWrapping.Wrap, Visibility = Visibility.Collapsed };
+        var dialog = FeatureDialog(Strings["ImportFromUrl"], new StackPanel { Width = 480, Spacing = 8, Children = { url, error } }, Strings["ImportAction"]);
+        Uri? uri = null;
+        dialog.PrimaryButtonClick += (_, click) =>
+        {
+            click.Cancel = !Uri.TryCreate(url.Text.Trim(), UriKind.Absolute, out uri) || !UrlArchiveDownload.IsHttpUrl(uri);
+            error.Visibility = click.Cancel ? Visibility.Visible : Visibility.Collapsed;
+        };
+        if (await dialog.ShowAsync() != ContentDialogResult.Primary || uri is null) return;
+
+        var staging = Path.Combine(Path.GetTempPath(), "DoomLauncher-UrlImport-" + Guid.NewGuid().ToString("N"));
+        using var cancellation = CancellationTokenSource.CreateLinkedTokenSource(_loadCancellation.Token);
+        _isImporting = true;
+        try
+        {
+            var path = await RunProgressDialogAsync(Strings["ImportFromUrl"], Strings["DownloadingArchive"],
+                progress => UrlArchiveDownload.DownloadAsync(ArchiveDownloadClient, uri, staging, progress, cancellation.Token), cancellation: cancellation);
+            if (path is null)
+            {
+                await ShowErrorAsync(Strings["ImportFromUrl"], Strings["ArchiveUrlDirectLinkRequired"]);
+                return;
+            }
+            _isImporting = false;
+            await ImportModPathsAsync([path]);
+        }
+        catch (OperationCanceledException) when (cancellation.IsCancellationRequested) { }
+        catch (Exception exception) { await ShowErrorAsync(Strings["ImportFromUrl"], exception.Message); }
+        finally
+        {
+            _isImporting = false;
+            try { if (Directory.Exists(staging)) Directory.Delete(staging, recursive: true); }
+            catch (Exception exception) when (exception is IOException or UnauthorizedAccessException)
+            { System.Diagnostics.Trace.TraceWarning("URL import cleanup: {0}", exception.Message); }
+        }
+    }
 
     private async Task ImportModPathsAsync(IReadOnlyList<string> paths)
     {

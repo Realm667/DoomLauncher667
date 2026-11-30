@@ -4,6 +4,8 @@ using DoomLauncher.WinUI.ViewModels;
 using Microsoft.Data.Sqlite;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
+using Microsoft.UI.Xaml.Automation.Peers;
+using Microsoft.UI.Xaml.Automation.Provider;
 using Microsoft.UI.Xaml.Media;
 using Microsoft.UI.Xaml.Media.Imaging;
 using Windows.Graphics.Imaging;
@@ -44,23 +46,75 @@ public sealed partial class MainPage
             check(ViewModel.SelectedGame.SourcePort.Contains(port.Name) && ViewModel.SelectedGame.SourcePort.Contains("Default")
                 && ViewModel.SelectedGame.Iwad.Contains("Default") && !ViewModel.SelectedGame.NeedsSourcePort && !ViewModel.SelectedGame.NeedsIwad,
                 "Automatic launch choices display their effective defaults without a missing-definition warning");
+            var sourcePortValue = (TextBlock)LibraryDetailsPane.FindName("SourcePortValue");
+            check(sourcePortValue.Inlines.OfType<Microsoft.UI.Xaml.Documents.Run>().Last() is { Text: " · Default", Foreground: SolidColorBrush }
+                && ViewModel.SelectedGame.SourcePortDisplayName == port.Name,
+                "The default source-port suffix is rendered as a separate inline");
 
             var footer = (Border)LibraryDetailsPane.FindName("LaunchFooter");
             var detailsScroll = (ScrollViewer)LibraryDetailsPane.FindName("DetailsScroll");
             var play = (Button)LibraryDetailsPane.FindName("PrimaryPlayButton");
-            var tools = (Expander)LibraryDetailsPane.FindName("EntryToolsExpander");
-            tools.IsExpanded = true; await layout();
+            var launchOptions = (DropDownButton)LibraryDetailsPane.FindName("FooterLaunchOptionsButton");
+            var tools = (DropDownButton)LibraryDetailsPane.FindName("FooterToolsButton");
+            await layout();
             var footerY = footer.TransformToVisual(LibraryDetailsPane).TransformPoint(new Windows.Foundation.Point()).Y;
             detailsScroll.ChangeView(null,10000,null,true); await layout();
             check(Grid.GetRow(footer)==1 && Math.Abs(footer.TransformToVisual(LibraryDetailsPane).TransformPoint(new Windows.Foundation.Point()).Y-footerY)<1
-                && play.ActualHeight>=44, "Play and Launch Options remain in a fixed footer while details scroll");
+                && play.ActualHeight>=44 && Math.Abs(play.ActualHeight-launchOptions.ActualHeight)<1 && Math.Abs(play.ActualHeight-tools.ActualHeight)<1
+                && Math.Abs(play.ActualWidth-2*tools.ActualWidth)<2 && Math.Abs(tools.ActualWidth-launchOptions.ActualWidth)<1,
+                "Play, Launch Options and Tools share the fixed footer in a 2:1:1 split");
+            tools.Flyout.ShowAt(tools);
+            await layout();
+            var toolLabels = ((MenuFlyout)tools.Flyout).Items.OfType<MenuFlyoutItem>().Select(item => item.Text);
+            check(ToolTipService.GetToolTip(tools)?.ToString() == Strings["EntryTools"]
+                && toolLabels.SequenceEqual(new[] { Strings["EditEntry"], Strings["RescrapeIdGames"], ViewModel.MapsActionText, Strings["SaveGames"], Strings["MetadataHistory"] }),
+                "The Tools icon opens all five translated entry commands");
+            tools.Flyout.Hide();
+            await layout();
             check(play.Focus(FocusState.Keyboard) && play.UseSystemFocusVisuals,
                 "The primary action accepts keyboard focus and exposes a system focus outline");
+            check(((StackPanel)play.Content).Children.OfType<TextBlock>().Single().Foreground is SolidColorBrush playText
+                && playText.Color == Microsoft.UI.Colors.White, "The rendered Play button label is white");
             detailsScroll.ChangeView(null,0,null,true);
             ShowFeedback("Fixture", "Saved successfully"); await layout();
             check(FeedbackBar.IsOpen && !HasOpenPopup() && ViewModel.SelectedGame.GameFileId==selection,
                 "Routine completion feedback does not open a modal or change selection");
             FeedbackBar.IsOpen=false;
+            var membershipBefore = await ViewModel.LoadSelectedCollectionsAsync();
+            var collectionDialogTask = ShowManageCollectionsDialogAsync();
+            for (var attempt = 0; attempt < 80 && _activeThemedDialog is null && !collectionDialogTask.IsCompleted; attempt++) await Task.Delay(25);
+            var collectionDialog = _activeThemedDialog!;
+            var collectionFilter = FindDescendant<TextBox>(collectionDialog, "CollectionNameFilter")!;
+            const string newCollection = "Collection from empty search fixture";
+            collectionFilter.Text = newCollection;
+            await layout();
+            check(collectionDialog.PrimaryButtonText == Strings["CreateAndAddCollection"], "A collection search without matches offers Create and add");
+            ((IInvokeProvider)new ButtonAutomationPeer(FindDescendant<Button>(collectionDialog, "PrimaryButton")!).GetPattern(PatternInterface.Invoke)).Invoke();
+            await collectionDialogTask.WaitAsync(TimeSpan.FromSeconds(10));
+            var membershipAfter = await ViewModel.LoadSelectedCollectionsAsync();
+            check(membershipAfter.Collections.Any(collection => collection.Name == newCollection && membershipAfter.SelectedTagIds.Contains(collection.TagId))
+                && membershipBefore.SelectedTagIds.All(membershipAfter.SelectedTagIds.Contains) && ViewModel.SelectedGame.GameFileId == selection,
+                "Creating the suggested collection assigns the current mod and preserves checked collections");
+            var libraryTools = (MenuFlyout)LibraryToolsButton.Flyout;
+            libraryTools.ShowAt(LibraryToolsButton);
+            await layout();
+            var urlMenuItem = LibraryImportMenu.Items.OfType<MenuFlyoutItem>().Last();
+            check(libraryTools.Items.Contains(LibraryImportMenu) && LibraryImportMenu.Items.Count == 2
+                && libraryTools.Items.Contains(LibraryPackageMenu) && LibraryPackageMenu.Items.Count == 2
+                && libraryTools.Items.Contains(ScanModsMenuItem)
+                && KeyboardAccelerators.Any(shortcut => shortcut.Key == Windows.System.VirtualKey.F5),
+                "Library Tools groups file and URL imports, package operations and Scan Mods");
+            libraryTools.Hide();
+            await layout();
+            ImportUrlButton_Click(urlMenuItem, new RoutedEventArgs());
+            for (var attempt = 0; attempt < 80 && _activeThemedDialog is null; attempt++) await Task.Delay(25);
+            var urlDialog = _activeThemedDialog!;
+            check(FindDescendant<TextBox>(urlDialog, "ArchiveUrlInput") is not null, "The URL action opens an archive address dialog");
+            var urlDialogClosed = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+            urlDialog.Closed += (_, _) => urlDialogClosed.TrySetResult();
+            urlDialog.Hide();
+            await urlDialogClosed.Task.WaitAsync(TimeSpan.FromSeconds(5));
+            await layout();
             ViewModel.SetSortOrder(LibrarySortOrder.Author);UpdateSortHeaders();await layout();
             check(SortOrderBox.SelectedItem is ComboBoxItem { Tag: "Author" },"Header and sort dropdown always select the same current field");
             ViewModel.SetSortOrder(LibrarySortOrder.Title);UpdateSortHeaders();
@@ -109,8 +163,9 @@ public sealed partial class MainPage
             using(var writer=new BinaryWriter(archive.CreateEntry("dialog.wad").Open()))
             {
                 var text=System.Text.Encoding.ASCII.GetBytes("namespace=\"zdoom\"; vertex{x=0;y=0;} vertex{x=128;y=128;} linedef{v1=0;v2=1;} sector{special=9;}");
-                writer.Write(System.Text.Encoding.ASCII.GetBytes("PWAD"));writer.Write(3);writer.Write(12+text.Length);writer.Write(text);
-                foreach(var lump in new[] { ("MAP01",12,0),("TEXTMAP",12,text.Length),("ENDMAP",12+text.Length,0) })
+                writer.Write(System.Text.Encoding.ASCII.GetBytes("PWAD"));writer.Write(6);writer.Write(12+2*text.Length);writer.Write(text);writer.Write(text);
+                foreach(var lump in new[] { ("MAP01",12,0),("TEXTMAP",12,text.Length),("ENDMAP",12+text.Length,0),
+                    ("MAP02",12+text.Length,0),("TEXTMAP",12+text.Length,text.Length),("ENDMAP",12+2*text.Length,0) })
                 { writer.Write(lump.Item2);writer.Write(lump.Item3);writer.Write(System.Text.Encoding.ASCII.GetBytes(lump.Item1.PadRight(8,'\0'))); }
             }
             var mapEntry=await _app.NativeLibraryService.ImportAsync(mapInput);await ViewModel.RefreshAsync();
@@ -128,9 +183,42 @@ public sealed partial class MainPage
                 await layout();
                 check(mapDialog!.ActualWidth<=XamlRoot.Size.Width && mapDialog.ActualHeight<=XamlRoot.Size.Height,
                     "Map dialog stays inside the viewport at "+width);
+                var mapContent = (DependencyObject)mapDialog.Content;
+                var automap = FindDescendant<Image>(mapContent, "AutomapPreview")!;
+                var mapTitle = FindDescendant<TextBlock>(mapContent, "MapTitle")!;
+                for (var attempt = 0; attempt < 80 && automap.Source is null; attempt++) await Task.Delay(25);
+                check(automap.Source is Microsoft.UI.Xaml.Media.Imaging.BitmapImage { PixelWidth: > 0 } && mapTitle.Text.StartsWith("MAP01")
+                    && FindDescendant<CheckBox>(mapContent) is null
+                    && FindDescendant<StackPanel>(mapContent, "MapGeometryMetrics") is not null
+                    && FindDescendant<StackPanel>(mapContent, "MapObjectMetrics") is not null,
+                    "Maps shows its organized metrics and renders the initial automap without a checkbox at " + width);
+                var firstMapImage = automap.Source;
+                FindDescendant<ListView>(mapContent, "MapList")!.SelectedIndex = 1;
+                for (var attempt = 0; attempt < 80 && (automap.Source is null || ReferenceEquals(automap.Source, firstMapImage)); attempt++) await Task.Delay(25);
+                check(automap.Source is Microsoft.UI.Xaml.Media.Imaging.BitmapImage { PixelWidth: > 0 }
+                    && !ReferenceEquals(automap.Source, firstMapImage) && mapTitle.Text.StartsWith("MAP02"),
+                    "Selecting another map replaces the visible automap automatically at " + width);
                 await CapturePolishAsync(Path.Combine(screenshots,"maps-"+width+".png"),1,mapDialog);
                 mapDialog.Hide();await showing;
             }
+            var generatedFolder = Path.Combine(root, "Data", "Mods", "Generated");
+            Directory.CreateDirectory(generatedFolder);
+            var generatedPath = Path.Combine(generatedFolder, "ui-generated.wad");
+            File.Copy(mapInput, generatedPath);
+            var generated = await _app.NativeLibraryService.ImportAsync(generatedPath);
+            await _app.NativeLibraryService.UpdateGeneratedMetadataAsync(generated.GameFileId,
+                generated.DestinationPath, "Obsidian Level Maker", "Generated fixture", DateTime.Now);
+            await ViewModel.RefreshAsync();
+            ViewModel.SetSection(LibrarySection.Generate);
+            RestoreActiveNavigationSelection();
+            await layout();
+            GenerateScrollViewer.ChangeView(null, 10000, null, true);
+            await layout();
+            check(GeneratedModsList.Items.OfType<LibraryItem>().Any(item => item.GameFileId == generated.GameFileId)
+                && !GeneratedModsList.Items.OfType<LibraryItem>().Any(item => item.GameFileId == mapEntry.GameFileId)
+                && GeneratedModsHeaders.ColumnDefinitions.Count == 5 && GeneratedModsList.IsItemClickEnabled,
+                "Generate shows earlier generated mods in the shared table style with Library navigation");
+            await CapturePolishAsync(Path.Combine(screenshots, "generate-history.png"), 1);
             var sizes=new[] { (800,600),(1024,768),(1280,720),(1440,900),(1920,1080) };
             foreach(var culture in new[] { "en-US","de-DE","fr-FR","es-ES" })
             {
@@ -159,7 +247,7 @@ public sealed partial class MainPage
                     var compactDetails = new GameDetailsPane { ViewModel=ViewModel,DataContext=Strings,Width=330,Height=Math.Max(300,ActualHeight-100) };
                     // Detail pane used in the compact flyout is identical to the
                     // shared inline control; static footer is tested above.
-                    check(compactDetails.FindName("PrimaryLaunchRow") is Grid && compactDetails.FindName("EntryToolsExpander") is Expander,
+                    check(compactDetails.FindName("PrimaryLaunchRow") is Grid && compactDetails.FindName("FooterToolsButton") is DropDownButton,
                         "Compact detail presentation retains all existing workflows");
                     if(culture=="de-DE" || size.Item1==1440)
                         await CapturePolishAsync(Path.Combine(screenshots,$"library-{culture}-{size.Item1}.png"),1);
@@ -364,8 +452,11 @@ public sealed partial class MainPage
                     $"Home shows the latest three mods in order at {width} DIP");
                 check(HomeFeaturedArtwork.Clip is RectangleGeometry featuredFrame
                     && FindDescendant<ArtworkViewport>(recent!)?.Clip is RectangleGeometry recentFrame
-                    && IsFourByThree(featuredFrame.Rect) && IsFourByThree(recentFrame.Rect),
-                    $"Home keeps both large and small title artwork frames at 4:3 at {width} DIP");
+                    && HomeFeaturedArtwork.IsTitleArtwork == ViewModel.HomeHero.FeaturedArtworkIsTitle
+                    && (!HomeFeaturedArtwork.IsTitleArtwork || IsFourByThree(featuredFrame.Rect)) && IsFourByThree(recentFrame.Rect),
+                    $"Home preserves 4:3 for its title artwork at {width} DIP");
+                check(FindDescendant<ContentPresenter>(HomeFeaturedCard, "ShowcaseHoverChrome")?.BackgroundTransition?.Duration == TimeSpan.FromMilliseconds(300),
+                    "Featured card backgrounds use the native 300 ms hover transition");
                 for (var attempt = 0; attempt < 40 && HomeScreenshotTwoBrush.ImageSource is Microsoft.UI.Xaml.Media.Imaging.BitmapImage { PixelWidth: 0 }; attempt++)
                     await Task.Delay(25);
                 await CapturePolishAsync(Path.Combine(screenshots, $"home-responsive-{width}.png"), 1);
@@ -376,6 +467,7 @@ public sealed partial class MainPage
                     var secondScreenshot = HomeScreenshotTwo.TransformToVisual(HomeFeaturedCard).TransformPoint(default);
                     check(HomeScreenshotOneBrush.ImageSource is Microsoft.UI.Xaml.Media.Imaging.BitmapImage { PixelWidth: > 0 }
                         && HomeScreenshotTwoBrush.ImageSource is Microsoft.UI.Xaml.Media.Imaging.BitmapImage { PixelWidth: > 0 }
+                        && HomeScreenshotOneBrush.Stretch == Stretch.Uniform && HomeScreenshotTwoBrush.Stretch == Stretch.Uniform
                         && firstScreenshot.X > art.X && Math.Abs(firstScreenshot.X - secondScreenshot.X) < 1
                         && HomeScreenshotOne.ActualHeight > 0 && HomeScreenshotTwo.ActualHeight > 0
                         && secondScreenshot.Y > firstScreenshot.Y + HomeScreenshotOne.ActualHeight - 1,
@@ -482,6 +574,9 @@ public sealed partial class MainPage
     {
         var library = _app.NativeLibraryService;
         var original = await library.LoadGameMediaAsync(gameId);
+        var originalEntry = await library.LoadGameAsync(gameId);
+        var originalFinished = ViewModel.SelectedGame.IsFinished;
+        var longDescription = string.Join(Environment.NewLine, Enumerable.Range(1, 7).Select(number => $"Description line {number}."));
         var titleFile = Path.Combine(root, "wide-title-fixture.png");
         var screenshotFile = Path.Combine(root, "wide-screenshot-fixture.png");
         var vgaFile = Path.Combine(root, "vga-title-fixture.png");
@@ -546,16 +641,42 @@ public sealed partial class MainPage
 
         try
         {
+            await library.UpdateGameAsync(originalEntry with { Description = longDescription });
             await library.SetTitleArtworkAsync(gameId, titleFile);
             await library.AddScreenshotsAsync(gameId, [screenshotFile]);
             await SelectFixtureAsync();
+            var description = (TextBlock)LibraryDetailsPane.FindName("DetailDescription");
+            var readMore = (Button)LibraryDetailsPane.FindName("ReadMoreButton");
+            check(description.MaxLines == 4 && description.IsTextTrimmed && readMore.Visibility == Visibility.Visible,
+                "A long description is truncated at four rendered lines and offers Read more");
+            ReadMoreButton_Click(readMore, new RoutedEventArgs());
+            for (var attempt = 0; attempt < 40 && _activeThemedDialog is null; attempt++) await Task.Delay(25);
+            var lightbox = _activeThemedDialog;
+            check(lightbox?.Content is ScrollViewer { Content: TextBlock { Text: var fullDescription } } && fullDescription == longDescription,
+                "Read more displays the full description in a scrollable lightbox");
+            lightbox!.Hide();
+            await layout();
+            if (!originalFinished) await ViewModel.SetFinishedAsync(gameId, true);
+            await layout();
+            var finishedFill = (Border)LibraryDetailsPane.FindName("FinishedActionFill");
+            var finishedGlyph = (Microsoft.UI.Xaml.Shapes.Path)LibraryDetailsPane.FindName("FinishedActionGlyph");
+            check(finishedFill.Visibility == Visibility.Visible && finishedFill.Opacity == 1
+                && (finishedFill.Background as SolidColorBrush)?.Color == BrushColor("DoomFinishedBrush")
+                && (finishedGlyph.Stroke as SolidColorBrush)?.Color == Microsoft.UI.Colors.White,
+                "The active sidebar Finished button uses the shared green and white glyph");
             await VerifyWideArtworkAsync("title-artwork-height-crop");
             var leftEdge = artworkFrame.TransformToVisual(LibraryDetailsPane).TransformPoint(default).X;
             var rightEdge = LibraryDetailsPane.ActualWidth - leftEdge - artworkFrame.ActualWidth;
             var frameWidth = ((RectangleGeometry)viewport.Clip).Rect.Width;
             check(WithinDisplayPixel(LibraryDetailsPane.ActualWidth, 360) && leftEdge <= 2 && rightEdge <= 2
                 && WithinDisplayPixel(frameWidth, artworkFrame.ActualWidth),
-                $"The fixed detail pane has edge-to-edge title artwork ({LibraryDetailsPane.ActualWidth:F2} DIP, edges {leftEdge:F2}/{rightEdge:F2} DIP, artwork {frameWidth:F2}/{artworkFrame.ActualWidth:F2} DIP)");
+                    $"The fixed detail pane has edge-to-edge title artwork ({LibraryDetailsPane.ActualWidth:F2} DIP, edges {leftEdge:F2}/{rightEdge:F2} DIP, artwork {frameWidth:F2}/{artworkFrame.ActualWidth:F2} DIP)");
+            var meta = (Grid)LibraryDetailsPane.FindName("DetailsCardMetadata");
+            var collection = (TextBlock)LibraryDetailsPane.FindName("DetailsCollections");
+            check(meta.Children.Count == 4 && collection.Text == ViewModel.SelectedGame.TagsText
+                && ((TextBlock)LibraryDetailsPane.FindName("DetailsReleaseDate")).Text == ViewModel.SelectedGame.ReleaseDate
+                && ((TextBlock)LibraryDetailsPane.FindName("DetailsLevelCount")).Text == ViewModel.SelectedGame.TileMapCount,
+                "The details card places category, date, collections and level count in one metadata row");
             await CapturePolishAsync(Path.Combine(screenshots, "detail-sidebar.png"), 1, LibraryDetailsPane);
             var originalWidth = artworkFrame.Width;
             var originalHeight = artworkFrame.Height;
@@ -573,11 +694,39 @@ public sealed partial class MainPage
             }
 
             ViewModel.SelectedGame.ShowNextImage();
-            await CaptureArtworkAsync("gallery-screenshot-whole");
-            check(!viewport.IsTitleArtwork && WithinDisplayPixel(image.ActualWidth, viewport.ActualWidth)
-                && WithinDisplayPixel(image.ActualHeight, viewport.ActualHeight)
-                && WithinDisplayPixel(image.ActualHeight, image.ActualWidth * 200 / 640),
-                "The adjacent screenshot fills the same width and keeps its native aspect ratio");
+            await CaptureArtworkAsync("sidebar-screenshot-4x3");
+            var screenshotFrame = ((RectangleGeometry)viewport.Clip).Rect;
+            var screenshotLeft = image.TransformToVisual(viewport).TransformPoint(default).X;
+            check(!viewport.IsTitleArtwork && IsFourByThree(screenshotFrame) && image.ActualWidth > screenshotFrame.Width
+                && WithinDisplayPixel(image.ActualHeight, screenshotFrame.Height)
+                && WithinDisplayPixel(image.ActualHeight, image.ActualWidth * 200 / 640)
+                && WithinDisplayPixel(screenshotLeft + image.ActualWidth / 2, screenshotFrame.X + screenshotFrame.Width / 2),
+                "Sidebar screenshots fill the fixed 4:3 frame with a centered crop and no pixel-aspect correction");
+            var screenshotButton = (Button)LibraryDetailsPane.FindName("SidebarScreenshotButton");
+            check(screenshotButton.Visibility == Visibility.Visible, "The sidebar screenshot exposes a clickable lightbox and a context flyout");
+            ((IInvokeProvider)new ButtonAutomationPeer(screenshotButton).GetPattern(PatternInterface.Invoke)).Invoke();
+            for (var attempt = 0; attempt < 80 && _activeThemedDialog is null; attempt++) await Task.Delay(25);
+            var screenshotDialog = _activeThemedDialog!;
+            check(screenshotDialog.Content is Image { Stretch: Stretch.Uniform, Source: BitmapImage screenshotBitmap }
+                && screenshotBitmap.UriSource == viewport.Source?.UriSource,
+                "The screenshot lightbox shows the current full image without sidebar cropping");
+            await CapturePolishAsync(Path.Combine(screenshots, "sidebar-screenshot-lightbox.png"), 1, screenshotDialog);
+            screenshotDialog.Hide();
+            await layout();
+            var screenshotMenu = (MenuFlyout)screenshotButton.ContextFlyout;
+            screenshotMenu.ShowAt(screenshotButton);
+            await layout();
+            var deleteScreenshot = (MenuFlyoutItem)screenshotMenu.Items.Single();
+            check(deleteScreenshot.IsEnabled && deleteScreenshot.Text == Strings["DeleteScreenshot"], "The screenshot context menu offers Delete screenshot");
+            ((IInvokeProvider)new MenuFlyoutItemAutomationPeer(deleteScreenshot).GetPattern(PatternInterface.Invoke)).Invoke();
+            for (var attempt = 0; attempt < 80 && _activeThemedDialog?.PrimaryButtonText != Strings["DeleteScreenshot"]; attempt++) await Task.Delay(25);
+            var deleteDialog = _activeThemedDialog!;
+            await layout();
+            ((IInvokeProvider)new ButtonAutomationPeer(FindDescendant<Button>(deleteDialog, "PrimaryButton")!).GetPattern(PatternInterface.Invoke)).Invoke();
+            for (var attempt = 0; attempt < 80 && ViewModel.SelectedGame.ScreenshotPaths.Count > original.Screenshots.Count; attempt++) await Task.Delay(25);
+            check((await library.LoadGameMediaAsync(gameId)).Screenshots.Select(screenshot => screenshot.FileId)
+                    .SequenceEqual(original.Screenshots.Select(screenshot => screenshot.FileId)) && ViewModel.SelectedGame.GameFileId == gameId,
+                "Confirming screenshot deletion removes only the displayed capture and keeps the mod selected");
 
             await library.SetTitleArtworkAsync(gameId, vgaFile);
             await SelectFixtureAsync();
@@ -599,6 +748,8 @@ public sealed partial class MainPage
         }
         finally
         {
+            if (!originalFinished) await ViewModel.SetFinishedAsync(gameId, false);
+            await library.UpdateGameAsync(originalEntry);
             var current = await library.LoadGameMediaAsync(gameId);
             var existingScreenshots = original.Screenshots.Select(screenshot => screenshot.FileId).ToHashSet();
             foreach (var screenshot in current.Screenshots.Where(screenshot => !existingScreenshots.Contains(screenshot.FileId)))
@@ -626,6 +777,8 @@ public sealed partial class MainPage
         void Verify(bool passed, string label) => results.Add((passed, label));
         var header = LibraryHeaderColumns;
         var row = FindDescendants<Grid>(GameList, "").First(grid => grid.Tag is "LibraryColumnGrid");
+        Verify(row.BackgroundTransition?.Duration == TimeSpan.FromMilliseconds(300),
+            "Library table rows use the native 300 ms hover transition");
         Verify(header.ColumnDefinitions.Count == 10 && row.ColumnDefinitions.Count == 10
             && !ColumnLayout.VisibleColumns.Contains("Downloaded") && CollectionColumnLayout.AvailableColumns.Contains("Downloaded"),
             "Downloaded is removed from the Library table and retained in the independent Collections layout");
@@ -671,8 +824,12 @@ public sealed partial class MainPage
                 && (titlePresenter.Foreground as SolidColorBrush)?.Color == normalTitleColor && TitleHeader.UseSystemFocusVisuals,
                 "Native header hover leaves its background and text unchanged while preserving keyboard focus styling");
             Verify(finishedHover && box.Stroke is SolidColorBrush { Color.A: 0 }
-                && box.Fill is SolidColorBrush fill && fill.Color == BrushColor("DoomSuccessBrush"),
+                && box.Fill is SolidColorBrush fill && fill.Color == BrushColor("DoomFinishedBrush"),
                 "Native Finished hover leaves the checkmark on a green fill without a blue border");
+            Verify(new[] { "", "PointerOver", "Pressed" }.All(suffix =>
+                    BrushColor("ToggleButtonForegroundChecked" + suffix) == Microsoft.UI.Colors.White
+                    && BrushColor("AccentButtonForeground" + suffix) == Microsoft.UI.Colors.White),
+                "Checked filters and filled accent buttons keep white text in all interactive states");
             await CapturePolishAsync(Path.Combine(screenshots, "library-table-and-achievements.png"), 1);
             if (HeaderScrollViewer.ScrollableWidth > 0)
             {

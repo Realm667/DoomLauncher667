@@ -31,6 +31,10 @@ public sealed class ArtworkViewport : Panel
         nameof(FitHeightToWidth), typeof(bool), typeof(ArtworkViewport),
         new PropertyMetadata(false, OnLayoutChanged));
 
+    public static readonly DependencyProperty UseFixedFrameProperty = DependencyProperty.Register(
+        nameof(UseFixedFrame), typeof(bool), typeof(ArtworkViewport),
+        new PropertyMetadata(false, OnLayoutChanged));
+
     private readonly Image _image = new() { Stretch = Stretch.Fill };
     private readonly RectangleGeometry _clip = new();
 
@@ -66,6 +70,14 @@ public sealed class ArtworkViewport : Panel
         set => SetValue(FitHeightToWidthProperty, value);
     }
 
+    public bool UseFixedFrame
+    {
+        get => (bool)GetValue(UseFixedFrameProperty);
+        set => SetValue(UseFixedFrameProperty, value);
+    }
+
+    private bool CropsToStandardFrame => IsTitleArtwork || UseFixedFrame;
+
     public event ExceptionRoutedEventHandler? ImageFailed;
 
     protected override Size MeasureOverride(Size availableSize)
@@ -74,7 +86,7 @@ public sealed class ArtworkViewport : Panel
         var height = double.IsFinite(availableSize.Height) ? availableSize.Height : 0;
         if (FitHeightToWidth && width > 0)
         {
-            var aspect = !IsTitleArtwork && Source is { PixelWidth: > 0, PixelHeight: > 0 } source
+            var aspect = !CropsToStandardFrame && Source is { PixelWidth: > 0, PixelHeight: > 0 } source
                 ? (double)source.PixelWidth / source.PixelHeight
                 : TitleAspectRatio;
             // Round up so the arranged height never introduces a one-pixel side gutter.
@@ -99,7 +111,7 @@ public sealed class ArtworkViewport : Panel
 
     private Size FrameSize(Size viewport)
     {
-        if (!IsTitleArtwork)
+        if (!CropsToStandardFrame)
             return viewport;
 
         var height = Math.Min(viewport.Height, viewport.Width / TitleAspectRatio);
@@ -114,7 +126,7 @@ public sealed class ArtworkViewport : Panel
         // Classic VGA title screens have 320×200 pixels but displayed at 4:3.
         var aspect = IsTitleArtwork && CorrectDoomPixels ? TitleAspectRatio : (double)source.PixelWidth / source.PixelHeight;
         var widthAtFullHeight = frame.Height * aspect;
-        var scaleToWidth = IsTitleArtwork ? widthAtFullHeight < frame.Width : widthAtFullHeight > frame.Width;
+        var scaleToWidth = CropsToStandardFrame ? widthAtFullHeight < frame.Width : widthAtFullHeight > frame.Width;
         return scaleToWidth ? new Size(frame.Width, frame.Width / aspect) : new Size(widthAtFullHeight, frame.Height);
     }
 

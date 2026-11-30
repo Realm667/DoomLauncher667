@@ -53,14 +53,36 @@
             <SolidColorBrush x:Key="DoomSurfaceElevatedBrush" Color="#F02A2A30" />
             <SolidColorBrush x:Key="DoomStrokeBrush" Color="#3DFFFFFF" />
             <SolidColorBrush x:Key="DoomSubtleStrokeBrush" Color="#20FFFFFF" />
+            <BrushTransition x:Key="LauncherHoverBrushTransition" Duration="0:0:0.300" />
+            <Style x:Key="CardReleaseIconStyle" TargetType="FontIcon">
+                <Setter Property="Glyph" Value="&#xE787;" />
+                <Setter Property="FontSize" Value="12" />
+                <Setter Property="Foreground" Value="{ThemeResource TextFillColorSecondaryBrush}" />
+                <Setter Property="AutomationProperties.AccessibilityView" Value="Raw" />
+            </Style>
+            <Style x:Key="CardLevelsIconStyle" TargetType="PathIcon">
+                <Setter Property="Width" Value="12" />
+                <Setter Property="Height" Value="12" />
+                <Setter Property="Foreground" Value="{ThemeResource TextFillColorSecondaryBrush}" />
+                <Setter Property="AutomationProperties.AccessibilityView" Value="Raw" />
+            </Style>
             <!-- Bootstrap values only. ThemeManager replaces these resources
                  from the selected Data\Themes XML definition at runtime. -->
             <SolidColorBrush x:Key="DoomControlAccentBrush" Color="#FF28A1A0" />
             <SolidColorBrush x:Key="DoomControlAccentForegroundBrush" Color="#FFFFFFFF" />
+            <SolidColorBrush x:Key="DoomFilledButtonTextBrush" Color="White" />
+            <SolidColorBrush x:Key="AccentButtonForeground" Color="White" />
+            <SolidColorBrush x:Key="AccentButtonForegroundPointerOver" Color="White" />
+            <SolidColorBrush x:Key="AccentButtonForegroundPressed" Color="White" />
+            <SolidColorBrush x:Key="ToggleButtonForegroundChecked" Color="White" />
+            <SolidColorBrush x:Key="ToggleButtonForegroundCheckedPointerOver" Color="White" />
+            <SolidColorBrush x:Key="ToggleButtonForegroundCheckedPressed" Color="White" />
             <SolidColorBrush x:Key="DoomControlAccentLowBrush" Color="#3328A1A0" />
             <SolidColorBrush x:Key="DoomControlAccentMediumBrush" Color="#4428A1A0" />
             <SolidColorBrush x:Key="DoomControlAccentStrongBrush" Color="#DD28A1A0" />
             <SolidColorBrush x:Key="DoomSuccessBrush" Color="#FF6CCB5F" />
+            <SolidColorBrush x:Key="DoomFinishedBrush" Color="#FF61B256" />
+            <Color x:Key="DoomFinishedColor">#FF61B256</Color>
             <SolidColorBrush x:Key="DoomSuccessLowBrush" Color="#246CCB5F" />
             <SolidColorBrush x:Key="DoomWarningBrush" Color="#FFE35D44" />
             <Color x:Key="DoomControlAccentLowColor">#3328A1A0</Color>
@@ -156,10 +178,10 @@
                                 ContentMargin="0"
                                 CornerRadius="0"
                                 HorizontalContentAlignment="Stretch"
-                                PointerOverBackground="{ThemeResource ListViewItemBackgroundPointerOver}"
+                                PointerOverBackground="Transparent"
                                 PressedBackground="{ThemeResource ListViewItemBackgroundPressed}"
                                 SelectedBackground="{ThemeResource ListViewItemBackgroundSelected}"
-                                SelectedPointerOverBackground="{ThemeResource ListViewItemBackgroundSelectedPointerOver}"
+                                SelectedPointerOverBackground="{ThemeResource ListViewItemBackgroundSelected}"
                                 SelectedPressedBackground="{ThemeResource ListViewItemBackgroundSelectedPressed}"
                                 SelectionIndicatorBrush="{ThemeResource ListViewItemSelectionIndicatorBrush}"
                                 SelectionIndicatorPointerOverBrush="{ThemeResource ListViewItemSelectionIndicatorPointerOverBrush}"

@@ -673,6 +673,8 @@ try
             WindowWidth = 1280,
             WindowHeight = 760,
             TileWidth = 232,
+            HomeTileWidth = 248,
+            CollectionTileWidth = 184,
         });
         var restoredState = await new JsonUserLibraryStateStore().LoadAsync();
         Check(
@@ -690,8 +692,8 @@ try
             restoredState.WindowWidth == 1280
             && restoredState.WindowHeight == 760,
             "Die Fenstergröße wird portabel und persistent gespeichert");
-        Check(restoredState.TileWidth == 232,
-            "Die Kachelgröße wird portabel und persistent gespeichert");
+        Check(restoredState.TileWidth == 232 && restoredState.HomeTileWidth == 248 && restoredState.CollectionTileWidth == 184,
+            "Die Kachelgrößen der drei Bereiche werden portabel und unabhängig gespeichert");
     }
     finally
     {

@@ -79,6 +79,7 @@ public sealed class SqliteLibraryCatalog(
                     THEN sourcePort.Name || $defaultSuffix ELSE NULLIF(TRIM(sourcePort.Name), '') END AS SourcePort,
                 NULLIF(TRIM(baseIwad.FileName), '') AS BaseIwadFileName,
                 CASE WHEN game.IWadID IS NULL THEN 1 ELSE 0 END AS UsesDefaultIwad,
+                ownIwad.IWadID AS OwnIwadId,
                 NULLIF(TRIM(ownIwad.FileName), '') AS OwnIwadFileName,
                 COALESCE(ownIwadMetadata.Version, '') AS OwnIwadVersion,
                 COALESCE(ownIwadMetadata.Md5, '') AS OwnIwadMd5,
@@ -209,7 +210,7 @@ public sealed class SqliteLibraryCatalog(
                 GetNullableString(reader, "DetailArtworkFileName");
             var detailArtworkFileType =
                 GetNullableInt32(reader, "DetailArtworkFileType");
-            var detailArtwork = ResolveDetailArtwork(
+            var (detailArtwork, detailArtworkIsScreenshot) = ResolveDetailArtwork(
                 gameFileDirectory,
                 detailArtworkFileName,
                 detailArtworkFileType,
@@ -289,7 +290,8 @@ public sealed class SqliteLibraryCatalog(
                 SplitTags(GetNullableString(reader, "TagNames")),
                 IwadVersionDetector.StoredVersion(md5, DatabaseTextSanitizer.SingleLine(version)),
                 IwadVersionDetector.StoredEdition(md5, catalogLabel),
-                grouping.Key, grouping.Order, grouping.Label, baseIwad, IwadVersionDetector.StoredBaseVersion(md5)));
+                grouping.Key, grouping.Order, grouping.Label, baseIwad, IwadVersionDetector.StoredBaseVersion(md5),
+                detailArtworkIsScreenshot, GetNullableInt32(reader, "OwnIwadId")));
         }
 
         return new LibraryCatalogResult(
@@ -477,14 +479,14 @@ public sealed class SqliteLibraryCatalog(
         return placeholderPaths[portablePlaceholder] = $"ms-appx:///Assets/Library/{placeholderArtworkStyle}/{fallbackFile}";
     }
 
-    private static string ResolveDetailArtwork(
+    private static (string Path, bool IsScreenshot) ResolveDetailArtwork(
         string gameFileDirectory,
         string? fileName,
         int? fileType,
         string fallbackArtwork)
     {
         if (string.IsNullOrWhiteSpace(fileName))
-            return fallbackArtwork;
+            return (fallbackArtwork, false);
 
         var directory = fileType switch
         {
@@ -493,12 +495,12 @@ public sealed class SqliteLibraryCatalog(
             _ => null,
         };
         if (directory is null)
-            return fallbackArtwork;
+            return (fallbackArtwork, false);
 
         var path = Path.Combine(gameFileDirectory, directory, fileName);
         return File.Exists(path)
-            ? new Uri(path).AbsoluteUri
-            : fallbackArtwork;
+            ? (new Uri(path).AbsoluteUri, fileType == 1)
+            : (fallbackArtwork, false);
     }
 
     internal static bool UsesDoomPixelAspect(string path)

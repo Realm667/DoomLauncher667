@@ -59,7 +59,9 @@ public sealed partial class LibraryItem : INotifyPropertyChanged
         Description = entry.Description;
         DescriptionPreview = CreateDescriptionPreview(entry.Description);
         SourcePort = entry.SourcePort;
+        (SourcePortDisplayName, SourcePortDefaultSuffix) = SplitDefaultChoice(SourcePort, localization);
         Iwad = entry.Iwad;
+        (IwadDisplayName, IwadDefaultSuffix) = SplitDefaultChoice(Iwad, localization);
         BaseIwadFileName = entry.BaseIwadFileName;
         Playtime = entry.Playtime;
         LastPlayed = entry.LastPlayed;
@@ -84,6 +86,7 @@ public sealed partial class LibraryItem : INotifyPropertyChanged
         Meta = $"{entry.Category} · {entry.Year}";
         _artworkPath = entry.ArtworkPath;
         _detailArtworkPath = entry.DetailArtworkPath;
+        DetailArtworkIsScreenshot = entry.DetailArtworkIsScreenshot;
         _usesDoomPixelAspect = entry.UsesDoomPixelAspect;
         ScreenshotPaths = entry.ScreenshotPaths;
         _isFinished = isFinished || entry.IsFinished;
@@ -147,13 +150,14 @@ public sealed partial class LibraryItem : INotifyPropertyChanged
     public Visibility HomeDescriptionVisibility =>
         string.IsNullOrWhiteSpace(DescriptionPreview) || Description == _localization?.Get("NoDescription")
             ? Visibility.Collapsed : Visibility.Visible;
-    public bool HasLongDescription => DescriptionPreview.Length < Description.Length;
-    public Visibility ReadMoreVisibility =>
-        HasLongDescription ? Visibility.Visible : Visibility.Collapsed;
     public string SourcePort { get; }
+    public string SourcePortDisplayName { get; } = "—";
+    public string SourcePortDefaultSuffix { get; } = "";
     public bool NeedsSourcePort => SourcePort == _localization?.Get("NotSet") || SourcePort == "—";
     public bool NeedsIwad => Iwad == _localization?.Get("NotSet") || Iwad == "—";
     public string Iwad { get; }
+    public string IwadDisplayName { get; } = "—";
+    public string IwadDefaultSuffix { get; } = "";
     public string Playtime { get; }
     public string LastPlayed { get; }
     public int MinutesPlayed { get; }
@@ -224,6 +228,8 @@ public sealed partial class LibraryItem : INotifyPropertyChanged
     public BitmapImage Artwork => _artwork ??= GetArtwork(_artworkPath);
     public BitmapImage DetailArtwork => _detailArtwork ??=
         GetArtwork(_detailArtworkPath, 1600);
+    public bool DetailArtworkIsScreenshot { get; }
+    public bool FeaturedArtworkIsTitle => !DetailArtworkIsScreenshot;
     public bool CorrectTitlePixelAspect => _usesDoomPixelAspect;
     public IReadOnlyList<BitmapImage> Images => _images ??=
         new[] { _detailArtworkPath }
@@ -232,7 +238,8 @@ public sealed partial class LibraryItem : INotifyPropertyChanged
             .Select(path => GetArtwork(path, 1600))
             .ToArray();
     public BitmapImage CurrentImage => Images[_currentImageIndex];
-    public bool CurrentImageIsTitle => _currentImageIndex == 0;
+    public bool CurrentImageIsTitle => _currentImageIndex == 0 && !DetailArtworkIsScreenshot;
+    public Visibility ScreenshotActionsVisibility => !IsPlaceholder && !CurrentImageIsTitle ? Visibility.Visible : Visibility.Collapsed;
     public bool HasMultipleImages => Images.Count > 1;
     public Visibility SliderVisibility =>
         HasMultipleImages ? Visibility.Visible : Visibility.Collapsed;
@@ -312,6 +319,7 @@ public sealed partial class LibraryItem : INotifyPropertyChanged
     {
         OnPropertyChanged(nameof(CurrentImage));
         OnPropertyChanged(nameof(CurrentImageIsTitle));
+        OnPropertyChanged(nameof(ScreenshotActionsVisibility));
         OnPropertyChanged(nameof(ImageCounter));
     }
 
@@ -327,6 +335,13 @@ public sealed partial class LibraryItem : INotifyPropertyChanged
         if (cut < maximumLength / 2)
             cut = maximumLength;
         return value[..cut].TrimEnd() + "…";
+    }
+
+    private static (string Name, string Suffix) SplitDefaultChoice(string text, UiLocalization localization)
+    {
+        var suffix = localization.Format("DefaultLaunchChoice", "").TrimEnd();
+        return suffix.Length > 0 && text.EndsWith(suffix, StringComparison.Ordinal)
+            ? (text[..^suffix.Length], suffix) : (text, "");
     }
 
     private static BitmapImage GetArtwork(

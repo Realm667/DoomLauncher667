@@ -58,6 +58,8 @@ public sealed partial class MainPage : Page
         InitializeComponent();
         if (_app.InitialUserState.TileWidth is { } tileWidth)
             TileLayout.SetWidth(tileWidth);
+        HomeTileLayout.SetWidth(_app.InitialUserState.HomeTileWidth ?? TileLayout.CardWidth);
+        CollectionTileLayout.SetWidth(_app.InitialUserState.CollectionTileWidth ?? TileLayout.CardWidth);
         ConfigureLibraryReconciliation();
         ConfigureKeyboardNavigation();
         _statusDismissTimer.Interval = TimeSpan.FromSeconds(5);
@@ -98,7 +100,11 @@ public sealed partial class MainPage : Page
 
     public MainViewModel ViewModel { get; }
     private TileLayout TileLayout => (TileLayout)Resources[nameof(TileLayout)];
+    private TileLayout HomeTileLayout => (TileLayout)Resources[nameof(HomeTileLayout)];
+    private TileLayout CollectionTileLayout => (TileLayout)Resources[nameof(CollectionTileLayout)];
     internal double TileWidth => TileLayout.CardWidth;
+    internal double HomeTileWidth => HomeTileLayout.CardWidth;
+    internal double CollectionTileWidth => CollectionTileLayout.CardWidth;
     private readonly Dictionary<ComboBoxItem, string> _generatorChoiceKeys = [];
 
     private void ApplyGeneratorLocalization()
@@ -2109,10 +2115,16 @@ public sealed partial class MainPage : Page
         object sender,
         RangeBaseValueChangedEventArgs args)
     {
-        if (Resources[nameof(TileLayout)] is not TileLayout layout || Math.Abs(layout.CardWidth - args.NewValue) < 0.5)
+        var layout = (sender as Slider)?.Name switch
+        {
+            nameof(HomeTileSizeSlider) => HomeTileLayout,
+            nameof(CollectionTileSizeSlider) => CollectionTileLayout,
+            _ => TileLayout,
+        };
+        if (Math.Abs(layout.CardWidth - args.NewValue) < 0.5)
             return;
         layout.SetWidth(args.NewValue);
-        UpdateHomeGalleryLayout();
+        if (ReferenceEquals(layout, HomeTileLayout)) UpdateHomeGalleryLayout();
     }
 
 
@@ -2303,12 +2315,23 @@ public sealed partial class MainPage : Page
             var data = await ViewModel.LoadSelectedCollectionsAsync(_loadCancellation.Token);
             var filter = new TextBox
             {
+                Name = "CollectionNameFilter",
                 PlaceholderText = Strings["FilterCollections"],
                 HorizontalAlignment = HorizontalAlignment.Stretch,
             };
             AutomationProperties.SetName(filter, Strings["FilterCollections"]);
             var entries = new StackPanel { Spacing = 2 };
             var selected = data.SelectedTagIds.ToHashSet();
+            var newCollectionName = string.Empty;
+            var dialog = new ContentDialog
+            {
+                XamlRoot = XamlRoot,
+                RequestedTheme = EffectiveDialogTheme,
+                Title = Strings["ManageCollections"],
+                PrimaryButtonText = Strings["Save"],
+                CloseButtonText = Strings["Cancel"],
+                DefaultButton = ContentDialogButton.Primary,
+            };
 
             void RebuildEntries()
             {
@@ -2335,19 +2358,24 @@ public sealed partial class MainPage : Page
                     membership.Unchecked += (_, _) => selected.Remove(tag.TagId);
                     entries.Children.Add(membership);
                 }
-                if (entries.Children.Count == 0)
+                var noMatches = entries.Children.Count == 0;
+                newCollectionName = noMatches ? query : string.Empty;
+                dialog.PrimaryButtonText = newCollectionName.Length > 0 ? Strings["CreateAndAddCollection"] : Strings["Save"];
+                if (noMatches)
                 {
                     entries.Children.Add(new TextBlock
                     {
-                        Text = Strings["NoMatchingCollections"],
+                        Text = newCollectionName.Length == 0 ? Strings["NoMatchingCollections"]
+                            : _app.Localization.Format("CreateCollectionFromSearch", newCollectionName),
                         Margin = new Thickness(4, 10, 4, 10),
+                        TextWrapping = TextWrapping.Wrap,
                     });
                 }
             }
 
             filter.TextChanged += (_, _) => RebuildEntries();
             RebuildEntries();
-            var content = new StackPanel
+            dialog.Content = new StackPanel
             {
                 Width = 440,
                 Spacing = 12,
@@ -2362,23 +2390,13 @@ public sealed partial class MainPage : Page
                     },
                 },
             };
-            var dialog = new ContentDialog
-            {
-                XamlRoot = XamlRoot,
-                RequestedTheme = EffectiveDialogTheme,
-                Title = Strings["ManageCollections"],
-                Content = content,
-                PrimaryButtonText = Strings["Save"],
-                CloseButtonText = Strings["Cancel"],
-                DefaultButton = ContentDialogButton.Primary,
-            };
             ApplyDialogTheme(dialog);
             if (await dialog.ShowAsync() != ContentDialogResult.Primary)
                 return;
 
             await ViewModel.SaveSelectedCollectionsAsync(
                 selected,
-                string.Empty,
+                newCollectionName,
                 _loadCancellation.Token);
             RefreshSelectedCollectionGroup();
             SyncSelection();
@@ -2456,7 +2474,7 @@ public sealed partial class MainPage : Page
             AutomationProperties.SetHelpText(releaseDateBox, Strings["PublicationDateFormats"]);
             AutomationProperties.SetName(descriptionBox, Strings["Description"]);
             var sourcePortBox = CreateChoiceBox(Strings.SourcePort, game.SourcePorts, game.SourcePortId);
-            var iwadBox = game.IsIwad ? null : CreateChoiceBox(Strings.Iwad, game.Iwads, game.IwadId);
+            var iwadBox = game.IsIwad ? null : CreateChoiceBox(Strings.Iwad, ViewModel.ModIwadChoices(game.Iwads, game.IwadId), game.IwadId);
             var tagChecks = new List<(NativeTag Tag, CheckBox Box)>();
             var tagsPanel = new StackPanel { Spacing = 6 };
             foreach (var tag in collections.Collections)

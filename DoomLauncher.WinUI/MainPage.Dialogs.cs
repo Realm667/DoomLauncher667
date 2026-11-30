@@ -19,6 +19,45 @@ namespace DoomLauncher.WinUI;
 
 public sealed partial class MainPage
 {
+    private async void SidebarScreenshotOpen(object? sender, SidebarScreenshotEventArgs screenshot)
+    {
+        var image = new Image
+        {
+            Width = UiLayoutPolicy.DialogWidth(XamlRoot.Size.Width, 1080),
+            Height = Math.Min(760, UiLayoutPolicy.DialogHeight(XamlRoot.Size.Height)),
+            Source = new Microsoft.UI.Xaml.Media.Imaging.BitmapImage(screenshot.Uri),
+            Stretch = Microsoft.UI.Xaml.Media.Stretch.Uniform,
+        };
+        Microsoft.UI.Xaml.Automation.AutomationProperties.SetName(image, screenshot.Title);
+        image.ImageFailed += (_, _) => ShowFeedback(Strings["OpenScreenshot"], Strings["ArtworkUnavailable"], InfoBarSeverity.Warning);
+        await FeatureDialog(screenshot.Title, image).ShowAsync();
+    }
+
+    private async void SidebarScreenshotDelete(object? sender, SidebarScreenshotEventArgs screenshot) =>
+        await FeatureActionAsync(async () =>
+        {
+            var title = Strings["DeleteScreenshot"];
+            var confirmation = FeatureDialog(title, new TextBlock
+            {
+                Text = Strings["DeleteScreenshotConfirm"],
+                TextWrapping = TextWrapping.Wrap,
+            }, title);
+            if (await confirmation.ShowAsync() != ContentDialogResult.Primary)
+                return;
+
+            var token = _loadCancellation.Token;
+            var media = await _app.NativeLibraryService.LoadGameMediaAsync(screenshot.GameFileId, token);
+            var file = media.Screenshots.FirstOrDefault(item => Path.GetFullPath(item.FullPath)
+                .Equals(screenshot.Uri.LocalPath, StringComparison.OrdinalIgnoreCase));
+            if (file is null)
+            {
+                await ViewModel.RefreshAsync(token);
+                return;
+            }
+            await _app.NativeLibraryService.RemoveScreenshotAsync(screenshot.GameFileId, file.FileId, token);
+            await ViewModel.RefreshAsync(token);
+            SyncSelection();
+        });
     private async Task<T> RunProgressDialogAsync<T>(
         string title,
         string status,

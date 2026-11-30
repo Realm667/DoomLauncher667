@@ -1,5 +1,6 @@
 using System.Collections.ObjectModel;
 using System.ComponentModel;
+using System.Globalization;
 using System.Runtime.CompilerServices;
 using DoomLauncher.WinUI.Models;
 using DoomLauncher.WinUI.Services;
@@ -390,13 +391,14 @@ public sealed partial class MainViewModel(
     public string HomeEmptyMessage => localization.Get(HomeHasHiddenMods ? "HomeModsHidden" : "HomeEmptyMods");
     public string HomeEmptyActionText => localization.Get(HomeHasHiddenMods ? "ShowTrash" : "ImportTooltip");
     public Visibility HomeRecentVisibility => HomeRecent.Count > 0 ? Visibility.Visible : Visibility.Collapsed;
-    public string TotalEntriesValue => !_isInitialized ? "…" : _catalog.Count.ToString("N0");
-    public string TotalMapsValue => !_isInitialized ? "…" : _catalog.Sum(game => game.MapCount).ToString("N0");
+    private static readonly CultureInfo SidebarStatisticsCulture = CultureInfo.GetCultureInfo("de-DE");
+    public string TotalEntriesValue => !_isInitialized ? "…" : _catalog.Count.ToString("N0", SidebarStatisticsCulture);
+    public string TotalMapsValue => !_isInitialized ? "…" : _catalog.Sum(game => game.MapCount).ToString("N0", SidebarStatisticsCulture);
     public string TotalPlayedHoursValue =>
-        !_isInitialized ? "…" : (_catalog.Sum(game => game.MinutesPlayed) / 60d).ToString("N1");
-    public string PlayedEntriesValue => !_isInitialized ? "…" : _statistics.Played.ToString("N0");
-    public string UnplayedEntriesValue => !_isInitialized ? "…" : _statistics.Unplayed.ToString("N0");
-    public string FinishedEntriesValue => !_isInitialized ? "…" : _statistics.Finished.ToString("N0");
+        !_isInitialized ? "…" : (_catalog.Sum(game => game.MinutesPlayed) / 60d).ToString("N1", SidebarStatisticsCulture);
+    public string PlayedEntriesValue => !_isInitialized ? "…" : _statistics.Played.ToString("N0", SidebarStatisticsCulture);
+    public string UnplayedEntriesValue => !_isInitialized ? "…" : _statistics.Unplayed.ToString("N0", SidebarStatisticsCulture);
+    public string FinishedEntriesValue => !_isInitialized ? "…" : _statistics.Finished.ToString("N0", SidebarStatisticsCulture);
     public int UnseenAchievementCount => _unseenAchievementKeys.Count;
     public Visibility AchievementBadgeVisibility =>
         UnseenAchievementCount > 0 ? Visibility.Visible : Visibility.Collapsed;
@@ -419,6 +421,10 @@ public sealed partial class MainViewModel(
         _activeSection == LibrarySection.Discover ? Visibility.Visible : Visibility.Collapsed;
     public Visibility GenerateVisibility =>
         _activeSection == LibrarySection.Generate ? Visibility.Visible : Visibility.Collapsed;
+
+    public IReadOnlyList<LibraryItem> GeneratedMods { get; private set; } = [];
+    public Visibility GeneratedModsVisibility => GeneratedMods.Count > 0 ? Visibility.Visible : Visibility.Collapsed;
+    public Visibility GeneratedModsEmptyVisibility => GeneratedMods.Count == 0 ? Visibility.Visible : Visibility.Collapsed;
     public Visibility MultiplayerVisibility => _activeSection == LibrarySection.Multiplayer ? Visibility.Visible : Visibility.Collapsed;
     public Visibility StandardToolbarVisibility =>
         _activeSection is LibrarySection.Generate or LibrarySection.Multiplayer ? Visibility.Collapsed : Visibility.Visible;
@@ -941,7 +947,21 @@ public sealed partial class MainViewModel(
         ApplyFilter();
         RebuildCollectionGroups();
         RebuildHomeGroups();
+        RebuildGeneratedMods();
         OnPropertyChanged(nameof(EmptyStateMessage));
+    }
+
+    private void RebuildGeneratedMods()
+    {
+        GeneratedMods = VisibleCatalog().Where(game => game.Category == "Mod"
+                && (game.FileName.StartsWith(@"Mods\Generated\", StringComparison.OrdinalIgnoreCase)
+                    || game.FileName.StartsWith("Mods/Generated/", StringComparison.OrdinalIgnoreCase)))
+            .OrderByDescending(game => game.DownloadedAt ?? game.ReleaseDateAt)
+            .ThenByDescending(game => game.GameFileId)
+            .ToArray();
+        OnPropertyChanged(nameof(GeneratedMods));
+        OnPropertyChanged(nameof(GeneratedModsVisibility));
+        OnPropertyChanged(nameof(GeneratedModsEmptyVisibility));
     }
 
     public Task ImportFileAsync(
@@ -1275,7 +1295,8 @@ public sealed partial class MainViewModel(
                 return;
 
             ReplaceItems(SourcePortOptions, result.SourcePorts);
-            ReplaceItems(IwadOptions, result.Iwads);
+            var iwads = ModIwadChoices(result.Iwads.Select(choice => new NativeChoice(choice.Id, choice.Name)).ToArray(), definitions.IwadId);
+            ReplaceItems(IwadOptions, iwads.Select(choice => new LaunchOptionChoice(choice.Id, choice.Name)));
             ReplaceItems(MapOptions, result.Maps);
             ReplaceItems(SkillOptions, result.Skills);
             _launchOptionsGameFileId = gameFileId;
@@ -1476,6 +1497,7 @@ public sealed partial class MainViewModel(
             var personalData = await personalTask;
             _trackingGameIds = await trackingTask;
             var existingItems = _catalog.ToDictionary(item => item.GameFileId);
+            _launchOptionsGameFileId = null;
             _catalog = result.Entries
                 .Select(entry => existingItems.TryGetValue(entry.GameFileId, out var existing)
                     && entry.GameFileId != preferredGameFileId && existing.Matches(entry)
@@ -1504,6 +1526,7 @@ public sealed partial class MainViewModel(
             if (_activeSection == LibrarySection.Home)
                 RebuildHomeGroups();
             RebuildCollectionGroups();
+            RebuildGeneratedMods();
             _statistics = statistics;
             RebuildAchievements();
             NotifyStatisticsChanged();

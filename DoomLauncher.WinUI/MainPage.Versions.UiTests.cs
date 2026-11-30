@@ -173,6 +173,32 @@ public sealed partial class MainPage
             check(Microsoft.UI.Xaml.Automation.AutomationProperties.GetName(GroupVersionsButton)=="Versionen gruppieren",
                 "Grouping toggle exposes its translated accessibility name");
             Width=1440;ApplyResponsiveLayout();await layout();
+            var groupIwadIds = header.VersionMembers.Select(member => member.CatalogEntry.OwnIwadId!.Value).ToArray();
+            var assignmentMod = ViewModel.CatalogItems.First(item => item.Category == "Mod");
+            var originalMod = await _app.NativeLibraryService.LoadGameAsync(assignmentMod.GameFileId);
+            var latestIwad = groupIwadIds[0];
+            var olderIwad = groupIwadIds[^1];
+            var editChoices = ViewModel.ModIwadChoices(originalMod.Iwads, null);
+            check(editChoices.Where(choice => choice.Id is { } id && groupIwadIds.Contains(id)).Select(choice => choice.Id)
+                    .SequenceEqual(new int?[] { latestIwad }),
+                "New mod IWAD assignments offer the first version in each Library group");
+            try
+            {
+                await _app.NativeLibraryService.UpdateGameAsync(originalMod with { IwadId = olderIwad });
+                ViewModel.SelectedGame = assignmentMod;
+                await ViewModel.LoadLaunchOptionsAsync();
+                check(ViewModel.SelectedIwadOption is { } saved && saved.Id == olderIwad && saved.Name == Strings["KeepExisting"]
+                    && ViewModel.IwadOptions.Any(choice => choice.Id == latestIwad)
+                    && !ViewModel.IwadOptions.Any(choice => choice.Id == groupIwadIds[1]),
+                    "Sidebar Launch Options offers the group leader and preserves the existing older assignment");
+                await ViewModel.SaveLaunchDefinitionsAsync();
+                check((await _app.NativeLibraryService.LoadGameAsync(assignmentMod.GameFileId)).IwadId == olderIwad,
+                    "Saving untouched Launch Options retains the previously assigned older IWAD");
+            }
+            finally
+            {
+                await _app.NativeLibraryService.UpdateGameAsync(originalMod);
+            }
         }
         finally
         {

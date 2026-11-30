@@ -35,7 +35,9 @@ public sealed record UserLibraryState(
     IReadOnlyList<string>? PendingAchievementPopups = null,
     double? TileWidth = null,
     IReadOnlySet<int>? TrashGameFileIds = null,
-    bool HideTrash = false)
+    bool HideTrash = false,
+    double? HomeTileWidth = null,
+    double? CollectionTileWidth = null)
 {
     public static IReadOnlyList<string> DefaultVisibleColumns { get; } =
     [

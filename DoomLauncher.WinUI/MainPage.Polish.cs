@@ -155,6 +155,8 @@ public sealed partial class MainPage
         pane.MapsRequested += (s,e) => OpenAfterClose(MapsProgress_Click,s,e);
         pane.SavesRequested += (s,e) => OpenAfterClose(Saves_Click,s,e);
         pane.HistoryRequested += (s,e) => OpenAfterClose(MetadataHistory_Click,s,e);
+        pane.ScreenshotOpenRequested += (s,e) => { flyout.Hide(); SidebarScreenshotOpen(s,e); };
+        pane.ScreenshotDeleteRequested += (s,e) => { flyout.Hide(); SidebarScreenshotDelete(s,e); };
         flyout.ShowAt((FrameworkElement)sender);
         await Task.CompletedTask;
     }

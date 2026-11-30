@@ -257,30 +257,13 @@ public static class ThemeManager
         SetBrush("AccentFillColorSecondaryBrush", selectionHover);
         SetBrush("AccentFillColorTertiaryBrush", selectionPressed);
         SetBrush("AccentTextFillColorPrimaryBrush", palette.ControlAccent);
-        SetBrush("TextOnAccentFillColorPrimaryBrush", controlAccentForeground);
-        SetBrush(
-            "TextOnAccentFillColorSecondaryBrush",
-            WithAlpha(controlAccentForeground, 230));
         SetBrush(
             "TextOnAccentFillColorDisabledBrush",
             WithAlpha(controlAccentForeground, 160));
-        SetBrush("ToggleButtonBackgroundChecked", palette.ControlAccent);
-        SetBrush("ToggleButtonBackgroundCheckedPointerOver", selectionHover);
-        SetBrush("ToggleButtonBackgroundCheckedPressed", selectionPressed);
-        SetBrush("ToggleButtonForegroundChecked", controlAccentForeground);
-        SetBrush(
-            "ToggleButtonForegroundCheckedPointerOver",
-            ContrastForeground(selectionHover, palette.PrimaryText));
-        SetBrush(
-            "ToggleButtonForegroundCheckedPressed",
-            ContrastForeground(selectionPressed, palette.PrimaryText));
+        ApplyFilledButtonColors(resources, palette.ControlAccent);
         SetBrush("AppBarToggleButtonForegroundChecked", controlAccentForeground);
-        SetBrush(
-            "AppBarToggleButtonForegroundCheckedPointerOver",
-            ContrastForeground(selectionHover, palette.PrimaryText));
-        SetBrush(
-            "AppBarToggleButtonForegroundCheckedPressed",
-            ContrastForeground(selectionPressed, palette.PrimaryText));
+        SetBrush("AppBarToggleButtonForegroundCheckedPointerOver", ContrastForeground(selectionHover, palette.PrimaryText));
+        SetBrush("AppBarToggleButtonForegroundCheckedPressed", ContrastForeground(selectionPressed, palette.PrimaryText));
         SetBrush("ToggleSwitchFillOn", palette.ControlAccent);
         SetBrush("ToggleSwitchFillOnPointerOver", selectionHover);
         SetBrush("ToggleSwitchFillOnPressed", selectionPressed);
@@ -331,16 +314,6 @@ public static class ThemeManager
         SetBrush("SliderTrackValueFill", palette.ControlAccent);
         SetBrush("SliderTrackValueFillPointerOver", selectionHover);
         SetBrush("SliderTrackValueFillPressed", selectionPressed);
-        SetBrush("AccentButtonBackground", palette.ControlAccent);
-        SetBrush("AccentButtonBackgroundPointerOver", selectionHover);
-        SetBrush("AccentButtonBackgroundPressed", selectionPressed);
-        SetBrush("AccentButtonForeground", controlAccentForeground);
-        SetBrush(
-            "AccentButtonForegroundPointerOver",
-            ContrastForeground(selectionHover, palette.PrimaryText));
-        SetBrush(
-            "AccentButtonForegroundPressed",
-            ContrastForeground(selectionPressed, palette.PrimaryText));
         SetBrush(
             "CheckBoxCheckGlyphForegroundChecked",
             controlAccentForeground);
@@ -412,15 +385,13 @@ public static class ThemeManager
             palette.PrimaryText);
         foreach (var key in new[]
                  {
-                     "AccentButtonForeground",
-                     "ToggleButtonForegroundChecked",
                      "AppBarToggleButtonForegroundChecked",
                      "CheckBoxCheckGlyphForegroundChecked",
-                     "TextOnAccentFillColorPrimaryBrush",
                  })
         {
             SetBrush(resources, key, foreground);
         }
+        ApplyFilledButtonColors(resources, palette.ControlAccent);
         SetBrush(resources, "AccentFillColorDefaultBrush", palette.ControlAccent);
         SetBrush(resources, "AccentFillColorSecondaryBrush", hover);
         SetBrush(resources, "AccentFillColorTertiaryBrush", pressed);
@@ -460,6 +431,24 @@ public static class ThemeManager
             palette.ControlAccent);
         SetBrush(resources, "TextSelectionHighlightColorThemeBrush",
             palette.ControlAccent);
+    }
+
+    private static void ApplyFilledButtonColors(ResourceDictionary resources, Color accent)
+    {
+        var white = Microsoft.UI.Colors.White;
+        SetBrush(resources, "TextOnAccentFillColorPrimaryBrush", white);
+        SetBrush(resources, "TextOnAccentFillColorSecondaryBrush", white);
+        var fill = WithAlpha(accent, 255);
+        while (ContrastRatio(fill, white) < MinimumTextContrastRatio)
+            fill = Scale(fill, 0.96);
+
+        foreach (var (suffix, shade) in new[] { ("", fill), ("PointerOver", Scale(fill, 0.84)), ("Pressed", Scale(fill, 0.70)) })
+        {
+            SetBrush(resources, "AccentButtonBackground" + suffix, shade);
+            SetBrush(resources, "AccentButtonForeground" + suffix, white);
+            SetBrush(resources, "ToggleButtonBackgroundChecked" + suffix, shade);
+            SetBrush(resources, "ToggleButtonForegroundChecked" + suffix, white);
+        }
     }
 
     private static void SetBrush(

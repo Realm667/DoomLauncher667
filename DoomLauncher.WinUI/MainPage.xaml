@@ -27,6 +27,8 @@
         <models:ListDensityLayout x:Key="ListDensityLayout" />
         <models:AccordionDensityLayout x:Key="AccordionDensityLayout" />
         <models:TileLayout x:Key="TileLayout" />
+        <models:TileLayout x:Key="HomeTileLayout" />
+        <models:TileLayout x:Key="CollectionTileLayout" />
         <MenuFlyout
             x:Key="CollectionContextMenu"
             Opening="CollectionContextMenu_Opening">
@@ -56,48 +58,22 @@
                         <Border
                             x:Name="SelectionChrome"
                             Padding="{TemplateBinding Padding}"
+                            Background="Transparent" BackgroundTransition="{StaticResource LauncherHoverBrushTransition}"
                             CornerRadius="12">
-                            <Border.Background>
-                                <SolidColorBrush Color="Transparent" />
-                            </Border.Background>
                             <VisualStateManager.VisualStateGroups>
                                 <VisualStateGroup x:Name="CommonStates">
                                     <VisualState x:Name="Normal" />
                                     <VisualState x:Name="PointerOver">
-                                        <Storyboard>
-                                            <ColorAnimation
-                                                Storyboard.TargetName="SelectionChrome"
-                                                Storyboard.TargetProperty="(Border.Background).(SolidColorBrush.Color)"
-                                                To="#22FFFFFF"
-                                                Duration="0" />
-                                        </Storyboard>
+                                        <VisualState.Setters><Setter Target="SelectionChrome.Background" Value="#22FFFFFF" /></VisualState.Setters>
                                     </VisualState>
                                     <VisualState x:Name="Pressed">
-                                        <Storyboard>
-                                            <ColorAnimation
-                                                Storyboard.TargetName="SelectionChrome"
-                                                Storyboard.TargetProperty="(Border.Background).(SolidColorBrush.Color)"
-                                                To="{ThemeResource DoomControlAccentLowColor}"
-                                                Duration="0" />
-                                        </Storyboard>
+                                        <VisualState.Setters><Setter Target="SelectionChrome.Background" Value="{ThemeResource DoomControlAccentLowBrush}" /></VisualState.Setters>
                                     </VisualState>
                                     <VisualState x:Name="Selected">
-                                        <Storyboard>
-                                            <ColorAnimation
-                                                Storyboard.TargetName="SelectionChrome"
-                                                Storyboard.TargetProperty="(Border.Background).(SolidColorBrush.Color)"
-                                                To="{ThemeResource DoomControlAccentLowColor}"
-                                                Duration="0" />
-                                        </Storyboard>
+                                        <VisualState.Setters><Setter Target="SelectionChrome.Background" Value="{ThemeResource DoomControlAccentLowBrush}" /></VisualState.Setters>
                                     </VisualState>
                                     <VisualState x:Name="PointerOverSelected">
-                                        <Storyboard>
-                                            <ColorAnimation
-                                                Storyboard.TargetName="SelectionChrome"
-                                                Storyboard.TargetProperty="(Border.Background).(SolidColorBrush.Color)"
-                                                To="{ThemeResource DoomControlAccentMediumColor}"
-                                                Duration="0" />
-                                        </Storyboard>
+                                        <VisualState.Setters><Setter Target="SelectionChrome.Background" Value="{ThemeResource DoomControlAccentMediumBrush}" /></VisualState.Setters>
                                     </VisualState>
                                 </VisualStateGroup>
                             </VisualStateManager.VisualStateGroups>
@@ -120,6 +96,26 @@
             <Setter Property="Background" Value="{ThemeResource DoomSurfaceElevatedBrush}" />
             <Setter Property="HorizontalContentAlignment" Value="Stretch" />
             <Setter Property="VerticalContentAlignment" Value="Stretch" />
+            <Setter Property="UseSystemFocusVisuals" Value="True" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <ContentPresenter x:Name="ShowcaseHoverChrome" Background="{TemplateBinding Background}"
+                            BackgroundTransition="{StaticResource LauncherHoverBrushTransition}" CornerRadius="{TemplateBinding CornerRadius}"
+                            Content="{TemplateBinding Content}" ContentTemplate="{TemplateBinding ContentTemplate}" Padding="{TemplateBinding Padding}"
+                            HorizontalContentAlignment="{TemplateBinding HorizontalContentAlignment}" VerticalContentAlignment="{TemplateBinding VerticalContentAlignment}">
+                            <VisualStateManager.VisualStateGroups>
+                                <VisualStateGroup x:Name="CommonStates">
+                                    <VisualState x:Name="Normal" />
+                                    <VisualState x:Name="PointerOver"><VisualState.Setters><Setter Target="ShowcaseHoverChrome.Background" Value="{ThemeResource ButtonBackgroundPointerOver}" /></VisualState.Setters></VisualState>
+                                    <VisualState x:Name="Pressed"><VisualState.Setters><Setter Target="ShowcaseHoverChrome.Background" Value="{ThemeResource ButtonBackgroundPressed}" /></VisualState.Setters></VisualState>
+                                    <VisualState x:Name="Disabled"><VisualState.Setters><Setter Target="ShowcaseHoverChrome.Opacity" Value="0.65" /></VisualState.Setters></VisualState>
+                                </VisualStateGroup>
+                            </VisualStateManager.VisualStateGroups>
+                        </ContentPresenter>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
         </Style>
 
 
@@ -201,13 +197,12 @@
                                 </Grid.ColumnDefinitions>
                                 <StackPanel Orientation="Horizontal" Spacing="5" VerticalAlignment="Center"
                                     ToolTipService.ToolTip="{x:Bind TileYearLabel}" AutomationProperties.Name="{x:Bind TileYearLabel}">
-                                    <FontIcon Glyph="&#xE787;" FontSize="12" Foreground="{ThemeResource TextFillColorSecondaryBrush}" AutomationProperties.AccessibilityView="Raw" />
+                                    <FontIcon Style="{StaticResource CardReleaseIconStyle}" />
                                     <TextBlock x:Name="ModTileYear" Text="{x:Bind Year}" FontSize="12" />
                                 </StackPanel>
                                 <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="5" VerticalAlignment="Center"
                                     ToolTipService.ToolTip="{x:Bind TileMapsLabel}" AutomationProperties.Name="{x:Bind TileMapsLabel}">
-                                    <PathIcon Width="12" Height="12" Data="M0,4 L7,0 14,4 7,8 Z M0,7 L7,11 14,7 14,9 7,13 0,9 Z M0,11 L7,15 14,11 14,13 7,17 0,13 Z"
-                                        Foreground="{ThemeResource TextFillColorSecondaryBrush}" AutomationProperties.AccessibilityView="Raw" />
+                                    <PathIcon Style="{StaticResource CardLevelsIconStyle}" Data="M0,4 L7,0 14,4 7,8 Z M0,7 L7,11 14,7 14,9 7,13 0,9 Z M0,11 L7,15 14,11 14,13 7,17 0,13 Z" />
                                     <TextBlock x:Name="ModTileMaps" Text="{x:Bind TileMapCount}" FontSize="12" />
                                 </StackPanel>
                             </Grid>
@@ -227,6 +222,14 @@
         <DataTemplate x:Key="LibraryTileTemplate" x:DataType="models:LibraryItem">
             <ContentControl Width="{Binding CardWidth, Source={StaticResource TileLayout}}"
                 Height="{Binding CardHeight, Source={StaticResource TileLayout}}"
+                ContextRequested="LibraryItem_ContextRequested"
+                Content="{x:Bind Self}" ContentTemplate="{StaticResource ModTileContentTemplate}"
+                HorizontalContentAlignment="Stretch" VerticalContentAlignment="Stretch"
+                IsTabStop="False" ToolTipService.ToolTip="{x:Bind Title}" />
+        </DataTemplate>
+        <DataTemplate x:Key="CollectionModTileTemplate" x:DataType="models:LibraryItem">
+            <ContentControl Width="{Binding CardWidth, Source={StaticResource CollectionTileLayout}}"
+                Height="{Binding CardHeight, Source={StaticResource CollectionTileLayout}}"
                 ContextRequested="LibraryItem_ContextRequested"
                 Content="{x:Bind Self}" ContentTemplate="{StaticResource ModTileContentTemplate}"
                 HorizontalContentAlignment="Stretch" VerticalContentAlignment="Stretch"
@@ -265,6 +268,7 @@
         </DataTemplate>
         <DataTemplate x:Key="CollectionListRowTemplate" x:DataType="models:LibraryItem">
             <Grid
+                local:TableRowHover.IsEnabled="True"
                 MinHeight="{Binding RowMinHeight, Source={StaticResource ListDensityLayout}}"
                 Padding="{Binding LibraryRowPadding, Source={StaticResource ListDensityLayout}}"
                 ContextRequested="LibraryItem_ContextRequested"
@@ -303,7 +307,9 @@
                 <TextBlock Grid.Column="4" Margin="7,0" VerticalAlignment="Center" Style="{StaticResource MetaTextStyle}" HorizontalAlignment="Center" TextAlignment="Center" Text="{x:Bind Maps}" TextTrimming="CharacterEllipsis" />
                 <TextBlock Grid.Column="5" Margin="7,0" VerticalAlignment="Center" Style="{StaticResource MetaTextStyle}" HorizontalAlignment="Center" TextAlignment="Center" Text="{x:Bind Rating}" />
                 <TextBlock Grid.Column="6" Margin="7,0" VerticalAlignment="Center" Style="{StaticResource MetaTextStyle}" Text="{Binding Downloaded, Mode=OneWay}" />
-                <TextBlock Grid.Column="7" Margin="7,0" VerticalAlignment="Center" Style="{StaticResource MetaTextStyle}" ToolTipService.ToolTip="{x:Bind SourcePort}" Text="{x:Bind SourcePort}" TextTrimming="CharacterEllipsis" />
+                <TextBlock Grid.Column="7" Margin="7,0" VerticalAlignment="Center" Style="{StaticResource MetaTextStyle}" ToolTipService.ToolTip="{x:Bind SourcePort}" TextTrimming="CharacterEllipsis">
+                    <Run Text="{x:Bind SourcePortDisplayName}" /><Run Text="{x:Bind SourcePortDefaultSuffix}" Foreground="{ThemeResource TextFillColorTertiaryBrush}" />
+                </TextBlock>
                 <TextBlock Grid.Column="8" Margin="7,0" VerticalAlignment="Center" Style="{StaticResource MetaTextStyle}" HorizontalAlignment="Center" TextAlignment="Center" Text="{x:Bind Playtime}" />
                 <CheckBox
                     Grid.Column="9"
@@ -317,9 +323,12 @@
                         <SolidColorBrush x:Key="CheckBoxCheckBackgroundStrokeChecked" Color="Transparent" />
                         <SolidColorBrush x:Key="CheckBoxCheckBackgroundStrokeCheckedPointerOver" Color="Transparent" />
                         <SolidColorBrush x:Key="CheckBoxCheckBackgroundStrokeCheckedPressed" Color="Transparent" />
-                        <SolidColorBrush x:Key="CheckBoxCheckBackgroundFillChecked" Color="{ThemeResource DoomSuccessColor}" />
-                        <SolidColorBrush x:Key="CheckBoxCheckBackgroundFillCheckedPointerOver" Color="{ThemeResource DoomSuccessColor}" />
-                        <SolidColorBrush x:Key="CheckBoxCheckBackgroundFillCheckedPressed" Color="{ThemeResource DoomSuccessColor}" />
+                        <SolidColorBrush x:Key="CheckBoxCheckBackgroundFillChecked" Color="{StaticResource DoomFinishedColor}" />
+                        <SolidColorBrush x:Key="CheckBoxCheckBackgroundFillCheckedPointerOver" Color="{StaticResource DoomFinishedColor}" />
+                        <SolidColorBrush x:Key="CheckBoxCheckBackgroundFillCheckedPressed" Color="{StaticResource DoomFinishedColor}" />
+                        <SolidColorBrush x:Key="CheckBoxCheckGlyphForegroundChecked" Color="White" />
+                        <SolidColorBrush x:Key="CheckBoxCheckGlyphForegroundCheckedPointerOver" Color="White" />
+                        <SolidColorBrush x:Key="CheckBoxCheckGlyphForegroundCheckedPressed" Color="White" />
                     </CheckBox.Resources>
                 </CheckBox>
                 <CheckBox
@@ -512,7 +521,7 @@
                             Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
                         <Slider x:Name="HomeTileSizeSlider" Width="136" AutomationProperties.Name="{Binding TileSize}"
                             ToolTipService.ToolTip="{Binding TileSize}" Maximum="280" Minimum="144" StepFrequency="8"
-                            Value="{Binding CardWidth, Source={StaticResource TileLayout}, Mode=OneWay}"
+                            Value="{Binding CardWidth, Source={StaticResource HomeTileLayout}, Mode=OneWay}"
                             ValueChanged="TileSizeSlider_ValueChanged" />
                     </StackPanel>
                     <AutoSuggestBox x:Name="SearchBox" Grid.Column="1" VerticalAlignment="Center"
@@ -537,55 +546,27 @@
                     <DropDownButton x:Name="LibraryToolsButton" AutomationProperties.Name="{Binding LibraryTools}" ToolTipService.ToolTip="{Binding LibraryTools}">
                         <FontIcon Glyph="&#xE713;" />
                         <DropDownButton.Flyout><MenuFlyout Opening="LibraryTools_Opening">
+                            <MenuFlyoutSubItem x:Name="LibraryImportMenu" Text="{Binding ImportMenu}">
+                                <MenuFlyoutSubItem.Icon><FontIcon Glyph="&#xE8E5;" /></MenuFlyoutSubItem.Icon>
+                                <MenuFlyoutItem Text="{Binding ImportLocalArchive}" Click="ImportButton_Click" />
+                                <MenuFlyoutItem Text="{Binding ImportFromUrl}" Click="ImportUrlButton_Click" />
+                            </MenuFlyoutSubItem>
+                            <MenuFlyoutSubItem x:Name="LibraryPackageMenu" Text="{Binding ManagePackageShort}">
+                                <MenuFlyoutSubItem.Icon><FontIcon Glyph="&#xE7B8;" /></MenuFlyoutSubItem.Icon>
+                                <MenuFlyoutItem Text="{Binding ImportPackageShort}" Click="ImportBundleButton_Click" />
+                                <MenuFlyoutItem Text="{Binding ExportPackageShort}" Click="ExportBundleButton_Click" />
+                            </MenuFlyoutSubItem>
+                            <MenuFlyoutItem x:Name="ScanModsMenuItem" Text="{Binding ScanModsMenu}" Click="RefreshButton_Click">
+                                <MenuFlyoutItem.Icon><FontIcon Glyph="&#xE72C;" /></MenuFlyoutItem.Icon>
+                            </MenuFlyoutItem>
+                            <MenuFlyoutSeparator />
                             <ToggleMenuFlyoutItem x:Name="HideTrashMenuItem" Tag="HideTrash" Click="HideTrash_Click" />
+                            <MenuFlyoutSeparator />
                             <MenuFlyoutItem Tag="RandomMod" Click="LibraryTool_Click" />
-                            <MenuFlyoutItem Tag="BulkEdit" Click="LibraryTool_Click" />
                             <MenuFlyoutItem Tag="PlayLater" Click="LibraryTool_Click" />
+                            <MenuFlyoutItem Tag="BulkEdit" Click="LibraryTool_Click" />
                         </MenuFlyout></DropDownButton.Flyout>
                     </DropDownButton>
-                    <Button
-                        AutomationProperties.Name="{Binding ImportTooltip}"
-                        Click="ImportButton_Click"
-                        ToolTipService.ToolTip="{Binding ImportTooltip}">
-                        <FontIcon Glyph="&#xE8E5;" />
-                        <Button.KeyboardAccelerators>
-                            <KeyboardAccelerator Key="I" Modifiers="Control" />
-                        </Button.KeyboardAccelerators>
-                    </Button>
-                    <DropDownButton
-                        AutomationProperties.Name="{Binding ManagePackage}"
-                        ToolTipService.ToolTip="{Binding ManagePackage}">
-                        <FontIcon Glyph="&#xE7B8;" />
-                        <DropDownButton.Flyout>
-                            <MenuFlyout>
-                                <MenuFlyoutItem
-                                    AutomationProperties.Name="{Binding ImportBundle}"
-                                    Click="ImportBundleButton_Click"
-                                    Text="{Binding ImportPackageShort}">
-                                    <MenuFlyoutItem.Icon>
-                                        <FontIcon Glyph="&#xE896;" />
-                                    </MenuFlyoutItem.Icon>
-                                </MenuFlyoutItem>
-                                <MenuFlyoutItem
-                                    AutomationProperties.Name="{Binding ExportBundle}"
-                                    Click="ExportBundleButton_Click"
-                                    Text="{Binding ExportPackageShort}">
-                                    <MenuFlyoutItem.Icon>
-                                        <FontIcon Glyph="&#xE898;" />
-                                    </MenuFlyoutItem.Icon>
-                                </MenuFlyoutItem>
-                            </MenuFlyout>
-                        </DropDownButton.Flyout>
-                    </DropDownButton>
-                    <Button
-                        AutomationProperties.Name="{Binding RefreshTooltip}"
-                        Click="RefreshButton_Click"
-                        ToolTipService.ToolTip="{Binding RefreshTooltip}">
-                        <FontIcon Glyph="&#xE72C;" />
-                        <Button.KeyboardAccelerators>
-                            <KeyboardAccelerator Key="F5" />
-                        </Button.KeyboardAccelerators>
-                    </Button>
                 </StackPanel>
             </Grid>
 
@@ -807,7 +788,7 @@
                         Minimum="144"
                         StepFrequency="8"
                         ToolTipService.ToolTip="{Binding TileSize}"
-                        Value="{Binding CardWidth, Source={StaticResource TileLayout}, Mode=OneWay}"
+                        Value="{Binding CardWidth, Source={StaticResource CollectionTileLayout}, Mode=OneWay}"
                         ValueChanged="TileSizeSlider_ValueChanged" />
                 </local:WrapPanel>
             </Grid>
@@ -903,6 +884,7 @@
                             <ListView.ItemTemplate>
                                 <DataTemplate x:DataType="models:LibraryItem">
                                     <Grid
+                                        local:TableRowHover.IsEnabled="True"
                                         MinHeight="{Binding RowMinHeight, Source={StaticResource ListDensityLayout}}"
                                         Padding="{Binding LibraryRowPadding, Source={StaticResource ListDensityLayout}}"
                                         ContextRequested="LibraryItem_ContextRequested"
@@ -984,7 +966,9 @@
                                         <TextBlock Grid.Column="3" Margin="7,0" VerticalAlignment="Center" Style="{StaticResource MetaTextStyle}" Text="{Binding ReleaseDate, Mode=OneWay}" />
                                         <TextBlock Grid.Column="4" Margin="7,0" HorizontalAlignment="Center" VerticalAlignment="Center" Style="{StaticResource MetaTextStyle}" TextAlignment="Center" Text="{x:Bind Maps}" TextTrimming="CharacterEllipsis" />
                                         <TextBlock Grid.Column="5" Margin="7,0" HorizontalAlignment="Center" VerticalAlignment="Center" Style="{StaticResource MetaTextStyle}" TextAlignment="Center" Text="{x:Bind Rating}" />
-                                        <TextBlock Grid.Column="6" Margin="7,0" VerticalAlignment="Center" Style="{StaticResource MetaTextStyle}" ToolTipService.ToolTip="{x:Bind SourcePort}" Text="{x:Bind SourcePort}" TextTrimming="CharacterEllipsis" />
+                                        <TextBlock Grid.Column="6" Margin="7,0" VerticalAlignment="Center" Style="{StaticResource MetaTextStyle}" ToolTipService.ToolTip="{x:Bind SourcePort}" TextTrimming="CharacterEllipsis">
+                                            <Run Text="{x:Bind SourcePortDisplayName}" /><Run Text="{x:Bind SourcePortDefaultSuffix}" Foreground="{ThemeResource TextFillColorTertiaryBrush}" />
+                                        </TextBlock>
                                         <TextBlock Grid.Column="7" Margin="7,0" HorizontalAlignment="Center" VerticalAlignment="Center" Style="{StaticResource MetaTextStyle}" TextAlignment="Center" Text="{x:Bind Playtime}" />
                                         <CheckBox
                                             Grid.Column="8"
@@ -996,9 +980,12 @@
                                             IsChecked="{x:Bind IsFinished, Mode=OneWay}"
                                             Tag="{x:Bind GameFileId}">
                                             <CheckBox.Resources>
-                                                <SolidColorBrush x:Key="CheckBoxCheckBackgroundFillChecked" Color="{ThemeResource DoomSuccessColor}" />
-                                                <SolidColorBrush x:Key="CheckBoxCheckBackgroundFillCheckedPointerOver" Color="{ThemeResource DoomSuccessColor}" />
-                                                <SolidColorBrush x:Key="CheckBoxCheckBackgroundFillCheckedPressed" Color="{ThemeResource DoomSuccessColor}" />
+                                                <SolidColorBrush x:Key="CheckBoxCheckBackgroundFillChecked" Color="{StaticResource DoomFinishedColor}" />
+                                                <SolidColorBrush x:Key="CheckBoxCheckBackgroundFillCheckedPointerOver" Color="{StaticResource DoomFinishedColor}" />
+                                                <SolidColorBrush x:Key="CheckBoxCheckBackgroundFillCheckedPressed" Color="{StaticResource DoomFinishedColor}" />
+                                                <SolidColorBrush x:Key="CheckBoxCheckGlyphForegroundChecked" Color="White" />
+                                                <SolidColorBrush x:Key="CheckBoxCheckGlyphForegroundCheckedPointerOver" Color="White" />
+                                                <SolidColorBrush x:Key="CheckBoxCheckGlyphForegroundCheckedPressed" Color="White" />
                                                 <SolidColorBrush x:Key="CheckBoxCheckBackgroundStrokeChecked" Color="Transparent" />
                                                 <SolidColorBrush x:Key="CheckBoxCheckBackgroundStrokeCheckedPointerOver" Color="Transparent" />
                                                 <SolidColorBrush x:Key="CheckBoxCheckBackgroundStrokeCheckedPressed" Color="Transparent" />
@@ -1074,7 +1061,8 @@
                     PlayRequested="PlayButton_Click"
                     ReadMoreRequested="ReadMoreButton_Click"
                     RescrapeRequested="RescrapeIdGamesButton_Click" QueueRequested="PersonalQueue_Click"
-                    MapsRequested="MapsProgress_Click" SavesRequested="Saves_Click" HistoryRequested="MetadataHistory_Click" />
+                    MapsRequested="MapsProgress_Click" SavesRequested="Saves_Click" HistoryRequested="MetadataHistory_Click"
+                    ScreenshotOpenRequested="SidebarScreenshotOpen" ScreenshotDeleteRequested="SidebarScreenshotDelete" />
             </Grid>
 
 
@@ -1123,12 +1111,12 @@
                                             Foreground="{ThemeResource TextFillColorSecondaryBrush}" TextWrapping="Wrap"
                                             TextTrimming="CharacterEllipsis" Visibility="{x:Bind ViewModel.HomeHero.HomeDescriptionVisibility, Mode=OneWay}" />
                                         <Border HorizontalAlignment="Left" Padding="12,8" CornerRadius="7" Margin="0,4,0,0"
-                                            Background="{ThemeResource DoomControlAccentBrush}">
+                                            Background="{ThemeResource AccentButtonBackground}">
                                             <StackPanel Orientation="Horizontal" Spacing="10">
                                                 <TextBlock Text="{Binding HomeOpenDetails}" FontWeight="SemiBold"
-                                                    Foreground="{ThemeResource DoomControlAccentForegroundBrush}" />
+                                                    Foreground="{StaticResource DoomFilledButtonTextBrush}" />
                                                 <FontIcon Glyph="&#xE76C;" FontSize="12" VerticalAlignment="Center"
-                                                    Foreground="{ThemeResource DoomControlAccentForegroundBrush}" />
+                                                    Foreground="{StaticResource DoomFilledButtonTextBrush}" />
                                             </StackPanel>
                                         </Border>
                                     </StackPanel>
@@ -1141,6 +1129,7 @@
                                             <Grid>
                                                 <local:ArtworkViewport x:Name="HomeFeaturedArtwork"
                                                     Source="{x:Bind ViewModel.HomeHero.DetailArtwork, Mode=OneWay}"
+                                                    IsTitleArtwork="{x:Bind ViewModel.HomeHero.FeaturedArtworkIsTitle, Mode=OneWay}"
                                                     CorrectDoomPixels="{x:Bind ViewModel.HomeHero.CorrectTitlePixelAspect, Mode=OneWay}" />
                                                 <ContentControl Margin="8" HorizontalAlignment="Right" VerticalAlignment="Top"
                                                     IsTabStop="False" IsHitTestVisible="False"
@@ -1158,14 +1147,14 @@
                                                 <Border x:Name="HomeScreenshotOne" CornerRadius="8"
                                                     Grid.RowSpan="{x:Bind ViewModel.HomeHero.FeaturedFirstScreenshotSpan, Mode=OneWay}">
                                                     <Border.Background>
-                                                        <ImageBrush x:Name="HomeScreenshotOneBrush" Stretch="UniformToFill"
+                                                        <ImageBrush x:Name="HomeScreenshotOneBrush" Stretch="Uniform"
                                                             ImageSource="{x:Bind ViewModel.HomeHero.FeaturedScreenshotOne, Mode=OneWay}" />
                                                     </Border.Background>
                                                 </Border>
                                                 <Border x:Name="HomeScreenshotTwo" Grid.Row="1" CornerRadius="8"
                                                     Visibility="{x:Bind ViewModel.HomeHero.FeaturedSecondScreenshotVisibility, Mode=OneWay}">
                                                     <Border.Background>
-                                                        <ImageBrush x:Name="HomeScreenshotTwoBrush" Stretch="UniformToFill"
+                                                        <ImageBrush x:Name="HomeScreenshotTwoBrush" Stretch="Uniform"
                                                             ImageSource="{x:Bind ViewModel.HomeHero.FeaturedScreenshotTwo, Mode=OneWay}" />
                                                     </Border.Background>
                                                 </Border>
@@ -1264,16 +1253,16 @@
                             <GridView.ItemsPanel>
                                 <ItemsPanelTemplate>
                                     <ItemsWrapGrid
-                                        ItemHeight="{Binding PanelItemHeight, Source={StaticResource TileLayout}}"
-                                        ItemWidth="{Binding PanelItemWidth, Source={StaticResource TileLayout}}"
+                                        ItemHeight="{Binding PanelItemHeight, Source={StaticResource CollectionTileLayout}}"
+                                        ItemWidth="{Binding PanelItemWidth, Source={StaticResource CollectionTileLayout}}"
                                         Orientation="Horizontal" />
                                 </ItemsPanelTemplate>
                             </GridView.ItemsPanel>
                             <GridView.ItemTemplate>
                                 <DataTemplate x:DataType="models:LibraryGroup">
                                     <Grid
-                                        Width="{Binding CardWidth, Source={StaticResource TileLayout}}"
-                                        Height="{Binding CardHeight, Source={StaticResource TileLayout}}"
+                                        Width="{Binding CardWidth, Source={StaticResource CollectionTileLayout}}"
+                                        Height="{Binding CardHeight, Source={StaticResource CollectionTileLayout}}"
                                         ContextFlyout="{StaticResource CollectionContextMenu}"
                                         ToolTipService.ToolTip="{x:Bind Title}">
                                         <Button
@@ -1461,14 +1450,14 @@
                                     IsItemClickEnabled="True"
                                     ItemContainerStyle="{StaticResource RoundedTileItemStyle}"
                                     ItemClick="CollectionDetailGameGrid_ItemClick"
-                                    ItemTemplate="{StaticResource LibraryTileTemplate}"
+                                    ItemTemplate="{StaticResource CollectionModTileTemplate}"
                                     SelectionChanged="CollectionDetailGameGrid_SelectionChanged"
                                     SelectionMode="Single">
                                     <GridView.ItemsPanel>
                                         <ItemsPanelTemplate>
                                             <ItemsWrapGrid
-                                                ItemHeight="{Binding PanelItemHeight, Source={StaticResource TileLayout}}"
-                                                ItemWidth="{Binding PanelItemWidth, Source={StaticResource TileLayout}}"
+                                                ItemHeight="{Binding PanelItemHeight, Source={StaticResource CollectionTileLayout}}"
+                                                ItemWidth="{Binding PanelItemWidth, Source={StaticResource CollectionTileLayout}}"
                                                 Orientation="Horizontal" />
                                         </ItemsPanelTemplate>
                                     </GridView.ItemsPanel>
@@ -1486,7 +1475,8 @@
                                     PlayRequested="PlayButton_Click"
                                     ReadMoreRequested="ReadMoreButton_Click"
                                     RescrapeRequested="RescrapeIdGamesButton_Click" QueueRequested="PersonalQueue_Click"
-                                    MapsRequested="MapsProgress_Click" SavesRequested="Saves_Click" HistoryRequested="MetadataHistory_Click" />
+                                    MapsRequested="MapsProgress_Click" SavesRequested="Saves_Click" HistoryRequested="MetadataHistory_Click"
+                                    ScreenshotOpenRequested="SidebarScreenshotOpen" ScreenshotDeleteRequested="SidebarScreenshotDelete" />
                             </Grid>
 
                             <Grid
@@ -1536,7 +1526,8 @@
                                     PlayRequested="PlayButton_Click"
                                     ReadMoreRequested="ReadMoreButton_Click"
                                     RescrapeRequested="RescrapeIdGamesButton_Click" QueueRequested="PersonalQueue_Click"
-                                    MapsRequested="MapsProgress_Click" SavesRequested="Saves_Click" HistoryRequested="MetadataHistory_Click" />
+                                    MapsRequested="MapsProgress_Click" SavesRequested="Saves_Click" HistoryRequested="MetadataHistory_Click"
+                                    ScreenshotOpenRequested="SidebarScreenshotOpen" ScreenshotDeleteRequested="SidebarScreenshotDelete" />
                             </Grid>
                         </Grid>
                     </Grid>
@@ -1840,8 +1831,49 @@
                             <StackPanel Orientation="Horizontal" Spacing="8"><FontIcon Glyph="&#xE8B1;" /><TextBlock Text="{Binding RandomizeGenerator}" /></StackPanel>
                         </Button>
                         <Button x:Name="GenerateObsidianButton" MinWidth="190" Click="GenerateObsidianButton_Click" Style="{StaticResource AccentButtonStyle}">
-                            <StackPanel Orientation="Horizontal" Spacing="8"><FontIcon Glyph="&#xE768;" /><TextBlock Text="{Binding GenerateLevel}" /></StackPanel>
+                            <StackPanel Orientation="Horizontal" Spacing="8"><FontIcon Glyph="&#xE768;" Foreground="{StaticResource DoomFilledButtonTextBrush}" /><TextBlock Text="{Binding GenerateLevel}" Foreground="{StaticResource DoomFilledButtonTextBrush}" /></StackPanel>
                         </Button>
+                    </StackPanel>
+                    <StackPanel Spacing="8">
+                        <TextBlock Text="{Binding GeneratedMods}" Style="{StaticResource SectionTitleStyle}" AutomationProperties.HeadingLevel="Level2" />
+                        <TextBlock Text="{Binding GeneratedModsEmpty}" TextWrapping="Wrap" Style="{StaticResource MetaTextStyle}"
+                            Visibility="{x:Bind ViewModel.GeneratedModsEmptyVisibility, Mode=OneWay}" />
+                        <Grid RowSpacing="2" Visibility="{x:Bind ViewModel.GeneratedModsVisibility, Mode=OneWay}">
+                            <Grid.RowDefinitions><RowDefinition Height="Auto" /><RowDefinition Height="Auto" /></Grid.RowDefinitions>
+                            <Grid x:Name="GeneratedModsHeaders" MinHeight="36">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="66" /><ColumnDefinition Width="3*" /><ColumnDefinition Width="104" /><ColumnDefinition Width="60" /><ColumnDefinition Width="2*" />
+                                </Grid.ColumnDefinitions>
+                                <Border Grid.ColumnSpan="5" Style="{StaticResource DataTableHeaderSurfaceStyle}" />
+                                <TextBlock Text="{Binding Artwork}" Style="{StaticResource DataTableHeaderLabelStyle}" TextAlignment="Center" />
+                                <TextBlock Grid.Column="1" Text="{Binding Title}" Style="{StaticResource DataTableHeaderLabelStyle}" />
+                                <TextBlock Grid.Column="2" Text="{Binding GeneratedOn}" Style="{StaticResource DataTableHeaderLabelStyle}" TextTrimming="CharacterEllipsis" />
+                                <TextBlock Grid.Column="3" Text="{Binding Maps}" Style="{StaticResource DataTableHeaderLabelStyle}" TextAlignment="Center" />
+                                <TextBlock Grid.Column="4" Text="{Binding SourcePort}" Style="{StaticResource DataTableHeaderLabelStyle}" TextTrimming="CharacterEllipsis" />
+                            </Grid>
+                            <ListView x:Name="GeneratedModsList" Grid.Row="1" MaxHeight="384" ItemContainerStyle="{StaticResource DataTableRowStyle}"
+                                AutomationProperties.Name="{Binding GeneratedMods}" SelectionMode="None" IsItemClickEnabled="True" ItemClick="OverviewGrid_ItemClick"
+                                ItemsSource="{x:Bind ViewModel.GeneratedMods, Mode=OneWay}" ScrollViewer.HorizontalScrollBarVisibility="Disabled">
+                                <ListView.ItemTemplate>
+                                    <DataTemplate x:DataType="models:LibraryItem">
+                                        <Grid MinHeight="42" Opacity="{x:Bind FinishedOpacity, Mode=OneWay}" local:TableRowHover.IsEnabled="True">
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="66" /><ColumnDefinition Width="3*" /><ColumnDefinition Width="104" /><ColumnDefinition Width="60" /><ColumnDefinition Width="2*" />
+                                            </Grid.ColumnDefinitions>
+                                            <Border Width="40" Height="30" CornerRadius="5" Background="{ThemeResource DoomSurfaceBrush}" HorizontalAlignment="Center">
+                                                <local:ArtworkViewport Source="{x:Bind Artwork, Mode=OneWay}" CorrectDoomPixels="{x:Bind CorrectTitlePixelAspect}" />
+                                            </Border>
+                                            <TextBlock Grid.Column="1" Margin="7,0" VerticalAlignment="Center" FontWeight="SemiBold" Text="{x:Bind Title}" TextTrimming="CharacterEllipsis" ToolTipService.ToolTip="{x:Bind Title}" />
+                                            <TextBlock Grid.Column="2" Margin="7,0" VerticalAlignment="Center" Style="{StaticResource MetaTextStyle}" Text="{x:Bind ReleaseDate}" TextTrimming="CharacterEllipsis" />
+                                            <TextBlock Grid.Column="3" Margin="7,0" VerticalAlignment="Center" Style="{StaticResource MetaTextStyle}" Text="{x:Bind TileMapCount}" TextAlignment="Center" />
+                                            <TextBlock Grid.Column="4" Margin="7,0" VerticalAlignment="Center" Style="{StaticResource MetaTextStyle}" TextTrimming="CharacterEllipsis" ToolTipService.ToolTip="{x:Bind SourcePort}">
+                                                <Run Text="{x:Bind SourcePortDisplayName}" /><Run Text="{x:Bind SourcePortDefaultSuffix}" Foreground="{ThemeResource TextFillColorTertiaryBrush}" />
+                                            </TextBlock>
+                                        </Grid>
+                                    </DataTemplate>
+                                </ListView.ItemTemplate>
+                            </ListView>
+                        </Grid>
                     </StackPanel>
                 </StackPanel>
             </ScrollViewer>

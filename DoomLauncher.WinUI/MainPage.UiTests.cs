@@ -50,14 +50,20 @@ public sealed partial class MainPage
             Width = 1440; Height = 900;
             await Layout(); ApplyResponsiveLayout(); await Layout();
             Check(GameList.IsLoaded && LibraryDetailsPane.IsLoaded, "Native list and shared details are loaded");
-            var previousTileWidth = TileWidth;
-            Check(_app.InitialUserState.TileWidth is not { } savedTileWidth || HomeTileSizeSlider.Value == savedTileWidth,
-                "Home restores the saved tile size at startup");
-            HomeTileSizeSlider.Value = previousTileWidth == 232 ? 216 : 232;
-            Check(TileWidth == HomeTileSizeSlider.Value && TileWidth == LibraryTileSizeSlider.Value
-                && TileWidth == CollectionTileSizeSlider.Value,
-                "Home, Library and Collections share the same tile size");
-            HomeTileSizeSlider.Value = previousTileWidth;
+            var originalTileWidths = (Library: TileWidth, Home: HomeTileWidth, Collections: CollectionTileWidth);
+            var savedTileWidths = _app.InitialUserState;
+            Check((savedTileWidths.HomeTileWidth ?? savedTileWidths.TileWidth) is not { } homeWidth || HomeTileSizeSlider.Value == homeWidth,
+                "Home restores its recorded tile size with the legacy size as fallback");
+            HomeTileSizeSlider.Value = 232;
+            LibraryTileSizeSlider.Value = 216;
+            CollectionTileSizeSlider.Value = 248;
+            Check(TileWidth == 216 && HomeTileWidth == 232 && CollectionTileWidth == 248
+                && LibraryTileSizeSlider.Value == TileWidth && HomeTileSizeSlider.Value == HomeTileWidth
+                && CollectionTileSizeSlider.Value == CollectionTileWidth,
+                "Home, Library and Collections retain independent tile widths");
+            HomeTileSizeSlider.Value = originalTileWidths.Home;
+            LibraryTileSizeSlider.Value = originalTileWidths.Library;
+            CollectionTileSizeSlider.Value = originalTileWidths.Collections;
             var originalVersionTestSection = ViewModel.ActiveSection;
             var originalVersionTestSelection = ViewModel.SelectedGame.GameFileId;
             var iwadInput = Path.Combine(root, "ui-version-iwad.wad");
@@ -162,7 +168,6 @@ public sealed partial class MainPage
             CategoryFilter_Click(AllFilterButton, new RoutedEventArgs()); await Layout();
             await Navigate(originalVersionTestSection);
             ViewModel.SelectGame(originalVersionTestSelection); SyncSelection();
-            ((Expander)LibraryDetailsPane.FindName("EntryToolsExpander")).IsExpanded = true;
             await Layout();
             var iconWindow = WinRT.Interop.WindowNative.GetWindowHandle(_app.MainWindow!);
             var iconPath = Path.Combine(AppContext.BaseDirectory, "Assets", "DoomLauncher.ico");
@@ -274,13 +279,11 @@ public sealed partial class MainPage
             await _app.LibraryFeatures.RecordValidatedMapsAsync(chosenGame, new HashSet<string> { "MAP01" }); await ViewModel.ReloadPersonalDataAsync();
             // PropertyChanged queues native binding work; await the dispatcher before inspecting controls.
             await Layout();
-            ((Expander)LibraryDetailsPane.FindName("EntryToolsExpander")).IsExpanded = true;
-            ((Button)LibraryDetailsPane.FindName("MapsProgressButton")).StartBringIntoView();
-            await Layout();
+            var toolsItems = ((MenuFlyout)((DropDownButton)LibraryDetailsPane.FindName("FooterToolsButton")).Flyout).Items.OfType<MenuFlyoutItem>().ToArray();
+            var mapsTool = toolsItems.Single(item => item.Name == "MapsProgressButton");
             Check(ViewModel.SelectedPersonalData.CompletedMaps.Contains("MAP01"), "Map progress reloads into shared details");
             Check(!ViewModel.CanTrackSelectedGame && LibraryDetailsPane.FindName("MapProgressSummary") is TextBlock { Visibility: Visibility.Collapsed }
-                && LibraryDetailsPane.FindName("MapsProgressButton") is Button { Content: var mapLabel } && (string?)mapLabel == Strings["Maps"],
-                $"Unsupported source port hides progress and retains a plain Maps button (tracking={ViewModel.CanTrackSelectedGame}, visibility={((TextBlock)LibraryDetailsPane.FindName("MapProgressSummary")).Visibility}, label={((Button)LibraryDetailsPane.FindName("MapsProgressButton")).Content}, loaded={((Button)LibraryDetailsPane.FindName("MapsProgressButton")).IsLoaded}, pane={LibraryDetailsPane.Visibility}, viewport={ActualWidth}x{ActualHeight})");
+                && mapsTool.Text == Strings["Maps"], "Unsupported source port hides progress and retains the Maps tool");
             var apiPath = Path.Combine(portDirectory, "ui-test.pk3");
             using (var zip = System.IO.Compression.ZipFile.Open(apiPath, System.IO.Compression.ZipArchiveMode.Create))
             {
@@ -289,7 +292,7 @@ public sealed partial class MainPage
             }
             await ViewModel.RefreshAsync(); await Layout();
             Check(ViewModel.CanTrackSelectedGame && LibraryDetailsPane.FindName("MapProgressSummary") is TextBlock { Visibility: Visibility.Visible }
-                && LibraryDetailsPane.FindName("MapsProgressButton") is Button { Content: var trackingLabel } && (string?)trackingLabel == Strings["MapsAndProgress"],
+                && mapsTool.Text == Strings["MapsAndProgress"],
                 "Compatible engine API reveals progress without restarting the application");
             File.Delete(apiPath); await ViewModel.RefreshAsync(); await Layout();
             Check(!ViewModel.CanTrackSelectedGame && ViewModel.SelectedPersonalData.CompletedMaps.Contains("MAP01")
@@ -306,7 +309,7 @@ public sealed partial class MainPage
                 "Library tools are visible and all feature actions are labeled");
             LibraryToolsButton.Flyout.Hide();
             Check(((MenuFlyout)LibraryToolsButton.Flyout).Items.OfType<MenuFlyoutItem>().Select(item => item.Tag?.ToString())
-                .SequenceEqual(new[] { "HideTrash", "RandomMod", "BulkEdit", "PlayLater" })
+                .OfType<string>().ToHashSet(StringComparer.Ordinal).SetEquals(new[] { "HideTrash", "RandomMod", "BulkEdit", "PlayLater" })
                 && typeof(MainPage).Assembly.GetType("DoomLauncher.WinUI.Services.PersonalSyncService") is null,
                 "Retired synchronization is absent from native tools and compiled application");
             Check(Strings["ImportBatchTitle"] != "ImportBatchTitle" && Strings["Maintenance"] != "Maintenance", "New workflow labels resolve");
@@ -319,7 +322,7 @@ public sealed partial class MainPage
             }
             await ViewModel.RefreshAsync(); await Navigate(LibrarySection.Library);
             ViewModel.Filter(string.Empty); ViewModel.SelectGame(chosenGame); SyncSelection(); await Layout();
-            Check(!ViewModel.CanRefreshModMetadata && LibraryDetailsPane.FindName("RefreshModMetadataButton") is Button { IsEnabled: false },
+            Check(!ViewModel.CanRefreshModMetadata && !toolsItems.Single(item => item.Name == "RefreshModMetadataButton").IsEnabled,
                 "IWAD details disable mod metadata refresh");
             var iwadMenu = CreateLibraryItemContextMenu(GameList)!;
             var iwadActions = iwadMenu.Items.OfType<MenuFlyoutItem>().ToArray();
@@ -353,6 +356,9 @@ public sealed partial class MainPage
             await Navigate(LibrarySection.Multiplayer);
             await InitializeMultiplayerAsync(); await Layout();
             var table = _multiplayerTable!;
+            var multiplayerPageScroll = (ScrollViewer)MultiplayerHost.Content;
+            var tableRight = table.TransformToVisual(multiplayerPageScroll).TransformPoint(new Windows.Foundation.Point(table.ActualWidth, 0)).X;
+            Check(multiplayerPageScroll.ActualWidth - tableRight >= 14, "Multiplayer keeps the server and page scrollbars apart");
             var fixtureServers = new[] {
                 new MultiplayerServer(new(System.Net.IPAddress.Loopback, 10666), "Alpha", "MAP01", "Cooperative", "doom2.wad", "3.2", 2, 8, false, 15, []),
                 new MultiplayerServer(new(System.Net.IPAddress.Loopback, 10667), "Beta", "MAP02", "Deathmatch", "doom2.wad", "3.2", 0, 16, true, 100, []) };

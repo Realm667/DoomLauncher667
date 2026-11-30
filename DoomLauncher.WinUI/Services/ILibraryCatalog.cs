@@ -49,4 +49,6 @@ public sealed record LibraryCatalogEntry(
     int? ReleaseOrder = null,
     string GroupVersionLabel = "",
     string? BaseIwadFileName = null,
-    string BaseVersion = "");
+    string BaseVersion = "",
+    bool DetailArtworkIsScreenshot = false,
+    int? OwnIwadId = null);

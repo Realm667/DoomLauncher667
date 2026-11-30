@@ -1431,6 +1431,14 @@ public sealed class UiText(UiLocalization localization)
 {
     public string Details => this[nameof(Details)];
     public string EntryTools => this[nameof(EntryTools)];
+    public string GeneratedMods => this[nameof(GeneratedMods)];
+    public string GeneratedModsEmpty => this[nameof(GeneratedModsEmpty)];
+    public string GeneratedOn => this[nameof(GeneratedOn)];
+    public string OpenScreenshot => this[nameof(OpenScreenshot)];
+    public string ImportFromUrl => this[nameof(ImportFromUrl)];
+    public string ImportMenu => this[nameof(ImportMenu)];
+    public string ImportLocalArchive => this[nameof(ImportLocalArchive)];
+    public string ScanModsMenu => this[nameof(ScanModsMenu)];
     public string Theme => this[nameof(Theme)];
     public string this[string key] => localization.Get(key);
 
