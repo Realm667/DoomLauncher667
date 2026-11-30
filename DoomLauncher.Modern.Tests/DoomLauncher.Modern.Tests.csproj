@@ -28,6 +28,7 @@
     <Compile Include="..\DoomLauncher.WinUI\Services\ReconciledCollection.cs" Link="Services\ReconciledCollection.cs" />
     <Compile Include="..\DoomLauncher.WinUI\Services\RefreshCoordinator.cs" Link="Services\RefreshCoordinator.cs" />
     <Compile Include="..\DoomLauncher.WinUI\Services\ModImportBatch.cs" Link="Services\ModImportBatch.cs" />
+    <Compile Include="..\DoomLauncher.WinUI\Services\UrlArchiveDownload.cs" Link="Services\UrlArchiveDownload.cs" />
     <Compile Include="..\DoomLauncher.WinUI\Services\InstallationBackupService.cs" Link="Services\InstallationBackupService.cs" />
     <Compile Include="..\DoomLauncher.WinUI\Services\DuplicateModService.cs" Link="Services\DuplicateModService.cs" />
     <Compile Include="..\DoomLauncher.WinUI\Services\RecentImport.cs" Link="Services\RecentImport.cs" />

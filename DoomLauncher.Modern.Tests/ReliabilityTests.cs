@@ -2,6 +2,8 @@ using System.Collections.ObjectModel;
 using System.Collections.Specialized;
 using System.Diagnostics;
 using System.IO.Compression;
+using System.Net;
+using System.Net.Http.Headers;
 using System.Text.Json;
 using DoomLauncher.WinUI.Services;
 using Microsoft.Data.Sqlite;
@@ -10,6 +12,11 @@ internal static class ReliabilityTests
 {
     private sealed class Locator(string database) : IDoomLauncherDatabaseLocator { public string FindDatabase() => database; }
     private sealed class Progress<T>(Action<T> action) : IProgress<T> { public void Report(T value) => action(value); }
+    private sealed class ArchiveResponse(Func<HttpRequestMessage, HttpResponseMessage> response) : HttpMessageHandler
+    {
+        protected override Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken cancellationToken) =>
+            Task.FromResult(response(request));
+    }
     private static void Check(bool value, string name)
     { if (!value) throw new InvalidOperationException(name); Console.WriteLine("PASS " + name); }
     private static async Task RejectAsync(Func<Task> action, string name)
@@ -56,8 +63,31 @@ internal static class ReliabilityTests
             await VerifyLeaseAsync(root);
             await VerifyIwadMetadataProtectionAsync(root);
             await VerifyBackupsAndDuplicatesAsync(root);
+            await VerifyUrlArchiveAsync(root);
         }
         finally { SqliteConnection.ClearAllPools(); Directory.Delete(root, true); }
+    }
+
+    private static async Task VerifyUrlArchiveAsync(string root)
+    {
+        var uri = new Uri("https://example.invalid/download");
+        var bytes = "archive fixture"u8.ToArray();
+        using var client = new HttpClient(new ArchiveResponse(request =>
+        {
+            var content = new ByteArrayContent(bytes);
+            content.Headers.ContentDisposition = new ContentDispositionHeaderValue("attachment") { FileNameStar = "Doom test.pk3" };
+            return new HttpResponseMessage(HttpStatusCode.OK) { Content = content, RequestMessage = request };
+        }));
+        var staging = Path.Combine(root, "url-download");
+        var path = await UrlArchiveDownload.DownloadAsync(client, uri, staging, null, default);
+        var received = path is null ? [] : await File.ReadAllBytesAsync(path);
+        Check(path == Path.Combine(staging, "Doom test.pk3") && bytes.SequenceEqual(received),
+            "URL import stages the original response bytes under the supported download filename");
+        using var page = new HttpClient(new ArchiveResponse(request => new HttpResponseMessage(HttpStatusCode.OK)
+            { Content = new StringContent("<html>not an archive</html>", System.Text.Encoding.UTF8, "text/html"), RequestMessage = request }));
+        Check(await UrlArchiveDownload.DownloadAsync(page, new Uri(uri, "/fake.zip"), staging, null, default) is null
+            && !UrlArchiveDownload.IsHttpUrl(new Uri("file:///archive.wad")),
+            "URL import rejects HTML pages and accepts only HTTP and HTTPS addresses");
     }
 
     private static void VerifyFeaturedSelection()
