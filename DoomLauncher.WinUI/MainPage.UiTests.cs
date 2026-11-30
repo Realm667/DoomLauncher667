@@ -6,6 +6,7 @@ using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Automation.Peers;
 using Microsoft.UI.Xaml.Automation.Provider;
+using Microsoft.UI.Xaml.Media;
 
 namespace DoomLauncher.WinUI;
 
@@ -398,12 +399,7 @@ public sealed partial class MainPage
                 "Server launch resolves the advertised Zandronum version and required IWAD independently of the configured defaults");
             var latencyFixtures = new long[] { 30, 65, 110, 165, 230 }.Select((ping, index) => fixtureServers[index == 0 ? 1 : 0] with
             { Name = $"Sample {index + 1}", Endpoint = new(System.Net.IPAddress.Loopback, 10670 + index), Ping = ping }).ToArray();
-            table.SetServers(latencyFixtures); await Layout();
-            var latencyBrushes = latencyFixtures.Select(item => (DependencyObject)table.Rows.ContainerFromItem(item))
-                .Select(row => FindDescendant<TextBlock>(row, "LatencyText")?.Foreground as Microsoft.UI.Xaml.Media.SolidColorBrush)
-                .Where(brush => brush is not null).Select(brush => brush!.Color).ToArray();
-            Check(latencyBrushes.Distinct().Count() == 5,
-                "Native server rows render distinct colors for all five latency bands");
+            await CheckServerLatencyColorsAsync(table, latencyFixtures, Check, Layout);
             await CapturePolishAsync(Path.Combine(root, "visual-qa", "multiplayer-latency.png"), 1);
             QueueAchievementOverlay(new AchievementItem("First fixture achievement", "Test the first overlay", "\uE73E", 1, 1));
             QueueAchievementOverlay(new AchievementItem("Second fixture achievement", "Test the next overlay", "\uE73E", 1, 1));
@@ -425,6 +421,59 @@ public sealed partial class MainPage
         await File.WriteAllTextAsync(report + ".tmp", JsonSerializer.Serialize(new { Passed = failure is null, Checks = checks, Error = failure }));
         File.Move(report + ".tmp", report);
         _app.MainWindow!.Close();
+    }
+
+    private static async Task CheckServerLatencyColorsAsync(MultiplayerServerTable table,
+        IReadOnlyList<MultiplayerServer> servers, Action<bool, string> check, Func<Task> layout)
+    {
+        var rows = table.Rows;
+        var highContrast = new Windows.UI.ViewManagement.AccessibilitySettings().HighContrast;
+        var colors = new HashSet<Windows.UI.Color>();
+        // With the active ping sort, these rows separate the first probe from the later bands.
+        var otherServers = Enumerable.Range(0, 60).Select(index => servers[0] with
+        {
+            Name = $"Background server {index + 1}",
+            Endpoint = new(System.Net.IPAddress.Loopback, 10700 + index),
+            Ping = 50,
+        });
+        table.SetServers(servers.Concat(otherServers).ToArray());
+        await layout();
+        foreach (var server in servers)
+        {
+            rows.ScrollIntoView(server, ScrollIntoViewAlignment.Leading);
+            var timeout = System.Diagnostics.Stopwatch.StartNew();
+            while (true)
+            {
+                await layout();
+                rows.UpdateLayout();
+                var cell = rows.ContainerFromItem(server) is DependencyObject row
+                    ? FindDescendant<TextBlock>(row, "LatencyText") : null;
+                if (cell is { IsLoaded: true } && ReferenceEquals(cell.DataContext, server) && cell.Text == server.PingText)
+                {
+                    var foreground = cell.ReadLocalValue(TextBlock.ForegroundProperty);
+                    if (foreground is SolidColorBrush brush && !highContrast)
+                    {
+                        colors.Add(brush.Color);
+                        break;
+                    }
+                    if (highContrast && ReferenceEquals(foreground, DependencyProperty.UnsetValue)) break;
+                }
+                if (timeout.Elapsed >= TimeSpan.FromSeconds(2))
+                    throw new InvalidOperationException($"Native server row '{server.Name}' did not render the expected foreground for {server.PingText}.");
+                await Task.Delay(25);
+            }
+            if (ReferenceEquals(server, servers[0]))
+                check(rows.ContainerFromItem(servers[^1]) is null, "The latency fixture includes a row outside the realized viewport");
+        }
+        if (highContrast)
+            check(true, "Native server latency cells inherit the system foreground in high contrast");
+        else
+            check(colors.Count == servers.Count, "Native server rows render distinct colors for all five latency bands");
+
+        table.SetServers(servers);
+        await layout();
+        rows.ScrollIntoView(servers[0], ScrollIntoViewAlignment.Leading);
+        await layout();
     }
 
     [System.Runtime.InteropServices.DllImport("user32.dll", EntryPoint = "SendMessageW")]
