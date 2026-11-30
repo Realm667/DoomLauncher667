@@ -224,6 +224,7 @@ public sealed partial class SqliteNativeLibraryService
         var importedMedia = 0;
         var importedCollections = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
         var importedFavorites = new HashSet<int>();
+        var newMods = new List<int>();
         var importedCollectionArtwork =
             new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
         var importedLibraryFilters =
@@ -276,6 +277,7 @@ public sealed partial class SqliteNativeLibraryService
                     cancellationToken);
                 if (imported.WasSkipped)
                     continue;
+                if (!imported.ReusedExisting) newMods.Add(imported.GameFileId);
                 var importedGame = await LoadGameAsync(
                     imported.GameFileId,
                     cancellationToken);
@@ -429,7 +431,8 @@ public sealed partial class SqliteNativeLibraryService
                 .ToArray(),
             importedFavorites,
             importedCollectionArtwork,
-            importedLibraryFilters);
+            importedLibraryFilters,
+            newMods);
     }
 
     private async Task<PortableMetadata> LoadPortableMetadataAsync(

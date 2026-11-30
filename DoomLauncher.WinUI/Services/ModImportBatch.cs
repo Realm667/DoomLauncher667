@@ -4,7 +4,7 @@ public sealed record ModImportRequest(string Path, ImportFileConflictResolution 
 public sealed record ModImportProgress(int Completed, int Total, string FileName);
 public sealed record ModImportFailure(string FileName, string Message);
 public sealed record ModImportSummary(int Imported, int Updated, int Skipped, bool Cancelled,
-    IReadOnlyList<ModImportFailure> Failures)
+    IReadOnlyList<ModImportFailure> Failures, IReadOnlyList<int> NewModIds)
 {
     public bool HasChanges => Imported + Updated > 0;
 }
@@ -18,6 +18,7 @@ public sealed class ModImportBatch(INativeLibraryService library)
     {
         var imported = 0; var updated = 0; var skipped = 0; var cancelled = false;
         var failures = new List<ModImportFailure>();
+        var newMods = new List<int>();
         for (var index = 0; index < requests.Count; index++)
         {
             var request = requests[index];
@@ -31,7 +32,11 @@ public sealed class ModImportBatch(INativeLibraryService library)
                     : library.ImportAsync(request.Path, request.Resolution, cancellationToken), cancellationToken);
                 if (result.WasSkipped) skipped++;
                 else if (result.ReusedExisting) updated++;
-                else imported++;
+                else
+                {
+                    imported++;
+                    if (!iwads) newMods.Add(result.GameFileId);
+                }
             }
             catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
             { cancelled = true; break; }
@@ -40,6 +45,6 @@ public sealed class ModImportBatch(INativeLibraryService library)
             { failures.Add(new(name, error.Message)); }
             progress?.Report(new(index + 1, requests.Count, name));
         }
-        return new(imported, updated, skipped, cancelled, failures);
+        return new(imported, updated, skipped, cancelled, failures, newMods);
     }
 }

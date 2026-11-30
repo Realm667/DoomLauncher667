@@ -43,13 +43,13 @@ public partial class App : Application
 
     internal ILibraryCatalog LibraryCatalog { get; }
     internal ILaunchOptionsCatalog LaunchOptionsCatalog { get; }
-    internal ILaunchService LaunchService { get; }
+    internal NativeGameLaunchService LaunchService { get; }
     internal INativeLibraryService NativeLibraryService { get; }
     internal LibraryFeatureStore LibraryFeatures { get; }
     internal IObsidianService ObsidianService { get; }
     internal ILegacyInstallationMigrationService MigrationService { get; }
     internal IFirstSetupService FirstSetupService { get; }
-    internal IIdGamesService IdGamesService { get; }
+    internal IdGamesService IdGamesService { get; }
     internal IUserLibraryStateStore UserLibraryStateStore { get; }
     internal UiLocalization Localization { get; }
     internal bool IsDebugMode { get; }

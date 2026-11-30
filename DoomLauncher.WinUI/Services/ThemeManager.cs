@@ -218,6 +218,8 @@ public static class ThemeManager
             palette.PrimaryText);
         SetBrush("DoomPageBackgroundBrush", palette.Background);
         SetBrush("DoomSurfaceBrush", palette.Surface);
+        SetBrush("DoomInsetCardBrush", Windows.UI.Color.FromArgb(255, (byte)(palette.Background.R * .76),
+            (byte)(palette.Background.G * .76), (byte)(palette.Background.B * .76)));
         SetBrush("DoomSurfaceElevatedBrush", palette.ElevatedSurface);
         SetBrush("DoomSidebarBrush", palette.Sidebar);
         SetBrush("NavigationViewDefaultPaneBackground", palette.Sidebar);

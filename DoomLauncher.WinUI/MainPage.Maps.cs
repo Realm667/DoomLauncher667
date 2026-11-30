@@ -44,6 +44,11 @@ public sealed partial class MainPage
             VerticalContentAlignment = VerticalAlignment.Center, ZoomMode = ZoomMode.Enabled,
             HorizontalScrollBarVisibility = ScrollBarVisibility.Auto, VerticalScrollBarVisibility = ScrollBarVisibility.Auto,
             MinZoomFactor = .25f, MaxZoomFactor = 5 };
+        var startImage = new Image { Name = "PlayerStartPreview", Height = previewHeight, Stretch = Stretch.Uniform };
+        AutomationProperties.SetName(startImage, Strings["MapStartView"]);
+        var startView = new StackPanel { Spacing = 6, Visibility = Visibility.Collapsed, Children =
+            { new TextBlock { Text = Strings["MapStartView"], FontWeight = Microsoft.UI.Text.FontWeights.SemiBold }, startImage } };
+        var startViewDirectory = _app.LaunchService.GetMapPreviewDirectory(game.GameFileId, path);
         var mapTitle = new TextBlock { Name = "MapTitle", FontSize = 21, FontWeight = Microsoft.UI.Text.FontWeights.SemiBold, TextWrapping = TextWrapping.Wrap };
         var provenance = new TextBlock { FontSize = 12, TextWrapping = TextWrapping.Wrap, Opacity = .8 };
         var status = new TextBlock { FontSize = 12, TextWrapping = TextWrapping.Wrap, Opacity = .8, Visibility = Visibility.Collapsed };
@@ -71,6 +76,10 @@ public sealed partial class MainPage
             rendering = CancellationTokenSource.CreateLinkedTokenSource(_loadCancellation.Token);
             var token = rendering.Token;
             if (list.SelectedItem is not ListViewItem { Tag: MapDocument map }) return;
+            var startViewPath = MapPreviewCapture.ImagePath(startViewDirectory, map.Name);
+            var hasStartView = File.Exists(startViewPath);
+            startView.Visibility = hasStartView ? Visibility.Visible : Visibility.Collapsed;
+            startImage.Source = hasStartView ? new BitmapImage(new Uri(startViewPath!)) : null;
             mapTitle.Text = map.Label;
             provenance.Text = $"{map.Format} · {map.ArchiveEntry}";
             SetMapMetrics(geometry, "MapGeometry", ("MapVertices", map.Vertices.Count), ("MapLines", map.Lines.Count), ("MapSectors", map.Sectors));
@@ -97,7 +106,7 @@ public sealed partial class MainPage
             }
         }
         list.SelectionChanged += (_, _) => previewTask = ShowSelection();
-        var right = new StackPanel { Spacing = 10, Children = { new StackPanel { Spacing = 3, Children = { mapTitle, provenance } }, imageScroll, status, stats, notice } };
+        var right = new StackPanel { Spacing = 10, Children = { new StackPanel { Spacing = 3, Children = { mapTitle, provenance } }, startView, imageScroll, status, stats, notice } };
         var columns = new Grid { Width = dialogWidth, ColumnSpacing = 16, RowSpacing = 12 };
         columns.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(narrow ? 1 : .3, GridUnitType.Star) });
         columns.ColumnDefinitions.Add(new ColumnDefinition { Width = narrow ? new GridLength(0) : new GridLength(.7, GridUnitType.Star) });

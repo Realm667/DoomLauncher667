@@ -40,11 +40,13 @@ public sealed partial class MainPage
                 settings.DefaultIwadId);
             var playDialogSwitch = new ToggleSwitch
             {
+                OnContent = Strings["SwitchOn"], OffContent = Strings["SwitchOff"],
                 Header = Strings["ShowPlayDialog"],
                 IsOn = settings.ShowPlayDialog,
             };
             var screenshotSwitch = new ToggleSwitch
             {
+                OnContent = Strings["SwitchOn"], OffContent = Strings["SwitchOff"],
                 Header = Strings["ImportScreenshots"],
                 IsOn = settings.ImportScreenshots,
             };

@@ -67,8 +67,10 @@ public sealed partial class MainPage
             await layout();
             var toolLabels = ((MenuFlyout)tools.Flyout).Items.OfType<MenuFlyoutItem>().Select(item => item.Text);
             check(ToolTipService.GetToolTip(tools)?.ToString() == Strings["EntryTools"]
-                && toolLabels.SequenceEqual(new[] { Strings["EditEntry"], Strings["RescrapeIdGames"], ViewModel.MapsActionText, Strings["SaveGames"], Strings["MetadataHistory"] }),
-                "The Tools icon opens all five translated entry commands");
+                && toolLabels.SequenceEqual(new[] { Strings["EditEntry"], Strings["RescrapeIdGames"], ViewModel.MapsActionText, Strings["MapCaptureAction"], Strings["SaveGames"], Strings["MetadataHistory"] }),
+                "The Tools icon includes the translated command to capture map previews");
+            check(launchOptions.Padding.Right >= 10 && tools.Padding.Right >= 10,
+                "Both sidebar dropdown chevrons have an inset from the right edge");
             tools.Flyout.Hide();
             await layout();
             check(play.Focus(FocusState.Keyboard) && play.UseSystemFocusVisuals,
@@ -169,6 +171,17 @@ public sealed partial class MainPage
                 { writer.Write(lump.Item2);writer.Write(lump.Item3);writer.Write(System.Text.Encoding.ASCII.GetBytes(lump.Item1.PadRight(8,'\0'))); }
             }
             var mapEntry=await _app.NativeLibraryService.ImportAsync(mapInput);await ViewModel.RefreshAsync();
+            var mapPreviewDirectory = _app.LaunchService.GetMapPreviewDirectory(mapEntry.GameFileId, mapEntry.DestinationPath);
+            Directory.CreateDirectory(mapPreviewDirectory);
+            using (var sample = new System.Drawing.Bitmap(96, 54))
+                sample.Save(MapPreviewCapture.ImagePath(mapPreviewDirectory, "MAP01")!, System.Drawing.Imaging.ImageFormat.Jpeg);
+            var offer = OfferMapPreviewsAsync([mapEntry.GameFileId]);
+            for (var attempt = 0; attempt < 80 && _activeThemedDialog?.Title?.ToString() != Strings["MapCaptureAction"] && !offer.IsCompleted; attempt++)
+                await Task.Delay(25);
+            var mapOffer = _activeThemedDialog;
+            check(mapOffer?.PrimaryButtonText == Strings["MapCaptureAction"] && mapOffer.CloseButtonText == Strings["MapCaptureLater"],
+                "A newly imported mod with maps offers optional background preview capture");
+            mapOffer!.Hide(); await offer;
             foreach(var width in new[] { 800,1440 })
             {
                 var factor=XamlRoot.RasterizationScale;
@@ -185,8 +198,11 @@ public sealed partial class MainPage
                     "Map dialog stays inside the viewport at "+width);
                 var mapContent = (DependencyObject)mapDialog.Content;
                 var automap = FindDescendant<Image>(mapContent, "AutomapPreview")!;
+                var start = FindDescendant<Image>(mapContent, "PlayerStartPreview")!;
                 var mapTitle = FindDescendant<TextBlock>(mapContent, "MapTitle")!;
-                for (var attempt = 0; attempt < 80 && automap.Source is null; attempt++) await Task.Delay(25);
+                for (var attempt = 0; attempt < 80 && (automap.Source is null || start.Source is not BitmapImage { PixelWidth: > 0 }); attempt++)
+                    await Task.Delay(25);
+                check(start.Source is BitmapImage { PixelWidth: 96 }, "Maps loads the saved player start preview for the selected map");
                 check(automap.Source is Microsoft.UI.Xaml.Media.Imaging.BitmapImage { PixelWidth: > 0 } && mapTitle.Text.StartsWith("MAP01")
                     && FindDescendant<CheckBox>(mapContent) is null
                     && FindDescendant<StackPanel>(mapContent, "MapGeometryMetrics") is not null
@@ -196,7 +212,7 @@ public sealed partial class MainPage
                 FindDescendant<ListView>(mapContent, "MapList")!.SelectedIndex = 1;
                 for (var attempt = 0; attempt < 80 && (automap.Source is null || ReferenceEquals(automap.Source, firstMapImage)); attempt++) await Task.Delay(25);
                 check(automap.Source is Microsoft.UI.Xaml.Media.Imaging.BitmapImage { PixelWidth: > 0 }
-                    && !ReferenceEquals(automap.Source, firstMapImage) && mapTitle.Text.StartsWith("MAP02"),
+                    && !ReferenceEquals(automap.Source, firstMapImage) && mapTitle.Text.StartsWith("MAP02") && start.Source is null,
                     "Selecting another map replaces the visible automap automatically at " + width);
                 await CapturePolishAsync(Path.Combine(screenshots,"maps-"+width+".png"),1,mapDialog);
                 mapDialog.Hide();await showing;
@@ -536,6 +552,13 @@ public sealed partial class MainPage
                 var toggle = FindDescendant<Microsoft.UI.Xaml.Shapes.Rectangle>(ObsidianSkySwitch, "SwitchKnobBounds");
                 check(toggle?.Fill is SolidColorBrush brush && brush.Color == BrushColor("DoomControlAccentBrush"),
                     "Generate's enabled module switch draws the active launcher accent");
+                check(ObsidianSkySwitch.OnContent?.ToString() == Strings["SwitchOn"]
+                    && ObsidianMusicSwitch.OffContent?.ToString() == Strings["SwitchOff"],
+                    "Generate module states use the launcher language");
+                check(new[] { ObsidianBasicsCard, ObsidianArchitectureCard, ObsidianCombatCard }.All(card =>
+                    card.Background is SolidColorBrush surface && surface.Color == BrushColor("DoomInsetCardBrush")
+                    && card.BorderThickness.Left == 1) && BrushColor("DoomInsetCardBrush") != BrushColor("DoomPageBackgroundBrush"),
+                    "Generate cards have a darker surface and visible edge distinct from the page");
                 if (columns != 2) await CapturePolishAsync(Path.Combine(screenshots, $"generate-responsive-{width}.png"), 1);
             }
             await ShowAsync(LibrarySection.Home, 520);
@@ -576,7 +599,8 @@ public sealed partial class MainPage
         var original = await library.LoadGameMediaAsync(gameId);
         var originalEntry = await library.LoadGameAsync(gameId);
         var originalFinished = ViewModel.SelectedGame.IsFinished;
-        var longDescription = string.Join(Environment.NewLine, Enumerable.Range(1, 7).Select(number => $"Description line {number}."));
+        var longDescription = string.Join(Environment.NewLine, Enumerable.Range(1, 7)
+            .Select(number => $"Description line {number}.\tThis line is long enough to wrap naturally in the compact sidebar."));
         var titleFile = Path.Combine(root, "wide-title-fixture.png");
         var screenshotFile = Path.Combine(root, "wide-screenshot-fixture.png");
         var vgaFile = Path.Combine(root, "vga-title-fixture.png");
@@ -649,10 +673,13 @@ public sealed partial class MainPage
             var readMore = (Button)LibraryDetailsPane.FindName("ReadMoreButton");
             check(description.MaxLines == 4 && description.IsTextTrimmed && readMore.Visibility == Visibility.Visible,
                 "A long description is truncated at four rendered lines and offers Read more");
+            check(description.Text.IndexOfAny(['\r', '\n', '\t']) < 0 && readMore.Padding.Left >= 10 && readMore.Padding.Right >= 10,
+                "The description preview collapses whitespace and Read more has horizontal padding");
             ReadMoreButton_Click(readMore, new RoutedEventArgs());
             for (var attempt = 0; attempt < 40 && _activeThemedDialog is null; attempt++) await Task.Delay(25);
             var lightbox = _activeThemedDialog;
-            check(lightbox?.Content is ScrollViewer { Content: TextBlock { Text: var fullDescription } } && fullDescription == longDescription,
+            check(lightbox?.Content is ScrollViewer { Content: TextBlock { Text: var fullDescription } }
+                && fullDescription == DatabaseTextSanitizer.Multiline(longDescription) && fullDescription.Contains(Environment.NewLine),
                 "Read more displays the full description in a scrollable lightbox");
             lightbox!.Hide();
             await layout();

@@ -188,6 +188,7 @@ public sealed partial class MainPage
                 ViewModel.SelectedGame = assignmentMod;
                 await ViewModel.LoadLaunchOptionsAsync();
                 check(ViewModel.SelectedIwadOption is { } saved && saved.Id == olderIwad && saved.Name == Strings["KeepExisting"]
+                    && ViewModel.IwadOptions[0] == saved && ViewModel.IwadOptions[1].Id is null
                     && ViewModel.IwadOptions.Any(choice => choice.Id == latestIwad)
                     && !ViewModel.IwadOptions.Any(choice => choice.Id == groupIwadIds[1]),
                     "Sidebar Launch Options offers the group leader and preserves the existing older assignment");

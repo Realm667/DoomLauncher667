@@ -429,7 +429,8 @@ public sealed record PortableBundleImportResult(
     IReadOnlyList<string> Collections,
     IReadOnlySet<int> FavoriteGameFileIds,
     IReadOnlyDictionary<string, string> CollectionArtworkPaths,
-    IReadOnlySet<string> LibraryFilterCollections);
+    IReadOnlySet<string> LibraryFilterCollections,
+    IReadOnlyList<int> NewModIds);
 
 public interface IFirstSetupService
 {

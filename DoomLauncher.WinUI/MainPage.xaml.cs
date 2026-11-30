@@ -1206,19 +1206,22 @@ public sealed partial class MainPage : Page
         BlockingOperationProgress.Value = Math.Clamp(progress, 0, 1) * 100;
     }
 
-    private async void ImportButton_Click(object sender, RoutedEventArgs args)
+    private async void ImportButton_Click(object sender, RoutedEventArgs args) =>
+        await ImportModPathsAsync(await PickModFilesAsync());
+
+    private async Task<IReadOnlyList<string>> PickModFilesAsync()
     {
         var picker = new Windows.Storage.Pickers.FileOpenPicker();
         foreach (var extension in ModImportBatch.SupportedExtensions) picker.FileTypeFilter.Add(extension);
 
         var app = (App)Application.Current;
         if (app.MainWindow is null)
-            return;
+            return [];
 
         var windowHandle = WinRT.Interop.WindowNative.GetWindowHandle(app.MainWindow);
         WinRT.Interop.InitializeWithWindow.Initialize(picker, windowHandle);
         var files = await picker.PickMultipleFilesAsync();
-        await ImportModPathsAsync(files.Select(file => file.Path).ToArray());
+        return files.Select(file => file.Path).ToArray();
     }
 
     private async void RefreshButton_Click(object sender, RoutedEventArgs args)
@@ -1462,13 +1465,10 @@ public sealed partial class MainPage : Page
                     conflictResolutions),
                 _loadCancellation.Token);
             SyncSelection();
-            await ShowMessageAsync(
-                Strings["BundleImportComplete"],
-                _app.Localization.Format(
-                    "BundleImportSummary",
-                    result.ImportedEntries,
-                    result.ImportedMediaFiles,
-                    result.Collections.Count));
+            var message = _app.Localization.Format("BundleImportSummary",
+                result.ImportedEntries, result.ImportedMediaFiles, result.Collections.Count);
+            if (!await OfferMapPreviewsAsync(result.NewModIds, message))
+                await ShowMessageAsync(Strings["BundleImportComplete"], message);
         }
         catch (Exception exception)
         {
@@ -2097,11 +2097,12 @@ public sealed partial class MainPage : Page
         var resolution = conflict is null
             ? ImportFileConflictResolution.Fail
             : await AskImportConflictResolutionAsync(conflict.OriginalFileName);
-        await ViewModel.DownloadIdGamesItemAsync(
+        var newMod = await ViewModel.DownloadIdGamesItemAsync(
             item,
             resolution,
             _loadCancellation.Token);
         SyncSelection();
+        if (newMod.HasValue) await OfferMapPreviewsAsync([newMod.Value]);
     }
 
     private async void LoadMoreDiscoverButton_Click(

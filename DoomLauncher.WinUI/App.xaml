@@ -47,12 +47,19 @@
             <SolidColorBrush x:Key="DoomAccentForegroundBrush" Color="#FFFFFFFF" />
             <SolidColorBrush x:Key="DoomAccentSecondaryBrush" Color="#F07860" />
             <SolidColorBrush x:Key="DoomSurfaceBrush" Color="#E61B1B1F" />
+            <SolidColorBrush x:Key="DoomInsetCardBrush" Color="#FF0D0D0F" />
             <SolidColorBrush x:Key="DoomSidebarBrush" Color="#FF0E0E11" />
             <SolidColorBrush x:Key="NavigationViewDefaultPaneBackground" Color="#FF0E0E11" />
             <SolidColorBrush x:Key="NavigationViewExpandedPaneBackground" Color="#FF0E0E11" />
             <SolidColorBrush x:Key="DoomSurfaceElevatedBrush" Color="#F02A2A30" />
             <SolidColorBrush x:Key="DoomStrokeBrush" Color="#3DFFFFFF" />
             <SolidColorBrush x:Key="DoomSubtleStrokeBrush" Color="#20FFFFFF" />
+            <Style x:Key="InsetCardStyle" TargetType="Border">
+                <Setter Property="Background" Value="{ThemeResource DoomInsetCardBrush}" />
+                <Setter Property="BorderBrush" Value="{ThemeResource DoomSubtleStrokeBrush}" />
+                <Setter Property="BorderThickness" Value="1" />
+                <Setter Property="CornerRadius" Value="12" />
+            </Style>
             <BrushTransition x:Key="LauncherHoverBrushTransition" Duration="0:0:0.300" />
             <Style x:Key="CardReleaseIconStyle" TargetType="FontIcon">
                 <Setter Property="Glyph" Value="&#xE787;" />

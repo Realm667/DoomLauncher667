@@ -68,13 +68,13 @@ public sealed partial class MainViewModel
         }
     }
 
-    public async Task DownloadIdGamesItemAsync(
+    public async Task<int?> DownloadIdGamesItemAsync(
         IdGamesItem item,
         ImportFileConflictResolution conflictResolution = ImportFileConflictResolution.Fail,
         CancellationToken cancellationToken = default)
     {
         if (!item.CanDownload)
-            return;
+            return null;
 
         string? temporaryDirectory = null;
         string? temporaryPath = null;
@@ -133,7 +133,7 @@ public sealed partial class MainViewModel
             if (imported.WasSkipped)
             {
                 IdGamesStatus = localization.Get("ImportSkipped");
-                return;
+                return null;
             }
             await ApplyIdGamesMetadataAsync(imported.GameFileId, downloadItem,
                 downloadRemoteArtwork: false, progress: null, cancellationToken);
@@ -146,6 +146,7 @@ public sealed partial class MainViewModel
                 imported.GameFileId,
                 cancellationToken);
             ShowLatestImports();
+            return imported.ReusedExisting ? null : imported.GameFileId;
         }
         catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
         {
@@ -164,6 +165,7 @@ public sealed partial class MainViewModel
                 && Directory.Exists(temporaryDirectory))
                 Directory.Delete(temporaryDirectory, recursive: true);
         }
+        return null;
     }
 
     public Task<NativeImportConflict?> FindImportConflictAsync(

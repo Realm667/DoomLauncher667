@@ -71,7 +71,8 @@ public sealed class NativeGameLaunchService(
 
     private async Task<NativeLaunchPlan> BuildPlanAsync(
         GameLaunchRequest request,
-        CancellationToken cancellationToken)
+        CancellationToken cancellationToken,
+        bool capturePreviews = false)
     {
         var databasePath = databaseLocator.FindDatabase();
         await using var connection = await OpenAsync(databasePath, readOnly: true, cancellationToken);
@@ -81,6 +82,19 @@ public sealed class NativeGameLaunchService(
         var sourcePortId = request.SourcePortId
             ?? game.SourcePortId
             ?? ParseInt(configuration.GetValueOrDefault("DefaultSourcePort"));
+        if (capturePreviews)
+        {
+            await using var port = connection.CreateCommand();
+            port.CommandText = """
+                SELECT SourcePortID FROM SourcePorts
+                WHERE lower(Executable) = 'uzdoom.exe' AND COALESCE(Archived, 0) = 0
+                ORDER BY CASE WHEN SourcePortID = $current THEN 0 ELSE 1 END, SourcePortID LIMIT 1
+                """;
+            port.Parameters.AddWithValue("$current", sourcePortId ?? (object)DBNull.Value);
+            if (await port.ExecuteScalarAsync(cancellationToken) is not long id)
+                throw new MissingLaunchDefinitionException("MapCaptureMissingUZDoom");
+            sourcePortId = (int)id;
+        }
         await IwadVersionDetector.EnsureLoadedAsync(cancellationToken);
         var iwadId = request.IwadId ?? game.IwadId;
         await using (var own = connection.CreateCommand())
@@ -225,12 +239,14 @@ public sealed class NativeGameLaunchService(
             }
 
             var arguments = BuildArguments(
-                request.Multiplayer is null ? sourcePort : sourcePort with { ExtraParameters = "" },
+                capturePreviews ? sourcePort with { ExtraParameters = "", FileOption = "-file" }
+                    : request.Multiplayer is null ? sourcePort : sourcePort with { ExtraParameters = "" },
                 iwadPath,
                 launchFiles.Distinct(StringComparer.OrdinalIgnoreCase).ToArray(),
-                settings).ToList();
+                capturePreviews ? settings with { Map = null, Skill = null, ExtraParameters = null, ExtraParametersOnly = false }
+                    : settings).ToList();
             MapTrackingContext? mapTracking = null;
-            if (request.Multiplayer is null && !settings.ExtraParametersOnly
+            if (!capturePreviews && request.Multiplayer is null && !settings.ExtraParametersOnly
                 && !arguments.Any(argument => argument.Equals("+logfile", StringComparison.OrdinalIgnoreCase)
                     || argument.Equals("-logfile", StringComparison.OrdinalIgnoreCase)))
             {
@@ -252,7 +268,7 @@ public sealed class NativeGameLaunchService(
                 }
             }
             ManagedSaveContext? managedSaves = null;
-            if (SaveGameService.SupportsManagedSaves(sourcePort.Executable)
+            if (!capturePreviews && SaveGameService.SupportsManagedSaves(sourcePort.Executable)
                 && File.Exists(Path.Combine(gameDirectory, game.FileName)) && launchFiles.All(File.Exists))
             {
                 managedSaves = await SaveGameService.PrepareAsync(databaseDirectory, game.FileName,
@@ -326,6 +342,26 @@ public sealed class NativeGameLaunchService(
             TryDeleteDirectory(sessionDirectory);
             throw;
         }
+    }
+
+    internal string GetMapPreviewDirectory(int gameFileId, string archivePath)
+    {
+        var archive = new FileInfo(archivePath);
+        return Path.Combine(Path.GetDirectoryName(databaseLocator.FindDatabase())!, "Data", "MapPreviews",
+            gameFileId.ToString(CultureInfo.InvariantCulture), $"{archive.Length:x}-{archive.LastWriteTimeUtc.Ticks:x}");
+    }
+
+    internal async Task<MapPreviewCaptureResult> CaptureMapPreviewsAsync(GameLaunchRequest request, string archivePath,
+        IReadOnlyList<string> maps, IProgress<MapPreviewCaptureProgress> progress, CancellationToken token)
+    {
+        var destination = GetMapPreviewDirectory(request.GameFileId, archivePath);
+        var plan = await BuildPlanAsync(request, token, capturePreviews: true).ConfigureAwait(false);
+        try
+        {
+            return await MapPreviewCapture.RunAsync(plan.ExecutablePath, plan.Arguments, plan.SessionDirectory,
+                destination, maps, progress, token).ConfigureAwait(false);
+        }
+        finally { TryDeleteDirectory(plan.SessionDirectory); }
     }
 
     private static IReadOnlyList<string> BuildArguments(

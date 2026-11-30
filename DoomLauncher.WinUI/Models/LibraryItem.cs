@@ -146,6 +146,7 @@ public sealed partial class LibraryItem : INotifyPropertyChanged
     public string Downloaded { get; } = "—";
     public string Meta { get; }
     public string Description { get; }
+    public string DetailDescriptionPreview => DatabaseTextSanitizer.SingleLine(Description);
     public string DescriptionPreview { get; } = string.Empty;
     public Visibility HomeDescriptionVisibility =>
         string.IsNullOrWhiteSpace(DescriptionPreview) || Description == _localization?.Get("NoDescription")

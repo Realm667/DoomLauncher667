@@ -57,6 +57,7 @@ public sealed partial class GameDetailsPane : UserControl
     public event RoutedEventHandler? ReadMoreRequested;
     public event RoutedEventHandler? QueueRequested;
     public event RoutedEventHandler? MapsRequested;
+    public event RoutedEventHandler? MapCaptureRequested;
     public event RoutedEventHandler? SavesRequested;
     public event RoutedEventHandler? HistoryRequested;
     public event EventHandler<SidebarScreenshotEventArgs>? ScreenshotOpenRequested;
@@ -105,6 +106,7 @@ public sealed partial class GameDetailsPane : UserControl
     }
     private void QueueButton_Click(object sender, RoutedEventArgs args) => QueueRequested?.Invoke(this, args);
     private void MapsButton_Click(object sender, RoutedEventArgs args) => MapsRequested?.Invoke(this, args);
+    private void MapCaptureButton_Click(object sender, RoutedEventArgs args) => MapCaptureRequested?.Invoke(this, args);
     private void SavesButton_Click(object sender, RoutedEventArgs args) => SavesRequested?.Invoke(this, args);
     private void HistoryButton_Click(object sender, RoutedEventArgs args) => HistoryRequested?.Invoke(this, args);
 

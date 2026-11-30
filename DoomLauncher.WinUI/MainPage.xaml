@@ -1061,7 +1061,7 @@
                     PlayRequested="PlayButton_Click"
                     ReadMoreRequested="ReadMoreButton_Click"
                     RescrapeRequested="RescrapeIdGamesButton_Click" QueueRequested="PersonalQueue_Click"
-                    MapsRequested="MapsProgress_Click" SavesRequested="Saves_Click" HistoryRequested="MetadataHistory_Click"
+                    MapsRequested="MapsProgress_Click" MapCaptureRequested="MapCapture_Click" SavesRequested="Saves_Click" HistoryRequested="MetadataHistory_Click"
                     ScreenshotOpenRequested="SidebarScreenshotOpen" ScreenshotDeleteRequested="SidebarScreenshotDelete" />
             </Grid>
 
@@ -1194,8 +1194,7 @@
                         </Border>
                     </Grid>
 
-                    <Border x:Name="HomeEmptyPanel" Padding="24" CornerRadius="12"
-                        Background="{ThemeResource DoomSurfaceBrush}"
+                    <Border x:Name="HomeEmptyPanel" Padding="24" Style="{StaticResource InsetCardStyle}"
                         Visibility="{x:Bind ViewModel.HomeEmptyVisibility, Mode=OneWay}">
                         <StackPanel Spacing="12">
                             <TextBlock Text="{x:Bind ViewModel.HomeEmptyMessage, Mode=OneWay}" FontFamily="{StaticResource DoomHeadlineFontFamily}"
@@ -1475,7 +1474,7 @@
                                     PlayRequested="PlayButton_Click"
                                     ReadMoreRequested="ReadMoreButton_Click"
                                     RescrapeRequested="RescrapeIdGamesButton_Click" QueueRequested="PersonalQueue_Click"
-                                    MapsRequested="MapsProgress_Click" SavesRequested="Saves_Click" HistoryRequested="MetadataHistory_Click"
+                                    MapsRequested="MapsProgress_Click" MapCaptureRequested="MapCapture_Click" SavesRequested="Saves_Click" HistoryRequested="MetadataHistory_Click"
                                     ScreenshotOpenRequested="SidebarScreenshotOpen" ScreenshotDeleteRequested="SidebarScreenshotDelete" />
                             </Grid>
 
@@ -1526,7 +1525,7 @@
                                     PlayRequested="PlayButton_Click"
                                     ReadMoreRequested="ReadMoreButton_Click"
                                     RescrapeRequested="RescrapeIdGamesButton_Click" QueueRequested="PersonalQueue_Click"
-                                    MapsRequested="MapsProgress_Click" SavesRequested="Saves_Click" HistoryRequested="MetadataHistory_Click"
+                                    MapsRequested="MapsProgress_Click" MapCaptureRequested="MapCapture_Click" SavesRequested="Saves_Click" HistoryRequested="MetadataHistory_Click"
                                     ScreenshotOpenRequested="SidebarScreenshotOpen" ScreenshotDeleteRequested="SidebarScreenshotDelete" />
                             </Grid>
                         </Grid>
@@ -1551,10 +1550,8 @@
                             <DataTemplate x:DataType="models:LibraryGroup">
                                 <Border
                                     Margin="{Binding CardMargin, Source={StaticResource AccordionDensityLayout}}"
-                                    Background="{StaticResource DoomSurfaceBrush}"
-                                    BorderThickness="0"
+                                    Style="{StaticResource InsetCardStyle}"
                                     ContextFlyout="{StaticResource CollectionContextMenu}"
-                                    CornerRadius="12"
                                     Loaded="CollectionAccordion_Loaded"
                                     Tag="{x:Bind Title}">
                                     <Grid>
@@ -1706,7 +1703,7 @@
                             <RowDefinition Height="Auto" />
                             <RowDefinition Height="Auto" />
                         </Grid.RowDefinitions>
-                        <Border Padding="20" Background="{StaticResource DoomSurfaceBrush}" CornerRadius="12">
+                        <Border x:Name="ObsidianBasicsCard" Padding="20" Style="{StaticResource InsetCardStyle}">
                             <StackPanel Spacing="12">
                                 <TextBlock Style="{StaticResource SectionTitleStyle}" Text="{Binding GeneratorBasics}" />
                                 <TextBlock Text="{Binding OutputName}" />
@@ -1762,7 +1759,7 @@
                             </StackPanel>
                         </Border>
 
-                        <Border x:Name="ObsidianArchitectureCard" Grid.Column="1" Padding="20" Background="{StaticResource DoomSurfaceBrush}" CornerRadius="12">
+                        <Border x:Name="ObsidianArchitectureCard" Grid.Column="1" Padding="20" Style="{StaticResource InsetCardStyle}">
                             <StackPanel Spacing="12">
                                 <TextBlock Style="{StaticResource SectionTitleStyle}" Text="{Binding GeneratorArchitecture}" />
                                 <Grid ColumnSpacing="12" RowSpacing="10">
@@ -1778,7 +1775,7 @@
                             </StackPanel>
                         </Border>
 
-                        <Border x:Name="ObsidianCombatCard" Grid.Row="1" Grid.ColumnSpan="2" Padding="20" Background="{StaticResource DoomSurfaceBrush}" CornerRadius="12">
+                        <Border x:Name="ObsidianCombatCard" Grid.Row="1" Grid.ColumnSpan="2" Padding="20" Style="{StaticResource InsetCardStyle}">
                             <StackPanel Spacing="12">
                                 <TextBlock Style="{StaticResource SectionTitleStyle}" Text="{Binding GeneratorCombat}" />
                                 <Grid x:Name="ObsidianCombatFields" ColumnSpacing="12" RowSpacing="10">
@@ -1801,8 +1798,8 @@
                                             <SolidColorBrush x:Key="ToggleSwitchFillOnPointerOver" Color="{ThemeResource DoomControlAccentColor}" />
                                             <SolidColorBrush x:Key="ToggleSwitchFillOnPressed" Color="{ThemeResource DoomControlAccentColor}" />
                                         </local:WrapPanel.Resources>
-                                        <ToggleSwitch x:Name="ObsidianSkySwitch" Header="{Binding GenerateSky}" IsOn="True" />
-                                        <ToggleSwitch x:Name="ObsidianMusicSwitch" Header="{Binding GenerateMusic}" IsOn="True" />
+                                        <ToggleSwitch x:Name="ObsidianSkySwitch" Header="{Binding GenerateSky}" OnContent="{Binding SwitchOn}" OffContent="{Binding SwitchOff}" IsOn="True" />
+                                        <ToggleSwitch x:Name="ObsidianMusicSwitch" Header="{Binding GenerateMusic}" OnContent="{Binding SwitchOn}" OffContent="{Binding SwitchOff}" IsOn="True" />
                                     </local:WrapPanel>
                                 </StackPanel>
                             </StackPanel>

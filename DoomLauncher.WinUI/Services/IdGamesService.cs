@@ -12,8 +12,6 @@ public sealed class IdGamesService : IIdGamesService, IDisposable
 {
     private const string DefaultApi =
         "https://www.doomworld.com/idgames/api/api.php";
-    private const string DefaultMirror =
-        "https://youfailit.net/pub/idgames/";
     private readonly IDoomLauncherDatabaseLocator _databaseLocator;
     private readonly HttpClient _httpClient;
     private readonly ConcurrentDictionary<int, IdGamesItem> _detailCache = new();
@@ -218,6 +216,8 @@ public sealed class IdGamesService : IIdGamesService, IDisposable
         progress?.Report(100);
     }
 
+    internal async Task<Uri> GetMirrorAsync(CancellationToken token) => new((await LoadSettingsAsync(token)).MirrorUrl);
+
     private async Task<IReadOnlyList<IdGamesItem>> QueryAsync(
         string query,
         CancellationToken cancellationToken,
@@ -369,7 +369,7 @@ public sealed class IdGamesService : IIdGamesService, IDisposable
         if (!Uri.TryCreate(mirror, UriKind.Absolute, out var mirrorUri)
             || mirrorUri.Scheme is not ("http" or "https"))
         {
-            mirror = DefaultMirror;
+            mirror = UrlArchiveDownload.DefaultIdGamesMirror;
         }
         else if (mirrorUri.Scheme == "http")
         {

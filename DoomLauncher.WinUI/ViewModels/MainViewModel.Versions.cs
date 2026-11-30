@@ -73,9 +73,10 @@ public sealed partial class MainViewModel
     internal IReadOnlyList<NativeChoice> ModIwadChoices(IReadOnlyList<NativeChoice> choices, int? assignedIwadId)
     {
         var older = OlderLaunchIwads(choices.Select(choice => choice.Id));
-        return choices.Where(choice => choice.Id is not { } id || !older.Contains(id) || id == assignedIwadId)
-            .Select(choice => choice.Id is { } id && older.Contains(id)
-                ? new NativeChoice(id, localization.Get("KeepExisting")) : choice).ToArray();
+        var currentChoices = choices.Where(choice => choice.Id is not { } id || !older.Contains(id));
+        if (assignedIwadId is { } assigned && older.Contains(assigned))
+            currentChoices = currentChoices.Prepend(new NativeChoice(assigned, localization.Get("KeepExisting")));
+        return currentChoices.ToArray();
     }
 
     private bool MatchesVersionPlacement(LibraryItem item, string query)

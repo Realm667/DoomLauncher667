@@ -2,6 +2,30 @@ using DoomLauncher.Modern.Core.Launch;
 using DoomLauncher.WinUI.Services;
 using Microsoft.Data.Sqlite;
 
+if (args.Length == 4 && args[0] == "--verify-map-preview-engine")
+{
+    await MapPreviewEngineTests.RunAsync(Path.GetFullPath(args[1]), Path.GetFullPath(args[2]), Path.GetFullPath(args[3]));
+    return 0;
+}
+
+if (args.Length == 3 && args[0] == "--verify-archive-url")
+{
+    using var client = new System.Net.Http.HttpClient { Timeout = TimeSpan.FromSeconds(30) };
+    using var timeout = new CancellationTokenSource(TimeSpan.FromSeconds(75));
+    var uri = new Uri(args[1]);
+    try
+    {
+        var archive = await UrlArchiveDownload.DownloadAsync(client, uri, Path.GetFullPath(args[2]), null, timeout.Token)
+            ?? throw new InvalidDataException("The URL did not provide an archive.");
+        var scan = await MapBrowserService.ReadWithDiagnosticsAsync(archive, doomGame: false, timeout.Token);
+        if (scan.Maps.Count == 0) throw new InvalidDataException("No maps were found in the downloaded archive.");
+        Console.WriteLine($"PASS {Path.GetFileName(archive)} · {scan.Maps.Count} maps");
+    }
+    catch (BrowserArchiveDownloadRequiredException error) when (error.Url == uri)
+    { Console.WriteLine("PASS the website requests browser verification; the attachment is routed to assisted import."); }
+    return 0;
+}
+
 if (args.Length == 3 && args[0] == "--prepare-version-performance-ui")
 {
     var root = Path.GetFullPath(args[1]);

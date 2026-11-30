@@ -1431,6 +1431,9 @@ public sealed class UiText(UiLocalization localization)
 {
     public string Details => this[nameof(Details)];
     public string EntryTools => this[nameof(EntryTools)];
+    public string MapCaptureAction => this[nameof(MapCaptureAction)];
+    public string SwitchOn => this[nameof(SwitchOn)];
+    public string SwitchOff => this[nameof(SwitchOff)];
     public string GeneratedMods => this[nameof(GeneratedMods)];
     public string GeneratedModsEmpty => this[nameof(GeneratedModsEmpty)];
     public string GeneratedOn => this[nameof(GeneratedOn)];

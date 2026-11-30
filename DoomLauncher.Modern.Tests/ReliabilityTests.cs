@@ -88,6 +88,36 @@ internal static class ReliabilityTests
         Check(await UrlArchiveDownload.DownloadAsync(page, new Uri(uri, "/fake.zip"), staging, null, default) is null
             && !UrlArchiveDownload.IsHttpUrl(new Uri("file:///archive.wad")),
             "URL import rejects HTML pages and accepts only HTTP and HTTPS addresses");
+
+        var attachment = new Uri("https://www.doomworld.com/applications/core/interface/file/attachment.php?id=430570");
+        var zip = "PK\x03\x04-test"u8.ToArray();
+        using var unnamed = new HttpClient(new ArchiveResponse(request => new HttpResponseMessage(HttpStatusCode.OK)
+            { RequestMessage = request, Content = new ByteArrayContent(zip) }));
+        var named = await UrlArchiveDownload.DownloadAsync(unnamed, attachment, staging, null, default);
+        Check(named == Path.Combine(staging, "doomworld-attachment-430570.zip") && (await File.ReadAllBytesAsync(named)).SequenceEqual(zip),
+            "Doomworld attachment URLs use a unique archive name when the response omits one");
+        using var blocked = new HttpClient(new ArchiveResponse(request => new HttpResponseMessage(HttpStatusCode.Forbidden)
+            { RequestMessage = request, Content = new StringContent("<html>Verification</html>", System.Text.Encoding.UTF8, "text/html") }));
+        var browserRequired = false;
+        try { await UrlArchiveDownload.DownloadAsync(blocked, attachment, staging, null, default); }
+        catch (BrowserArchiveDownloadRequiredException error) { browserRequired = error.Url == attachment; }
+        Check(browserRequired, "Protected Doomworld attachments enter the browser-assisted download flow");
+
+        var requests = new List<Uri>();
+        var firstMirror = new Uri("https://mirror.invalid/pub/idgames/");
+        using var mirror = new HttpClient(new ArchiveResponse(request =>
+        {
+            requests.Add(request.RequestUri!);
+            return new HttpResponseMessage(request.RequestUri!.Host == firstMirror.Host ? HttpStatusCode.NotFound : HttpStatusCode.OK)
+                { RequestMessage = request, Content = new ByteArrayContent(zip) };
+        }));
+        var idgames = new Uri("https://www.doomworld.com/idgames/levels/doom2/Ports/j-l/ka_bor2024");
+        var mirrorFile = await UrlArchiveDownload.DownloadAsync(mirror, idgames, staging, null, default, firstMirror);
+        const string relative = "levels/doom2/Ports/j-l/ka_bor2024.zip";
+        Check(mirrorFile == Path.Combine(staging, "ka_bor2024.zip")
+            && requests.SequenceEqual([new Uri(firstMirror, relative), new Uri(new Uri(UrlArchiveDownload.DefaultIdGamesMirror), relative)])
+            && UrlArchiveDownload.TryGetIdGamesPath(new Uri("https://www.doomworld.com/idgames/levels/%2Foutside/anything")) is null,
+            "Doomworld /idgames detail URLs resolve through the configured mirror and a public fallback");
     }
 
     private static void VerifyFeaturedSelection()
@@ -254,7 +284,8 @@ internal static class ReliabilityTests
         var summary = await new ModImportBatch(library).RunAsync(new[] {
             new ModImportRequest(a, ImportFileConflictResolution.Fail), new(b, ImportFileConflictResolution.Fail),
             new(a, ImportFileConflictResolution.Skip), new(broken, ImportFileConflictResolution.Fail) }, null, default);
-        Check(summary.Imported == 2 && summary.Skipped == 1 && summary.Failures.Count == 1, "Batch import reports successes, skips and per-file failures");
+        Check(summary.Imported == 2 && summary.Skipped == 1 && summary.Failures.Count == 1 && summary.NewModIds.Distinct().Count() == 2,
+            "Batch import reports successes, skips and per-file failures and returns only new mod IDs");
         var cancelled = await new ModImportBatch(library).RunAsync(new[] { new ModImportRequest(a, ImportFileConflictResolution.Fail) }, null, new CancellationToken(true));
         Check(cancelled.Cancelled && !cancelled.HasChanges, "Cancelled batch does not import subsequent files");
         var mods = Path.Combine(installation, "Data", "Mods");

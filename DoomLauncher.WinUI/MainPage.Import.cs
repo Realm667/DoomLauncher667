@@ -30,8 +30,10 @@ public sealed partial class MainPage
         _isImporting = true;
         try
         {
+            var mirror = UrlArchiveDownload.TryGetIdGamesPath(uri) is null ? null
+                : await _app.IdGamesService.GetMirrorAsync(cancellation.Token);
             var path = await RunProgressDialogAsync(Strings["ImportFromUrl"], Strings["DownloadingArchive"],
-                progress => UrlArchiveDownload.DownloadAsync(ArchiveDownloadClient, uri, staging, progress, cancellation.Token), cancellation: cancellation);
+                progress => UrlArchiveDownload.DownloadAsync(ArchiveDownloadClient, uri, staging, progress, cancellation.Token, mirror), cancellation: cancellation);
             if (path is null)
             {
                 await ShowErrorAsync(Strings["ImportFromUrl"], Strings["ArchiveUrlDirectLinkRequired"]);
@@ -39,6 +41,12 @@ public sealed partial class MainPage
             }
             _isImporting = false;
             await ImportModPathsAsync([path]);
+        }
+        catch (BrowserArchiveDownloadRequiredException required)
+        {
+            _isImporting = false;
+            try { await ImportProtectedAttachmentAsync(required.Url); }
+            catch (Exception fallbackError) { await ShowErrorAsync(Strings["ImportFromUrl"], fallbackError.Message); }
         }
         catch (OperationCanceledException) when (cancellation.IsCancellationRequested) { }
         catch (Exception exception) { await ShowErrorAsync(Strings["ImportFromUrl"], exception.Message); }
@@ -49,6 +57,23 @@ public sealed partial class MainPage
             catch (Exception exception) when (exception is IOException or UnauthorizedAccessException)
             { System.Diagnostics.Trace.TraceWarning("URL import cleanup: {0}", exception.Message); }
         }
+    }
+
+    private async Task ImportProtectedAttachmentAsync(Uri url)
+    {
+        var title = Strings["ImportFromUrl"];
+        var browser = FeatureDialog(title, new TextBlock { Text = Strings["ArchiveUrlBrowserRequired"], TextWrapping = TextWrapping.Wrap },
+            Strings["ArchiveUrlOpenBrowser"]);
+        if (await browser.ShowAsync() != ContentDialogResult.Primary) return;
+        if (!await Windows.System.Launcher.LaunchUriAsync(url))
+        {
+            await ShowErrorAsync(title, Strings["ArchiveUrlBrowserRequired"]);
+            return;
+        }
+        var download = FeatureDialog(title, new TextBlock { Text = Strings["ArchiveUrlPickAfterDownload"], TextWrapping = TextWrapping.Wrap },
+            Strings["ArchiveUrlPickFile"]);
+        if (await download.ShowAsync() == ContentDialogResult.Primary)
+            await ImportModPathsAsync(await PickModFilesAsync());
     }
 
     private async Task ImportModPathsAsync(IReadOnlyList<string> paths)
@@ -101,7 +126,8 @@ public sealed partial class MainPage
             if (result.Cancelled) message += Environment.NewLine + Strings["ImportBatchCancelled"];
             foreach (var failure in result.Failures)
                 message += $"{Environment.NewLine}• {failure.FileName}: {failure.Message}";
-            await ShowActionMessageAsync(Strings["ImportBatchTitle"], message, Strings["Close"]);
+            if (result.Cancelled || !await OfferMapPreviewsAsync(result.NewModIds, message))
+                await ShowActionMessageAsync(Strings["ImportBatchTitle"], message, Strings["Close"]);
         }
         catch (OperationCanceledException) when (_loadCancellation.IsCancellationRequested) { }
         catch (Exception error) { await ShowErrorAsync(Strings["ImportBatchTitle"], error.Message); }
