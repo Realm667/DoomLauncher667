@@ -466,14 +466,14 @@ public interface IFirstSetupService
         CancellationToken cancellationToken,
         IProgress<double>? progress);
 
-    Task<IReadOnlyList<IwadInModsPrompt>> FindIwadsInModsAsync(
+    Task<IwadInModsInspection> InspectModsForIwadsAsync(
         CancellationToken cancellationToken,
         IProgress<double>? progress = null);
 
     Task<SetupScanResult> ScanModsAsync(
         CancellationToken cancellationToken,
         IProgress<double>? progress,
-        IReadOnlyDictionary<string, IwadInModsAction>? iwadDecisions);
+        ModScanPreflight? preflight);
 
     Task<SetupScanResult> ScanObsidianAsync(
         CancellationToken cancellationToken = default,
@@ -490,6 +490,14 @@ public sealed record IwadInModsPrompt(
     string FilePath,
     string FileName,
     IReadOnlyList<string> DetectedIwads);
+
+public sealed record IwadInModsInspection(
+    IReadOnlyList<IwadInModsPrompt> Prompts,
+    IReadOnlyDictionary<string, string> UnreadableArchives);
+
+public sealed record ModScanPreflight(
+    IReadOnlyDictionary<string, IwadInModsAction> IwadDecisions,
+    IReadOnlyDictionary<string, string> UnreadableArchives);
 
 public sealed record ManagedLayoutMigrationResult(
     int UpdatedReferences,

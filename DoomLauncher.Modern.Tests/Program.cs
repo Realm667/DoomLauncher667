@@ -2149,7 +2149,8 @@ static async Task VerifyFirstSetupAsync()
 
         var misplacedIwad = Path.Combine(modsDirectory, "MISPLACED.WAD");
         await File.WriteAllBytesAsync(misplacedIwad, iwadBytes);
-        var iwadPrompts = await setup.FindIwadsInModsAsync(default);
+        var iwadInspection = await setup.InspectModsForIwadsAsync(default);
+        var iwadPrompts = iwadInspection.Prompts;
         if (iwadPrompts.Count != 1
             || !iwadPrompts[0].FileName.Equals(
                 "MISPLACED.WAD",
@@ -2163,13 +2164,38 @@ static async Task VerifyFirstSetupAsync()
         {
             [Path.GetFullPath(misplacedIwad)] = IwadInModsAction.MoveAndRegister,
         };
-        mods = await setup.ScanModsAsync(default, null, decisions);
+        mods = await setup.ScanModsAsync(default, null, new(decisions, iwadInspection.UnreadableArchives));
         if (mods.Updated != 1
             || File.Exists(misplacedIwad)
             || !File.Exists(Path.Combine(iwadDirectory, "MISPLACED.WAD")))
         {
             throw new InvalidOperationException(
                 "The selected IWAD was not moved and registered from Mods.");
+        }
+
+        var existingArchive = Path.Combine(modsDirectory, "sample.pk3");
+        var brokenArchive = Path.Combine(modsDirectory, "broken.zip");
+        var healthyArchive = Path.Combine(modsDirectory, "valid-after-broken.zip");
+        using (var zip = System.IO.Compression.ZipFile.Open(healthyArchive, System.IO.Compression.ZipArchiveMode.Create))
+            zip.CreateEntry("maps/MAP01.wad");
+        var truncatedHeader = new byte[128];
+        "PK\u0003\u0004"u8.CopyTo(truncatedHeader);
+        await File.WriteAllBytesAsync(existingArchive, truncatedHeader);
+        await File.WriteAllBytesAsync(brokenArchive, truncatedHeader);
+
+        var refreshInspection = await setup.InspectModsForIwadsAsync(default);
+        mods = await setup.ScanModsAsync(default, null,
+            new(new Dictionary<string, IwadInModsAction>(), refreshInspection.UnreadableArchives));
+        var existingBytes = await File.ReadAllBytesAsync(existingArchive);
+        var brokenBytes = await File.ReadAllBytesAsync(brokenArchive);
+        if (refreshInspection.Prompts.Count != 0 || mods.Imported != 1 || mods.Removed != 0 || mods.Skipped < 2
+            || !mods.Warnings.Any(warning => warning.Contains("sample.pk3", StringComparison.Ordinal))
+            || !mods.Warnings.Any(warning => warning.Contains("broken.zip", StringComparison.Ordinal))
+            || !truncatedHeader.SequenceEqual(existingBytes)
+            || !truncatedHeader.SequenceEqual(brokenBytes))
+        {
+            throw new InvalidOperationException($"Refresh must import healthy archives and report unreadable new and registered archives without altering them. "
+                + $"IWAD prompts: {refreshInspection.Prompts.Count}, imported: {mods.Imported}, removed: {mods.Removed}, warnings: {string.Join(" | ", mods.Warnings)}.");
         }
 
         await setup.CompleteWizardAsync();

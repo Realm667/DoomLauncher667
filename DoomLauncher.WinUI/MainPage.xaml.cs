@@ -1219,14 +1219,14 @@ public sealed partial class MainPage : Page
     {
         try
         {
-            var decisions = await ResolveIwadsInModsAsync();
+            var preflight = await ResolveIwadsInModsAsync();
             var result = await RunProgressDialogAsync(
                 Strings["RefreshingLibrary"],
                 Strings["RefreshModsProgress"],
                 progress => _app.FirstSetupService.ScanModsAsync(
                     _loadCancellation.Token,
                     progress,
-                    decisions));
+                    preflight));
             await ViewModel.RefreshAsync(_loadCancellation.Token);
             if (result.Imported > 0)
                 ViewModel.ShowLatestImports();
@@ -3083,11 +3083,11 @@ public sealed partial class MainPage : Page
                 Strings["FirstSetupModsTitle"],
                 Strings["FirstSetupModsHelp"],
                 "Data\\Mods",
-                (cancellationToken, progress, decisions) =>
+                (cancellationToken, progress, preflight) =>
                     _app.FirstSetupService.ScanModsAsync(
                         cancellationToken,
                         progress,
-                        decisions),
+                        preflight),
                 inspectIwadsInMods: true))
         {
             return;
@@ -3120,7 +3120,7 @@ public sealed partial class MainPage : Page
         Func<
             CancellationToken,
             IProgress<double>?,
-            IReadOnlyDictionary<string, IwadInModsAction>?,
+            ModScanPreflight?,
             Task<SetupScanResult>> scan,
         bool inspectIwadsInMods = false)
     {
@@ -3165,16 +3165,16 @@ public sealed partial class MainPage : Page
 
         try
         {
-            IReadOnlyDictionary<string, IwadInModsAction>? iwadDecisions = null;
+            ModScanPreflight? modScanPreflight = null;
             if (inspectIwadsInMods)
-                iwadDecisions = await ResolveIwadsInModsAsync();
+                modScanPreflight = await ResolveIwadsInModsAsync();
             var scanResult = await RunProgressDialogAsync(
                 Strings["Scanning"],
                 Strings["FirstSetupProgressStatus"],
                 progress => scan(
                     _loadCancellation.Token,
                     progress,
-                    iwadDecisions));
+                    modScanPreflight));
             var details = _app.Localization.Format(
                 "FirstSetupScanResult",
                 scanResult.Discovered,

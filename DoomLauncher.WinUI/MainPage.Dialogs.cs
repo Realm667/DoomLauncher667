@@ -93,18 +93,18 @@ public sealed partial class MainPage
         return await completion.Task;
     }
 
-    private async Task<IReadOnlyDictionary<string, IwadInModsAction>>
+    private async Task<ModScanPreflight>
         ResolveIwadsInModsAsync()
     {
-        var prompts = await RunProgressDialogAsync(
+        var inspection = await RunProgressDialogAsync(
             Strings["CheckingModsForIwads"],
             Strings["CheckingModsForIwadsStatus"],
-            progress => _app.FirstSetupService.FindIwadsInModsAsync(
+            progress => _app.FirstSetupService.InspectModsForIwadsAsync(
                 _loadCancellation.Token,
                 progress));
         var decisions = new Dictionary<string, IwadInModsAction>(
             StringComparer.OrdinalIgnoreCase);
-        foreach (var prompt in prompts)
+        foreach (var prompt in inspection.Prompts)
         {
             var dialog = new ContentDialog
             {
@@ -131,7 +131,7 @@ public sealed partial class MainPage
                     ? IwadInModsAction.MoveAndRegister
                     : IwadInModsAction.KeepAsMod;
         }
-        return decisions;
+        return new(decisions, inspection.UnreadableArchives);
     }
 
     private async Task ShowActionMessageAsync(

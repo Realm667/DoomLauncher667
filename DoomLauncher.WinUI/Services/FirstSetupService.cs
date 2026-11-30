@@ -2,6 +2,7 @@ using System.Diagnostics;
 using System.Globalization;
 using System.Security.Cryptography;
 using Microsoft.Data.Sqlite;
+using SharpCompress.Common;
 
 namespace DoomLauncher.WinUI.Services;
 
@@ -789,7 +790,7 @@ public sealed class FirstSetupService(
         IProgress<double>? progress)
         => await ScanModsAsync(cancellationToken, progress, null);
 
-    public async Task<IReadOnlyList<IwadInModsPrompt>> FindIwadsInModsAsync(
+    public async Task<IwadInModsInspection> InspectModsForIwadsAsync(
         CancellationToken cancellationToken,
         IProgress<double>? progress = null)
     {
@@ -799,6 +800,7 @@ public sealed class FirstSetupService(
         var files = Directory.GetFiles(directory, "*", SearchOption.AllDirectories)
             .Where(file => ModExtensions.Contains(Path.GetExtension(file))).ToArray();
         var prompts = new List<IwadInModsPrompt>();
+        var unreadableArchives = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
         for (var index = 0; index < files.Length; index++)
         {
             var file = files[index];
@@ -825,9 +827,10 @@ public sealed class FirstSetupService(
                     exception is IOException
                     or InvalidDataException
                     or UnauthorizedAccessException
-                    or NotSupportedException)
+                    or NotSupportedException
+                    or ArchiveException)
                 {
-                    // The actual mod scan reports unreadable archives as warnings.
+                    unreadableArchives[Path.GetFullPath(file)] = exception.Message;
                 }
             }
             progress?.Report(
@@ -836,13 +839,13 @@ public sealed class FirstSetupService(
                     : ((index + 1) * 100d / files.Length));
         }
         progress?.Report(100);
-        return prompts;
+        return new(prompts, unreadableArchives);
     }
 
     public async Task<SetupScanResult> ScanModsAsync(
         CancellationToken cancellationToken,
         IProgress<double>? progress,
-        IReadOnlyDictionary<string, IwadInModsAction>? iwadDecisions)
+        ModScanPreflight? preflight)
     {
         progress?.Report(0);
         var (databasePath, root) = await GetLayoutAsync(cancellationToken);
@@ -868,12 +871,19 @@ public sealed class FirstSetupService(
             try
             {
                 var fullPath = Path.GetFullPath(file);
+                if (preflight?.UnreadableArchives.TryGetValue(fullPath, out var error) == true)
+                {
+                    skipped++;
+                    warnings.Add($"{Path.GetRelativePath(directory, fullPath)}: {error}");
+                    progress?.Report((fileIndex + 1) * 90d / files.Length);
+                    continue;
+                }
                 var iwadAction = IwadInModsAction.KeepAsMod;
-                var hasDecision = iwadDecisions?.TryGetValue(
+                var hasDecision = preflight?.IwadDecisions.TryGetValue(
                     fullPath,
                     out iwadAction) == true;
                 var isIwad = hasDecision;
-                if (iwadDecisions is null
+                if (preflight is null
                     && ArchiveExtensions.Contains(Path.GetExtension(file)))
                 {
                     isIwad = (await IwadVersionDetector.ScanArchiveAsync(
@@ -923,7 +933,8 @@ public sealed class FirstSetupService(
             catch (OperationCanceledException) { throw; }
             catch (Exception exception)
             {
-                warnings.Add($"{Path.GetFileName(file)}: {exception.Message}");
+                skipped++;
+                warnings.Add($"{Path.GetRelativePath(directory, file)}: {exception.Message}");
             }
             progress?.Report(
                 files.Length == 0
