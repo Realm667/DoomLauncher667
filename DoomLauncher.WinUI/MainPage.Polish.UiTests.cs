@@ -250,6 +250,9 @@ public sealed partial class MainPage
                 "A newly imported mod with maps offers optional background preview capture");
             mapOffer!.Hide(); await offer;
             File.Delete(Path.Combine(uzdoomDirectory, "uzdoom.exe"));
+            var placeholderSettings = await _app.NativeLibraryService.LoadSettingsAsync();
+            var expectedPlaceholder = new Uri(SqliteLibraryCatalog.ResolvePlaceholderArtwork(
+                root, gallery.Iwad, gallery.Title, placeholderSettings.PlaceholderArtworkStyle));
             foreach(var width in new[] { 800,1440 })
             {
                 var factor=XamlRoot.RasterizationScale;
@@ -301,7 +304,7 @@ public sealed partial class MainPage
                 for (var attempt = 0; attempt < 80 && start.Source is not BitmapImage { PixelWidth: > 0 }; attempt++) await Task.Delay(25);
                 await CapturePolishAsync(Path.Combine(screenshots,"maps-"+width+".png"),1,mapDialog);
                 check(start.Source is BitmapImage { PixelWidth: > 0, UriSource: { } placeholderUri }
-                    && placeholderUri.AbsolutePath.EndsWith("/doom2.png", StringComparison.OrdinalIgnoreCase) && !start.UseFixedFrame,
+                    && placeholderUri == expectedPlaceholder && !start.UseFixedFrame,
                     $"A missing start view displays the standard placeholder in the right tile at {width} ({start.Source?.UriSource}, {start.Source?.PixelWidth}px, cover={start.UseFixedFrame})");
                 mapDialog.Hide();await showing;
             }
