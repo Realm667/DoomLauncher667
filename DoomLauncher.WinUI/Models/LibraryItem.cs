@@ -245,8 +245,8 @@ public sealed partial class LibraryItem : INotifyPropertyChanged
     public BitmapImage CurrentImage => GetArtwork(CurrentImagePath, 1600);
     public bool CurrentImageIsTitle => _currentImageIndex == 0 && !DetailArtworkIsScreenshot;
     public bool CurrentImageIsMapPreview => _currentImageIndex >= GameImages.Count;
-    public bool CanDeleteCurrentScreenshot => !IsPlaceholder && !CurrentImageIsTitle && !CurrentImageIsMapPreview;
-    public Visibility ScreenshotActionsVisibility => !IsPlaceholder && !CurrentImageIsTitle ? Visibility.Visible : Visibility.Collapsed;
+    public bool CanDeleteCurrentScreenshot => !IsPlaceholder && !CurrentImageIsTitle;
+    public Visibility ScreenshotActionsVisibility => CanDeleteCurrentScreenshot ? Visibility.Visible : Visibility.Collapsed;
     public bool HasMultipleImages => ImageCount > 1;
     public Visibility SliderVisibility =>
         HasMultipleImages ? Visibility.Visible : Visibility.Collapsed;
@@ -315,7 +315,8 @@ public sealed partial class LibraryItem : INotifyPropertyChanged
             var index = -1;
             for (var candidate = 0; candidate < paths.Count; candidate++)
                 if (paths[candidate].Equals(current, StringComparison.OrdinalIgnoreCase)) { index = candidate; break; }
-            _currentImageIndex = index < 0 ? 0 : GameImages.Count + index;
+            if (index < 0) index = Math.Min(_currentImageIndex - GameImages.Count, paths.Count - 1);
+            _currentImageIndex = GameImages.Count + index;
         }
         _mapPreviewPaths = paths;
         NotifyImageChanged();

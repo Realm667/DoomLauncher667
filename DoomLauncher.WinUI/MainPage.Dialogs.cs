@@ -46,6 +46,11 @@ public sealed partial class MainPage
                 return;
 
             var token = _loadCancellation.Token;
+            if (screenshot.IsMapPreview)
+            {
+                await RemoveSidebarMapPreviewAsync(screenshot, token);
+                return;
+            }
             var media = await _app.NativeLibraryService.LoadGameMediaAsync(screenshot.GameFileId, token);
             var file = media.Screenshots.FirstOrDefault(item => Path.GetFullPath(item.FullPath)
                 .Equals(screenshot.Uri.LocalPath, StringComparison.OrdinalIgnoreCase));

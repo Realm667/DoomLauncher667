@@ -33,6 +33,9 @@ public sealed partial class MainPage
         if (maps.Count == 0) { await ShowActionMessageAsync(title, Strings["NoMaps"], Strings["Close"]); return; }
         var personal = (await _app.LibraryFeatures.LoadAsync(_loadCancellation.Token)).GetValueOrDefault(game.GameFileId) ?? PersonalModData.Empty(game.GameFileId);
         var completed = personal.CompletedMaps.ToHashSet(StringComparer.OrdinalIgnoreCase);
+        var settings = await _app.NativeLibraryService.LoadSettingsAsync(_loadCancellation.Token);
+        var placeholderSource = new BitmapImage(new Uri(SqliteLibraryCatalog.ResolvePlaceholderArtwork(
+            GetPortableRoot(), game.Iwad, game.Title, settings.PlaceholderArtworkStyle)));
         var narrow = XamlRoot.Size.Width < 960;
         var dialogWidth = UiLayoutPolicy.DialogWidth(XamlRoot.Size.Width, 1000);
         var list = new ListView { Name = "MapList", Height = narrow ? 144 : Math.Min(440, UiLayoutPolicy.DialogHeight(XamlRoot.Size.Height) - 100), SelectionMode = ListViewSelectionMode.Single };
@@ -50,10 +53,18 @@ public sealed partial class MainPage
         AutomationProperties.SetName(startImage, Strings["MapStartView"]);
         var status = MapTileNote(string.Empty);
         AutomationProperties.SetLiveSetting(status, AutomationLiveSetting.Polite);
-        var placeholder = MapTileNote(Strings["MapStartViewMissing"]);
         var automapTile = new Grid { Name = "AutomapTile", Background = automapBrush, Children = { imageScroll, status } };
-        var startTile = new Grid { Name = "PlayerStartTile", Background = (Brush)Application.Current.Resources["DoomSurfaceElevatedBrush"], Children = { startImage, placeholder } };
-        startImage.ImageFailed += (_, _) => placeholder.Visibility = Visibility.Visible;
+        var startTile = new Grid { Name = "PlayerStartTile", Background = (Brush)Application.Current.Resources["DoomSurfaceElevatedBrush"], Children = { startImage } };
+        void SetStartView(BitmapImage source, bool hasScreenshot)
+        {
+            startImage.UseFixedFrame = hasScreenshot;
+            startImage.Source = source;
+            AutomationProperties.SetName(startImage, Strings[hasScreenshot ? "MapStartView" : "MapStartViewMissing"]);
+        }
+        startImage.ImageFailed += (_, _) =>
+        {
+            if (!ReferenceEquals(startImage.Source, placeholderSource)) SetStartView(placeholderSource, false);
+        };
         var visuals = MapTwoColumns(MapHeading("MapPreview"), MapHeading("MapStartView"));
         visuals.Name = "MapPreviewColumns";
         visuals.RowSpacing = 6;
@@ -102,8 +113,7 @@ public sealed partial class MainPage
             if (list.SelectedItem is not ListViewItem { Tag: MapDocument map }) return;
             var startViewPath = MapPreviewCapture.ImagePath(startViewDirectory, map.Name);
             var hasStartView = File.Exists(startViewPath);
-            placeholder.Visibility = hasStartView ? Visibility.Collapsed : Visibility.Visible;
-            startImage.Source = hasStartView ? new BitmapImage(new Uri(startViewPath!)) : null;
+            SetStartView(hasStartView ? new BitmapImage(new Uri(startViewPath!)) : placeholderSource, hasStartView);
             mapTitle.Text = map.Label;
             provenance.Text = $"{map.Format} · {map.ArchiveEntry}";
             SetMapMetrics(geometry, "MapGeometry", ("MapVertices", map.Vertices.Count), ("MapLines", map.Lines.Count), ("MapSectors", map.Sectors));

@@ -5,11 +5,12 @@ using Microsoft.UI.Xaml.Controls;
 
 namespace DoomLauncher.WinUI;
 
-public sealed class SidebarScreenshotEventArgs(int gameFileId, string title, Uri uri) : EventArgs
+public sealed class SidebarScreenshotEventArgs(int gameFileId, string title, Uri uri, bool isMapPreview) : EventArgs
 {
     public int GameFileId { get; } = gameFileId;
     public string Title { get; } = title;
     public Uri Uri { get; } = uri;
+    public bool IsMapPreview { get; } = isMapPreview;
 }
 
 public sealed partial class GameDetailsPane : UserControl
@@ -68,7 +69,7 @@ public sealed partial class GameDetailsPane : UserControl
         if (game is null || game.ScreenshotActionsVisibility != Visibility.Visible
             || game.CurrentImage.UriSource is not { IsFile: true } uri)
             return null;
-        return new(game.GameFileId, game.Title, uri);
+        return new(game.GameFileId, game.Title, uri, game.CurrentImageIsMapPreview);
     }
 
     private void OpenScreenshot_Click(object sender, RoutedEventArgs args)

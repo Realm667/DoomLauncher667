@@ -446,6 +446,13 @@ public sealed class SqliteLibraryCatalog(
             }
         }
 
+        return ResolvePlaceholderArtwork(portableRoot, iwad, title, placeholderArtworkStyle, placeholderPaths);
+    }
+
+    internal static string ResolvePlaceholderArtwork(string portableRoot, string iwad, string title, string placeholderArtworkStyle,
+        IDictionary<string, string>? placeholderPaths = null)
+    {
+        placeholderArtworkStyle = placeholderArtworkStyle.Equals("colored", StringComparison.OrdinalIgnoreCase) ? "colored" : "grayscale";
         var lookupValue = $"{iwad} {title}".ToUpperInvariant();
         var fallbackFile = lookupValue switch
         {
@@ -471,12 +478,12 @@ public sealed class SqliteLibraryCatalog(
             "TileImages",
             placeholderArtworkStyle,
             fallbackFile);
-        if (placeholderPaths.TryGetValue(portablePlaceholder, out var cached))
+        if (placeholderPaths is not null && placeholderPaths.TryGetValue(portablePlaceholder, out var cached))
             return cached;
-        if (File.Exists(portablePlaceholder))
-            return placeholderPaths[portablePlaceholder] = new Uri(portablePlaceholder).AbsoluteUri;
-
-        return placeholderPaths[portablePlaceholder] = $"ms-appx:///Assets/Library/{placeholderArtworkStyle}/{fallbackFile}";
+        var resolved = File.Exists(portablePlaceholder) ? new Uri(portablePlaceholder).AbsoluteUri
+            : $"ms-appx:///Assets/Library/{placeholderArtworkStyle}/{fallbackFile}";
+        if (placeholderPaths is not null) placeholderPaths[portablePlaceholder] = resolved;
+        return resolved;
     }
 
     private static (string Path, bool IsScreenshot) ResolveDetailArtwork(

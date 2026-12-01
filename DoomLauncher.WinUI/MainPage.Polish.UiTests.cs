@@ -225,8 +225,8 @@ public sealed partial class MainPage
             gallery.ShowNextImage();
             await layout();
             check(gallery.CurrentImageIsMapPreview && gallery.CurrentImage.UriSource == new Uri(previewPath)
-                && galleryButton.Visibility == Visibility.Visible && galleryButton.ContextFlyout is null && gallery.ImageCounter == "3 / 3",
-                "Saved player views follow ingame screenshots and open without the screenshot delete menu");
+                && galleryButton.Visibility == Visibility.Visible && galleryButton.ContextFlyout is MenuFlyout && gallery.ImageCounter == "3 / 3",
+                "Saved player views follow ingame screenshots and expose the screenshot delete menu");
             gallery.ShowNextImage();
             check(gallery.CurrentImageIsTitle && gallery.ImageCounter == "1 / 3", "The gallery returns to the title without showing the automap");
 
@@ -296,11 +296,36 @@ public sealed partial class MainPage
                 FindDescendant<ListView>(mapContent, "MapList")!.SelectedIndex = 1;
                 for (var attempt = 0; attempt < 80 && (automap.Source is null || ReferenceEquals(automap.Source, firstMapImage)); attempt++) await Task.Delay(25);
                 check(automap.Source is Microsoft.UI.Xaml.Media.Imaging.BitmapImage { PixelWidth: > 0 }
-                    && !ReferenceEquals(automap.Source, firstMapImage) && mapTitle.Text.StartsWith("MAP02") && start.Source is null,
+                    && !ReferenceEquals(automap.Source, firstMapImage) && mapTitle.Text.StartsWith("MAP02"),
                     "Selecting another map replaces the visible automap automatically at " + width);
+                for (var attempt = 0; attempt < 80 && start.Source is not BitmapImage { PixelWidth: > 0 }; attempt++) await Task.Delay(25);
                 await CapturePolishAsync(Path.Combine(screenshots,"maps-"+width+".png"),1,mapDialog);
+                check(start.Source is BitmapImage { PixelWidth: > 0, UriSource: { } placeholderUri }
+                    && placeholderUri.AbsolutePath.EndsWith("/doom2.png", StringComparison.OrdinalIgnoreCase) && !start.UseFixedFrame,
+                    $"A missing start view displays the standard placeholder in the right tile at {width} ({start.Source?.UriSource}, {start.Source?.PixelWidth}px, cover={start.UseFixedFrame})");
                 mapDialog.Hide();await showing;
             }
+            var otherPreviewPath = MapPreviewCapture.ImagePath(mapPreviewDirectory, "MAP02")!;
+            File.Copy(previewPath, otherPreviewPath);
+            await RefreshSidebarMapPreviewsAsync(gallery);
+            gallery.ShowNextImage();
+            gallery.ShowNextImage();
+            await layout();
+            var previewMenu = (MenuFlyout)galleryButton.ContextFlyout;
+            previewMenu.ShowAt(galleryButton);
+            await layout();
+            var deletePreview = (MenuFlyoutItem)previewMenu.Items.Single();
+            check(deletePreview.IsEnabled && deletePreview.Text == Strings["DeleteScreenshot"], "A map preview can be deleted from the sidebar context menu");
+            ((IInvokeProvider)new MenuFlyoutItemAutomationPeer(deletePreview).GetPattern(PatternInterface.Invoke)).Invoke();
+            for (var attempt = 0; attempt < 80 && _activeThemedDialog?.PrimaryButtonText != Strings["DeleteScreenshot"]; attempt++) await Task.Delay(25);
+            await layout();
+            var confirmPreviewDelete = FindDescendant<Button>(_activeThemedDialog!, "PrimaryButton")!;
+            ((IInvokeProvider)new ButtonAutomationPeer(confirmPreviewDelete).GetPattern(PatternInterface.Invoke)).Invoke();
+            for (var attempt = 0; attempt < 80 && gallery.ImageCounter != "3 / 3"; attempt++) await Task.Delay(25);
+            var galleryMedia = await _app.NativeLibraryService.LoadGameMediaAsync(mapEntry.GameFileId);
+            check(!File.Exists(previewPath) && File.Exists(otherPreviewPath) && galleryMedia.Screenshots.Count == 1
+                && galleryMedia.TitleArtwork is not null && gallery.CurrentImage.UriSource == new Uri(otherPreviewPath)
+                && ReferenceEquals(ViewModel.SelectedGame, gallery), "Deleting a map preview removes only its file and advances to the remaining image for the selected mod");
             var generatedFolder = Path.Combine(root, "Data", "Mods", "Generated");
             Directory.CreateDirectory(generatedFolder);
             var generatedPath = Path.Combine(generatedFolder, "ui-generated.wad");

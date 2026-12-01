@@ -10,6 +10,22 @@ public sealed partial class MainPage
 {
     private CancellationTokenSource? _sidebarMapPreviewLoad;
 
+    private async Task RemoveSidebarMapPreviewAsync(SidebarScreenshotEventArgs screenshot, CancellationToken token)
+    {
+        await Task.Run(async () =>
+        {
+            var archive = await _app.NativeLibraryService.ResolveManagedGameFileAsync(screenshot.GameFileId, token);
+            if (!File.Exists(archive)) return;
+            var directory = _app.LaunchService.GetMapPreviewDirectory(screenshot.GameFileId, archive!);
+            var selectedPath = Path.GetFullPath(screenshot.Uri.LocalPath);
+            var preview = MapPreviewCapture.ImagePath(directory, Path.GetFileNameWithoutExtension(selectedPath));
+            token.ThrowIfCancellationRequested();
+            if (string.Equals(preview, selectedPath, StringComparison.OrdinalIgnoreCase)) File.Delete(preview!);
+        }, token);
+        var game = ViewModel.SelectedGame;
+        if (game.GameFileId == screenshot.GameFileId) await RefreshSidebarMapPreviewsAsync(game);
+    }
+
     private async Task RefreshSidebarMapPreviewsAsync(LibraryItem game)
     {
         _sidebarMapPreviewLoad?.Cancel();
