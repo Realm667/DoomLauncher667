@@ -3,6 +3,7 @@ using DoomLauncher.WinUI.Models;
 using DoomLauncher.WinUI.Services;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
+using Microsoft.UI.Xaml.Media;
 
 namespace DoomLauncher.WinUI;
 
@@ -84,6 +85,7 @@ public sealed partial class MainPage
     {
         var title = Strings["MapCaptureAction"];
         var outcomes = new List<string>();
+        var completedGames = 0;
         using var cancellation = CancellationTokenSource.CreateLinkedTokenSource(_loadCancellation.Token);
         var token = cancellation.Token;
         if (!await _app.LaunchService.IsMapPreviewSourcePortAvailableAsync(token))
@@ -116,6 +118,7 @@ public sealed partial class MainPage
                 }, () => status, cancellation);
                 var detail = result.Total == 0 ? Strings["NoMaps"]
                     : _app.Localization.Format("MapCaptureProgress", result.Completed, result.Total);
+                if (result.Total > 0 && result.Completed == result.Total) completedGames++;
                 outcomes.Add($"{game.Title} · {detail}");
             }
             catch (OperationCanceledException) when (token.IsCancellationRequested) { break; }
@@ -135,7 +138,17 @@ public sealed partial class MainPage
             }
         }
         if (outcomes.Count > 0 && !_loadCancellation.IsCancellationRequested)
-            await ShowActionMessageAsync(title, string.Join(Environment.NewLine, outcomes), Strings["Close"]);
+            ShowMapPreviewFeedback(string.Join(Environment.NewLine, outcomes), completedGames == games.Count);
+    }
+
+    private void ShowMapPreviewFeedback(string message, bool complete)
+    {
+        var icon = complete ? new FontIconSource
+        {
+            Glyph = "\uE73E",
+            Foreground = (Brush)Application.Current.Resources["DoomControlAccentBrush"]
+        } : null;
+        ShowFeedback(Strings["MapCaptureAction"], message, complete ? InfoBarSeverity.Success : InfoBarSeverity.Informational, icon);
     }
 
     private async Task ShowMapPreviewSetupAsync(string? importSummary = null)

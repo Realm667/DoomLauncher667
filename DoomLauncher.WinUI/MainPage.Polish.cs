@@ -162,9 +162,10 @@ public sealed partial class MainPage
         await Task.CompletedTask;
     }
 
-    private void ShowFeedback(string title, string message, InfoBarSeverity severity = InfoBarSeverity.Informational)
+    private void ShowFeedback(string title, string message, InfoBarSeverity severity = InfoBarSeverity.Informational, IconSource? icon = null)
     {
         _feedbackTimer.Stop(); FeedbackBar.Title = title; FeedbackBar.Severity = severity;
+        FeedbackBar.IconSource = icon;
         FeedbackBar.Message = message.Length > 350 ? message[..350] + "…" : message;
         FeedbackBar.ActionButton = null;
         if (message.Length > 350)

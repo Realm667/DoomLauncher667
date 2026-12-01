@@ -81,6 +81,17 @@ public sealed partial class MainPage
             ShowFeedback("Fixture", "Saved successfully"); await layout();
             check(FeedbackBar.IsOpen && !HasOpenPopup() && ViewModel.SelectedGame.GameFileId==selection,
                 "Routine completion feedback does not open a modal or change selection");
+            var mapProgress = _app.Localization.Format("MapCaptureProgress", 36, 36);
+            ShowMapPreviewFeedback($"The Ultimate Doom · {mapProgress}", complete: true);
+            await layout();
+            check(FeedbackBar.IsOpen && FeedbackBar.Severity == InfoBarSeverity.Success
+                && Descendants(FeedbackBar).OfType<FontIcon>().Any(icon => icon.Glyph == "\uE73E"
+                    && icon.Foreground is SolidColorBrush brush && brush.Color == BrushColor("DoomControlAccentBrush")),
+                "Completed map previews show a rendered checkmark in the launcher accent");
+            await CapturePolishAsync(Path.Combine(screenshots, "map-previews-complete.png"), 1, FeedbackBar);
+            ShowMapPreviewFeedback(_app.Localization.Format("MapCaptureProgress", 12, 36), complete: false);
+            check(FeedbackBar.Severity == InfoBarSeverity.Informational && FeedbackBar.IconSource is null,
+                "Incomplete map capture clears the success checkmark");
             FeedbackBar.IsOpen=false;
             var membershipBefore = await ViewModel.LoadSelectedCollectionsAsync();
             var collectionDialogTask = ShowManageCollectionsDialogAsync();
