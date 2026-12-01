@@ -16,12 +16,17 @@ public sealed partial class MainPage
         var activity = Part<Grid>("PlayActivityRow");
         var actionRow = Part<Grid>("DetailActionsRow");
         var labels = new[] { Part<TextBlock>("PlaytimeLabel"), Part<TextBlock>("LastPlayedLabel"), Part<TextBlock>("PersonalRatingLabel") };
+        var rating = Part<RatingControl>("PersonalRatingControl");
         var values = new FrameworkElement[]
         {
-            Part<TextBlock>("PlaytimeValue"), Part<TextBlock>("LastPlayedValue"), Part<RatingControl>("PersonalRatingStars"),
+            Part<TextBlock>("PlaytimeValue"), Part<TextBlock>("LastPlayedValue"), rating,
         };
         var buttons = new[] { "FavoriteButton", "FinishedButton", "TrashButton", "PlayLaterButton", "AddToCollectionButton" }
             .Select(Part<Button>).ToArray();
+        check(rating.ItemInfo is RatingItemFontInfo { Glyph: "\uE000", UnsetGlyph: "\uE000" }
+            && rating.FontFamily.Source.Contains("DoomLauncherIcons.ttf", StringComparison.Ordinal)
+            && FindDescendant<ShapePath>(buttons[2]) is { Name: "TrashBarrelGlyph", Data: not null },
+            "The native details pane uses the helmet rating and barrel trash icons");
         var launchButtons = new[] { Part<Button>("SourcePortButton"), Part<Button>("IwadButton") };
         var launchValues = new[] { Part<TextBlock>("SourcePortValue"), Part<TextBlock>("IwadValue") };
         var original = ViewModel.SelectedGame;

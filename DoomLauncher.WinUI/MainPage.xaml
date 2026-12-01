@@ -132,7 +132,9 @@
                 <Border Width="24" Height="24" CornerRadius="{Binding Source={StaticResource DoomThemeAppearance}, Path=SquareCorners, Converter={StaticResource DoomThemeCornerRadiusConverter}, ConverterParameter='12'}" Background="{ThemeResource DoomSurfaceElevatedBrush}"
                     Visibility="{x:Bind TrashBadgeVisibility, Mode=OneWay}"
                     AutomationProperties.Name="{x:Bind TrashBadgeLabel}" ToolTipService.ToolTip="{x:Bind TrashBadgeLabel}">
-                    <FontIcon Glyph="&#xE74D;" FontSize="11" />
+                    <ContentControl Template="{StaticResource LibraryTrashIconTemplate}" IsTabStop="False"
+                        Width="14" Height="14" HorizontalAlignment="Center" VerticalAlignment="Center"
+                        AutomationProperties.AccessibilityView="Raw" />
                 </Border>
             </StackPanel>
         </DataTemplate>
