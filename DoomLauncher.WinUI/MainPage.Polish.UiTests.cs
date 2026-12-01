@@ -33,7 +33,7 @@ public sealed partial class MainPage
                 _app.NativeLibraryService,_app.IdGamesService,_app.UserLibraryStateStore,_app.Localization,_app.LibraryFeatures);
             check(fresh.TotalEntriesValue == "…" && fresh.TotalMapsValue == "…" && !fresh.IsEmpty,
                 "Initial loading never presents a zero-count or empty-library state");
-            check((string)Application.Current.Resources["DoomBodyFontFamily"].ToString()! is { Length: > 0 }
+            check(ThemeManager.Appearance.BodyFont.Source.Length > 0
                 && ((Style)Application.Current.Resources["MetaTextStyle"]).Setters.OfType<Setter>().Any(s => Equals(s.Value,13d)),
                 "Body and metadata typography use readable normal-weight native text");
             await VerifyTitleArtworkAsync(root, screenshots, selection, check, layout);
@@ -141,22 +141,45 @@ public sealed partial class MainPage
             check(ViewModel.Games.Count>0 && ViewModel.NavigationSearchText.Length==0,
                 "The empty-state action restores visible entries without importing or deleting data");
 
-            check(ThemeManager.GetAvailableThemes().Count>=2,"Theme acceptance never silently skips missing theme assets");
-            foreach (var theme in ThemeManager.GetAvailableThemes())
+            var themes = ThemeManager.GetAvailableThemes();
+            var retroThemes = new Dictionary<string, (string Name, string Font, Color Background)>
+            {
+                ["windows-3.11"] = ("Windows 3.11", "Microsoft Sans Serif", Color.FromArgb(255, 255, 255, 255)),
+                ["ms-dos"] = ("MS-DOS 6.22", "PxPlus IBM VGA 9x16", Color.FromArgb(255, 0, 0, 0)),
+                ["masters-of-doom"] = ("Masters of Doom", "PxPlus IBM VGA 9x16", Color.FromArgb(255, 0, 0, 170)),
+            };
+            check(themes.Count >= 9 && retroThemes.All(expected =>
+                themes.Any(theme => theme.Id == expected.Key && theme.Name == expected.Value.Name)),
+                "The theme selector discovers all three bundled retro themes");
+            foreach (var theme in themes)
             {
                 ThemeManager.Apply(this,theme.Id); await layout();
                 var background=BrushColor("DoomPageBackgroundBrush"); var surface=BrushColor("DoomSurfaceBrush");
-                check(Contrast(BrushColor("TextFillColorPrimaryBrush"),background)>=4.49
-                    && Contrast(BrushColor("TextFillColorSecondaryBrush"),surface)>=4.49,
-                    "Primary/secondary text contrast checked: "+theme.Name);
+                var primaryContrast = Contrast(BrushColor("TextFillColorPrimaryBrush"), background);
+                var secondaryContrast = Contrast(BrushColor("TextFillColorSecondaryBrush"), surface);
+                check(primaryContrast >= 4.49 && secondaryContrast >= 4.49,
+                    $"Primary/secondary text contrast checked: {theme.Name} ({primaryContrast:F2}/{secondaryContrast:F2})");
                 check(Contrast(BrushColor("FocusVisualPrimaryBrush"),background)>=4.49,
                     "Keyboard focus remains visible: "+theme.Name);
                 check(AchievementBadge.Background is SolidColorBrush badgeFill && badgeFill.Color == BrushColor("DoomControlAccentBrush")
                     && AchievementBadge.Foreground is SolidColorBrush badgeText && Contrast(badgeText.Color, badgeFill.Color) >= 4.49,
                     "Achievement count follows the active launcher accent and keeps readable text: " + theme.Name);
-                if (theme.Id is "Dark" or "Light") await CapturePolishAsync(Path.Combine(screenshots,"theme-"+theme.Id+".png"),1);
+                if (retroThemes.TryGetValue(theme.Id, out var retro))
+                {
+                    check(background == retro.Background
+                        && ShellNavigation.FontFamily.Source.Contains(retro.Font, StringComparison.Ordinal)
+                        && PageHeading.Children.OfType<TextBlock>().First().FontFamily.Source.Contains(retro.Font, StringComparison.Ordinal)
+                        && SidebarStatistics.CornerRadius.TopLeft == 0,
+                        "Retro palette, typography and square cards update in place: " + theme.Name);
+                }
+                if (theme.Id is "Dark" or "Light" || retroThemes.ContainsKey(theme.Id))
+                    await CapturePolishAsync(Path.Combine(screenshots,"theme-"+theme.Id+".png"),1);
             }
             ThemeManager.Apply(this,"Dark");
+            await layout();
+            check(ShellNavigation.FontFamily.Source.Contains("Segoe UI", StringComparison.Ordinal)
+                && SidebarStatistics.CornerRadius.TopLeft == 10,
+                "Returning to a modern theme restores the typeface and rounded cards");
             // Release the fixed inline workflow surface before exercising real
             // window resizing and the responsive/compact layouts below.
             Width=double.NaN;Height=double.NaN;await layout();

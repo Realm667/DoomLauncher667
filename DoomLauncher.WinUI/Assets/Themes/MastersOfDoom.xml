@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<DoomLauncherTheme id="masters-of-doom" name="Masters of Doom" baseMode="Dark" appearance="TextMode">
+  <Colors>
+    <Background>#0000AA</Background>
+    <Surface>#0000AA</Surface>
+    <ElevatedSurface>#000080</ElevatedSurface>
+    <Sidebar>#0000AA</Sidebar>
+    <PrimaryText>#FFFFFF</PrimaryText>
+    <SecondaryText>#AAAAAA</SecondaryText>
+    <Accent>#FFFF55</Accent>
+    <SecondaryAccent>#FFFF55</SecondaryAccent>
+    <ControlAccent>#AA0000</ControlAccent>
+    <Border>#5555FF</Border>
+    <Success>#55FF55</Success>
+    <Warning>#FFAA55</Warning>
+    <InsetSurface>#000000</InsetSurface>
+    <NavigationSelection>#AA0000</NavigationSelection>
+    <SectionTitle>#FFFF55</SectionTitle>
+  </Colors>
+</DoomLauncherTheme>

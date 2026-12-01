@@ -42,16 +42,16 @@
         Background="{StaticResource DoomSurfaceBrush}"
         BorderBrush="{ThemeResource DoomSubtleStrokeBrush}"
         BorderThickness="1"
-        CornerRadius="14">
+        CornerRadius="{Binding Source={StaticResource DoomThemeAppearance}, Path=SquareCorners, Converter={StaticResource DoomThemeCornerRadiusConverter}, ConverterParameter='14'}">
         <Grid x:Name="DetailsLayout">
             <Grid.RowDefinitions><RowDefinition Height="*" /><RowDefinition Height="Auto" /></Grid.RowDefinitions>
         <ScrollViewer x:Name="DetailsScroll" HorizontalScrollBarVisibility="Disabled" HorizontalContentAlignment="Stretch">
             <StackPanel Spacing="14">
-                <StackPanel Background="{ThemeResource CardBackgroundFillColorDefaultBrush}" CornerRadius="13,13,0,0">
+                <StackPanel Background="{ThemeResource CardBackgroundFillColorDefaultBrush}" CornerRadius="{Binding Source={StaticResource DoomThemeAppearance}, Path=SquareCorners, Converter={StaticResource DoomThemeCornerRadiusConverter}, ConverterParameter='13,13,0,0'}">
                 <Border
                     x:Name="ArtworkFrame"
                     Background="{ThemeResource DoomSurfaceBrush}"
-                    CornerRadius="13,13,0,0">
+                    CornerRadius="{Binding Source={StaticResource DoomThemeAppearance}, Path=SquareCorners, Converter={StaticResource DoomThemeCornerRadiusConverter}, ConverterParameter='13,13,0,0'}">
                     <Grid>
                         <local:ArtworkViewport x:Name="DetailsArtworkViewport" FitHeightToWidth="True" UseFixedFrame="True"
                             Background="{ThemeResource DoomSurfaceElevatedBrush}"
@@ -90,7 +90,7 @@
                             HorizontalAlignment="Right"
                             VerticalAlignment="Bottom"
                             Background="#B0000000"
-                            CornerRadius="9"
+                            CornerRadius="{Binding Source={StaticResource DoomThemeAppearance}, Path=SquareCorners, Converter={StaticResource DoomThemeCornerRadiusConverter}, ConverterParameter='9'}"
                             Visibility="{Binding ViewModel.SelectedGame.SliderVisibility, ElementName=DetailsRoot}">
                             <TextBlock
                                 FontSize="11"
@@ -101,7 +101,7 @@
 
                     <StackPanel Margin="16,11,16,0" Spacing="3">
                         <TextBlock
-                            FontFamily="{StaticResource DoomHeadlineFontFamily}"
+                            FontFamily="{Binding Source={StaticResource DoomThemeAppearance}, Path=HeadlineFont}"
                             FontSize="21"
                             FontWeight="SemiBold"
                             ToolTipService.ToolTip="{Binding ViewModel.SelectedGame.Title, ElementName=DetailsRoot}" Text="{Binding ViewModel.SelectedGame.Title, ElementName=DetailsRoot}"
@@ -153,7 +153,7 @@
                             <ColumnDefinition Width="*" />
                         </Grid.ColumnDefinitions>
                         <StackPanel Spacing="3">
-                            <TextBlock Style="{StaticResource MetaTextStyle}" Text="{Binding SourcePort}" TextTrimming="CharacterEllipsis" />
+                            <TextBlock Style="{StaticResource MetaTextStyle}" FontFamily="{Binding Source={StaticResource DoomThemeAppearance}, Path=BodyFont}" Text="{Binding SourcePort}" TextTrimming="CharacterEllipsis" />
                             <Button x:Name="SourcePortButton" HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch"
                                 AutomationProperties.Name="{Binding SourcePort}"
                                 AutomationProperties.HelpText="{Binding ViewModel.SelectedGame.SourcePort, ElementName=DetailsRoot}"
@@ -166,7 +166,7 @@
                             </Button>
                         </StackPanel>
                         <StackPanel Grid.Column="1" Spacing="3">
-                            <TextBlock Style="{StaticResource MetaTextStyle}" Text="{Binding Iwad}" TextTrimming="CharacterEllipsis" />
+                            <TextBlock Style="{StaticResource MetaTextStyle}" FontFamily="{Binding Source={StaticResource DoomThemeAppearance}, Path=BodyFont}" Text="{Binding Iwad}" TextTrimming="CharacterEllipsis" />
                             <Button x:Name="IwadButton" HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch"
                                 AutomationProperties.Name="{Binding Iwad}"
                                 AutomationProperties.HelpText="{Binding ViewModel.SelectedGame.Iwad, ElementName=DetailsRoot}"
@@ -190,11 +190,11 @@
                             <RowDefinition Height="Auto" />
                             <RowDefinition Height="Auto" />
                         </Grid.RowDefinitions>
-                        <TextBlock x:Name="PlaytimeLabel" Style="{StaticResource MetaTextStyle}" Text="{Binding Playtime}"
+                        <TextBlock x:Name="PlaytimeLabel" Style="{StaticResource MetaTextStyle}" FontFamily="{Binding Source={StaticResource DoomThemeAppearance}, Path=BodyFont}" Text="{Binding Playtime}"
                             TextTrimming="CharacterEllipsis" ToolTipService.ToolTip="{Binding Playtime}" />
-                        <TextBlock x:Name="LastPlayedLabel" Grid.Column="1" Style="{StaticResource MetaTextStyle}" Text="{Binding LastPlayed}"
+                        <TextBlock x:Name="LastPlayedLabel" Grid.Column="1" Style="{StaticResource MetaTextStyle}" FontFamily="{Binding Source={StaticResource DoomThemeAppearance}, Path=BodyFont}" Text="{Binding LastPlayed}"
                             TextTrimming="CharacterEllipsis" ToolTipService.ToolTip="{Binding LastPlayed}" />
-                        <TextBlock x:Name="PersonalRatingLabel" Grid.Column="2" Style="{StaticResource MetaTextStyle}" Text="{Binding PersonalRating}" />
+                        <TextBlock x:Name="PersonalRatingLabel" Grid.Column="2" Style="{StaticResource MetaTextStyle}" FontFamily="{Binding Source={StaticResource DoomThemeAppearance}, Path=BodyFont}" Text="{Binding PersonalRating}" />
                         <TextBlock x:Name="PlaytimeValue" Grid.Row="1" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"
                             Text="{Binding ViewModel.SelectedGame.Playtime, ElementName=DetailsRoot}"
                             ToolTipService.ToolTip="{Binding ViewModel.SelectedGame.Playtime, ElementName=DetailsRoot}" />
@@ -218,12 +218,12 @@
                             <ColumnDefinition Width="*" />
                             <ColumnDefinition Width="*" />
                         </Grid.ColumnDefinitions>
-                        <Button x:Name="FavoriteButton" Grid.Column="0" Click="FavoriteButton_Click" Style="{StaticResource DetailActionButtonStyle}"
+                        <Button x:Name="FavoriteButton" Grid.Column="0" Click="FavoriteButton_Click" Style="{StaticResource DetailActionButtonStyle}" CornerRadius="{Binding Source={StaticResource DoomThemeAppearance}, Path=SquareCorners, Converter={StaticResource DoomThemeCornerRadiusConverter}, ConverterParameter='6'}"
                             IsEnabled="{Binding ViewModel.CanLaunch, ElementName=DetailsRoot}"
                             AutomationProperties.Name="{Binding ViewModel.FavoriteButtonText, ElementName=DetailsRoot}"
                             ToolTipService.ToolTip="{Binding ViewModel.FavoriteButtonText, ElementName=DetailsRoot}">
                             <Grid AutomationProperties.AccessibilityView="Raw">
-                                <Border Style="{StaticResource DetailActionFillStyle}" Background="#FFB98A33"
+                                <Border Style="{StaticResource DetailActionFillStyle}" CornerRadius="{Binding Source={StaticResource DoomThemeAppearance}, Path=SquareCorners, Converter={StaticResource DoomThemeCornerRadiusConverter}, ConverterParameter='5'}" Background="#FFB98A33"
                                     Visibility="{Binding ViewModel.SelectedGame.FavoriteBadgeVisibility, ElementName=DetailsRoot}" />
                                 <Viewbox Width="22" Height="22" HorizontalAlignment="Center" VerticalAlignment="Center">
                                     <Canvas Width="24" Height="24">
@@ -232,7 +232,7 @@
                                 </Viewbox>
                             </Grid>
                         </Button>
-                        <Button x:Name="FinishedButton" Grid.Column="1" Click="FinishedButton_Click" Style="{StaticResource DetailActionButtonStyle}"
+                        <Button x:Name="FinishedButton" Grid.Column="1" Click="FinishedButton_Click" Style="{StaticResource DetailActionButtonStyle}" CornerRadius="{Binding Source={StaticResource DoomThemeAppearance}, Path=SquareCorners, Converter={StaticResource DoomThemeCornerRadiusConverter}, ConverterParameter='6'}"
                             IsEnabled="{Binding ViewModel.CanLaunch, ElementName=DetailsRoot}"
                             AutomationProperties.Name="{Binding ViewModel.FinishedButtonText, ElementName=DetailsRoot}"
                             ToolTipService.ToolTip="{Binding ViewModel.FinishedButtonText, ElementName=DetailsRoot}">
@@ -249,7 +249,7 @@
                                         </VisualState>
                                     </VisualStateGroup>
                                 </VisualStateManager.VisualStateGroups>
-                                <Border x:Name="FinishedActionFill" Style="{StaticResource DetailActionFillStyle}" Background="{StaticResource DoomFinishedBrush}" Opacity="1"
+                                <Border x:Name="FinishedActionFill" Style="{StaticResource DetailActionFillStyle}" CornerRadius="{Binding Source={StaticResource DoomThemeAppearance}, Path=SquareCorners, Converter={StaticResource DoomThemeCornerRadiusConverter}, ConverterParameter='5'}" Background="{StaticResource DoomFinishedBrush}" Opacity="1"
                                     Visibility="{Binding ViewModel.SelectedGame.FinishedBadgeVisibility, ElementName=DetailsRoot}" />
                                 <Viewbox Width="22" Height="22" HorizontalAlignment="Center" VerticalAlignment="Center">
                                     <Canvas Width="24" Height="24">
@@ -259,12 +259,12 @@
                                 </Viewbox>
                             </Grid>
                         </Button>
-                        <Button x:Name="TrashButton" Grid.Column="2" Click="TrashButton_Click" Style="{StaticResource DetailActionButtonStyle}"
+                        <Button x:Name="TrashButton" Grid.Column="2" Click="TrashButton_Click" Style="{StaticResource DetailActionButtonStyle}" CornerRadius="{Binding Source={StaticResource DoomThemeAppearance}, Path=SquareCorners, Converter={StaticResource DoomThemeCornerRadiusConverter}, ConverterParameter='6'}"
                             IsEnabled="{Binding ViewModel.CanLaunch, ElementName=DetailsRoot}"
                             AutomationProperties.Name="{Binding ViewModel.TrashButtonText, ElementName=DetailsRoot}"
                             ToolTipService.ToolTip="{Binding ViewModel.TrashButtonText, ElementName=DetailsRoot}">
                             <Grid AutomationProperties.AccessibilityView="Raw">
-                                <Border Style="{StaticResource DetailActionFillStyle}" Background="#FF74777D"
+                                <Border Style="{StaticResource DetailActionFillStyle}" CornerRadius="{Binding Source={StaticResource DoomThemeAppearance}, Path=SquareCorners, Converter={StaticResource DoomThemeCornerRadiusConverter}, ConverterParameter='5'}" Background="#FF74777D"
                                     Visibility="{Binding ViewModel.SelectedGame.TrashBadgeVisibility, ElementName=DetailsRoot}" />
                                 <Viewbox Width="22" Height="22" HorizontalAlignment="Center" VerticalAlignment="Center">
                                     <Canvas Width="24" Height="24">
@@ -273,12 +273,12 @@
                                 </Viewbox>
                             </Grid>
                         </Button>
-                        <Button x:Name="PlayLaterButton" Grid.Column="3" Click="QueueButton_Click" Style="{StaticResource DetailActionButtonStyle}"
+                        <Button x:Name="PlayLaterButton" Grid.Column="3" Click="QueueButton_Click" Style="{StaticResource DetailActionButtonStyle}" CornerRadius="{Binding Source={StaticResource DoomThemeAppearance}, Path=SquareCorners, Converter={StaticResource DoomThemeCornerRadiusConverter}, ConverterParameter='6'}"
                             IsEnabled="{Binding ViewModel.CanLaunch, ElementName=DetailsRoot}"
                             AutomationProperties.Name="{Binding ViewModel.QueueActionText, ElementName=DetailsRoot}"
                             ToolTipService.ToolTip="{Binding ViewModel.QueueActionText, ElementName=DetailsRoot}">
                             <Grid AutomationProperties.AccessibilityView="Raw">
-                                <Border Style="{StaticResource DetailActionFillStyle}" Background="{ThemeResource DoomControlAccentBrush}"
+                                <Border Style="{StaticResource DetailActionFillStyle}" CornerRadius="{Binding Source={StaticResource DoomThemeAppearance}, Path=SquareCorners, Converter={StaticResource DoomThemeCornerRadiusConverter}, ConverterParameter='5'}" Background="{ThemeResource DoomControlAccentBrush}"
                                     Visibility="{Binding ViewModel.QueueBadgeVisibility, ElementName=DetailsRoot}" />
                                 <Viewbox Width="22" Height="22" HorizontalAlignment="Center" VerticalAlignment="Center">
                                     <Canvas Width="24" Height="24">
@@ -287,7 +287,7 @@
                                 </Viewbox>
                             </Grid>
                         </Button>
-                        <Button x:Name="AddToCollectionButton" Grid.Column="4" Click="ManageCollectionsButton_Click" Style="{StaticResource DetailActionButtonStyle}"
+                        <Button x:Name="AddToCollectionButton" Grid.Column="4" Click="ManageCollectionsButton_Click" Style="{StaticResource DetailActionButtonStyle}" CornerRadius="{Binding Source={StaticResource DoomThemeAppearance}, Path=SquareCorners, Converter={StaticResource DoomThemeCornerRadiusConverter}, ConverterParameter='6'}"
                             IsEnabled="{Binding ViewModel.CanLaunch, ElementName=DetailsRoot}"
                             AutomationProperties.Name="{Binding ManageCollections}"
                             ToolTipService.ToolTip="{Binding ManageCollections}">
@@ -317,7 +317,7 @@
                             Foreground="{ThemeResource DoomControlAccentBrush}"
                             Visibility="Collapsed" />
                     </StackPanel>
-                    <TextBlock x:Name="MapProgressSummary" Text="{Binding ViewModel.SelectedMapProgressText, ElementName=DetailsRoot}" Visibility="{Binding ViewModel.MapProgressVisibility, ElementName=DetailsRoot}" Style="{StaticResource MetaTextStyle}" />
+                    <TextBlock x:Name="MapProgressSummary" Text="{Binding ViewModel.SelectedMapProgressText, ElementName=DetailsRoot}" Visibility="{Binding ViewModel.MapProgressVisibility, ElementName=DetailsRoot}" Style="{StaticResource MetaTextStyle}" FontFamily="{Binding Source={StaticResource DoomThemeAppearance}, Path=BodyFont}" />
                 </StackPanel>
             </StackPanel>
         </ScrollViewer>
@@ -359,7 +359,7 @@
                                 <StackPanel x:Name="LaunchOptionsContent" Width="300" Spacing="12">
                                     <Grid>
                                         <TextBlock
-                                            FontFamily="{StaticResource DoomHeadlineFontFamily}"
+                                            FontFamily="{Binding Source={StaticResource DoomThemeAppearance}, Path=HeadlineFont}"
                                             FontSize="18"
                                             FontWeight="SemiBold"
                                             Text="{Binding LaunchOptions}" />

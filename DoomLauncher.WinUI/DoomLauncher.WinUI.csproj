@@ -76,6 +76,7 @@
     <Content Include="Assets\DoomLauncher.Empty.sqlite" />
     <Content Include="Assets\Fonts\*.ttf" />
     <Content Include="Assets\Fonts\OFL.txt" />
+    <Content Include="Assets\Fonts\VGA-NOTICE.txt" />
     <Content Include="Assets\Wide310x150Logo.scale-200.png" />
     <Content Include="Assets\Library\*.png" />
     <Content Update="Assets\**\*">

@@ -10,6 +10,8 @@ The root attributes are:
 - `id`: stable identifier stored in the user settings; keep it unique.
 - `name`: label displayed in Settings.
 - `baseMode`: `Dark` or `Light`; selects the matching WinUI control behavior.
+- `appearance` (optional): `Modern` (default), `WindowsClassic` for Microsoft
+  Sans Serif and square corners, or `TextMode` for VGA text and square corners.
 
 Themes are listed alphabetically by their displayed `name` (A to Z).
 
@@ -27,6 +29,10 @@ All colors accept `#RRGGBB` or `#AARRGGBB`:
 - `Border`: borders and separators.
 - `Success`: finished, success and positive status states.
 - `Warning`: warning and attention states.
+- `InsetSurface` (optional): inset card background.
+- `NavigationSelection` (optional): solid fill for the selected navigation item.
+- `TitleBar` (optional): window title bar background instead of `Sidebar`.
+- `SectionTitle` (optional): foreground for section headings.
 
 Hover, pressed, subtle-border and translucent variants are derived
 automatically. This keeps custom themes compact and visually consistent.

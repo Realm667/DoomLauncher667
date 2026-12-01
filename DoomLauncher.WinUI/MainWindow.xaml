@@ -20,7 +20,8 @@
 
         <TitleBar
             x:Name="AppTitleBar"
-            Background="{StaticResource DoomSidebarBrush}"
+            Background="{StaticResource DoomTitleBarBrush}"
+            FontFamily="{Binding Source={StaticResource DoomThemeAppearance}, Path=BodyFont}"
             Title="Doom Launcher 667">
             <TitleBar.IconSource>
                 <ImageIconSource ImageSource="Assets/logo_alpha_small_cropped.png" />

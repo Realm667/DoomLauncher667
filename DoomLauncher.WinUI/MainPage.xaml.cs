@@ -5,6 +5,7 @@ using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Automation;
 using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Controls.Primitives;
+using Microsoft.UI.Xaml.Data;
 using Microsoft.UI.Xaml.Input;
 using Microsoft.UI.Xaml.Markup;
 using Microsoft.UI.Xaml.Media;
@@ -769,6 +770,13 @@ public sealed partial class MainPage : Page
                 Tag = tag,
                 Style = (Style)Application.Current.Resources["PillToggleStyle"],
             };
+            button.SetBinding(Control.CornerRadiusProperty, new Binding
+            {
+                Source = ThemeManager.Appearance,
+                Path = new PropertyPath(nameof(LauncherThemeAppearance.SquareCorners)),
+                Converter = (IValueConverter)Application.Current.Resources["DoomThemeCornerRadiusConverter"],
+                ConverterParameter = "6",
+            });
             button.Click += CollectionFilter_Click;
             _collectionFilterButtons.Add(button);
             CategoryFilterPanel.Children.Add(button);
@@ -2530,8 +2538,7 @@ public sealed partial class MainPage : Page
                 mediaPanel.Children.Add(new TextBlock
                 {
                     Text = Strings["TitleArtwork"],
-                    FontFamily = (FontFamily)Application.Current.Resources[
-                        "DoomHeadlineFontFamily"],
+                    FontFamily = ThemeManager.Appearance.HeadlineFont,
                     FontWeight = Microsoft.UI.Text.FontWeights.SemiBold,
                 });
                 if (media.TitleArtwork is not null)
@@ -2640,8 +2647,7 @@ public sealed partial class MainPage : Page
                 {
                     Margin = new Thickness(0, 8, 0, 0),
                     Text = Strings["Screenshots"],
-                    FontFamily = (FontFamily)Application.Current.Resources[
-                        "DoomHeadlineFontFamily"],
+                    FontFamily = ThemeManager.Appearance.HeadlineFont,
                     FontWeight = Microsoft.UI.Text.FontWeights.SemiBold,
                 });
                 if (media.Screenshots.Count == 0)
@@ -2792,6 +2798,7 @@ public sealed partial class MainPage : Page
             {
                 Text = game.FileName,
                 Style = (Style)Application.Current.Resources["MetaTextStyle"],
+                FontFamily = ThemeManager.Appearance.BodyFont,
             });
             content.Children.Add(titleBox);
             content.Children.Add(authorBox);
@@ -3619,8 +3626,7 @@ public sealed partial class MainPage : Page
         fields.Children.Add(new TextBlock
         {
             Text = header,
-            FontFamily = (FontFamily)Application.Current.Resources[
-                "DoomHeadlineFontFamily"],
+            FontFamily = ThemeManager.Appearance.HeadlineFont,
             FontSize = 16,
             FontWeight = Microsoft.UI.Text.FontWeights.SemiBold,
         });
@@ -3648,8 +3654,7 @@ public sealed partial class MainPage : Page
         {
             Text = title,
             VerticalAlignment = VerticalAlignment.Center,
-            FontFamily = (FontFamily)Application.Current.Resources[
-                "DoomHeadlineFontFamily"],
+            FontFamily = ThemeManager.Appearance.HeadlineFont,
             FontSize = 20,
             FontWeight = Microsoft.UI.Text.FontWeights.SemiBold,
         };
@@ -3707,6 +3712,11 @@ public sealed partial class MainPage : Page
         if (dialog.Title is string title)
             dialog.Title = CreateDraggableDialogTitle(title);
         dialog.RequestedTheme = EffectiveDialogTheme;
+        if (ThemeManager.Appearance.SquareCorners)
+        {
+            dialog.FontFamily = ThemeManager.Appearance.BodyFont;
+            dialog.CornerRadius = new CornerRadius(0);
+        }
         var resources = Application.Current.Resources;
         foreach (var key in new[]
                  {

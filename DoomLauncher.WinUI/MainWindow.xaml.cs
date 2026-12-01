@@ -124,13 +124,13 @@ public sealed partial class MainWindow : Window
 
     internal void ApplyTitleBarTheme()
     {
-        if (Application.Current.Resources["DoomSidebarBrush"]
-            is not SolidColorBrush sidebarBrush)
+        if (Application.Current.Resources["DoomTitleBarBrush"]
+            is not SolidColorBrush titleBarBrush)
         {
             return;
         }
 
-        var background = sidebarBrush.Color;
+        var background = titleBarBrush.Color;
         var foreground = UsesDarkForeground(background)
             ? Colors.Black
             : Colors.White;
@@ -140,7 +140,7 @@ public sealed partial class MainWindow : Window
         AppTitleBar.RequestedTheme = UsesDarkForeground(background)
             ? ElementTheme.Light
             : ElementTheme.Dark;
-        AppTitleBar.Background = sidebarBrush;
+        AppTitleBar.Background = titleBarBrush;
         AppTitleBar.Foreground = new SolidColorBrush(foreground);
 
         var titleBar = AppWindow.TitleBar;

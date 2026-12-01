@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<DoomLauncherTheme id="windows-3.11" name="Windows 3.11" baseMode="Light" appearance="WindowsClassic">
+  <Colors>
+    <Background>#FFFFFF</Background>
+    <Surface>#C0C0C0</Surface>
+    <ElevatedSurface>#D4D4D4</ElevatedSurface>
+    <Sidebar>#C0C0C0</Sidebar>
+    <PrimaryText>#000000</PrimaryText>
+    <SecondaryText>#3E3E3E</SecondaryText>
+    <Accent>#000080</Accent>
+    <SecondaryAccent>#800000</SecondaryAccent>
+    <ControlAccent>#000080</ControlAccent>
+    <Border>#808080</Border>
+    <Success>#006400</Success>
+    <Warning>#800000</Warning>
+    <InsetSurface>#FFFFFF</InsetSurface>
+    <NavigationSelection>#000080</NavigationSelection>
+    <TitleBar>#000080</TitleBar>
+  </Colors>
+</DoomLauncherTheme>

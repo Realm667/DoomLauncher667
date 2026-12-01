@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<DoomLauncherTheme id="ms-dos" name="MS-DOS 6.22" baseMode="Dark" appearance="TextMode">
+  <Colors>
+    <Background>#000000</Background>
+    <Surface>#000000</Surface>
+    <ElevatedSurface>#2A2A2A</ElevatedSurface>
+    <Sidebar>#000000</Sidebar>
+    <PrimaryText>#AAAAAA</PrimaryText>
+    <SecondaryText>#AAAAAA</SecondaryText>
+    <Accent>#FFFFFF</Accent>
+    <SecondaryAccent>#AAAAAA</SecondaryAccent>
+    <ControlAccent>#AAAAAA</ControlAccent>
+    <Border>#555555</Border>
+    <Success>#AAAAAA</Success>
+    <Warning>#FFFFFF</Warning>
+    <NavigationSelection>#AAAAAA</NavigationSelection>
+    <SectionTitle>#FFFFFF</SectionTitle>
+  </Colors>
+</DoomLauncherTheme>

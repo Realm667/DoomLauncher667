@@ -22,6 +22,9 @@ assuming that every Windows App SDK component has the same license.
   source: https://github.com/ericsink/SQLitePCL.raw/tree/v2.1.11
 - Bundled Titillium Web fonts: SIL Open Font License 1.1; original copyright
   and terms are included in `WinUI/Assets/Fonts/OFL.txt`.
+- Bundled PxPlus IBM VGA 9x16 font by VileR: CC BY-SA 4.0. The unmodified
+  font and attribution are included in `WinUI/Assets/Fonts`.
+  [The Ultimate Oldschool PC Font Pack](https://int10h.org/oldschool-pc-fonts/)
 - Self-contained .NET runtime notices are copied from the restored runtime
   package into its versioned directory under `Licenses`.
 

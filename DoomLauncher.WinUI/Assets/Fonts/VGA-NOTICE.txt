@@ -1,0 +1,7 @@
+PxPlus IBM VGA 9x16, from The Ultimate Oldschool PC Font Pack v2.2
+Author: VileR (https://int10h.org/oldschool-pc-fonts/)
+License: Creative Commons Attribution-ShareAlike 4.0 International
+https://creativecommons.org/licenses/by-sa/4.0/
+
+The TrueType font is distributed unchanged.
+https://int10h.org/oldschool-pc-fonts/readme/#legal

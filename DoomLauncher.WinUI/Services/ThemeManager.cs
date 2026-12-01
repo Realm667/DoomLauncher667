@@ -19,6 +19,9 @@ public static class ThemeManager
     private const string DatabaseEnvironmentVariable =
         "DOOMLAUNCHER_DATABASE";
 
+    internal static LauncherThemeAppearance Appearance =>
+        (LauncherThemeAppearance)Application.Current.Resources["DoomThemeAppearance"];
+
     public static IReadOnlyList<LauncherThemeInfo> GetAvailableThemes()
     {
         return LoadDefinitions()
@@ -46,13 +49,36 @@ public static class ThemeManager
             return;
         }
 
-        root.RequestedTheme = selected.BaseMode.Equals(
+        var baseTheme = selected.BaseMode.Equals(
             "Light",
             StringComparison.OrdinalIgnoreCase)
             ? ElementTheme.Light
             : ElementTheme.Dark;
-        ApplyPalette(selected.Colors);
+        var appearanceChanged = Appearance.Apply(selected.Appearance);
+        if (appearanceChanged)
+        {
+            var resources = Application.Current.Resources;
+            if (Appearance.SquareCorners)
+            {
+                resources["ContentControlThemeFontFamily"] = Appearance.BodyFont;
+                resources["ControlCornerRadius"] = new CornerRadius(0);
+                resources["OverlayCornerRadius"] = new CornerRadius(0);
+            }
+            else
+            {
+                resources.Remove("ContentControlThemeFontFamily");
+                resources.Remove("ControlCornerRadius");
+                resources.Remove("OverlayCornerRadius");
+            }
+        }
+
+        ApplyPalette(selected.Colors, Appearance.SquareCorners);
         ApplyScopedControlPalette(root.Resources, selected.Colors);
+        // The native control templates reevaluate their theme resources when
+        // RequestedTheme changes, including between looks with the same base.
+        if (appearanceChanged && root.ActualTheme == baseTheme)
+            root.RequestedTheme = baseTheme == ElementTheme.Light ? ElementTheme.Dark : ElementTheme.Light;
+        root.RequestedTheme = baseTheme;
     }
 
     private static IReadOnlyList<ThemeDefinition> LoadDefinitions()
@@ -162,6 +188,13 @@ public static class ThemeManager
         var baseMode = RequiredAttribute(root, "baseMode");
         if (baseMode is not ("Dark" or "Light"))
             throw new InvalidDataException("baseMode must be Dark or Light.");
+        var appearance = root.Attribute("appearance")?.Value.Trim() switch
+        {
+            null or "Modern" => ThemeAppearance.Modern,
+            "WindowsClassic" => ThemeAppearance.WindowsClassic,
+            "TextMode" => ThemeAppearance.TextMode,
+            _ => throw new InvalidDataException("Unknown theme appearance."),
+        };
         var colors = root.Element("Colors")
             ?? throw new InvalidDataException("The Colors element is missing.");
 
@@ -170,6 +203,7 @@ public static class ThemeManager
             name,
             baseMode,
             Path.GetFullPath(path),
+            appearance,
             new Palette(
                 RequiredColor(colors, "Background"),
                 RequiredColor(colors, "Surface"),
@@ -182,7 +216,11 @@ public static class ThemeManager
                 RequiredColor(colors, "ControlAccent"),
                 RequiredColor(colors, "Border"),
                 RequiredColor(colors, "Success"),
-                RequiredColor(colors, "Warning")));
+                RequiredColor(colors, "Warning"),
+                OptionalColor(colors, "InsetSurface"),
+                OptionalColor(colors, "NavigationSelection"),
+                OptionalColor(colors, "TitleBar"),
+                OptionalColor(colors, "SectionTitle")));
     }
 
     private static string RequiredAttribute(XElement element, string name)
@@ -203,7 +241,10 @@ public static class ThemeManager
             : ColorFromHex(value);
     }
 
-    private static void ApplyPalette(Palette palette)
+    private static Color? OptionalColor(XElement colors, string name) =>
+        colors.Element(name) is null ? null : RequiredColor(colors, name);
+
+    private static void ApplyPalette(Palette palette, bool squareCorners)
     {
         // Improve readability at runtime only; never rewrite user theme XMLs.
         palette = palette with {
@@ -218,14 +259,16 @@ public static class ThemeManager
             palette.PrimaryText);
         SetBrush("DoomPageBackgroundBrush", palette.Background);
         SetBrush("DoomSurfaceBrush", palette.Surface);
-        SetBrush("DoomInsetCardBrush", Windows.UI.Color.FromArgb(255, (byte)(palette.Background.R * .76),
-            (byte)(palette.Background.G * .76), (byte)(palette.Background.B * .76)));
+        SetBrush("DoomInsetCardBrush", palette.InsetSurface ?? Color.FromArgb(255,
+            (byte)(palette.Background.R * 0.76), (byte)(palette.Background.G * 0.76), (byte)(palette.Background.B * 0.76)));
         SetBrush("DoomSurfaceElevatedBrush", palette.ElevatedSurface);
         SetBrush("DoomSidebarBrush", palette.Sidebar);
+        SetBrush("DoomTitleBarBrush", palette.TitleBar ?? palette.Sidebar);
         SetBrush("NavigationViewDefaultPaneBackground", palette.Sidebar);
         SetBrush("NavigationViewExpandedPaneBackground", palette.Sidebar);
         SetBrush("TextFillColorPrimaryBrush", palette.PrimaryText);
         SetBrush("TextFillColorSecondaryBrush", palette.SecondaryText);
+        SetBrush("DoomSectionTitleBrush", palette.SectionTitle ?? palette.PrimaryText);
         SetBrush("DoomAccentBrush", palette.Accent);
         SetBrush("DoomAccentForegroundBrush", accentForeground);
         SetBrush("DoomAccentSecondaryBrush", palette.SecondaryAccent);
@@ -240,7 +283,7 @@ public static class ThemeManager
         SetBrush("FocusVisualSecondaryBrush", palette.Background);
         Application.Current.Resources["FocusVisualPrimaryThickness"] = new Thickness(2);
         Application.Current.Resources["FocusVisualSecondaryThickness"] = new Thickness(1);
-        SetBrush("DoomSubtleStrokeBrush", WithAlpha(palette.Border, 32));
+        SetBrush("DoomSubtleStrokeBrush", squareCorners ? palette.Border : WithAlpha(palette.Border, 32));
         SetBrush("DoomControlAccentLowBrush", WithAlpha(palette.ControlAccent, 51));
         SetBrush("DoomControlAccentMediumBrush", WithAlpha(palette.ControlAccent, 68));
         SetBrush("DoomControlAccentStrongBrush", WithAlpha(palette.ControlAccent, 221));
@@ -269,27 +312,7 @@ public static class ThemeManager
         SetBrush("ToggleSwitchFillOn", palette.ControlAccent);
         SetBrush("ToggleSwitchFillOnPointerOver", selectionHover);
         SetBrush("ToggleSwitchFillOnPressed", selectionPressed);
-        SetBrush(
-            "NavigationViewSelectionIndicatorForeground",
-            palette.ControlAccent);
-        SetBrush(
-            "NavigationViewItemBackgroundSelected",
-            WithAlpha(palette.ControlAccent, 46));
-        SetBrush(
-            "NavigationViewItemBackgroundSelectedPointerOver",
-            WithAlpha(palette.ControlAccent, 64));
-        SetBrush(
-            "NavigationViewItemBackgroundSelectedPressed",
-            WithAlpha(palette.ControlAccent, 82));
-        SetBrush(
-            "NavigationViewItemForegroundSelected",
-            palette.PrimaryText);
-        SetBrush(
-            "NavigationViewItemForegroundSelectedPointerOver",
-            palette.PrimaryText);
-        SetBrush(
-            "NavigationViewItemForegroundSelectedPressed",
-            palette.PrimaryText);
+        ApplyNavigationSelection(resources, palette);
         SetBrush("ListViewItemSelectionIndicatorBrush", palette.ControlAccent);
         SetBrush(
             "ListViewItemSelectionIndicatorPointerOverBrush",
@@ -397,20 +420,7 @@ public static class ThemeManager
         SetBrush(resources, "AccentFillColorDefaultBrush", palette.ControlAccent);
         SetBrush(resources, "AccentFillColorSecondaryBrush", hover);
         SetBrush(resources, "AccentFillColorTertiaryBrush", pressed);
-        SetBrush(resources, "NavigationViewSelectionIndicatorForeground",
-            palette.ControlAccent);
-        SetBrush(resources, "NavigationViewItemBackgroundSelected",
-            WithAlpha(palette.ControlAccent, 46));
-        SetBrush(resources, "NavigationViewItemBackgroundSelectedPointerOver",
-            WithAlpha(palette.ControlAccent, 64));
-        SetBrush(resources, "NavigationViewItemBackgroundSelectedPressed",
-            WithAlpha(palette.ControlAccent, 82));
-        SetBrush(resources, "NavigationViewItemForegroundSelected",
-            palette.PrimaryText);
-        SetBrush(resources, "NavigationViewItemForegroundSelectedPointerOver",
-            palette.PrimaryText);
-        SetBrush(resources, "NavigationViewItemForegroundSelectedPressed",
-            palette.PrimaryText);
+        ApplyNavigationSelection(resources, palette);
         SetBrush(resources, "ListViewItemBackgroundSelected",
             WithAlpha(palette.ControlAccent, 46));
         SetBrush(resources, "ListViewItemBackgroundSelectedPointerOver",
@@ -433,6 +443,22 @@ public static class ThemeManager
             palette.ControlAccent);
         SetBrush(resources, "TextSelectionHighlightColorThemeBrush",
             palette.ControlAccent);
+    }
+
+    private static void ApplyNavigationSelection(ResourceDictionary resources, Palette palette)
+    {
+        var indicator = palette.NavigationSelection is Color selection
+            ? ContrastForeground(selection, palette.PrimaryText)
+            : palette.ControlAccent;
+        SetBrush(resources, "NavigationViewSelectionIndicatorForeground", indicator);
+
+        foreach (var (suffix, alpha) in new[] { ("", (byte)46), ("PointerOver", (byte)64), ("Pressed", (byte)82) })
+        {
+            var fill = palette.NavigationSelection ?? WithAlpha(palette.ControlAccent, alpha);
+            SetBrush(resources, "NavigationViewItemBackgroundSelected" + suffix, fill);
+            SetBrush(resources, "NavigationViewItemForegroundSelected" + suffix,
+                palette.NavigationSelection.HasValue ? indicator : palette.PrimaryText);
+        }
     }
 
     private static void ApplyFilledButtonColors(ResourceDictionary resources, Color accent)
@@ -553,6 +579,7 @@ public static class ThemeManager
         string Name,
         string BaseMode,
         string FilePath,
+        ThemeAppearance Appearance,
         Palette Colors);
 
     private sealed record Palette(
@@ -567,5 +594,9 @@ public static class ThemeManager
         Color ControlAccent,
         Color Border,
         Color Success,
-        Color Warning);
+        Color Warning,
+        Color? InsetSurface,
+        Color? NavigationSelection,
+        Color? TitleBar,
+        Color? SectionTitle);
 }
