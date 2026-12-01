@@ -936,7 +936,6 @@
                             Grid.Row="1"
                             AutomationProperties.Name="{Binding ListAutomation}"
                             HorizontalContentAlignment="Left"
-                            ItemsSource="{x:Bind ViewModel.ListRows, Mode=OneWay}"
                             IsItemClickEnabled="True" ItemClick="VersionRow_ItemClick"
                             SelectionChanged="GameList_SelectionChanged"
                             ScrollViewer.HorizontalScrollBarVisibility="Hidden"
