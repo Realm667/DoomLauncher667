@@ -148,7 +148,7 @@ public sealed partial class MainPage
             Glyph = "\uE73E",
             Foreground = (Brush)Application.Current.Resources["DoomControlAccentBrush"]
         } : null;
-        ShowFeedback(Strings["MapCaptureAction"], message, complete ? InfoBarSeverity.Success : InfoBarSeverity.Informational, icon);
+        ShowFeedback(Strings["MapCaptureAction"], message, icon: icon);
     }
 
     private async Task ShowMapPreviewSetupAsync(string? importSummary = null)

@@ -84,7 +84,7 @@ public sealed partial class MainPage
             var mapProgress = _app.Localization.Format("MapCaptureProgress", 36, 36);
             ShowMapPreviewFeedback($"The Ultimate Doom · {mapProgress}", complete: true);
             await layout();
-            check(FeedbackBar.IsOpen && FeedbackBar.Severity == InfoBarSeverity.Success
+            check(FeedbackBar.IsOpen && FeedbackBar.Severity == InfoBarSeverity.Informational
                 && Descendants(FeedbackBar).OfType<FontIcon>().Any(icon => icon.Glyph == "\uE73E"
                     && icon.Foreground is SolidColorBrush brush && brush.Color == BrushColor("DoomControlAccentBrush")),
                 "Completed map previews show a rendered checkmark in the launcher accent");
