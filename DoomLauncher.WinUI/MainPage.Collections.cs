@@ -105,21 +105,18 @@ public sealed partial class MainPage
         UpdateCollapseAllCollectionsState();
     }
 
-    private void CollectionAccordion_Loaded(object sender, RoutedEventArgs args)
+    private void CollectionAccordion_ElementPrepared(ItemsRepeater sender, ItemsRepeaterElementPreparedEventArgs args)
     {
-        if (sender is not Border { Tag: string title } container)
+        if (args.Element is not Border { Child: Grid accordion }
+            || sender.ItemsSourceView.GetAt(args.Index) is not LibraryGroup group)
             return;
 
-        var collapsed = _userState.CollapsedCollectionNames.Contains(title);
-        var content = FindDescendant<FrameworkElement>(
-            container,
-            "CollectionAccordionContent");
-        if (content is not null)
+        // Set the final height before measurement, including when a card is recycled.
+        var collapsed = _userState.CollapsedCollectionNames.Contains(group.Title);
+        if (accordion.Children.OfType<Grid>().FirstOrDefault() is { } content)
             content.Visibility = collapsed ? Visibility.Collapsed : Visibility.Visible;
-        var chevron = FindDescendant<FontIcon>(
-            container,
-            "CollectionAccordionChevron");
-        if (chevron is not null)
+        if (accordion.Children.OfType<Button>().FirstOrDefault()?.Content is Grid heading
+            && heading.Children.OfType<FontIcon>().FirstOrDefault() is { } chevron)
             chevron.Glyph = collapsed ? "\uE70D" : "\uE70E";
     }
 

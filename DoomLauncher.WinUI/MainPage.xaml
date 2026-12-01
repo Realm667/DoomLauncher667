@@ -1532,27 +1532,25 @@
                     </Grid>
                 </Grid>
 
-                <ListView
+                <ScrollViewer
                     x:Name="CollectionListHost"
                     Margin="0,0,18,0"
-                    SelectionMode="None"
-                    ScrollViewer.HorizontalScrollBarVisibility="Disabled"
-                    ScrollViewer.VerticalScrollBarVisibility="Auto"
-                    ItemsSource="{x:Bind ViewModel.CollectionGroups, Mode=OneWay}">
-                        <ListView.ItemContainerStyle>
-                            <Style TargetType="ListViewItem">
-                                <Setter Property="HorizontalContentAlignment" Value="Stretch" />
-                                <Setter Property="Padding" Value="0" />
-                                <Setter Property="Margin" Value="0" />
-                            </Style>
-                        </ListView.ItemContainerStyle>
-                        <ListView.ItemTemplate>
+                    HorizontalContentAlignment="Stretch"
+                    HorizontalScrollBarVisibility="Disabled"
+                    VerticalScrollBarVisibility="Auto">
+                    <ItemsRepeater
+                        x:Name="CollectionAccordionRepeater"
+                        ElementPrepared="CollectionAccordion_ElementPrepared"
+                        ItemsSource="{x:Bind ViewModel.CollectionGroups, Mode=OneWay}">
+                        <ItemsRepeater.Layout>
+                            <StackLayout />
+                        </ItemsRepeater.Layout>
+                        <ItemsRepeater.ItemTemplate>
                             <DataTemplate x:DataType="models:LibraryGroup">
                                 <Border
                                     Margin="{Binding CardMargin, Source={StaticResource AccordionDensityLayout}}"
                                     Style="{StaticResource InsetCardStyle}"
                                     ContextFlyout="{StaticResource CollectionContextMenu}"
-                                    Loaded="CollectionAccordion_Loaded"
                                     Tag="{x:Bind Title}">
                                     <Grid>
                                         <Grid.RowDefinitions>
@@ -1599,7 +1597,8 @@
                                         <Grid
                                             x:Name="CollectionAccordionContent"
                                             Grid.Row="1"
-                                            MinHeight="1">
+                                            MinHeight="1"
+                                            Visibility="Collapsed">
                                             <ScrollViewer
                                                 HorizontalContentAlignment="Stretch"
                                                 SizeChanged="CollectionTable_SizeChanged"
@@ -1630,8 +1629,9 @@
                                     </Grid>
                                 </Border>
                             </DataTemplate>
-                        </ListView.ItemTemplate>
-                </ListView>
+                        </ItemsRepeater.ItemTemplate>
+                    </ItemsRepeater>
+                </ScrollViewer>
             </Grid>
 
             <ScrollViewer

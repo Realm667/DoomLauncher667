@@ -20,10 +20,12 @@ public sealed partial class MainPage
         LibrarySection.Generate => GenerateScrollViewer,
         LibrarySection.Achievements => AchievementsScrollViewer,
         LibrarySection.Discover => DiscoverScrollViewer,
+        LibrarySection.Collections when CollectionDetailHost.Visibility != Visibility.Visible && _showCollectionList
+            => CollectionListHost,
         LibrarySection.Collections => FindDescendant<ScrollViewer>(
             CollectionDetailHost.Visibility == Visibility.Visible
                 ? (_showCollectionDetailList ? CollectionDetailGameList : CollectionDetailGameGrid)
-                : (_showCollectionList ? CollectionListHost : CollectionOverviewHost)),
+                : CollectionOverviewHost),
         _ => FindDescendant<ScrollViewer>(_showList ? GameList : GameGrid),
     };
 
