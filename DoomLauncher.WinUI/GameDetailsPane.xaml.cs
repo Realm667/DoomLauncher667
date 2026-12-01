@@ -86,7 +86,7 @@ public sealed partial class GameDetailsPane : UserControl
 
     private MenuFlyout? GetScreenshotMenu(bool canDelete) => canDelete ? _screenshotMenu : null;
 
-    private void ScreenshotMenu_Opening(object sender, object args)
+    private void ScreenshotMenu_Opening(object? sender, object args)
     {
         _deleteScreenshot.Text = DataContext is UiText strings ? strings["DeleteScreenshot"] : "Delete screenshot";
         _deleteScreenshot.Tag = ViewModel?.SelectedGame.CanDeleteCurrentScreenshot == true ? GetCurrentScreenshot() : null;
