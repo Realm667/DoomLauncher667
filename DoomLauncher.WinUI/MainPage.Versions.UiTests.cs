@@ -4,6 +4,7 @@ using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Automation.Peers;
 using Microsoft.UI.Xaml.Automation.Provider;
+using Microsoft.UI.Xaml.Media;
 
 namespace DoomLauncher.WinUI;
 
@@ -38,6 +39,51 @@ public sealed partial class MainPage
             await layout();
             await CapturePolishAsync(Path.Combine(root,"visual-qa","version-groups-before.png"),1);
             await ViewModel.SetVersionGroupingAsync(true); SyncSelection(); await layout();
+            var phpbbFixture = Path.Combine(ThemeManager.GetThemeDirectory(), "group-button-phpbb-fixture.xml");
+            await File.WriteAllTextAsync(phpbbFixture, """
+                <DoomLauncherTheme id="group-button-phpbb-fixture" name="phpBB test" baseMode="Light">
+                  <Colors>
+                    <Background>#C2AD99</Background>
+                    <Surface>#D1C2B4</Surface>
+                    <ElevatedSurface>#E8DBCF</ElevatedSurface>
+                    <Sidebar>#C2AD99</Sidebar>
+                    <PrimaryText>#2E2E2E</PrimaryText>
+                    <SecondaryText>#B82E2E2E</SecondaryText>
+                    <Accent>#5A7D87</Accent>
+                    <SecondaryAccent>#660000</SecondaryAccent>
+                    <ControlAccent>#660000</ControlAccent>
+                    <Border>#4AC2AD99</Border>
+                    <Success>#D1C3B5</Success>
+                    <Warning>#D8BCC1</Warning>
+                  </Colors>
+                </DoomLauncherTheme>
+                """);
+            try
+            {
+                foreach (var (theme, name, accent) in new[] {
+                    ("group-button-phpbb-fixture", "phpBB", Windows.UI.Color.FromArgb(255, 102, 0, 0)),
+                    ("windows-3.11", "Windows-3.11", Windows.UI.Color.FromArgb(255, 0, 0, 128)) })
+                {
+                    ThemeManager.Apply(this, theme);
+                    await layout();
+                    check(BrushColor("DoomControlAccentBrush") == accent
+                        && GroupVersionsButton.IsChecked == true && GroupVersionsIcon.Stroke is SolidColorBrush active
+                        && active.Color == Microsoft.UI.Colors.White, $"The active grouping icon is white in {name}");
+                    await CapturePolishAsync(Path.Combine(root, "visual-qa", $"grouping-button-{name}.png"), 1, GroupVersionsButton);
+                    await ViewModel.SetVersionGroupingAsync(false);
+                    await layout();
+                    check(GroupVersionsIcon.Stroke is SolidColorBrush inactive && inactive.Color == BrushColor("TextFillColorPrimaryBrush"),
+                        $"The inactive grouping icon uses the text color in {name}");
+                    await ViewModel.SetVersionGroupingAsync(true);
+                }
+            }
+            finally
+            {
+                File.Delete(phpbbFixture);
+                ThemeManager.Apply(this, state.Theme);
+                SyncSelection();
+                await layout();
+            }
             check(ViewModel.Games.Count==3 && ViewModel.ListRows.Count==1,"Three concrete IWADs collapse to one row without merging library entries");
             check(GameList.KeyboardAccelerators.Any(key=>key.Key==Windows.System.VirtualKey.Left)
                 && GameList.KeyboardAccelerators.Any(key=>key.Key==Windows.System.VirtualKey.Right),"Version arrow keys are registered in the native list keyboard scope");

@@ -3,6 +3,7 @@ using DoomLauncher.WinUI.Services;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Input;
+using Microsoft.UI.Xaml.Media;
 using Windows.System;
 
 namespace DoomLauncher.WinUI;
@@ -88,6 +89,9 @@ public sealed partial class MainPage
         if (!_syncingVersionSelection && !_updatingVersionRows && args.ClickedItem is LibraryItem row)
             ViewModel.SelectedGame = row;
     }
+
+    private Brush GroupVersionsIconBrush(bool isChecked) => (Brush)Application.Current.Resources[
+        isChecked ? "DoomFilledButtonTextBrush" : "TextFillColorPrimaryBrush"];
 
     private async void GroupVersions_Click(object sender, RoutedEventArgs args)
     {

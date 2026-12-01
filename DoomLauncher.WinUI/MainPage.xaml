@@ -625,7 +625,11 @@
                         AutomationProperties.Name="{Binding GroupVersions}" ToolTipService.ToolTip="{Binding GroupVersions}"
                         IsChecked="{x:Bind ViewModel.GroupIwadVersions, Mode=OneWay}"
                         Visibility="{x:Bind ViewModel.VersionGroupingVisibility, Mode=OneWay}"
-                        Click="GroupVersions_Click"><Path Width="18" Height="18" Stroke="{ThemeResource TextFillColorPrimaryBrush}" StrokeThickness="1.5" Data="M3,1 L3,16 M3,8 L16,8 M3,16 L16,16 M0,1 L8,1" /></ToggleButton>
+                        Click="GroupVersions_Click">
+                        <Path x:Name="GroupVersionsIcon" Width="18" Height="18"
+                            Stroke="{x:Bind GroupVersionsIconBrush(ViewModel.GroupIwadVersions), Mode=OneWay}"
+                            StrokeThickness="1.5" Data="M3,1 L3,16 M3,8 L16,8 M3,16 L16,16 M0,1 L8,1" />
+                    </ToggleButton>
                     <ComboBox
                         x:Name="SortOrderBox"
                         Width="170"
