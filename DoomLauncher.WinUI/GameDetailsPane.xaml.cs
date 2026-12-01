@@ -40,8 +40,7 @@ public sealed partial class GameDetailsPane : UserControl
     {
         if (sender is not ArtworkViewport image) return;
         const string fallback = "ms-appx:///Assets/Library/grayscale/doom2.png";
-        if (image.Source?.UriSource?.ToString() == fallback) return;
-        image.Source = new Microsoft.UI.Xaml.Media.Imaging.BitmapImage(new Uri(fallback));
+        if (!image.ShowFallback(new Uri(fallback))) return;
         ToolTipService.SetToolTip(image, DataContext is UiText text ? text["ArtworkUnavailable"] : "Artwork unavailable");
     }
 

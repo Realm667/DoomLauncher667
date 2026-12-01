@@ -14,9 +14,7 @@ public sealed class ArtworkViewport : Panel
         nameof(Source), typeof(BitmapImage), typeof(ArtworkViewport),
         new PropertyMetadata(null, (sender, args) =>
         {
-            var viewport = (ArtworkViewport)sender;
-            viewport._image.Source = (BitmapImage?)args.NewValue;
-            viewport.InvalidateMeasure();
+            ((ArtworkViewport)sender).ChangeSource((BitmapImage?)args.OldValue, (BitmapImage?)args.NewValue);
         }));
 
     public static readonly DependencyProperty IsTitleArtworkProperty = DependencyProperty.Register(
@@ -47,7 +45,6 @@ public sealed class ArtworkViewport : Panel
         Clip = _clip;
         Children.Add(_image);
         _image.ImageOpened += (_, _) => InvalidateMeasure();
-        _image.ImageFailed += (_, args) => ImageFailed?.Invoke(this, args);
     }
 
     public BitmapImage? Source
@@ -90,13 +87,34 @@ public sealed class ArtworkViewport : Panel
 
     public event ExceptionRoutedEventHandler? ImageFailed;
 
+    private void ChangeSource(BitmapImage? previous, BitmapImage? image)
+    {
+        if (previous is not null) previous.ImageFailed -= SourceImageFailed;
+        if (image is not null) image.ImageFailed += SourceImageFailed;
+        _image.Source = image;
+        InvalidateMeasure();
+    }
+
+    private void SourceImageFailed(object sender, ExceptionRoutedEventArgs args)
+    {
+        if (ReferenceEquals(sender, Source)) ImageFailed?.Invoke(this, args);
+    }
+
+    internal bool ShowFallback(Uri uri)
+    {
+        if ((_image.Source as BitmapImage)?.UriSource == uri) return false;
+        _image.Source = new BitmapImage(uri);
+        InvalidateMeasure();
+        return true;
+    }
+
     protected override Size MeasureOverride(Size availableSize)
     {
         var width = double.IsFinite(availableSize.Width) ? availableSize.Width : 0;
         var height = double.IsFinite(availableSize.Height) ? availableSize.Height : 0;
         if (FitHeightToWidth && width > 0)
         {
-            var aspect = !CropsToStandardFrame && Source is { PixelWidth: > 0, PixelHeight: > 0 } source
+            var aspect = !CropsToStandardFrame && _image.Source is BitmapImage { PixelWidth: > 0, PixelHeight: > 0 } source
                 ? (double)source.PixelWidth / source.PixelHeight
                 : FixedFrameAspectRatio;
             // Round up so the arranged height never introduces a one-pixel side gutter.
@@ -130,7 +148,7 @@ public sealed class ArtworkViewport : Panel
 
     private Size ImageSize(Size frame)
     {
-        if (Source is not { PixelWidth: > 0, PixelHeight: > 0 } source)
+        if (_image.Source is not BitmapImage { PixelWidth: > 0, PixelHeight: > 0 } source)
             return frame;
 
         // Classic VGA title screens have 320×200 pixels but displayed at 4:3.

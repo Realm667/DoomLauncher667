@@ -689,7 +689,8 @@ public sealed partial class MainPage
         }
         async Task<string> CaptureArtworkAsync(string name)
         {
-            for (var attempt = 0; attempt < 40 && viewport.Source?.PixelWidth is not > 0; attempt++)
+            var expected = ViewModel.SelectedGame.CurrentImage.UriSource;
+            for (var attempt = 0; attempt < 80 && (viewport.Source is not { PixelWidth: > 0 } ready || ready.UriSource != expected); attempt++)
                 await Task.Delay(25);
             await layout();
             var path = Path.Combine(screenshots, name + ".png");
