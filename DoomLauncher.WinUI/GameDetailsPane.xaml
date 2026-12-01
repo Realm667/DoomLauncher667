@@ -32,11 +32,6 @@
             <Setter Property="Opacity" Value="0.82" />
             <Setter Property="IsHitTestVisible" Value="False" />
         </Style>
-        <MenuFlyout x:Key="SidebarScreenshotMenu" Opening="ScreenshotMenu_Opening">
-            <MenuFlyoutItem Click="DeleteScreenshot_Click">
-                <MenuFlyoutItem.Icon><FontIcon Glyph="&#xE74D;" /></MenuFlyoutItem.Icon>
-            </MenuFlyoutItem>
-        </MenuFlyout>
     </UserControl.Resources>
     <Border
         Background="{StaticResource DoomSurfaceBrush}"

@@ -15,6 +15,9 @@ public sealed class SidebarScreenshotEventArgs(int gameFileId, string title, Uri
 
 public sealed partial class GameDetailsPane : UserControl
 {
+    private readonly MenuFlyout _screenshotMenu = new();
+    private readonly MenuFlyoutItem _deleteScreenshot = new() { Icon = new FontIcon { Glyph = "\uE74D" } };
+
     public static readonly DependencyProperty ViewModelProperty =
         DependencyProperty.Register(
             nameof(ViewModel),
@@ -24,6 +27,9 @@ public sealed partial class GameDetailsPane : UserControl
 
     public GameDetailsPane()
     {
+        _screenshotMenu.Items.Add(_deleteScreenshot);
+        _screenshotMenu.Opening += ScreenshotMenu_Opening;
+        _deleteScreenshot.Click += DeleteScreenshot_Click;
         InitializeComponent();
         SizeChanged += (_, _) =>
         {
@@ -78,14 +84,13 @@ public sealed partial class GameDetailsPane : UserControl
             ScreenshotOpenRequested?.Invoke(this, screenshot);
     }
 
-    private MenuFlyout? GetScreenshotMenu(bool canDelete) => canDelete ? (MenuFlyout)Resources["SidebarScreenshotMenu"] : null;
+    private MenuFlyout? GetScreenshotMenu(bool canDelete) => canDelete ? _screenshotMenu : null;
 
     private void ScreenshotMenu_Opening(object sender, object args)
     {
-        var delete = (MenuFlyoutItem)((MenuFlyout)sender).Items[0];
-        delete.Text = DataContext is UiText strings ? strings["DeleteScreenshot"] : "Delete screenshot";
-        delete.Tag = ViewModel?.SelectedGame.CanDeleteCurrentScreenshot == true ? GetCurrentScreenshot() : null;
-        delete.IsEnabled = delete.Tag is not null;
+        _deleteScreenshot.Text = DataContext is UiText strings ? strings["DeleteScreenshot"] : "Delete screenshot";
+        _deleteScreenshot.Tag = ViewModel?.SelectedGame.CanDeleteCurrentScreenshot == true ? GetCurrentScreenshot() : null;
+        _deleteScreenshot.IsEnabled = _deleteScreenshot.Tag is not null;
     }
 
     private void DeleteScreenshot_Click(object sender, RoutedEventArgs args)
