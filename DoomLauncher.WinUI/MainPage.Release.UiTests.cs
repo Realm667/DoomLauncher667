@@ -141,6 +141,23 @@ public sealed partial class MainPage
                     list.ScrollIntoView(list.Items[list.Items.Count-1]);await Layout();
                     Check(list.ContainerFromIndex(list.Items.Count-1) is not null,"Last accordion mod remains reachable without realizing the whole collection");
                 }
+                var lastCollectionIndex = ViewModel.CollectionGroups.Count - 1;
+                for (var pass = 0; pass < 3; pass++)
+                {
+                    for (var attempt = 0; attempt < 8 && CollectionAccordionRepeater.TryGetElement(lastCollectionIndex) is null; attempt++)
+                    {
+                        CollectionListHost.ChangeView(null, CollectionListHost.ScrollableHeight, null, true);
+                        await Layout();
+                    }
+
+                    Check(CollectionAccordionRepeater.TryGetElement(lastCollectionIndex) is Border,
+                        "Scrolling the accordion reaches the last collection without a native container failure");
+                    CollectionListHost.ChangeView(null, 0, null, true);
+                    await Layout();
+                    Check(CollectionAccordionRepeater.TryGetElement(0) is Border
+                        && CollectionAccordionRepeater.TryGetElement(lastCollectionIndex) is null,
+                        "Returning to the top recycles distant collection cards");
+                }
                 var group=ViewModel.CollectionGroups.OrderByDescending(g=>g.Items.Count).First();
                 OpenCollectionGroup(group);_showCollectionDetailList=true;UpdateCollectionsViewControls();await Layout();
                 var detailRealized=Enumerable.Range(0,group.Items.Count).Count(i=>CollectionDetailGameList.ContainerFromIndex(i) is not null);
