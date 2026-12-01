@@ -51,6 +51,24 @@
             <SolidColorBrush x:Key="NavigationViewDefaultPaneBackground" Color="#FF0E0E11" />
             <SolidColorBrush x:Key="NavigationViewExpandedPaneBackground" Color="#FF0E0E11" />
             <SolidColorBrush x:Key="DoomSurfaceElevatedBrush" Color="#F02A2A30" />
+            <ControlTemplate x:Key="LibraryTrashIconTemplate" TargetType="ContentControl">
+                <Viewbox>
+                    <Canvas Width="24" Height="24">
+                        <Path x:Name="TrashBarrelGlyph" Fill="{ThemeResource TextFillColorPrimaryBrush}"
+                            Data="M12,2 C16.3,2 19.8,3.35 19.8,5.25
+                                  L19.8,6.8 18.9,6.8 18.9,9 19.45,9 19.45,10.8 18.9,10.8
+                                  L18.9,14 19.45,14 19.45,15.8 18.9,15.8 18.9,19.1
+                                  C18.9,20.9 16.1,22 12,22 C7.9,22 5.1,20.9 5.1,19.1
+                                  L5.1,15.8 4.55,15.8 4.55,14 5.1,14 5.1,10.8 4.55,10.8
+                                  L4.55,9 5.1,9 5.1,6.8 4.2,6.8 4.2,5.25 C4.2,3.35 7.7,2 12,2 Z
+                                  M12,3.75 C15.1,3.75 17.5,4.35 17.5,5.15
+                                  C17.5,5.95 15.1,6.55 12,6.55 C8.9,6.55 6.5,5.95 6.5,5.15
+                                  C6.5,4.35 8.9,3.75 12,3.75 Z
+                                  M7,9.3 Q12,10.9 17,9.3 V11 Q12,12.6 7,11 Z
+                                  M7,14.3 Q12,15.9 17,14.3 V16 Q12,17.6 7,16 Z" />
+                    </Canvas>
+                </Viewbox>
+            </ControlTemplate>
             <SolidColorBrush x:Key="DoomStrokeBrush" Color="#3DFFFFFF" />
             <SolidColorBrush x:Key="DoomSubtleStrokeBrush" Color="#20FFFFFF" />
             <!-- Bootstrap values only. ThemeManager replaces these resources
