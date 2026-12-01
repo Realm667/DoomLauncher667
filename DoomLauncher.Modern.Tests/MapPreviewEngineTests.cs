@@ -15,6 +15,10 @@ internal static class MapPreviewEngineTests
         var library = new SqliteNativeLibraryService(locator);
         await new FirstSetupService(locator, library).EnsureManagedLayoutAsync();
         await library.ImportIwadAsync(iwad);
+        var launcher = new NativeGameLaunchService(locator, new SystemProcessStarter());
+        await library.SaveSourcePortAsync(new(null, "Moved UZDoom", Path.Combine(scratch, "old-port"), "uzdoom.exe", ".wad,.pk3", "-file", ""));
+        if (await launcher.IsMapPreviewSourcePortAvailableAsync(default))
+            throw new InvalidOperationException("A registered UZDoom path without its executable was treated as available.");
         await library.SaveSourcePortAsync(new(null, "UZDoom", Path.GetDirectoryName(engine)!, Path.GetFileName(engine),
             ".wad,.pk3", "-file", ""));
         var definitions = await library.LoadLauncherDefinitionsAsync();
@@ -24,8 +28,8 @@ internal static class MapPreviewEngineTests
         var mod = await library.ImportAsync(modPath);
         var entry = await library.LoadGameAsync(mod.GameFileId);
         await library.UpdateGameAsync(entry with { IwadId = definitions.Iwads.Single().IwadId });
-        var launcher = new NativeGameLaunchService(locator, new SystemProcessStarter());
-        var request = new GameLaunchRequest(mod.GameFileId, entry.Title);
+        var missingPort = definitions.SourcePorts.Single(port => port.Name == "Moved UZDoom");
+        var request = new GameLaunchRequest(mod.GameFileId, entry.Title, SourcePortId: missingPort.SourcePortId);
         var artwork = launcher.GetMapPreviewDirectory(mod.GameFileId, mod.DestinationPath);
         var maps = Enumerable.Range(1, 32).Select(number => $"MAP{number:00}").ToArray();
         var progress = new CaptureProgress();

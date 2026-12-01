@@ -78,11 +78,14 @@ public sealed partial class GameDetailsPane : UserControl
             ScreenshotOpenRequested?.Invoke(this, screenshot);
     }
 
+    private MenuFlyout? GetScreenshotMenu(bool canDelete) => canDelete ? (MenuFlyout)Resources["SidebarScreenshotMenu"] : null;
+
     private void ScreenshotMenu_Opening(object sender, object args)
     {
-        DeleteSidebarScreenshotItem.Text = DataContext is UiText strings ? strings["DeleteScreenshot"] : "Delete screenshot";
-        DeleteSidebarScreenshotItem.Tag = GetCurrentScreenshot();
-        DeleteSidebarScreenshotItem.IsEnabled = DeleteSidebarScreenshotItem.Tag is not null;
+        var delete = (MenuFlyoutItem)((MenuFlyout)sender).Items[0];
+        delete.Text = DataContext is UiText strings ? strings["DeleteScreenshot"] : "Delete screenshot";
+        delete.Tag = ViewModel?.SelectedGame.CanDeleteCurrentScreenshot == true ? GetCurrentScreenshot() : null;
+        delete.IsEnabled = delete.Tag is not null;
     }
 
     private void DeleteScreenshot_Click(object sender, RoutedEventArgs args)

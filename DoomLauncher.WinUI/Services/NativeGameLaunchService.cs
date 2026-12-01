@@ -75,6 +75,7 @@ public sealed class NativeGameLaunchService(
         bool capturePreviews = false)
     {
         var databasePath = databaseLocator.FindDatabase();
+        var databaseDirectory = Path.GetDirectoryName(databasePath)!;
         await using var connection = await OpenAsync(databasePath, readOnly: true, cancellationToken);
         var configuration = await LoadConfigurationAsync(connection, cancellationToken);
         var game = await LoadGameAsync(connection, request.GameFileId, cancellationToken);
@@ -83,18 +84,8 @@ public sealed class NativeGameLaunchService(
             ?? game.SourcePortId
             ?? ParseInt(configuration.GetValueOrDefault("DefaultSourcePort"));
         if (capturePreviews)
-        {
-            await using var port = connection.CreateCommand();
-            port.CommandText = """
-                SELECT SourcePortID FROM SourcePorts
-                WHERE lower(Executable) = 'uzdoom.exe' AND COALESCE(Archived, 0) = 0
-                ORDER BY CASE WHEN SourcePortID = $current THEN 0 ELSE 1 END, SourcePortID LIMIT 1
-                """;
-            port.Parameters.AddWithValue("$current", sourcePortId ?? (object)DBNull.Value);
-            if (await port.ExecuteScalarAsync(cancellationToken) is not long id)
-                throw new MissingLaunchDefinitionException("MapCaptureMissingUZDoom");
-            sourcePortId = (int)id;
-        }
+            sourcePortId = await FindMapPreviewSourcePortAsync(connection, databaseDirectory, sourcePortId, cancellationToken)
+                ?? throw new MissingLaunchDefinitionException("MapCaptureMissingUZDoom");
         await IwadVersionDetector.EnsureLoadedAsync(cancellationToken);
         var iwadId = request.IwadId ?? game.IwadId;
         await using (var own = connection.CreateCommand())
@@ -146,7 +137,6 @@ public sealed class NativeGameLaunchService(
             ? await LoadIwadDependencyAsync(connection, requiredBase, cancellationToken)
                 ?? throw new InvalidOperationException($"{selectedIwad.InternalFileName} benötigt {requiredBase}.")
             : selectedIwad;
-        var databaseDirectory = Path.GetDirectoryName(databasePath)!;
         var gameDirectory = ResolvePath(
             databaseDirectory,
             configuration.GetValueOrDefault("GameFileDirectory", "Data"));
@@ -161,7 +151,10 @@ public sealed class NativeGameLaunchService(
         var sourcePortDirectory = ResolvePath(databaseDirectory, sourcePort.Directory);
         var executablePath = Path.Combine(sourcePortDirectory, sourcePort.Executable);
         if (!File.Exists(executablePath))
+        {
+            if (capturePreviews) throw new MissingLaunchDefinitionException("MapCaptureMissingUZDoom");
             throw new FileNotFoundException("Die Sourceport-EXE wurde nicht gefunden.", executablePath);
+        }
 
         var sessionDirectory = Path.Combine(
             tempDirectory,
@@ -344,11 +337,40 @@ public sealed class NativeGameLaunchService(
         }
     }
 
+    internal async Task<bool> IsMapPreviewSourcePortAvailableAsync(CancellationToken token)
+    {
+        var database = databaseLocator.FindDatabase();
+        await using var connection = await OpenAsync(database, readOnly: true, token);
+        return await FindMapPreviewSourcePortAsync(connection, Path.GetDirectoryName(database)!, null, token) is not null;
+    }
+
+    private static async Task<int?> FindMapPreviewSourcePortAsync(SqliteConnection connection, string databaseDirectory,
+        int? preferredPort, CancellationToken token)
+    {
+        await using var command = connection.CreateCommand();
+        command.CommandText = """
+            SELECT SourcePortID, Directory, Executable FROM SourcePorts
+            WHERE lower(Executable) = 'uzdoom.exe' AND COALESCE(Archived, 0) = 0
+            ORDER BY CASE WHEN SourcePortID = $current THEN 0 ELSE 1 END, SourcePortID
+            """;
+        command.Parameters.AddWithValue("$current", preferredPort ?? (object)DBNull.Value);
+        await using var ports = await command.ExecuteReaderAsync(token);
+        while (await ports.ReadAsync(token))
+        {
+            if (ports.IsDBNull(1)) continue;
+            var directory = ResolvePath(databaseDirectory, ports.GetString(1));
+            if (File.Exists(Path.Combine(directory, ports.GetString(2)))) return ports.GetInt32(0);
+        }
+        return null;
+    }
+
+    internal string GetMapPreviewGameDirectory(int gameFileId) => Path.Combine(
+        Path.GetDirectoryName(databaseLocator.FindDatabase())!, "Data", "MapPreviews", gameFileId.ToString(CultureInfo.InvariantCulture));
+
     internal string GetMapPreviewDirectory(int gameFileId, string archivePath)
     {
         var archive = new FileInfo(archivePath);
-        return Path.Combine(Path.GetDirectoryName(databaseLocator.FindDatabase())!, "Data", "MapPreviews",
-            gameFileId.ToString(CultureInfo.InvariantCulture), $"{archive.Length:x}-{archive.LastWriteTimeUtc.Ticks:x}");
+        return Path.Combine(GetMapPreviewGameDirectory(gameFileId), $"{archive.Length:x}-{archive.LastWriteTimeUtc.Ticks:x}");
     }
 
     internal async Task<MapPreviewCaptureResult> CaptureMapPreviewsAsync(GameLaunchRequest request, string archivePath,

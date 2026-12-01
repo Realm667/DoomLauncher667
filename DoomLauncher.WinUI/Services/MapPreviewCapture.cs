@@ -16,6 +16,13 @@ internal static class MapPreviewCapture
     internal static string? ImagePath(string directory, string map) =>
         IsMapName(map) ? Path.Combine(directory, map.ToUpperInvariant() + ".jpg") : null;
 
+    internal static IReadOnlyList<string> ImagePaths(string directory) => Directory.Exists(directory)
+        ? Directory.EnumerateFiles(directory, "*.jpg")
+            .Where(path => IsMapName(Path.GetFileNameWithoutExtension(path)))
+            .OrderBy(Path.GetFileName, StringComparer.OrdinalIgnoreCase)
+            .Select(path => new Uri(path).AbsoluteUri).ToArray()
+        : [];
+
     private static bool IsMapName(string map) => map.Length is > 0 and <= 8
         && map.All(character => char.IsAsciiLetterOrDigit(character) || character == '_');
 

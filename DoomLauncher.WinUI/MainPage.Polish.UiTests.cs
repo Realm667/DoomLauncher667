@@ -171,10 +171,54 @@ public sealed partial class MainPage
                 { writer.Write(lump.Item2);writer.Write(lump.Item3);writer.Write(System.Text.Encoding.ASCII.GetBytes(lump.Item1.PadRight(8,'\0'))); }
             }
             var mapEntry=await _app.NativeLibraryService.ImportAsync(mapInput);await ViewModel.RefreshAsync();
+            var titleImage = Path.Combine(root, "map-fixture-title.png");
+            var screenshot = Path.Combine(root, "map-fixture-screenshot.png");
+            WriteArtwork(titleImage, 320, 200);
+            WriteArtwork(screenshot, 640, 200);
+            await _app.NativeLibraryService.SetTitleArtworkAsync(mapEntry.GameFileId, titleImage);
+            await _app.NativeLibraryService.AddScreenshotsAsync(mapEntry.GameFileId, [screenshot]);
+            await ViewModel.RefreshAsync();
             var mapPreviewDirectory = _app.LaunchService.GetMapPreviewDirectory(mapEntry.GameFileId, mapEntry.DestinationPath);
             Directory.CreateDirectory(mapPreviewDirectory);
-            using (var sample = new System.Drawing.Bitmap(96, 54))
-                sample.Save(MapPreviewCapture.ImagePath(mapPreviewDirectory, "MAP01")!, System.Drawing.Imaging.ImageFormat.Jpeg);
+            var previewPath = MapPreviewCapture.ImagePath(mapPreviewDirectory, "MAP01")!;
+            using (var sample = new System.Drawing.Bitmap(96, 40))
+            {
+                using var graphics = System.Drawing.Graphics.FromImage(sample);
+                graphics.Clear(System.Drawing.Color.DarkSlateBlue);
+                graphics.FillRectangle(System.Drawing.Brushes.CadetBlue, 20, 0, 56, 40);
+                sample.Save(previewPath, System.Drawing.Imaging.ImageFormat.Jpeg);
+                sample.Save(Path.Combine(mapPreviewDirectory, "automap.png"), System.Drawing.Imaging.ImageFormat.Png);
+            }
+            ViewModel.SelectGame(ViewModel.CatalogItems.First(item => item.GameFileId != mapEntry.GameFileId).GameFileId);
+            ViewModel.SelectGame(mapEntry.GameFileId);
+            var gallery = ViewModel.SelectedGame;
+            for (var attempt = 0; attempt < 80 && gallery.ImageCounter != "1 / 3"; attempt++) await Task.Delay(25);
+            check(gallery.CurrentImageIsTitle && gallery.ImageCounter == "1 / 3", "The sidebar starts with the title picture and counts only photos");
+            gallery.ShowNextImage();
+            var galleryButton = (Button)LibraryDetailsPane.FindName("SidebarScreenshotButton");
+            await layout();
+            check(gallery.CanDeleteCurrentScreenshot && gallery.CurrentImage.UriSource == new Uri(gallery.ScreenshotPaths[0])
+                && galleryButton.ContextFlyout is MenuFlyout && gallery.ImageCounter == "2 / 3", "Ingame screenshots follow the title and retain their menu");
+            gallery.ShowNextImage();
+            await layout();
+            check(gallery.CurrentImageIsMapPreview && gallery.CurrentImage.UriSource == new Uri(previewPath)
+                && galleryButton.Visibility == Visibility.Visible && galleryButton.ContextFlyout is null && gallery.ImageCounter == "3 / 3",
+                "Saved player views follow ingame screenshots and open without the screenshot delete menu");
+            gallery.ShowNextImage();
+            check(gallery.CurrentImageIsTitle && gallery.ImageCounter == "1 / 3", "The gallery returns to the title without showing the automap");
+
+            var uzdoomDirectory = Path.Combine(root, "fixture-uzdoom");
+            await _app.NativeLibraryService.SaveSourcePortAsync(new(null, "Map preview fixture", uzdoomDirectory, "uzdoom.exe", ".wad,.pk3", "-file", ""));
+            var missing = OfferMapPreviewsAsync([mapEntry.GameFileId]);
+            for (var attempt = 0; attempt < 80 && _activeThemedDialog?.Title?.ToString() != Strings["MapCaptureAction"] && !missing.IsCompleted; attempt++)
+                await Task.Delay(25);
+            var missingDialog = _activeThemedDialog;
+            check(missingDialog?.PrimaryButtonText == Strings["LauncherDefinitions"]
+                && missingDialog.Content is TextBlock missingText && missingText.Text == Strings["MapCaptureMissingUZDoom"],
+                "A missing UZDoom executable opens a localized Setup fallback while stored previews remain visible");
+            missingDialog!.Hide(); await missing;
+            Directory.CreateDirectory(uzdoomDirectory);
+            await File.WriteAllBytesAsync(Path.Combine(uzdoomDirectory, "uzdoom.exe"), [0]);
             var offer = OfferMapPreviewsAsync([mapEntry.GameFileId]);
             for (var attempt = 0; attempt < 80 && _activeThemedDialog?.Title?.ToString() != Strings["MapCaptureAction"] && !offer.IsCompleted; attempt++)
                 await Task.Delay(25);
@@ -182,6 +226,7 @@ public sealed partial class MainPage
             check(mapOffer?.PrimaryButtonText == Strings["MapCaptureAction"] && mapOffer.CloseButtonText == Strings["MapCaptureLater"],
                 "A newly imported mod with maps offers optional background preview capture");
             mapOffer!.Hide(); await offer;
+            File.Delete(Path.Combine(uzdoomDirectory, "uzdoom.exe"));
             foreach(var width in new[] { 800,1440 })
             {
                 var factor=XamlRoot.RasterizationScale;
@@ -198,11 +243,27 @@ public sealed partial class MainPage
                     "Map dialog stays inside the viewport at "+width);
                 var mapContent = (DependencyObject)mapDialog.Content;
                 var automap = FindDescendant<Image>(mapContent, "AutomapPreview")!;
-                var start = FindDescendant<Image>(mapContent, "PlayerStartPreview")!;
+                var start = FindDescendant<ArtworkViewport>(mapContent, "PlayerStartPreview")!;
+                var automapTile = FindDescendant<Grid>(mapContent, "AutomapTile")!;
+                var startTile = FindDescendant<Grid>(mapContent, "PlayerStartTile")!;
+                var information = FindDescendant<TextBlock>(mapContent, "MapCountsInformation")!;
                 var mapTitle = FindDescendant<TextBlock>(mapContent, "MapTitle")!;
                 for (var attempt = 0; attempt < 80 && (automap.Source is null || start.Source is not BitmapImage { PixelWidth: > 0 }); attempt++)
                     await Task.Delay(25);
                 check(start.Source is BitmapImage { PixelWidth: 96 }, "Maps loads the saved player start preview for the selected map");
+                var photo = (Image)start.Children[0];
+                var photoCenter = photo.TransformToVisual(start).TransformPoint(default).X + photo.ActualWidth / 2;
+                check(Grid.GetColumn(automapTile) == 0 && Grid.GetColumn(startTile) == 1
+                    && Math.Abs(automapTile.ActualWidth - startTile.ActualWidth) < 1 && Math.Abs(automapTile.ActualHeight - startTile.ActualHeight) < 1
+                    && Math.Abs(startTile.ActualWidth * 9 / 16 - startTile.ActualHeight) < 1
+                    && automap.Stretch == Stretch.Uniform && photo.ActualWidth > start.ActualWidth
+                    && Math.Abs(photoCenter - start.ActualWidth / 2) < 1
+                    && automapTile.Background is SolidColorBrush fill && fill.Color == Windows.UI.Color.FromArgb(255, 22, 24, 26),
+                    "Maps places equal 16:9 tiles side by side, fitting automap and cropping the player view at " + width);
+                check(information.Parent is Border informationCard && Grid.GetColumn(informationCard) == 1
+                    && FindDescendant<StackPanel>(mapContent, "MapGeometryMetrics")?.Children.OfType<Grid>().Single().RowDefinitions.Count == 3,
+                    "Maps renders the statistics as rows and places the information in the right column at " + width);
+                await CapturePolishAsync(Path.Combine(screenshots,"maps-preview-pair-"+width+".png"),1,mapDialog);
                 check(automap.Source is Microsoft.UI.Xaml.Media.Imaging.BitmapImage { PixelWidth: > 0 } && mapTitle.Text.StartsWith("MAP01")
                     && FindDescendant<CheckBox>(mapContent) is null
                     && FindDescendant<StackPanel>(mapContent, "MapGeometryMetrics") is not null

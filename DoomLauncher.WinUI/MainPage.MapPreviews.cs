@@ -8,6 +8,35 @@ namespace DoomLauncher.WinUI;
 
 public sealed partial class MainPage
 {
+    private CancellationTokenSource? _sidebarMapPreviewLoad;
+
+    private async Task RefreshSidebarMapPreviewsAsync(LibraryItem game)
+    {
+        _sidebarMapPreviewLoad?.Cancel();
+        if (game.IsPlaceholder || _loadCancellation.IsCancellationRequested) return;
+        using var load = CancellationTokenSource.CreateLinkedTokenSource(_loadCancellation.Token);
+        _sidebarMapPreviewLoad = load;
+        var token = load.Token;
+        try
+        {
+            var paths = await Task.Run<IReadOnlyList<string>>(async () =>
+            {
+                if (!Directory.Exists(_app.LaunchService.GetMapPreviewGameDirectory(game.GameFileId))) return [];
+                var archive = await _app.NativeLibraryService.ResolveManagedGameFileAsync(game.GameFileId, token);
+                return File.Exists(archive)
+                    ? MapPreviewCapture.ImagePaths(_app.LaunchService.GetMapPreviewDirectory(game.GameFileId, archive!)) : [];
+            }, token);
+            if (!token.IsCancellationRequested && ReferenceEquals(ViewModel.SelectedGame, game)) game.SetMapPreviewPaths(paths);
+        }
+        catch (OperationCanceledException) when (token.IsCancellationRequested) { }
+        catch (Exception error) when (error is IOException or UnauthorizedAccessException or Microsoft.Data.Sqlite.SqliteException)
+        {
+            if (!token.IsCancellationRequested && ReferenceEquals(ViewModel.SelectedGame, game)) game.SetMapPreviewPaths([]);
+            System.Diagnostics.Trace.TraceWarning("Sidebar map previews: {0}", error.Message);
+        }
+        finally { if (ReferenceEquals(_sidebarMapPreviewLoad, load)) _sidebarMapPreviewLoad = null; }
+    }
+
     private async void MapCapture_Click(object sender, RoutedEventArgs args) =>
         await FeatureActionAsync(async () =>
         {
@@ -21,6 +50,11 @@ public sealed partial class MainPage
         var ids = gameIds.ToHashSet();
         var games = ViewModel.CatalogItems.Where(game => ids.Contains(game.GameFileId) && game.Category != "IWAD" && game.MapCount > 0).ToArray();
         if (games.Length == 0) return false;
+        if (!await _app.LaunchService.IsMapPreviewSourcePortAvailableAsync(_loadCancellation.Token))
+        {
+            await ShowMapPreviewSetupAsync(importSummary);
+            return true;
+        }
         var text = Strings["MapCapturePrompt"];
         if (importSummary is not null) text = importSummary + Environment.NewLine + Environment.NewLine + text;
         var dialog = FeatureDialog(Strings["MapCaptureAction"], new TextBlock { Text = text, TextWrapping = TextWrapping.Wrap },
@@ -36,6 +70,11 @@ public sealed partial class MainPage
         var outcomes = new List<string>();
         using var cancellation = CancellationTokenSource.CreateLinkedTokenSource(_loadCancellation.Token);
         var token = cancellation.Token;
+        if (!await _app.LaunchService.IsMapPreviewSourcePortAvailableAsync(token))
+        {
+            await ShowMapPreviewSetupAsync();
+            return;
+        }
         foreach (var game in games)
         {
             if (token.IsCancellationRequested) break;
@@ -66,12 +105,29 @@ public sealed partial class MainPage
             catch (OperationCanceledException) when (token.IsCancellationRequested) { break; }
             catch (MissingLaunchDefinitionException error)
             {
+                if (error.LocalizationKey == "MapCaptureMissingUZDoom")
+                {
+                    await ShowMapPreviewSetupAsync();
+                    break;
+                }
                 outcomes.Add(Strings[error.LocalizationKey]);
-                if (error.LocalizationKey == "MapCaptureMissingUZDoom") break;
             }
             catch (Exception error) { outcomes.Add($"{game.Title} · {error.Message}"); }
+            finally
+            {
+                if (ReferenceEquals(ViewModel.SelectedGame, game)) await RefreshSidebarMapPreviewsAsync(game);
+            }
         }
         if (outcomes.Count > 0 && !_loadCancellation.IsCancellationRequested)
             await ShowActionMessageAsync(title, string.Join(Environment.NewLine, outcomes), Strings["Close"]);
+    }
+
+    private async Task ShowMapPreviewSetupAsync(string? importSummary = null)
+    {
+        var message = Strings["MapCaptureMissingUZDoom"];
+        if (importSummary is not null) message = importSummary + Environment.NewLine + Environment.NewLine + message;
+        var dialog = FeatureDialog(Strings["MapCaptureAction"], new TextBlock { Text = message, TextWrapping = TextWrapping.Wrap },
+            Strings["LauncherDefinitions"]);
+        if (await dialog.ShowAsync() == ContentDialogResult.Primary) await ShowLauncherDefinitionsDialogAsync();
     }
 }

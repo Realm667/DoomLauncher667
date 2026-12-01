@@ -426,10 +426,12 @@ public static partial class MapBrowserService
         }
     }
 
+    internal static Color PreviewBackground => Color.FromArgb(22, 24, 26);
+
     public static Task<byte[]> RenderPreviewAsync(MapDocument map, CancellationToken token = default) => Task.Run(() =>
     {
         token.ThrowIfCancellationRequested();
-        using var image = new Bitmap(1400, 1000); using var graphics = Graphics.FromImage(image); graphics.Clear(Color.FromArgb(22, 24, 26));
+        using var image = new Bitmap(1400, 1000); using var graphics = Graphics.FromImage(image); graphics.Clear(PreviewBackground);
         if (map.Vertices.Count > 0)
         {
             var minX = map.Vertices.Min(p => p.X); var maxX = map.Vertices.Max(p => p.X); var minY = map.Vertices.Min(p => p.Y); var maxY = map.Vertices.Max(p => p.Y);

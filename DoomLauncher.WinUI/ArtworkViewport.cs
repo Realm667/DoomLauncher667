@@ -35,6 +35,10 @@ public sealed class ArtworkViewport : Panel
         nameof(UseFixedFrame), typeof(bool), typeof(ArtworkViewport),
         new PropertyMetadata(false, OnLayoutChanged));
 
+    public static readonly DependencyProperty FixedFrameAspectRatioProperty = DependencyProperty.Register(
+        nameof(FixedFrameAspectRatio), typeof(double), typeof(ArtworkViewport),
+        new PropertyMetadata(TitleAspectRatio, OnLayoutChanged));
+
     private readonly Image _image = new() { Stretch = Stretch.Fill };
     private readonly RectangleGeometry _clip = new();
 
@@ -76,6 +80,12 @@ public sealed class ArtworkViewport : Panel
         set => SetValue(UseFixedFrameProperty, value);
     }
 
+    public double FixedFrameAspectRatio
+    {
+        get => (double)GetValue(FixedFrameAspectRatioProperty);
+        set => SetValue(FixedFrameAspectRatioProperty, value);
+    }
+
     private bool CropsToStandardFrame => IsTitleArtwork || UseFixedFrame;
 
     public event ExceptionRoutedEventHandler? ImageFailed;
@@ -88,7 +98,7 @@ public sealed class ArtworkViewport : Panel
         {
             var aspect = !CropsToStandardFrame && Source is { PixelWidth: > 0, PixelHeight: > 0 } source
                 ? (double)source.PixelWidth / source.PixelHeight
-                : TitleAspectRatio;
+                : FixedFrameAspectRatio;
             // Round up so the arranged height never introduces a one-pixel side gutter.
             var scale = XamlRoot?.RasterizationScale ?? 1;
             height = Math.Min(Math.Ceiling(width / aspect * scale) / scale, availableSize.Height);
@@ -114,8 +124,8 @@ public sealed class ArtworkViewport : Panel
         if (!CropsToStandardFrame)
             return viewport;
 
-        var height = Math.Min(viewport.Height, viewport.Width / TitleAspectRatio);
-        return new Size(height * TitleAspectRatio, height);
+        var height = Math.Min(viewport.Height, viewport.Width / FixedFrameAspectRatio);
+        return new Size(height * FixedFrameAspectRatio, height);
     }
 
     private Size ImageSize(Size frame)

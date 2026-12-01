@@ -35,27 +35,49 @@ public sealed partial class MainPage
         var completed = personal.CompletedMaps.ToHashSet(StringComparer.OrdinalIgnoreCase);
         var narrow = XamlRoot.Size.Width < 960;
         var dialogWidth = UiLayoutPolicy.DialogWidth(XamlRoot.Size.Width, 1000);
-        var previewHeight = Math.Clamp(XamlRoot.Size.Height * .32, 132, 320);
         var list = new ListView { Name = "MapList", Height = narrow ? 144 : Math.Min(440, UiLayoutPolicy.DialogHeight(XamlRoot.Size.Height) - 100), SelectionMode = ListViewSelectionMode.Single };
-        var preview = new Image { Name = "AutomapPreview", Stretch = Stretch.Uniform, Height = previewHeight,
-            Width = Math.Min(previewHeight * 1.4, narrow ? dialogWidth : (dialogWidth - 16) * .7) };
+        var preview = new Image { Name = "AutomapPreview", Stretch = Stretch.Uniform };
         AutomationProperties.SetName(preview, Strings["MapPreview"]);
-        var imageScroll = new ScrollViewer { Content = preview, Height = previewHeight, HorizontalContentAlignment = HorizontalAlignment.Center,
+        var background = MapBrowserService.PreviewBackground;
+        var automapBrush = new SolidColorBrush(Windows.UI.Color.FromArgb(background.A, background.R, background.G, background.B));
+        var imageScroll = new ScrollViewer { Content = preview, HorizontalContentAlignment = HorizontalAlignment.Center,
             VerticalContentAlignment = VerticalAlignment.Center, ZoomMode = ZoomMode.Enabled,
             HorizontalScrollBarVisibility = ScrollBarVisibility.Auto, VerticalScrollBarVisibility = ScrollBarVisibility.Auto,
-            MinZoomFactor = .25f, MaxZoomFactor = 5 };
-        var startImage = new Image { Name = "PlayerStartPreview", Height = previewHeight, Stretch = Stretch.Uniform };
+            MinZoomFactor = .25f, MaxZoomFactor = 5, Background = automapBrush };
+        const double tileAspect = 16d / 9;
+        var startImage = new ArtworkViewport { Name = "PlayerStartPreview", IsTitleArtwork = false,
+            UseFixedFrame = true, FixedFrameAspectRatio = tileAspect };
         AutomationProperties.SetName(startImage, Strings["MapStartView"]);
-        var startView = new StackPanel { Spacing = 6, Visibility = Visibility.Collapsed, Children =
-            { new TextBlock { Text = Strings["MapStartView"], FontWeight = Microsoft.UI.Text.FontWeights.SemiBold }, startImage } };
+        var status = MapTileNote(string.Empty);
+        AutomationProperties.SetLiveSetting(status, AutomationLiveSetting.Polite);
+        var placeholder = MapTileNote(Strings["MapStartViewMissing"]);
+        var automapTile = new Grid { Name = "AutomapTile", Background = automapBrush, Children = { imageScroll, status } };
+        var startTile = new Grid { Name = "PlayerStartTile", Background = (Brush)Application.Current.Resources["DoomSurfaceElevatedBrush"], Children = { startImage, placeholder } };
+        startImage.ImageFailed += (_, _) => placeholder.Visibility = Visibility.Visible;
+        var visuals = MapTwoColumns(MapHeading("MapPreview"), MapHeading("MapStartView"));
+        visuals.Name = "MapPreviewColumns";
+        visuals.RowSpacing = 6;
+        visuals.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
+        visuals.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
+        Grid.SetRow(automapTile, 1);
+        Grid.SetRow(startTile, 1);
+        Grid.SetColumn(startTile, 1);
+        visuals.Children.Add(automapTile);
+        visuals.Children.Add(startTile);
+        visuals.SizeChanged += (_, args) =>
+        {
+            if (args.NewSize.Width <= visuals.ColumnSpacing || args.NewSize.Width == args.PreviousSize.Width) return;
+            var width = (args.NewSize.Width - visuals.ColumnSpacing) / 2;
+            var height = width / tileAspect;
+            automapTile.Height = startTile.Height = preview.Height = height;
+            preview.Width = width;
+        };
         var startViewDirectory = _app.LaunchService.GetMapPreviewDirectory(game.GameFileId, path);
         var mapTitle = new TextBlock { Name = "MapTitle", FontSize = 21, FontWeight = Microsoft.UI.Text.FontWeights.SemiBold, TextWrapping = TextWrapping.Wrap };
         var provenance = new TextBlock { FontSize = 12, TextWrapping = TextWrapping.Wrap, Opacity = .8 };
-        var status = new TextBlock { FontSize = 12, TextWrapping = TextWrapping.Wrap, Opacity = .8, Visibility = Visibility.Collapsed };
-        AutomationProperties.SetLiveSetting(status, AutomationLiveSetting.Polite);
         var geometry = new StackPanel { Name = "MapGeometryMetrics" };
         var objects = new StackPanel { Name = "MapObjectMetrics" };
-        var notice = new TextBlock { Text = Strings["MapCountsNotice"], FontSize = 12, Opacity = .8, TextWrapping = TextWrapping.Wrap };
+        var notice = new TextBlock { Name = "MapCountsInformation", Text = Strings["MapCountsNotice"], FontSize = 13, Opacity = .8, TextWrapping = TextWrapping.Wrap };
         var stats = new Border
         {
             Background = (Brush)Application.Current.Resources["DoomSurfaceElevatedBrush"],
@@ -63,6 +85,8 @@ public sealed partial class MainPage
             Padding = new Thickness(12),
             Child = new StackPanel { Spacing = 12, Children = { geometry, objects } },
         };
+        var information = new Border { Padding = new Thickness(12), Child = notice };
+        var details = MapTwoColumns(stats, information);
         CancellationTokenSource? rendering = null;
         Task previewTask = Task.CompletedTask;
         foreach (var map in maps)
@@ -78,7 +102,7 @@ public sealed partial class MainPage
             if (list.SelectedItem is not ListViewItem { Tag: MapDocument map }) return;
             var startViewPath = MapPreviewCapture.ImagePath(startViewDirectory, map.Name);
             var hasStartView = File.Exists(startViewPath);
-            startView.Visibility = hasStartView ? Visibility.Visible : Visibility.Collapsed;
+            placeholder.Visibility = hasStartView ? Visibility.Collapsed : Visibility.Visible;
             startImage.Source = hasStartView ? new BitmapImage(new Uri(startViewPath!)) : null;
             mapTitle.Text = map.Label;
             provenance.Text = $"{map.Format} · {map.ArchiveEntry}";
@@ -106,15 +130,15 @@ public sealed partial class MainPage
             }
         }
         list.SelectionChanged += (_, _) => previewTask = ShowSelection();
-        var right = new StackPanel { Spacing = 10, Children = { new StackPanel { Spacing = 3, Children = { mapTitle, provenance } }, startView, imageScroll, status, stats, notice } };
-        var columns = new Grid { Width = dialogWidth, ColumnSpacing = 16, RowSpacing = 12 };
+        var right = new StackPanel { Spacing = 12, Children = { new StackPanel { Spacing = 3, Children = { mapTitle, provenance } }, visuals, details } };
+        var columns = new Grid { ColumnSpacing = 16, RowSpacing = 12 };
         columns.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(narrow ? 1 : .3, GridUnitType.Star) });
         columns.ColumnDefinitions.Add(new ColumnDefinition { Width = narrow ? new GridLength(0) : new GridLength(.7, GridUnitType.Star) });
         columns.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
         columns.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
         Grid.SetColumn(right, narrow ? 0 : 1); Grid.SetRow(right, narrow ? 1 : 0);
         columns.Children.Add(list); columns.Children.Add(right);
-        var content = new StackPanel { Spacing = 10 };
+        var content = new StackPanel { Width = dialogWidth, Padding = new Thickness(0, 0, 12, 0), Spacing = 10 };
         if (trackingAvailable) content.Children.Add(new TextBlock { Text = Strings["MapProgressNotice"], TextWrapping = TextWrapping.Wrap, MaxWidth = 950 });
         content.Children.Add(columns);
         if (scan.Warnings.Count > 0)
@@ -136,22 +160,47 @@ public sealed partial class MainPage
             await ViewModel.LaunchFeatureRequestAsync(new GameLaunchRequest(game.GameFileId, game.Title, Map: selected.Name), _loadCancellation.Token);
     }
 
+    private static Grid MapTwoColumns(FrameworkElement left, FrameworkElement right)
+    {
+        var grid = new Grid { ColumnSpacing = 12, Children = { left, right } };
+        grid.ColumnDefinitions.Add(new ColumnDefinition());
+        grid.ColumnDefinitions.Add(new ColumnDefinition());
+        Grid.SetColumn(right, 1);
+        return grid;
+    }
+
+    private TextBlock MapHeading(string key) => new()
+    {
+        Text = Strings[key], FontWeight = Microsoft.UI.Text.FontWeights.SemiBold, TextWrapping = TextWrapping.Wrap,
+    };
+
+    private static TextBlock MapTileNote(string text) => new()
+    {
+        Text = text, FontSize = 12, Opacity = .8, TextWrapping = TextWrapping.Wrap, TextAlignment = TextAlignment.Center,
+        Margin = new Thickness(6), HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center,
+        IsHitTestVisible = false,
+    };
+
     private void SetMapMetrics(StackPanel section, string heading, params (string Label, int? Count)[] metrics)
     {
         section.Children.Clear();
-        section.Spacing = 6;
-        section.Children.Add(new TextBlock { Text = Strings[heading], FontWeight = Microsoft.UI.Text.FontWeights.SemiBold });
-        var row = new Grid { ColumnSpacing = 8 };
+        section.Spacing = 4;
+        section.Children.Add(MapHeading(heading));
+        var rows = new Grid { ColumnSpacing = 8, RowSpacing = 3 };
+        rows.ColumnDefinitions.Add(new ColumnDefinition());
+        rows.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
         for (var index = 0; index < metrics.Length; index++)
         {
             var metric = metrics[index];
             var label = new TextBlock { Text = Strings[metric.Label], FontSize = 12, Opacity = .8, TextWrapping = TextWrapping.Wrap };
-            var value = new TextBlock { Text = metric.Count?.ToString("N0") ?? "—", FontSize = 16, FontWeight = Microsoft.UI.Text.FontWeights.SemiBold };
-            var cell = new StackPanel { Spacing = 2, Children = { value, label } };
-            row.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
-            Grid.SetColumn(cell, index);
-            row.Children.Add(cell);
+            var value = new TextBlock { Text = metric.Count?.ToString("N0") ?? "—", FontWeight = Microsoft.UI.Text.FontWeights.SemiBold, TextAlignment = TextAlignment.Right };
+            rows.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
+            Grid.SetColumn(value, 1);
+            Grid.SetRow(label, index);
+            Grid.SetRow(value, index);
+            rows.Children.Add(label);
+            rows.Children.Add(value);
         }
-        section.Children.Add(row);
+        section.Children.Add(rows);
     }
 }

@@ -252,6 +252,8 @@ public sealed partial class MainPage : Page
             CompactDetailsButton.IsEnabled = !ViewModel.SelectedGame.IsPlaceholder;
             CompactCollectionDetailsButton.IsEnabled = CompactDetailsButton.IsEnabled;
         }
+        if (!ViewModel.IsLoading && args.PropertyName is nameof(MainViewModel.SelectedGame) or nameof(MainViewModel.IsLoading))
+            _ = RefreshSidebarMapPreviewsAsync(ViewModel.SelectedGame);
         if (args.PropertyName == nameof(MainViewModel.SectionTitle))
         {
             UpdateSortDescription();

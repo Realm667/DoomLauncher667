@@ -32,6 +32,11 @@
             <Setter Property="Opacity" Value="0.82" />
             <Setter Property="IsHitTestVisible" Value="False" />
         </Style>
+        <MenuFlyout x:Key="SidebarScreenshotMenu" Opening="ScreenshotMenu_Opening">
+            <MenuFlyoutItem Click="DeleteScreenshot_Click">
+                <MenuFlyoutItem.Icon><FontIcon Glyph="&#xE74D;" /></MenuFlyoutItem.Icon>
+            </MenuFlyoutItem>
+        </MenuFlyout>
     </UserControl.Resources>
     <Border
         Background="{StaticResource DoomSurfaceBrush}"
@@ -57,17 +62,11 @@
                         <Button x:Name="SidebarScreenshotButton" HorizontalAlignment="Stretch" VerticalAlignment="Stretch"
                             Padding="0" UseSystemFocusVisuals="True" Click="OpenScreenshot_Click"
                             Visibility="{Binding ViewModel.SelectedGame.ScreenshotActionsVisibility, ElementName=DetailsRoot}"
+                            ContextFlyout="{x:Bind GetScreenshotMenu(ViewModel.SelectedGame.CanDeleteCurrentScreenshot), Mode=OneWay}"
                             AutomationProperties.Name="{Binding OpenScreenshot}" ToolTipService.ToolTip="{Binding OpenScreenshot}">
                             <Button.Template>
                                 <ControlTemplate TargetType="Button"><Border Background="Transparent" /></ControlTemplate>
                             </Button.Template>
-                            <Button.ContextFlyout>
-                                <MenuFlyout Opening="ScreenshotMenu_Opening">
-                                    <MenuFlyoutItem x:Name="DeleteSidebarScreenshotItem" Click="DeleteScreenshot_Click">
-                                        <MenuFlyoutItem.Icon><FontIcon Glyph="&#xE74D;" /></MenuFlyoutItem.Icon>
-                                    </MenuFlyoutItem>
-                                </MenuFlyout>
-                            </Button.ContextFlyout>
                         </Button>
                         <Button
                             HorizontalAlignment="Left"
