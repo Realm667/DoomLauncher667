@@ -321,11 +321,16 @@ public sealed partial class MainPage
                     await layout();
                     var fullView = FindDescendant<ScrollViewer>(mapContent, "MapFullImageView")!;
                     var fullImage = FindDescendant<Image>(fullView, "MapFullImage")!;
+                    var imageOrigin = fullImage.TransformToVisual(fullView).TransformPoint(default);
                     check(fullView.Visibility == Visibility.Visible && fullView.ZoomMode == ZoomMode.Enabled
                         && fullImage.ActualWidth > tileWidth && fullImage.Stretch == Stretch.Uniform
+                        && imageOrigin.X >= -1 && imageOrigin.Y >= -1
+                        && imageOrigin.X + fullImage.ActualWidth <= fullView.ViewportWidth + 1
+                        && imageOrigin.Y + fullImage.ActualHeight <= fullView.ViewportHeight + 1
                         && ReferenceEquals(fullImage.Source, image) && mapDialog.PrimaryButtonText.Length == 0
                         && mapDialog.CloseButtonText == Strings["MapPreviewBack"],
-                        $"The {screenshotName} tile opens a larger, uncropped, zoomable view at {width}");
+                        $"The {screenshotName} tile opens a larger, uncropped, zoomable view at {width} " +
+                        $"({imageOrigin.X:F0}, {imageOrigin.Y:F0}; {fullImage.ActualWidth:F0}×{fullImage.ActualHeight:F0} in {fullView.ViewportWidth:F0}×{fullView.ViewportHeight:F0})");
                     if (width == 1440)
                         await CapturePolishAsync(Path.Combine(screenshots, $"maps-full-{screenshotName}.png"), 1, mapDialog);
                     var back = FindDescendant<Button>(mapDialog, "CloseButton")!;

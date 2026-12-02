@@ -43,6 +43,7 @@ public sealed partial class MainPage
         AutomationProperties.SetName(preview, Strings["MapPreview"]);
         var background = MapBrowserService.PreviewBackground;
         var automapBrush = new SolidColorBrush(Windows.UI.Color.FromArgb(background.A, background.R, background.G, background.B));
+        var automapViewport = new ScrollViewer { Content = preview, IsTabStop = false, Background = automapBrush };
         const double tileAspect = 16d / 9;
         var startImage = new ArtworkViewport { Name = "PlayerStartPreview", IsTitleArtwork = false,
             UseFixedFrame = true, FixedFrameAspectRatio = tileAspect };
@@ -51,7 +52,7 @@ public sealed partial class MainPage
         AutomationProperties.SetLiveSetting(status, AutomationLiveSetting.Polite);
         var openAutomap = CreateMapImageButton("OpenAutomapImage", Strings["MapPreview"]);
         var openStart = CreateMapImageButton("OpenPlayerStartImage", Strings["MapStartView"]);
-        var automapTile = new Grid { Name = "AutomapTile", Background = automapBrush, Children = { preview, status, openAutomap } };
+        var automapTile = new Grid { Name = "AutomapTile", Background = automapBrush, Children = { automapViewport, status, openAutomap } };
         var startTile = new Grid { Name = "PlayerStartTile", Background = (Brush)Application.Current.Resources["DoomSurfaceElevatedBrush"], Children = { startImage, openStart } };
         void SetStartView(BitmapImage source, bool hasScreenshot)
         {
@@ -154,18 +155,23 @@ public sealed partial class MainPage
         if (scan.Warnings.Count > 0)
             content.Children.Add(new TextBlock { Text = string.Join("\n", scan.Warnings), TextWrapping = TextWrapping.Wrap });
         var mapsView = new ScrollViewer { Content = content, MaxHeight = 720 };
-        var largeImage = new Image { Name = "MapFullImage", Stretch = Stretch.Uniform };
+        var largeImage = new Image
+        {
+            Name = "MapFullImage", Stretch = Stretch.Uniform,
+            HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center,
+        };
+        var largeImageFrame = new Grid { Children = { largeImage } };
         var largeView = new ScrollViewer
         {
-            Name = "MapFullImageView", Content = largeImage, Visibility = Visibility.Collapsed,
+            Name = "MapFullImageView", Content = largeImageFrame, Visibility = Visibility.Collapsed,
             ZoomMode = ZoomMode.Enabled, MinZoomFactor = 1, MaxZoomFactor = 5,
             HorizontalScrollMode = ScrollMode.Enabled, VerticalScrollMode = ScrollMode.Enabled,
             HorizontalScrollBarVisibility = ScrollBarVisibility.Auto, VerticalScrollBarVisibility = ScrollBarVisibility.Auto,
         };
         largeView.SizeChanged += (_, args) =>
         {
-            largeImage.Width = args.NewSize.Width;
-            largeImage.Height = args.NewSize.Height;
+            largeImageFrame.Width = args.NewSize.Width;
+            largeImageFrame.Height = args.NewSize.Height;
         };
         var dialogBody = new Grid { Width = dialogWidth, Children = { mapsView, largeView } };
         var dialog = FeatureDialog(title, dialogBody, Strings["LaunchSelectedMap"]);
@@ -182,7 +188,8 @@ public sealed partial class MainPage
             largeImage.Source = source;
             AutomationProperties.SetName(largeImage, imageLabel);
             largeView.Background = fill;
-            largeView.Height = UiLayoutPolicy.DialogHeight(XamlRoot.Size.Height);
+            // Reserve room for the native dialog's content padding and footer.
+            largeView.Height = UiLayoutPolicy.DialogHeight(XamlRoot.Size.Height) - 28;
             largeView.Visibility = Visibility.Visible;
             mapsView.Visibility = Visibility.Collapsed;
             var imageTitle = CreateDraggableDialogTitle($"{map.Name} · {imageLabel}");
