@@ -8,6 +8,8 @@ public sealed partial class UiLocalization
         [
             ["HomeBrowseHeading", "Browse your mods", "Mods entdecken", "Explorer vos mods", "Explorar tus mods"],
             ["TileLevelCount", "Levels", "Levels", "Niveaux", "Niveles"],
+            ["AchievementArtworkStyle", "Achievement artwork", "Achievement-Grafiken", "Illustrations des succès", "Ilustraciones de logros"],
+            ["AchievementArtworkSaveFailed", "The achievement artwork style could not be saved.", "Der Stil der Achievement-Grafiken konnte nicht gespeichert werden.", "Le style des illustrations de succès n’a pas pu être enregistré.", "No se pudo guardar el estilo de las ilustraciones de logros."],
             ["Trash", "Trash", "Trash", "À écarter", "Descartado"],
             ["MarkTrash", "Mark as trash", "Als Trash markieren", "Marquer comme à écarter", "Marcar como descartado"],
             ["RemoveTrash", "Remove trash mark", "Trash-Markierung entfernen", "Retirer le marquage", "Quitar marca de descartado"],

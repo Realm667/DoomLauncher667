@@ -57,6 +57,7 @@ public sealed partial class MainPage : Page
             _app.LibraryFeatures);
         ViewModel.AchievementOverlayRequested += ViewModel_AchievementOverlayRequested;
         InitializeComponent();
+        AchievementArtworkStyle.UseOriginal = _app.InitialUserState.UseOriginalAchievementArtwork;
         if (_app.InitialUserState.TileWidth is { } tileWidth)
             TileLayout.SetWidth(tileWidth);
         HomeTileLayout.SetWidth(_app.InitialUserState.HomeTileWidth ?? TileLayout.CardWidth);

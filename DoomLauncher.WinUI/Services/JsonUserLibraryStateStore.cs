@@ -100,7 +100,8 @@ public sealed class JsonUserLibraryStateStore : IUserLibraryStateStore
             trash,
             state.HideTrash,
             state.HomeTileWidth,
-            state.CollectionTileWidth);
+            state.CollectionTileWidth,
+            state.UseOriginalAchievementArtwork);
     }
 
     public async Task SaveAsync(
@@ -157,7 +158,8 @@ public sealed class JsonUserLibraryStateStore : IUserLibraryStateStore
                         state.TrashGameFileIds?.Order().ToArray(),
                         state.HideTrash,
                         state.HomeTileWidth,
-                        state.CollectionTileWidth),
+                        state.CollectionTileWidth,
+                        state.UseOriginalAchievementArtwork),
                     cancellationToken: cancellationToken);
                 await stream.FlushAsync(cancellationToken);
                 stream.Flush(flushToDisk: true);
@@ -337,5 +339,6 @@ public sealed class JsonUserLibraryStateStore : IUserLibraryStateStore
         int[]? TrashGameFileIds = null,
         bool HideTrash = false,
         double? HomeTileWidth = null,
-        double? CollectionTileWidth = null);
+        double? CollectionTileWidth = null,
+        bool UseOriginalAchievementArtwork = false);
 }

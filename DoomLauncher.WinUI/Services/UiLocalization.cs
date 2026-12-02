@@ -1473,6 +1473,7 @@ public sealed class UiText(UiLocalization localization)
     public string DebugEnvironment => this[nameof(DebugEnvironment)]; public string DebugTests => this[nameof(DebugTests)];
     public string DebugRefreshLibrary => this[nameof(DebugRefreshLibrary)]; public string DebugCheckDatabase => this[nameof(DebugCheckDatabase)];
     public string DebugSourcePorts => this[nameof(DebugSourcePorts)]; public string DebugAchievementNotification => this[nameof(DebugAchievementNotification)];
+    public string AchievementArtworkStyle => this[nameof(AchievementArtworkStyle)];
     public string DebugRefreshIdGamesMetadata => this[nameof(DebugRefreshIdGamesMetadata)];
     public string DebugRepairDatabase => this[nameof(DebugRepairDatabase)];
     public string DebugReady => this[nameof(DebugReady)];

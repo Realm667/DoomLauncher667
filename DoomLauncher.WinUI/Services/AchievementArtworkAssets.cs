@@ -1,0 +1,129 @@
+using System.Runtime.InteropServices;
+using System.Runtime.InteropServices.WindowsRuntime;
+using Microsoft.UI.Xaml.Media;
+using Microsoft.UI.Xaml.Media.Imaging;
+using DrawingBitmap = System.Drawing.Bitmap;
+using DrawingColor = System.Drawing.Color;
+
+namespace DoomLauncher.WinUI.Services;
+
+internal static class AchievementArtworkAssets
+{
+    public const string ExitSign = "exit1";
+    public const string DefeatedEnemy = "sswvv0";
+    public const string PickupFlask = "bon1a0";
+    public const string SecretEye = "pinsb0";
+    public const string ArmoredTrooper = "playe1";
+    public const string TeleportFog = "tfogb0";
+    public const string SkullBook = "artipwbk";
+    public const string MapMonitor = "pmapa0";
+    public const string AccessCard = "ykeya0";
+    public const string Hourglass = "artifbmb";
+    public const string Centurion = "stfevl0";
+    public const string HornedCyclops = "heada1";
+    public const string SkullOrb = "megab0";
+
+    private const int ImageSize = 144;
+    private const int SpriteArea = 132;
+    private static readonly string[] SpriteNames =
+    [
+        ExitSign, DefeatedEnemy, PickupFlask, SecretEye, ArmoredTrooper, TeleportFog, SkullBook,
+        MapMonitor, AccessCard, Hourglass, Centurion, HornedCyclops, SkullOrb,
+    ];
+    private static readonly Dictionary<string, BitmapImage> HiRes = new(StringComparer.Ordinal);
+    private static readonly Dictionary<string, WriteableBitmap?> Originals = new(StringComparer.Ordinal);
+
+    public static bool OriginalsAvailable => SpriteNames.Any(sprite => File.Exists(OriginalPath(sprite)));
+
+    public static ImageSource? GetImage(string? artwork, bool useOriginal)
+    {
+        if (artwork is null || !SpriteNames.Contains(artwork, StringComparer.Ordinal))
+            return null;
+
+        if (useOriginal)
+        {
+            if (!Originals.TryGetValue(artwork, out var sprite))
+            {
+                sprite = LoadOriginal(OriginalPath(artwork));
+                Originals.Add(artwork, sprite);
+            }
+            if (sprite is not null)
+                return sprite;
+        }
+
+        if (!HiRes.TryGetValue(artwork, out var image))
+        {
+            image = new BitmapImage(new Uri($"ms-appx:///Assets/Achievements/HiRes/{artwork}.png"));
+            HiRes.Add(artwork, image);
+        }
+        return image;
+    }
+
+    private static string OriginalPath(string name) =>
+        Path.Combine(AppContext.BaseDirectory, "Assets", "Achievements", "Originals", name + ".png");
+
+    private static WriteableBitmap? LoadOriginal(string path)
+    {
+        if (!File.Exists(path))
+            return null;
+
+        try
+        {
+            using var sprite = new DrawingBitmap(path);
+            if (sprite.Width > 256 || sprite.Height > 256)
+                return null;
+
+            var colors = new DrawingColor[sprite.Width * sprite.Height];
+            for (var y = 0; y < sprite.Height; y++)
+                for (var x = 0; x < sprite.Width; x++)
+                    colors[y * sprite.Width + x] = AdjustColor(sprite.GetPixel(x, y));
+
+            var scale = SpriteArea / (double)Math.Max(sprite.Width, sprite.Height);
+            var width = Math.Max(1, (int)Math.Round(sprite.Width * scale));
+            var height = Math.Max(1, (int)Math.Round(sprite.Height * scale));
+            var left = (ImageSize - width) / 2;
+            var top = (ImageSize - height) / 2;
+            var pixels = new byte[ImageSize * ImageSize * 4];
+            for (var y = 0; y < height; y++)
+            {
+                for (var x = 0; x < width; x++)
+                {
+                    var color = colors[(y * sprite.Height / height) * sprite.Width + x * sprite.Width / width];
+                    var offset = ((top + y) * ImageSize + left + x) * 4;
+                    pixels[offset] = (byte)((color.B * color.A + 127) / 255);
+                    pixels[offset + 1] = (byte)((color.G * color.A + 127) / 255);
+                    pixels[offset + 2] = (byte)((color.R * color.A + 127) / 255);
+                    pixels[offset + 3] = color.A;
+                }
+            }
+
+            var image = new WriteableBitmap(ImageSize, ImageSize);
+            using var buffer = image.PixelBuffer.AsStream();
+            buffer.Write(pixels);
+            image.Invalidate();
+            return image;
+        }
+        catch (Exception error) when (error is IOException or UnauthorizedAccessException or ArgumentException or ExternalException)
+        {
+            System.Diagnostics.Trace.TraceWarning("Achievement sprite {0}: {1}", Path.GetFileName(path), error.Message);
+            return null;
+        }
+    }
+
+    private static DrawingColor AdjustColor(DrawingColor source)
+    {
+        var maximum = Math.Max(source.R, Math.Max(source.G, source.B));
+        var minimum = Math.Min(source.R, Math.Min(source.G, source.B));
+        var luminance = 0.2126 * source.R + 0.7152 * source.G + 0.0722 * source.B;
+        // Peak brightness keeps saturated sprite details visible after the hue shift.
+        var tone = Math.Pow(Math.Clamp((0.42 * luminance + 0.58 * maximum) / 255 * 1.14, 0, 1), 0.78);
+        var accent = Math.Clamp((maximum - minimum - 12) / 215.0, 0, 0.9);
+        int Channel(double steel, double teal) =>
+            (int)Math.Round(steel + (teal - steel) * accent);
+
+        return DrawingColor.FromArgb(source.A,
+            Channel(34 + 206 * tone, 21 + 88 * tone),
+            Channel(42 + 204 * tone, 56 + 194 * tone),
+            Channel(52 + 198 * tone, 70 + 185 * tone));
+    }
+}

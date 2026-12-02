@@ -7,6 +7,7 @@ using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Automation.Peers;
 using Microsoft.UI.Xaml.Automation.Provider;
 using Microsoft.UI.Xaml.Media;
+using Microsoft.UI.Xaml.Media.Imaging;
 
 namespace DoomLauncher.WinUI;
 
@@ -51,6 +52,9 @@ public sealed partial class MainPage
             await Layout(); ApplyResponsiveLayout(); await Layout();
             Check(GameList.IsLoaded && LibraryDetailsPane.IsLoaded, "Native list and shared details are loaded");
             await VerifyAchievementOverlaysAsync(root, Check, Layout);
+            await Navigate(LibrarySection.Achievements);
+            await VerifyAchievementArtworkAsync(root, Check, Layout);
+            await Navigate(LibrarySection.Library);
             var originalTileWidths = (Library: TileWidth, Home: HomeTileWidth, Collections: CollectionTileWidth);
             var savedTileWidths = _app.InitialUserState;
             Check((savedTileWidths.HomeTileWidth ?? savedTileWidths.TileWidth) is not { } homeWidth || HomeTileSizeSlider.Value == homeWidth,
@@ -441,6 +445,8 @@ public sealed partial class MainPage
         }
 
         await ExpectOverlayAsync("library.1", "Startup renders a pending achievement carried across an app restart");
+        check(AchievementNotificationBar.IconSource is ImageIconSource { ImageSource: BitmapImage },
+            "The achievement notification uses the awarded achievement artwork");
         await ExpectSavedQueueAsync("library.1", "library.2");
         Directory.CreateDirectory(Path.Combine(root, "visual-qa"));
         await CapturePolishAsync(Path.Combine(root, "visual-qa", "achievement-overlay.png"), 1, AchievementNotificationBar);

@@ -80,6 +80,7 @@
     <Content Include="Assets\Fonts\VGA-NOTICE.txt" />
     <Content Include="Assets\Wide310x150Logo.scale-200.png" />
     <Content Include="Assets\Library\*.png" />
+    <Content Include="Assets\Achievements\HiRes\*.png" />
     <Content Update="Assets\**\*">
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
       <CopyToPublishDirectory>PreserveNewest</CopyToPublishDirectory>
