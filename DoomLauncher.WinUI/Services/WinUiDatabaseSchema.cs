@@ -4,6 +4,8 @@ namespace DoomLauncher.WinUI.Services;
 
 internal static class WinUiDatabaseSchema
 {
+    private const int CurrentRevision = 4;
+
     public static async Task EnsureAsync(
         SqliteConnection connection,
         CancellationToken cancellationToken,
@@ -13,11 +15,13 @@ internal static class WinUiDatabaseSchema
         // repairs on every library read. A savepoint also works inside callers'
         // transactions and rolls back DDL together with the migrated data.
         await using var revision = connection.CreateCommand();
+        var existingRevision = 0;
         revision.CommandText = "SELECT COUNT(*) FROM sqlite_master WHERE type='table' AND name='WinUI_SchemaRevision';";
         if (Convert.ToInt32(await revision.ExecuteScalarAsync(cancellationToken)) != 0)
         {
             revision.CommandText = "SELECT COALESCE(MAX(Revision), 0) FROM WinUI_SchemaRevision;";
-            if (Convert.ToInt32(await revision.ExecuteScalarAsync(cancellationToken)) >= 3 && !force)
+            existingRevision = Convert.ToInt32(await revision.ExecuteScalarAsync(cancellationToken));
+            if (existingRevision >= CurrentRevision && !force)
                 return;
         }
 
@@ -38,6 +42,12 @@ internal static class WinUiDatabaseSchema
         await revision.ExecuteNonQueryAsync(cancellationToken);
         try
         {
+            if (existingRevision >= 3 && !force)
+            {
+                await EnsureModVersionsAsync(connection, cancellationToken);
+                await FinishAsync();
+                return;
+            }
             await EnsureCoreAsync(connection, cancellationToken);
             foreach (var (table, columns, name) in new[]
             {
@@ -54,8 +64,8 @@ internal static class WinUiDatabaseSchema
                 }
             }
             await LibraryFeatureStore.CreateTablesAsync(connection, cancellationToken);
-            revision.CommandText = "CREATE TABLE IF NOT EXISTS WinUI_SchemaRevision (Revision INTEGER NOT NULL PRIMARY KEY); INSERT OR IGNORE INTO WinUI_SchemaRevision VALUES (3); RELEASE winui_schema;";
-            await revision.ExecuteNonQueryAsync(cancellationToken);
+            await EnsureModVersionsAsync(connection, cancellationToken);
+            await FinishAsync();
         }
         catch
         {
@@ -63,6 +73,27 @@ internal static class WinUiDatabaseSchema
             await revision.ExecuteNonQueryAsync(CancellationToken.None);
             throw;
         }
+
+        async Task FinishAsync()
+        {
+            revision.CommandText = $"CREATE TABLE IF NOT EXISTS WinUI_SchemaRevision (Revision INTEGER NOT NULL PRIMARY KEY); INSERT OR IGNORE INTO WinUI_SchemaRevision VALUES ({CurrentRevision}); RELEASE winui_schema;";
+            await revision.ExecuteNonQueryAsync(cancellationToken);
+        }
+    }
+
+    private static async Task EnsureModVersionsAsync(SqliteConnection connection, CancellationToken token)
+    {
+        await using var command = connection.CreateCommand();
+        command.CommandText = """
+            CREATE TABLE IF NOT EXISTS WinUI_ModVersions (
+                GameFileID INTEGER NOT NULL PRIMARY KEY,
+                GroupID TEXT NOT NULL,
+                VersionNumber INTEGER NOT NULL CHECK(VersionNumber > 0),
+                UNIQUE(GroupID, VersionNumber),
+                FOREIGN KEY(GameFileID) REFERENCES GameFiles(GameFileID) ON DELETE CASCADE
+            );
+            """;
+        await command.ExecuteNonQueryAsync(token);
     }
 
     private static async Task EnsureCoreAsync(

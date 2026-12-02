@@ -23,6 +23,8 @@ internal sealed class FileChangeJournal : IDisposable
 
     public void Commit() => committed = true;
 
+    public void TrackCreated(string path) => changes.Add((Path.GetFullPath(path), null));
+
     public void Delete(string path)
     {
         path = Path.GetFullPath(path);

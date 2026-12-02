@@ -6,11 +6,11 @@ internal sealed class RefreshCoordinator
     private Func<Task<bool>>? _pending;
     private Task<bool>? _running;
 
-    public Task<bool> RequestAsync(Func<Task<bool>> refresh)
+    public Task<bool> RequestAsync(Func<Task<bool>> refresh, bool mayYieldToPending = false)
     {
         lock (_gate)
         {
-            _pending = refresh;
+            if (_pending is null || !mayYieldToPending) _pending = refresh;
             return _running ??= DrainAsync();
         }
     }

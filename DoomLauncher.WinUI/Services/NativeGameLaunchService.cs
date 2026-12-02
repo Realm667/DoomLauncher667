@@ -21,18 +21,16 @@ public sealed class NativeGameLaunchService(
     private static readonly HashSet<string> ZDoomSaveExtensions =
         new([".zds"], StringComparer.OrdinalIgnoreCase);
 
-    public async Task<GameLaunchResult> LaunchAsync(
+    public Task<GameLaunchResult> LaunchAsync(
         GameLaunchRequest request,
-        CancellationToken cancellationToken = default)
+        CancellationToken cancellationToken = default) =>
+        Task.Run(() => LaunchCoreAsync(request, cancellationToken), cancellationToken);
+
+    private async Task<GameLaunchResult> LaunchCoreAsync(GameLaunchRequest request, CancellationToken cancellationToken)
     {
         cancellationToken.ThrowIfCancellationRequested();
         var plan = await BuildPlanAsync(request, cancellationToken);
-        var beforeScreenshots = SnapshotFiles(
-            plan.ScreenshotCaptureDirectories,
-            plan.ScreenshotExtensions);
-        var beforeSaveGames = SnapshotFiles(
-            plan.StatisticsCaptureDirectories,
-            plan.SaveGameExtensions);
+        var beforeCapture = SnapshotCaptureFiles(plan, cancellationToken);
         var startedAt = DateTimeOffset.Now;
 
         var startInfo = new ProcessStartInfo
@@ -56,8 +54,7 @@ public sealed class NativeGameLaunchService(
                         plan,
                         request.GameFileId,
                         startedAt,
-                        beforeScreenshots,
-                        beforeSaveGames);
+                        beforeCapture);
                 }
                 finally
                 {
@@ -438,8 +435,7 @@ public sealed class NativeGameLaunchService(
         NativeLaunchPlan plan,
         int gameFileId,
         DateTimeOffset startedAt,
-        IReadOnlyDictionary<string, FileStamp> beforeScreenshots,
-        IReadOnlyDictionary<string, FileStamp> beforeSaveGames)
+        CaptureSnapshot beforeCapture)
     {
         var endedAt = DateTimeOffset.Now;
         var elapsedMinutes = Convert.ToInt32((endedAt - startedAt).TotalMinutes);
@@ -467,37 +463,24 @@ public sealed class NativeGameLaunchService(
             await command.ExecuteNonQueryAsync();
         }
 
-        var changedSaveGames = FindChangedFiles(
-            plan.StatisticsCaptureDirectories,
-            plan.SaveGameExtensions,
-            beforeSaveGames);
+        var afterCapture = SnapshotCaptureFiles(plan, CancellationToken.None);
         if (plan.ManagedSaves is not null) await SaveGameService.RecordSessionAsync(plan.ManagedSaves);
         if (plan.MapTracking is not null)
             await MapTrackingService.ImportAsync(plan.MapTracking, new LibraryFeatureStore(databaseLocator), gameFileId);
-        if (plan.StatisticsAdapter.Equals(
-                "ZDoomSave",
-                StringComparison.OrdinalIgnoreCase))
+        foreach (var saveGame in ChangedCaptureFiles(beforeCapture.SaveGames, afterCapture.SaveGames))
         {
-            foreach (var saveGame in changedSaveGames)
-            {
-                await TryImportZDoomStatisticsAsync(
-                    connection,
-                    saveGame,
-                    gameFileId,
-                    plan.SourcePortId);
-            }
+            await TryImportZDoomStatisticsAsync(connection, saveGame, gameFileId, plan.SourcePortId);
         }
 
         if (!plan.ImportScreenshots)
             return;
-        var newScreenshots = FindNewScreenshots(
-            plan.ScreenshotCaptureDirectories,
-            plan.ScreenshotExtensions,
-            beforeScreenshots);
-        if (newScreenshots.Count == 0)
+        var newScreenshots = ChangedCaptureFiles(beforeCapture.Screenshots, afterCapture.Screenshots);
+        if (newScreenshots.Length == 0)
             return;
 
         Directory.CreateDirectory(plan.ScreenshotDirectory);
+        using var addedFiles = new FileChangeJournal();
+        var imported = new List<string>();
         await using var transaction = await connection.BeginTransactionAsync();
         var nextOrder = 0;
         await using (var order = connection.CreateCommand())
@@ -516,10 +499,12 @@ public sealed class NativeGameLaunchService(
         }
         foreach (var screenshot in newScreenshots)
         {
+            if (!File.Exists(screenshot)) continue;
             var destinationName =
                 $"{Guid.NewGuid():N}{Path.GetExtension(screenshot).ToLowerInvariant()}";
             var destinationPath = Path.Combine(plan.ScreenshotDirectory, destinationName);
             File.Copy(screenshot, destinationPath, overwrite: false);
+            addedFiles.TrackCreated(destinationPath);
             await using var command = connection.CreateCommand();
             command.Transaction = (SqliteTransaction)transaction;
             command.CommandText =
@@ -543,10 +528,15 @@ public sealed class NativeGameLaunchService(
             command.Parameters.AddWithValue("$originalPath", screenshot);
             command.Parameters.AddWithValue("$fileOrder", nextOrder++);
             await command.ExecuteNonQueryAsync();
-            if (plan.DeleteImportedScreenshots)
-                File.Delete(screenshot);
+            imported.Add(screenshot);
         }
         await transaction.CommitAsync();
+        addedFiles.Commit();
+        if (plan.DeleteImportedScreenshots)
+            foreach (var screenshot in imported)
+                try { File.Delete(screenshot); }
+                catch (Exception error) when (error is IOException or UnauthorizedAccessException)
+                { Trace.TraceWarning("Imported screenshot retained: {0}", error.Message); }
     }
 
     private async Task SetLastPlayedAsync(
@@ -730,49 +720,41 @@ public sealed class NativeGameLaunchService(
         return destination;
     }
 
-    private static IReadOnlyDictionary<string, FileStamp> SnapshotFiles(
-        IReadOnlyList<string> directories,
-        IReadOnlySet<string> extensions)
-    {
-        var result = new Dictionary<string, FileStamp>(StringComparer.OrdinalIgnoreCase);
-        foreach (var path in EnumerateFiles(directories, extensions))
-        {
-            var info = new FileInfo(path);
-            result[path] = new FileStamp(info.Length, info.LastWriteTimeUtc);
-        }
-        return result;
-    }
+    private static string[] ChangedCaptureFiles(IReadOnlyDictionary<string, FileStamp> before,
+        IReadOnlyDictionary<string, FileStamp> after) => after
+        .Where(pair => !before.TryGetValue(pair.Key, out var previous) || previous != pair.Value)
+        .Select(pair => pair.Key).ToArray();
 
-    private static IReadOnlyList<string> FindChangedFiles(
-        IReadOnlyList<string> directories,
-        IReadOnlySet<string> extensions,
-        IReadOnlyDictionary<string, FileStamp> before)
+    private static CaptureSnapshot SnapshotCaptureFiles(NativeLaunchPlan plan, CancellationToken token)
     {
-        var result = new List<string>();
-        foreach (var path in EnumerateFiles(directories, extensions))
+        var screenshotDirectories = new HashSet<string>(plan.ImportScreenshots ? plan.ScreenshotCaptureDirectories : [], StringComparer.OrdinalIgnoreCase);
+        var saveDirectories = new HashSet<string>(plan.StatisticsAdapter.Equals("ZDoomSave", StringComparison.OrdinalIgnoreCase)
+            ? plan.StatisticsCaptureDirectories : [], StringComparer.OrdinalIgnoreCase);
+        var screenshots = new Dictionary<string, FileStamp>(StringComparer.OrdinalIgnoreCase);
+        var saves = new Dictionary<string, FileStamp>(StringComparer.OrdinalIgnoreCase);
+        var options = new EnumerationOptions { RecurseSubdirectories = true, IgnoreInaccessible = true };
+        foreach (var directory in screenshotDirectories.Union(saveDirectories, StringComparer.OrdinalIgnoreCase))
         {
-            var info = new FileInfo(path);
-            var stamp = new FileStamp(info.Length, info.LastWriteTimeUtc);
-            if (!before.TryGetValue(path, out var previous) || previous != stamp)
-                result.Add(path);
+            token.ThrowIfCancellationRequested();
+            if (!Directory.Exists(directory)) continue;
+            var scanScreenshots = screenshotDirectories.Contains(directory);
+            var scanSaves = saveDirectories.Contains(directory);
+            try
+            {
+                foreach (var file in new DirectoryInfo(directory).EnumerateFiles("*", options))
+                {
+                    token.ThrowIfCancellationRequested();
+                    var screenshot = scanScreenshots && plan.ScreenshotExtensions.Contains(file.Extension);
+                    var save = scanSaves && plan.SaveGameExtensions.Contains(file.Extension);
+                    if (!screenshot && !save) continue;
+                    var stamp = new FileStamp(file.Length, file.LastWriteTimeUtc);
+                    if (screenshot) screenshots[file.FullName] = stamp;
+                    if (save) saves[file.FullName] = stamp;
+                }
+            }
+            catch (Exception error) when (error is IOException or UnauthorizedAccessException) { }
         }
-        return result.Distinct(StringComparer.OrdinalIgnoreCase).ToArray();
-    }
-
-    private static IReadOnlyList<string> FindNewScreenshots(
-        IReadOnlyList<string> directories,
-        IReadOnlySet<string> extensions,
-        IReadOnlyDictionary<string, FileStamp> before)
-    {
-        var result = new List<string>();
-        foreach (var path in EnumerateFiles(directories, extensions))
-        {
-            var info = new FileInfo(path);
-            var stamp = new FileStamp(info.Length, info.LastWriteTimeUtc);
-            if (!before.TryGetValue(path, out var previous) || previous != stamp)
-                result.Add(path);
-        }
-        return result.Distinct(StringComparer.OrdinalIgnoreCase).ToArray();
+        return new CaptureSnapshot(screenshots, saves);
     }
 
     private static IReadOnlyList<string> BuildCaptureDirectories(
@@ -829,43 +811,6 @@ public sealed class NativeGameLaunchService(
             .Select(path => Path.IsPathFullyQualified(path)
                 ? path
                 : Path.Combine(sourcePortDirectory, path))
-            .Distinct(StringComparer.OrdinalIgnoreCase)
-            .ToArray();
-    }
-
-    private static IReadOnlyList<string> EnumerateFiles(
-        IEnumerable<string> directories,
-        IReadOnlySet<string> extensions)
-    {
-        var result = new List<string>();
-        var options = new EnumerationOptions
-        {
-            RecurseSubdirectories = true,
-            IgnoreInaccessible = true,
-            ReturnSpecialDirectories = false,
-        };
-        foreach (var directory in directories
-                     .Where(path => !string.IsNullOrWhiteSpace(path))
-                     .Distinct(StringComparer.OrdinalIgnoreCase))
-        {
-            if (!Directory.Exists(directory))
-                continue;
-            try
-            {
-                foreach (var path in Directory.EnumerateFiles(directory, "*", options))
-                {
-                    if (extensions.Contains(Path.GetExtension(path)))
-                        result.Add(path);
-                }
-            }
-            catch (IOException)
-            {
-            }
-            catch (UnauthorizedAccessException)
-            {
-            }
-        }
-        return result
             .Distinct(StringComparer.OrdinalIgnoreCase)
             .ToArray();
     }
@@ -1336,6 +1281,7 @@ public sealed class NativeGameLaunchService(
         MapTrackingContext? MapTracking);
 
     private sealed record FileStamp(long Length, DateTime LastWriteTimeUtc);
+    private sealed record CaptureSnapshot(IReadOnlyDictionary<string, FileStamp> Screenshots, IReadOnlyDictionary<string, FileStamp> SaveGames);
 }
 
 internal sealed class NativeGameLaunchSession(
@@ -1346,7 +1292,7 @@ internal sealed class NativeGameLaunchSession(
 
     public async Task WaitForExitAsync(CancellationToken cancellationToken = default)
     {
-        await inner.WaitForExitAsync(cancellationToken);
-        await onExited();
+        await inner.WaitForExitAsync(cancellationToken).ConfigureAwait(false);
+        await Task.Run(onExited).ConfigureAwait(false);
     }
 }

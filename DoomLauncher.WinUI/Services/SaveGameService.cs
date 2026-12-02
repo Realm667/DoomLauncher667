@@ -142,8 +142,13 @@ public static class SaveGameService
         {
             token.ThrowIfCancellationRequested(); var name = Path.GetFileName(file);
             await using var input = File.OpenRead(file); await using var output = new FileStream(Path.Combine(backup, name), FileMode.CreateNew, FileAccess.Write, FileShare.None, 131072, true);
-            await input.CopyToAsync(output, token); copied.Add(name);
-            await output.FlushAsync(token); hashes[name] = await HashAsync(file, token);
+            using var hash = SHA256.Create();
+            await using var backupStream = new CryptoStream(output, hash, CryptoStreamMode.Write, leaveOpen: true);
+            await input.CopyToAsync(backupStream, token);
+            await backupStream.FlushFinalBlockAsync(token);
+            await output.FlushAsync(token);
+            copied.Add(name);
+            hashes[name] = Convert.ToHexString(hash.Hash!).ToLowerInvariant();
         }
         await File.WriteAllTextAsync(Path.Combine(backup, "restore.json"), JsonSerializer.Serialize(new { Target = Path.GetRelativePath(root, directory).Replace('\\', '/'), Files = copied, Hashes = hashes }), token);
         return backup;

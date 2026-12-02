@@ -14,7 +14,10 @@ public sealed class SqliteLibraryCatalog(
     public Task<LibraryCatalogResult> LoadAsync(CancellationToken cancellationToken = default) =>
         Task.Run(() => LoadCoreAsync(cancellationToken), cancellationToken);
 
-    private async Task<LibraryCatalogResult> LoadCoreAsync(CancellationToken cancellationToken)
+    public Task<LibraryCatalogEntry?> LoadEntryAsync(int gameFileId, CancellationToken cancellationToken = default) =>
+        Task.Run(async () => (await LoadCoreAsync(cancellationToken, gameFileId)).Entries.SingleOrDefault(), cancellationToken);
+
+    private async Task<LibraryCatalogResult> LoadCoreAsync(CancellationToken cancellationToken, int? gameFileId = null)
     {
         var databasePath = databaseLocator.FindDatabase();
         var connectionString = new SqliteConnectionStringBuilder
@@ -32,8 +35,8 @@ public sealed class SqliteLibraryCatalog(
             connection,
             Path.GetDirectoryName(databasePath)!,
             cancellationToken);
-        var pageSize = await GetPageSizeAsync(connection, cancellationToken);
-        var homeItemsPerGroup = await GetHomeItemsPerGroupAsync(
+        var pageSize = gameFileId.HasValue ? 0 : await GetPageSizeAsync(connection, cancellationToken);
+        var homeItemsPerGroup = gameFileId.HasValue ? 0 : await GetHomeItemsPerGroupAsync(
             connection,
             cancellationToken);
         var placeholderArtworkStyle =
@@ -41,7 +44,7 @@ public sealed class SqliteLibraryCatalog(
                 connection,
                 cancellationToken);
         await IwadVersionDetector.EnsureLoadedAsync(cancellationToken);
-        var collectionNames = await GetCollectionNamesAsync(
+        var collectionNames = gameFileId.HasValue ? new HashSet<string>() : await GetCollectionNamesAsync(
             connection,
             cancellationToken);
 
@@ -51,6 +54,8 @@ public sealed class SqliteLibraryCatalog(
             SELECT
                 game.GameFileID,
                 game.FileName,
+                modVersion.GroupID AS ModVersionGroupId,
+                modVersion.VersionNumber AS ModVersionNumber,
                 NULLIF(TRIM(game.Title), '') AS Title,
                 NULLIF(TRIM(game.Author), '') AS Author,
                 CASE WHEN authorLock.GameFileID IS NULL THEN 0 ELSE 1 END AS AuthorLocked,
@@ -149,6 +154,7 @@ public sealed class SqliteLibraryCatalog(
                     ORDER BY COALESCE(screenshot.FileOrder, 0), screenshot.FileID
                 ) AS ScreenshotFileNames
             FROM GameFiles game
+            LEFT JOIN WinUI_ModVersions modVersion ON modVersion.GameFileID = game.GameFileID
             LEFT JOIN WinUI_MetadataLocks authorLock
                 ON authorLock.GameFileID = game.GameFileID AND authorLock.Field = 'Author'
             LEFT JOIN WinUI_MetadataLocks releaseDateLock
@@ -172,8 +178,11 @@ public sealed class SqliteLibraryCatalog(
                 ON idgames.GameFileID = game.GameFileID
             LEFT JOIN WinUI_IdGamesMetadata idgamesMetadata
                 ON idgamesMetadata.GameFileID = game.GameFileID
+            __entryFilter__
             ORDER BY COALESCE(NULLIF(TRIM(game.Title), ''), game.FileName) COLLATE NOCASE;
             """;
+        command.CommandText = command.CommandText.Replace("__entryFilter__", gameFileId.HasValue ? "WHERE game.GameFileID=$entryId" : "", StringComparison.Ordinal);
+        if (gameFileId.HasValue) command.Parameters.AddWithValue("$entryId", gameFileId.Value);
         command.Parameters.AddWithValue("$thumbnailFileType", ThumbnailFileType);
         command.Parameters.AddWithValue("$defaultSuffix", localization.Format("DefaultLaunchChoice", "").TrimEnd());
         command.Parameters.AddWithValue("$screenshotFileType", ScreenshotFileType);
@@ -291,7 +300,8 @@ public sealed class SqliteLibraryCatalog(
                 IwadVersionDetector.StoredVersion(md5, DatabaseTextSanitizer.SingleLine(version)),
                 IwadVersionDetector.StoredEdition(md5, catalogLabel),
                 grouping.Key, grouping.Order, grouping.Label, baseIwad, IwadVersionDetector.StoredBaseVersion(md5),
-                detailArtworkIsScreenshot, GetNullableInt32(reader, "OwnIwadId")));
+                detailArtworkIsScreenshot, GetNullableInt32(reader, "OwnIwadId"),
+                GetNullableString(reader, "ModVersionGroupId"), GetNullableInt32(reader, "ModVersionNumber")));
         }
 
         return new LibraryCatalogResult(

@@ -126,8 +126,9 @@ public sealed partial class LibraryItem : INotifyPropertyChanged
     public string Version { get; } = string.Empty;
     private bool _showIwadVersion;
     public string Edition { get; } = string.Empty;
-    public string InlineVersion => _showIwadVersion && (_listVersionLabel
-        ?? IwadVersionDetector.IdentitySuffix(Title, Edition, Version)) is { Length: > 0 } suffix ? "  " + suffix : string.Empty;
+    public string InlineVersion => (_entry?.ModVersionNumber is not null ? DisplayVersion
+        : _showIwadVersion ? _listVersionLabel ?? IwadVersionDetector.IdentitySuffix(Title, Edition, Version) : "")
+        is { Length: > 0 } suffix ? "  " + suffix : string.Empty;
     public string LibraryTitleToolTip => LibraryListTitle + InlineVersion + VersionGroupSummary + (SelectedVersionLabel.Length > 0 ? " · " + SelectedVersionLabel : "");
     public override string ToString() => LibraryTitleToolTip;
     internal void SetIwadVersionVisible(bool visible)

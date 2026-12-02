@@ -819,6 +819,7 @@ public sealed partial class MainPage : Page
         Add("ManageCollections", ContextCollections_Click);
         Add("EditEntry", ContextEdit_Click);
         Add("ShowInExplorer", ContextShowInExplorer_Click);
+        Add("UpdateMod", ContextUpdateMod_Click, item.Category == "Mod");
         var isIwad = item.Category == "IWAD";
         Add("EditIwadGrouping", ContextEditIwadGrouping_Click, isIwad);
         menu.Items.Add(new MenuFlyoutSeparator());
@@ -1226,17 +1227,20 @@ public sealed partial class MainPage : Page
 
     private async Task<IReadOnlyList<string>> PickModFilesAsync()
     {
-        var picker = new Windows.Storage.Pickers.FileOpenPicker();
-        foreach (var extension in ModImportBatch.SupportedExtensions) picker.FileTypeFilter.Add(extension);
-
-        var app = (App)Application.Current;
-        if (app.MainWindow is null)
-            return [];
-
-        var windowHandle = WinRT.Interop.WindowNative.GetWindowHandle(app.MainWindow);
-        WinRT.Interop.InitializeWithWindow.Initialize(picker, windowHandle);
+        if (CreateModFilePicker() is not { } picker) return [];
         var files = await picker.PickMultipleFilesAsync();
         return files.Select(file => file.Path).ToArray();
+    }
+
+    private Windows.Storage.Pickers.FileOpenPicker? CreateModFilePicker()
+    {
+        var app = (App)Application.Current;
+        if (app.MainWindow is null) return null;
+        var picker = new Windows.Storage.Pickers.FileOpenPicker();
+        foreach (var extension in ModImportBatch.SupportedExtensions) picker.FileTypeFilter.Add(extension);
+        var windowHandle = WinRT.Interop.WindowNative.GetWindowHandle(app.MainWindow);
+        WinRT.Interop.InitializeWithWindow.Initialize(picker, windowHandle);
+        return picker;
     }
 
     private async void RefreshButton_Click(object sender, RoutedEventArgs args)
@@ -2058,7 +2062,7 @@ public sealed partial class MainPage : Page
             if (GameList.Visibility == Visibility.Visible)
             {
                 GameList.ScrollIntoView(
-                    ViewModel.SelectedGame,
+                    ViewModel.SelectedListRow,
                     ScrollIntoViewAlignment.Leading);
             }
         });

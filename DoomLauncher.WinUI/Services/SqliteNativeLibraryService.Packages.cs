@@ -709,6 +709,7 @@ public sealed partial class SqliteNativeLibraryService
                      "DELETE FROM WinUI_GameState WHERE GameFileID=$gameFileId;",
                      "DELETE FROM WinUI_IdGamesDownloads WHERE GameFileID=$gameFileId;",
                      "DELETE FROM WinUI_IdGamesMetadata WHERE GameFileID=$gameFileId;",
+                     "DELETE FROM WinUI_ModVersions WHERE GameFileID=$gameFileId;",
                      "DELETE FROM Files WHERE GameFileID=$gameFileId;",
                      "DELETE FROM Stats WHERE GameFileID=$gameFileId;",
                      "DELETE FROM GameProfiles WHERE GameFileID=$gameFileId;",

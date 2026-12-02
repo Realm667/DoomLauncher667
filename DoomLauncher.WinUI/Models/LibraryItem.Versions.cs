@@ -24,12 +24,13 @@ public sealed partial class LibraryItem
     private bool _isLastVisibleVersion;
     public string LibraryListTitle => _listTitle ?? Title;
     public string DisplayVersion => _listVersionLabel
-        ?? IwadVersionDetector.DisplayVersion(Edition, Version, _entry?.BaseVersion ?? "");
+        ?? (_entry?.ModVersionNumber is { } number ? _localization!.Format("ModVersionNumber", number)
+            : IwadVersionDetector.DisplayVersion(Edition, Version, _entry?.BaseVersion ?? ""));
     public bool IsVisibleVersionMember => _isVisibleVersionMember;
     public Visibility VersionBranchContinuationVisibility => _isLastVisibleVersion ? Visibility.Collapsed : Visibility.Visible;
 
     internal LibraryItem CreateVersionHeader(LibraryCatalogEntry placement) =>
-        new(placement with { Title = placement.VersionGroup }, _localization!, isVersionHeader: true)
+        new(placement with { Title = placement.Category == "Mod" ? placement.Title : placement.VersionGroup }, _localization!, isVersionHeader: true)
     { VersionGroupTarget = this };
 
     internal void SetVisibleVersionMember(bool member, bool last = false)

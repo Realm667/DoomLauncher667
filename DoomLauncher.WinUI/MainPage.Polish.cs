@@ -149,6 +149,7 @@ public sealed partial class MainPage
         // avoid nesting dialogs and preserve the invoking control's focus.
         void OpenAfterClose(RoutedEventHandler action, object? source, RoutedEventArgs e) { flyout.Hide(); action(source ?? this, e); }
         pane.EditRequested += (s,e) => OpenAfterClose(EditButton_Click,s,e);
+        pane.UpdateModRequested += (s,e) => OpenAfterClose(UpdateSelectedMod_Click,s,e);
         pane.RescrapeRequested += (s,e) => OpenAfterClose(RescrapeIdGamesButton_Click,s,e);
         pane.ManageCollectionsRequested += (s,e) => OpenAfterClose(ManageCollectionsButton_Click,s,e);
         pane.ReadMoreRequested += (s,e) => OpenAfterClose(ReadMoreButton_Click,s,e);

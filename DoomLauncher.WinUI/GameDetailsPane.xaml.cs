@@ -61,6 +61,7 @@ public sealed partial class GameDetailsPane : UserControl
     public event RoutedEventHandler? TrashRequested;
     public event RoutedEventHandler? FinishedRequested;
     public event RoutedEventHandler? EditRequested;
+    public event RoutedEventHandler? UpdateModRequested;
     public event RoutedEventHandler? RescrapeRequested;
     public event RoutedEventHandler? ManageCollectionsRequested;
     public event RoutedEventHandler? ReadMoreRequested;
@@ -126,6 +127,7 @@ public sealed partial class GameDetailsPane : UserControl
         }
     }
     private void QueueButton_Click(object sender, RoutedEventArgs args) => QueueRequested?.Invoke(this, args);
+    private void UpdateModButton_Click(object sender, RoutedEventArgs args) => UpdateModRequested?.Invoke(this, args);
     private void MapsButton_Click(object sender, RoutedEventArgs args) => MapsRequested?.Invoke(this, args);
     private void MapCaptureButton_Click(object sender, RoutedEventArgs args) => MapCaptureRequested?.Invoke(this, args);
     private void SavesButton_Click(object sender, RoutedEventArgs args) => SavesRequested?.Invoke(this, args);

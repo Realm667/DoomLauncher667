@@ -52,8 +52,92 @@ internal static class LocalArchiveRefreshTests
             Check(temporaryBefore.SequenceEqual(Directory.GetFiles(Path.GetTempPath(),"DoomLauncher-payload-*").Order()),
                 "Nested archive depth is bounded and failed extraction removes temporary payloads");
             await VerifyLocalRefreshAsync(Path.Combine(root, "library"));
+            await VerifyModUpdatesAsync(Path.Combine(root, "versions"));
         }
         finally { SqliteConnection.ClearAllPools(); Directory.Delete(root, true); }
+    }
+
+    private static async Task VerifyModUpdatesAsync(string root)
+    {
+        Directory.CreateDirectory(root);
+        var database = Path.Combine(root, "DoomLauncher.sqlite");
+        File.Copy(Path.Combine(AppContext.BaseDirectory, "Assets", "DoomLauncher.Empty.sqlite"), database);
+        var locator = new Locator(database);
+        var library = new SqliteNativeLibraryService(locator);
+        var catalog = new SqliteLibraryCatalog(locator, new UiLocalization());
+        await new FirstSetupService(locator, library).EnsureManagedLayoutAsync();
+        var source = Path.Combine(root, "campaign.zip");
+        WriteVersion(source, "Original campaign", "First author", "MAP01");
+        var first = await library.ImportAsync(source);
+        var firstHash = await SaveGameService.HashAsync(first.DestinationPath);
+        var store = new LibraryFeatureStore(locator);
+        await store.SetRatingAsync(first.GameFileId, 5);
+        await store.SetLocksAsync(first.GameFileId, new HashSet<string> { "Title" });
+        var tag = "Campaign collection";
+        await library.SaveGameCollectionsAsync(first.GameFileId, new HashSet<int>(), tag);
+        await using var db = await store.OpenAsync();
+        await ExecuteAsync(db, $"UPDATE GameFiles SET MinutesPlayed=42, SettingsExtraParams='-nomusic' WHERE GameFileID={first.GameFileId};");
+        var snapshot = await ProtectedStateAsync(db, first.GameFileId);
+        await ExecuteAsync(db, "DROP TABLE WinUI_ModVersions; DELETE FROM WinUI_SchemaRevision WHERE Revision=4; INSERT OR IGNORE INTO WinUI_SchemaRevision VALUES (3);");
+        await catalog.LoadAsync();
+        Check(snapshot == await ProtectedStateAsync(db, first.GameFileId), "Version schema migration from revision 3 preserves existing mod data");
+
+        WriteVersion(source, "Revised campaign", "Second author", "MAP02");
+        var replaced = await library.UpdateModArchiveAsync(first.GameFileId, source, keepOldVersion: false);
+        var replacedHash = await SaveGameService.HashAsync(replaced.DestinationPath);
+        var replacement = (await catalog.LoadAsync()).Entries.Single(entry => entry.GameFileId == first.GameFileId);
+        Check(replaced.GameFileId == first.GameFileId && replaced.FileName == first.FileName && replacedHash != firstHash
+            && replacement.Title == "Original campaign" && replacement.Author == "Second author"
+            && snapshot == await ProtectedStateAsync(db, first.GameFileId),
+            "Replacing a mod retains the entry, locks, collections, rating, playtime and launch settings");
+
+        WriteVersion(source, "Third campaign", "Third author", "MAP03");
+        var kept = await library.UpdateModArchiveAsync(first.GameFileId, source, keepOldVersion: true);
+        var entries = (await catalog.LoadAsync()).Entries.Where(entry => entry.ModVersionGroupId is not null).OrderByDescending(entry => entry.ModVersionNumber).ToArray();
+        Check(kept.GameFileId != first.GameFileId && kept.DestinationPath != first.DestinationPath
+            && replacedHash == await SaveGameService.HashAsync(first.DestinationPath)
+            && entries.Length == 2 && entries[0].GameFileId == kept.GameFileId && entries[0].ModVersionNumber == 2
+            && entries[0].ModVersionGroupId == entries[1].ModVersionGroupId && entries[1].ModVersionNumber == 1,
+            "Keeping a same-name update imports distinct archives and persists the new version above the old one");
+        Check((await store.LoadAsync())[first.GameFileId].Rating == 5 && entries[1].MinutesPlayed == 42 && entries[0].MinutesPlayed == 0,
+            "The old version retains its playtime and rating, while the new version starts unplayed");
+        await RejectAsync(() => library.UpdateModArchiveAsync(first.GameFileId, source, keepOldVersion: true));
+
+        WriteVersion(source, "Fourth campaign", "Fourth author", "MAP04");
+        await ExecuteAsync(db, "CREATE TRIGGER reject_mod_version BEFORE INSERT ON WinUI_ModVersions WHEN NEW.VersionNumber = 3 BEGIN SELECT RAISE(ABORT,'test rollback'); END;");
+        var beforeFiles = Directory.GetFiles(Path.GetDirectoryName(kept.DestinationPath)!).Order().ToArray();
+        await RejectAsync(() => library.UpdateModArchiveAsync(kept.GameFileId, source, keepOldVersion: true));
+        Check(beforeFiles.SequenceEqual(Directory.GetFiles(Path.GetDirectoryName(kept.DestinationPath)!).Order())
+            && (await catalog.LoadAsync()).Entries.Count == 2, "A failed version insert rolls back both the library entry and the staged archive");
+        await ExecuteAsync(db, "DROP TRIGGER reject_mod_version;");
+        var third = await library.UpdateModArchiveAsync(first.GameFileId, source, keepOldVersion: true);
+        Check((await catalog.LoadAsync()).Entries.Single(entry => entry.GameFileId == third.GameFileId).ModVersionNumber == 3,
+            "Updating an older member appends a newest version to the existing group");
+
+        var corrupt = Path.Combine(root, "bad.zip");
+        using (var zip = ZipFile.Open(corrupt, ZipArchiveMode.Create))
+        using (var wad = zip.CreateEntry("invalid.wad").Open()) wad.Write("invalid payload"u8);
+        await RejectAsync(() => library.UpdateModArchiveAsync(first.GameFileId, corrupt, keepOldVersion: false));
+        Check(replacedHash == await SaveGameService.HashAsync(first.DestinationPath), "A malformed WAD inside a ZIP cannot overwrite a working archive");
+        await library.DeleteGameAsync(first.GameFileId, deletePhysicalFiles: true);
+        Check(File.Exists(kept.DestinationPath) && File.Exists(third.DestinationPath)
+            && (await catalog.LoadAsync()).Entries.Count(entry => entry.ModVersionGroupId is not null) == 2,
+            "Deleting the original member leaves newer versions linked and playable");
+    }
+
+    private static void WriteVersion(string path, string title, string author, string map)
+    {
+        File.Delete(path);
+        using var archive = ZipFile.Open(path, ZipArchiveMode.Create);
+        using (var text = new StreamWriter(archive.CreateEntry("readme.txt").Open()))
+            text.Write($"Title : {title}\nAuthor : {author}\n");
+        using var wad = new BinaryWriter(archive.CreateEntry("campaign.wad").Open());
+        wad.Write("PWAD"u8);
+        wad.Write(1);
+        wad.Write(12);
+        wad.Write(12);
+        wad.Write(0);
+        wad.Write(System.Text.Encoding.ASCII.GetBytes(map.PadRight(8, '\0')));
     }
 
     private static async Task VerifyMetadataIdentityAsync(string root)

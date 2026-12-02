@@ -3,6 +3,7 @@ namespace DoomLauncher.WinUI.Services;
 public interface ILibraryCatalog
 {
     Task<LibraryCatalogResult> LoadAsync(CancellationToken cancellationToken = default);
+    Task<LibraryCatalogEntry?> LoadEntryAsync(int gameFileId, CancellationToken cancellationToken = default);
 }
 
 public sealed record LibraryCatalogResult(
@@ -51,4 +52,6 @@ public sealed record LibraryCatalogEntry(
     string? BaseIwadFileName = null,
     string BaseVersion = "",
     bool DetailArtworkIsScreenshot = false,
-    int? OwnIwadId = null);
+    int? OwnIwadId = null,
+    string? ModVersionGroupId = null,
+    int? ModVersionNumber = null);

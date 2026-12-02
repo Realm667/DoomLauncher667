@@ -170,6 +170,7 @@ public sealed partial class MainPage
             await Layout();
             await CapturePolishAsync(Path.Combine(root, "visual-qa", "iwad-edition-inline.png"), 1);
             await VerifyVersionGroupsAsync(root, Check, Layout);
+            await VerifyModUpdateUiAsync(root, Check, Layout);
             CategoryFilter_Click(ModsFilterButton, new RoutedEventArgs()); await Layout();
             await _app.NativeLibraryService.DeleteIwadAsync(versionTestIwad.IwadId!.Value, deletePhysicalFiles: true);
             await ViewModel.RefreshAsync();
@@ -227,11 +228,15 @@ public sealed partial class MainPage
                 Check(flag is { Visibility: Visibility.Visible }
                     && Equals(ToolTipService.GetToolTip(flag), contextTarget.ImportedOnText)
                     && flag.Children[0] is Microsoft.UI.Xaml.Shapes.Path { Data: not null, Fill: SolidColorBrush fill }
-                    && fill.Color == BrushColor("DoomAccentBrush")
-                    && flag.Children[1] is TextBlock { Text: "NEW", Foreground: SolidColorBrush ink }
+                    && fill.Color == BrushColor("DoomAccentSecondaryBrush")
+                    && flag.Children[1] is Viewbox { StretchDirection: StretchDirection.DownOnly,
+                        Child: TextBlock { Text: "NEW", Foreground: SolidColorBrush ink } }
                     && Contrast(fill.Color, ink.Color) >= 4.5,
-                    "The new import flag uses the Realm667 accent, readable uppercase text and the import-date tooltip");
-                Check(flag.Width == 37 && flag.ActualWidth <= flag.Width - flag.Margin.Left + 1,
+                    "The new import flag uses the Realm667 secondary accent, readable uppercase text and the import-date tooltip");
+                var label = (TextBlock)((Viewbox)flag.Children[1]).Child;
+                var right = label.TransformToVisual(flag).TransformPoint(new Windows.Foundation.Point(label.ActualWidth, 0)).X;
+                Check(label.ActualWidth > 0 && right <= flag.Width - 6, "The full NEW label fits before the angled edge of the flag");
+                Check(flag.Width == 41 && flag.ActualWidth <= flag.Width - flag.Margin.Left + 1,
                     $"The import flag stays compact ({flag.ActualWidth:F2} DIPs including the overhang)");
             }
             finally

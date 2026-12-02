@@ -131,6 +131,7 @@ public sealed partial class MainViewModel(
             OnPropertyChanged();
             OnPropertyChanged(nameof(CanLaunch));
             OnPropertyChanged(nameof(CanRefreshModMetadata));
+            OnPropertyChanged(nameof(ModUpdateVisibility));
             OnPropertyChanged(nameof(IsSelectedFavorite));
             OnPropertyChanged(nameof(FavoriteButtonText));
             OnPropertyChanged(nameof(TrashButtonText));
@@ -297,6 +298,7 @@ public sealed partial class MainViewModel(
     public bool IsEmpty => _isInitialized && !IsLoading && !HasError && _filteredCount == 0;
     public bool CanLaunch => !SelectedGame.IsPlaceholder && !IsLaunching && !IsGameRunning;
     public bool CanRefreshModMetadata => CanLaunch && SelectedGame.Category != "IWAD";
+    public Visibility ModUpdateVisibility => SelectedGame.Category == "Mod" ? Visibility.Visible : Visibility.Collapsed;
     public bool IsSelectedFavorite =>
         !SelectedGame.IsPlaceholder && _favoriteGameFileIds.Contains(SelectedGame.GameFileId);
     public string FavoriteButtonText =>
@@ -1387,13 +1389,8 @@ public sealed partial class MainViewModel(
             await result.Session.WaitForExitAsync(cancellationToken);
             cancellationToken.ThrowIfCancellationRequested();
 
-            var preferredGameFileId = SelectedGame.IsPlaceholder
-                ? selectedGame.GameFileId
-                : SelectedGame.GameFileId;
-            var refreshed = await LoadCatalogAsync(
-                forceRefresh: true,
-                preferredGameFileId,
-                cancellationToken);
+            var refreshed = await _refreshCoordinator.RequestAsync(
+                () => RefreshPlayedEntryAsync(selectedGame.GameFileId, cancellationToken), mayYieldToPending: true);
             cancellationToken.ThrowIfCancellationRequested();
 
             LaunchStatus = refreshed
@@ -1415,6 +1412,53 @@ public sealed partial class MainViewModel(
             IsLaunching = false;
             IsGameRunning = false;
         }
+    }
+
+    private async Task<bool> RefreshPlayedEntryAsync(int gameFileId, CancellationToken token)
+    {
+        int PreferredId() => SelectedGame.IsPlaceholder ? gameFileId : SelectedGame.GameFileId;
+        if (!_isInitialized || !_catalog.Any(item => item.GameFileId == gameFileId))
+            return await LoadCatalogCoreAsync(true, PreferredId(), token);
+
+        LibraryCatalogEntry? entry;
+        LibraryStatisticsData statistics;
+        PersonalModData personal;
+        try
+        {
+            var entryTask = libraryCatalog.LoadEntryAsync(gameFileId, token);
+            var statisticsTask = Task.Run(() => nativeLibraryService.LoadStatisticsAsync(token), token);
+            var personalTask = Task.Run(() => _features.LoadForGameAsync(gameFileId, token), token);
+            await Task.WhenAll(entryTask, statisticsTask, personalTask);
+            entry = await entryTask;
+            statistics = await statisticsTask;
+            personal = await personalTask;
+        }
+        catch (Exception error) when (!token.IsCancellationRequested)
+        {
+            System.Diagnostics.Trace.TraceWarning("Played entry refresh: {0}", error);
+            return await LoadCatalogCoreAsync(true, PreferredId(), token);
+        }
+        if (entry is null) return await LoadCatalogCoreAsync(true, PreferredId(), token);
+        token.ThrowIfCancellationRequested();
+
+        var old = _catalog.First(item => item.GameFileId == gameFileId);
+        var updated = old.Matches(entry) ? old : new LibraryItem(entry, localization)
+        {
+            IsFavorite = _favoriteGameFileIds.Contains(gameFileId),
+            IsTrash = _trashGameFileIds.Contains(gameFileId),
+        };
+        updated.SetPersonalData(personal);
+        _catalog = _catalog.Select(item => item.GameFileId == gameFileId ? updated : item).ToArray();
+        _personalData = new Dictionary<int, PersonalModData>(_personalData) { [gameFileId] = personal };
+        _statistics = statistics;
+        ApplyFilter(PreferredId());
+        if (_activeSection == LibrarySection.Home) RebuildHomeGroups();
+        RebuildCollectionGroups();
+        RebuildGeneratedMods();
+        NotifyPersonalSelection();
+        NotifyStatisticsChanged();
+        await RebuildAchievementsAsync();
+        return true;
     }
 
     private Task<bool> LoadCatalogAsync(
@@ -1609,6 +1653,7 @@ public sealed partial class MainViewModel(
                     || (game.Category == "IWAD" && (game.Version.Contains(_searchText, StringComparison.OrdinalIgnoreCase)
                         || game.Edition.Contains(_searchText, StringComparison.CurrentCultureIgnoreCase)
                         || MatchesVersionPlacement(game, _searchText)))
+                    || (game.CatalogEntry.ModVersionNumber is not null && game.DisplayVersion.Contains(_searchText, StringComparison.CurrentCultureIgnoreCase))
                     || game.Subtitle.Contains(_searchText, StringComparison.CurrentCultureIgnoreCase)
                     || game.Category.Contains(_searchText, StringComparison.CurrentCultureIgnoreCase)
                     || game.Tags.Any(tag =>

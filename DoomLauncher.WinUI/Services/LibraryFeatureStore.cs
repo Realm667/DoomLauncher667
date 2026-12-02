@@ -66,11 +66,22 @@ public sealed class LibraryFeatureStore(IDoomLauncherDatabaseLocator locator)
     }
 
     public async Task<IReadOnlyDictionary<int, PersonalModData>> LoadAsync(CancellationToken token = default)
+        => await LoadAsync(null, token);
+
+    internal async Task<PersonalModData> LoadForGameAsync(int id, CancellationToken token)
+        => (await LoadAsync(id, token)).GetValueOrDefault(id) ?? PersonalModData.Empty(id);
+
+    private async Task<IReadOnlyDictionary<int, PersonalModData>> LoadAsync(int? gameFileId, CancellationToken token)
     {
         await using var db = await OpenAsync(token);
         var progress = new Dictionary<int, HashSet<string>>();
         await using var command = db.CreateCommand();
-        command.CommandText = "SELECT GameFileID,MapName FROM WinUI_MapProgress WHERE Finished=1 AND ValidationOrigin='gzdoom-visited-transition-v1';";
+        command.CommandText = "SELECT GameFileID,MapName FROM WinUI_MapProgress WHERE Finished=1 AND ValidationOrigin='gzdoom-visited-transition-v1'";
+        if (gameFileId.HasValue)
+        {
+            command.CommandText += " AND GameFileID=$id";
+            command.Parameters.AddWithValue("$id", gameFileId.Value);
+        }
         await using (var reader = await command.ExecuteReaderAsync(token))
             while (await reader.ReadAsync(token))
             {
@@ -78,7 +89,8 @@ public sealed class LibraryFeatureStore(IDoomLauncherDatabaseLocator locator)
                 maps.Add(reader.GetString(1));
             }
         var result = progress.ToDictionary(pair => pair.Key, pair => PersonalModData.Empty(pair.Key) with { CompletedMaps = pair.Value });
-        command.CommandText = "SELECT GameFileID,PersonalRating,QueuePosition,AutoDequeue FROM WinUI_PersonalMods;";
+        command.CommandText = "SELECT GameFileID,PersonalRating,QueuePosition,AutoDequeue FROM WinUI_PersonalMods";
+        if (gameFileId.HasValue) command.CommandText += " WHERE GameFileID=$id";
         await using var rows = await command.ExecuteReaderAsync(token);
         while (await rows.ReadAsync(token))
         {

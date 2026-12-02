@@ -28,7 +28,10 @@ public sealed partial class MainViewModel
     public bool GroupIwadVersions => _groupIwadVersions;
     private bool CanGroupIwadVersions => _activeSection == LibrarySection.Library && _collectionFilterTag is null
         && _categoryFilter is LibraryCategoryFilter.All or LibraryCategoryFilter.Iwads or LibraryCategoryFilter.Unplayed;
-    public bool VersionGroupingActive => _groupIwadVersions && CanGroupIwadVersions;
+    private bool CanGroupModVersions => _activeSection == LibrarySection.Library && _collectionFilterTag is null
+        && _categoryFilter is LibraryCategoryFilter.All or LibraryCategoryFilter.Mods or LibraryCategoryFilter.Unplayed;
+    private bool IwadGroupingActive => _groupIwadVersions && CanGroupIwadVersions;
+    public bool VersionGroupingActive => IwadGroupingActive || CanGroupModVersions;
     public Visibility VersionGroupingVisibility => _versionListMode && CanGroupIwadVersions ? Visibility.Visible : Visibility.Collapsed;
     public LibraryItem SelectedListRow => ListRows.FirstOrDefault(row => ReferenceEquals(row, SelectedGame))
         ?? ListRows.FirstOrDefault(row => row.VersionMembers.Contains(SelectedGame)) ?? LibraryItem.Empty;
@@ -61,6 +64,20 @@ public sealed partial class MainViewModel
     private LibraryCatalogEntry VersionPlacement(LibraryItem item) =>
         IwadVersionGroups.ApplyOverride(item.CatalogEntry, GetIwadGroupingOverride(item.GameFileId));
 
+    private static LibraryCatalogEntry ModVersionPlacement(LibraryItem item) => item.CatalogEntry with
+    {
+        VersionGroup = "mod:" + item.CatalogEntry.ModVersionGroupId,
+        GroupVersionLabel = item.DisplayVersion,
+    };
+
+    internal async Task<LibraryItem?> UpdateModArchiveAsync(int id, string path, bool keepOldVersion,
+        IProgress<double> progress, CancellationToken token)
+    {
+        var result = await nativeLibraryService.UpdateModArchiveAsync(id, path, keepOldVersion, progress, token);
+        await LoadCatalogAsync(true, result.GameFileId, CancellationToken.None);
+        return _catalog.FirstOrDefault(item => item.GameFileId == result.GameFileId);
+    }
+
     internal IReadOnlySet<int> OlderLaunchIwads(IEnumerable<int?> availableIwadIds)
     {
         var available = availableIwadIds.OfType<int>().ToHashSet();
@@ -90,10 +107,13 @@ public sealed partial class MainViewModel
 
     private LibraryItem? RetainSelectedVersion(int? gameFileId, IReadOnlyList<LibraryItem> matches)
     {
-        if (!VersionGroupingActive || SelectedGame.Category != "IWAD" || string.IsNullOrWhiteSpace(_searchText))
+        if (!VersionGroupingActive || string.IsNullOrWhiteSpace(_searchText))
             return null;
         var selected = _versionScope.FirstOrDefault(game => game.GameFileId == gameFileId);
         if (selected is null) return null;
+        if (selected.Category == "Mod" && CanGroupModVersions && selected.CatalogEntry.ModVersionGroupId is { } modGroup)
+            return matches.Any(item => item.CatalogEntry.ModVersionGroupId == modGroup) ? selected : null;
+        if (selected.Category != "IWAD" || !IwadGroupingActive) return null;
         var key = VersionPlacement(selected).VersionGroup;
         return key.Length > 0 && matches.Any(item => item.Category == "IWAD"
             && StringComparer.OrdinalIgnoreCase.Equals(VersionPlacement(item).VersionGroup, key)) ? selected : null;
@@ -143,23 +163,37 @@ public sealed partial class MainViewModel
     private void RebuildVersionRows()
     {
         OnPropertyChanged(nameof(VersionGroupingVisibility));
-        if (!VersionGroupingActive)
+        if (!IwadGroupingActive)
         {
             foreach (var item in _catalog.Where(item => item.Category == "IWAD"))
             {
                 item.SetListVersion(null);
                 item.SetVisibleVersionMember(false);
             }
+        }
+        if (!CanGroupModVersions)
+            foreach (var item in _catalog.Where(item => item.CatalogEntry.ModVersionGroupId is not null))
+                item.SetVisibleVersionMember(false);
+        if (!VersionGroupingActive)
+        {
             OnPropertyChanged(nameof(LaunchButtonText));
             CollectionReconciler.Apply(ListRows, Games.ToArray());
             return;
         }
-        var byId = _versionScope.Where(item => item.Category == "IWAD").ToDictionary(item => item.GameFileId);
-        var placements = byId.Values.Select(VersionPlacement).ToDictionary(entry => entry.GameFileId);
-        var groups = IwadVersionGroups.Build(placements.Values);
+        var byId = _versionScope.Where(item => (IwadGroupingActive && item.Category == "IWAD")
+            || (CanGroupModVersions && item.Category == "Mod" && item.CatalogEntry.ModVersionGroupId is not null))
+            .ToDictionary(item => item.GameFileId);
+        var placements = byId.Values.Select(item => item.Category == "IWAD" ? VersionPlacement(item) : ModVersionPlacement(item))
+            .ToDictionary(entry => entry.GameFileId);
+        var groups = new Dictionary<string, LibraryCatalogEntry[]>(IwadVersionGroups.Build(placements.Values), StringComparer.OrdinalIgnoreCase);
+        foreach (var group in placements.Values.Where(entry => entry.Category == "Mod").GroupBy(entry => entry.VersionGroup))
+        {
+            var members = group.OrderByDescending(entry => entry.ModVersionNumber).ToArray();
+            if (members.Length > 1) groups.Add(group.Key, members);
+        }
         if (_lastVersionQuery != _searchText) { _searchCollapsedGroups.Clear(); _lastVersionQuery = _searchText; }
         foreach (var key in _versionHeaders.Keys.Where(key => !groups.ContainsKey(key)).ToArray()) _versionHeaders.Remove(key);
-        foreach (var item in byId.Values)
+        foreach (var item in byId.Values.Where(item => item.Category == "IWAD"))
         {
             var placement = placements[item.GameFileId];
             var hasLabel = placement.GroupVersionLabel.Length > 0;
@@ -171,6 +205,12 @@ public sealed partial class MainViewModel
                     ? IwadVersionDetector.DisplayTitle(placement.VersionGroup, groupHeader: true) : null);
         }
         OnPropertyChanged(nameof(LaunchButtonText));
+        if (groups.Count == 0)
+        {
+            foreach (var item in byId.Values) item.SetVisibleVersionMember(false);
+            CollectionReconciler.Apply(ListRows, Games.ToArray());
+            return;
+        }
         var visibleIds = Games.Select(g => g.GameFileId).ToHashSet();
         var emitted = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
         var units = new List<LibraryItem>();

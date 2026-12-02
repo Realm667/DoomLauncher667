@@ -32,6 +32,9 @@ public interface INativeLibraryService
         ImportFileConflictResolution conflictResolution,
         CancellationToken cancellationToken = default);
 
+    Task<NativeImportResult> UpdateModArchiveAsync(int gameFileId, string sourcePath, bool keepOldVersion,
+        IProgress<double>? progress = null, CancellationToken cancellationToken = default);
+
     Task<int> UpdateGeneratedMetadataAsync(
         int gameFileId,
         string archivePath,

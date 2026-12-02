@@ -419,6 +419,8 @@
                         <DropDownButton.Flyout>
                             <MenuFlyout>
                                 <MenuFlyoutItem Text="{Binding EditEntry}" Click="EditButton_Click" />
+                                <MenuFlyoutItem Text="{Binding UpdateMod}" Click="UpdateModButton_Click"
+                                    Visibility="{x:Bind ViewModel.ModUpdateVisibility, Mode=OneWay}" />
                                 <MenuFlyoutItem x:Name="RefreshModMetadataButton" Text="{Binding RescrapeIdGames}" Click="RescrapeIdGamesButton_Click"
                                     AutomationProperties.HelpText="{Binding RescrapeIdGamesToolTip}"
                                     IsEnabled="{x:Bind ViewModel.CanRefreshModMetadata, Mode=OneWay}" />

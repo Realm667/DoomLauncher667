@@ -272,6 +272,7 @@ public static class ThemeManager
         SetBrush("DoomAccentBrush", palette.Accent);
         SetBrush("DoomAccentForegroundBrush", accentForeground);
         SetBrush("DoomAccentSecondaryBrush", palette.SecondaryAccent);
+        SetBrush("DoomAccentSecondaryForegroundBrush", ContrastForeground(palette.SecondaryAccent, palette.PrimaryText));
         SetBrush("DoomControlAccentBrush", palette.ControlAccent);
         SetBrush(
             "DoomControlAccentForegroundBrush",

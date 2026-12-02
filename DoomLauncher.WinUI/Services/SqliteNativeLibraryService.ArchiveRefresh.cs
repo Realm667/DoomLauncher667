@@ -24,39 +24,9 @@ public sealed partial class SqliteNativeLibraryService
         await using (var transaction = (SqliteTransaction)await connection.BeginTransactionAsync(cancellationToken))
         {
             var enabled = await GetEnabledMetadataFieldsAsync(connection, gameFileId, null, cancellationToken, transaction);
-            var before = await LibraryFeatureStore.CaptureMetadataAsync(connection, transaction, gameFileId, cancellationToken);
-            string? Text(string field, string value, string? previous) =>
-                enabled.Contains(field) && !string.IsNullOrWhiteSpace(value) ? value : previous;
-            var after = before with
-            {
-                Title = Text("Title", inspection.Text.Title, before.Title),
-                Author = Text("Author", inspection.Text.Author, before.Author),
-                Description = Text("Description", inspection.Text.Description, before.Description),
-                ReleaseDate = enabled.Contains("ReleaseDate") && inspection.Text.ReleaseDate.HasValue
-                    ? inspection.Text.ReleaseDate.Value.ToStorage() : before.ReleaseDate,
-                Map = enabled.Contains("Maps") ? inspection.Maps.Count == 0 ? null : string.Join(", ", inspection.Maps) : before.Map,
-                MapCount = enabled.Contains("Maps") ? inspection.Maps.Count : before.MapCount,
-            };
-            await using var update = connection.CreateCommand();
-            update.Transaction = transaction;
-            update.CommandText = """
-                UPDATE GameFiles SET Title=$title,Author=$author,Description=$description,
-                    ReleaseDate=$date,Map=$maps,MapCount=$count,IsSyncNeeded=1
-                WHERE GameFileID=$id AND NOT EXISTS(SELECT 1 FROM IWads WHERE GameFileID=$id);
-                """;
-            update.Parameters.AddWithValue("$title", DbValue(after.Title));
-            update.Parameters.AddWithValue("$author", DbValue(after.Author));
-            update.Parameters.AddWithValue("$description", DbValue(after.Description));
-            update.Parameters.AddWithValue("$date", DbValue(after.ReleaseDate));
-            update.Parameters.AddWithValue("$maps", DbValue(after.Map));
-            update.Parameters.AddWithValue("$count", after.MapCount);
-            update.Parameters.AddWithValue("$id", gameFileId);
-            if (await update.ExecuteNonQueryAsync(cancellationToken) != 1)
-                throw new InvalidOperationException("The library entry is missing or protected as an IWAD.");
-            await LibraryFeatureStore.RecordMetadataAsync(connection, transaction, gameFileId,
-                "local-archive:" + Path.GetFileName(path), before, cancellationToken);
+            mapCount = await ApplyLocalArchiveMetadataAsync(connection, transaction, gameFileId, inspection, enabled,
+                "local-archive:" + Path.GetFileName(path), cancellationToken);
             await transaction.CommitAsync(cancellationToken);
-            mapCount = after.MapCount;
         }
         progress?.Report(0.8);
         var artwork = false;
@@ -65,6 +35,44 @@ public sealed partial class SqliteNativeLibraryService
         { System.Diagnostics.Trace.TraceWarning("Optional local artwork: {0}", error); }
         progress?.Report(1);
         return new(mapCount, artwork);
+    }
+
+    private static async Task<int> ApplyLocalArchiveMetadataAsync(SqliteConnection connection, SqliteTransaction transaction,
+        int gameFileId, ArchiveInspection inspection, IReadOnlySet<string> enabled, string source, CancellationToken token,
+        string? replacementFileName = null)
+    {
+        var before = await LibraryFeatureStore.CaptureMetadataAsync(connection, transaction, gameFileId, token);
+        string? Text(string field, string value, string? previous) =>
+            enabled.Contains(field) && !string.IsNullOrWhiteSpace(value) ? value : previous;
+        var after = before with
+        {
+            Title = Text("Title", inspection.Text.Title, before.Title),
+            Author = Text("Author", inspection.Text.Author, before.Author),
+            Description = Text("Description", inspection.Text.Description, before.Description),
+            ReleaseDate = enabled.Contains("ReleaseDate") && inspection.Text.ReleaseDate.HasValue
+                ? inspection.Text.ReleaseDate.Value.ToStorage() : before.ReleaseDate,
+            Map = enabled.Contains("Maps") ? inspection.Maps.Count == 0 ? null : string.Join(", ", inspection.Maps) : before.Map,
+            MapCount = enabled.Contains("Maps") ? inspection.Maps.Count : before.MapCount,
+        };
+        await using var update = connection.CreateCommand();
+        update.Transaction = transaction;
+        update.CommandText = """
+            UPDATE GameFiles SET FileName=COALESCE($fileName,FileName), Title=$title, Author=$author,
+                Description=$description, ReleaseDate=$date, Map=$maps, MapCount=$count, IsSyncNeeded=1
+            WHERE GameFileID=$id AND NOT EXISTS(SELECT 1 FROM IWads WHERE GameFileID=$id);
+            """;
+        update.Parameters.AddWithValue("$fileName", DbValue(replacementFileName));
+        update.Parameters.AddWithValue("$title", DbValue(after.Title));
+        update.Parameters.AddWithValue("$author", DbValue(after.Author));
+        update.Parameters.AddWithValue("$description", DbValue(after.Description));
+        update.Parameters.AddWithValue("$date", DbValue(after.ReleaseDate));
+        update.Parameters.AddWithValue("$maps", DbValue(after.Map));
+        update.Parameters.AddWithValue("$count", after.MapCount);
+        update.Parameters.AddWithValue("$id", gameFileId);
+        if (await update.ExecuteNonQueryAsync(token) != 1)
+            throw new InvalidOperationException("The library entry is missing or protected as an IWAD.");
+        await LibraryFeatureStore.RecordMetadataAsync(connection, transaction, gameFileId, source, before, token);
+        return after.MapCount;
     }
 
     private static async Task<HashSet<string>> GetEnabledMetadataFieldsAsync(SqliteConnection connection,

@@ -69,6 +69,15 @@ internal static class PerformanceTests
         LibraryCatalogResult? loaded = null;
         await Measure("catalog-first", async () => loaded = await catalog.LoadAsync());
         for (var i = 0; i < 5; i++) await Measure("catalog-warm", async () => loaded = await catalog.LoadAsync());
+        var target = loaded!.Entries[loaded.Entries.Count / 2];
+        for (var i = 0; i < 5; i++)
+        {
+            LibraryCatalogEntry? entry = null;
+            await Measure("post-launch-catalog-entry", async () => entry = await catalog.LoadEntryAsync(target.GameFileId));
+            if (entry is null || entry with { Tags = target.Tags, ScreenshotPaths = target.ScreenshotPaths } != target
+                || !entry.Tags.SequenceEqual(target.Tags) || !entry.ScreenshotPaths.SequenceEqual(target.ScreenshotPaths))
+                throw new InvalidOperationException("Targeted catalog refresh changed the library record.");
+        }
         var all = loaded!.Entries.Select(_ => new object()).ToArray();
         var visible = new ReconciledCollection<object>();
         CollectionReconciler.Apply(visible, all.Take(1).ToArray());

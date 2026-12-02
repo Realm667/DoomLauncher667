@@ -403,56 +403,42 @@ public sealed partial class SqliteNativeLibraryService(
                     destinationPath,
                     ReusedExisting: true);
             }
-            await using var command = connection.CreateCommand();
-            command.Transaction = transaction;
-            command.CommandText =
-                """
-                INSERT INTO GameFiles
-                    (FileName, Title, Author, Description, ReleaseDate,
-                     Downloaded, MinutesPlayed, Map, MapCount, IsSyncNeeded, SourcePortID, IWadID)
-                VALUES
-                    ($fileName, $title, $author, $description, $releaseDate,
-                     $downloaded, 0, $maps, $mapCount, 1, $port, $iwad);
-                SELECT last_insert_rowid();
-                """;
-            command.Parameters.AddWithValue("$fileName", destinationFileName);
-            command.Parameters.AddWithValue(
-                "$title",
-                string.IsNullOrWhiteSpace(textMetadata.Title)
-                    ? DatabaseTextSanitizer.SingleLine(
-                        Path.GetFileNameWithoutExtension(destinationFileName))
-                    : textMetadata.Title);
-            command.Parameters.AddWithValue(
-                "$author",
-                string.IsNullOrWhiteSpace(textMetadata.Author)
-                    ? DBNull.Value
-                    : textMetadata.Author);
-            command.Parameters.AddWithValue(
-                "$description",
-                string.IsNullOrWhiteSpace(textMetadata.Description)
-                    ? DBNull.Value
-                    : textMetadata.Description);
-            command.Parameters.AddWithValue(
-                "$releaseDate",
-                DbValue(textMetadata.ReleaseDate?.ToStorage()));
-            command.Parameters.AddWithValue(
-                "$downloaded",
-                DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss.fffffff", CultureInfo.InvariantCulture));
-            command.Parameters.AddWithValue(
-                "$maps",
-                detectedMaps.Count == 0
-                    ? DBNull.Value
-                    : string.Join(", ", detectedMaps));
-            command.Parameters.AddWithValue("$mapCount", detectedMaps.Count);
-            command.Parameters.AddWithValue("$port", (object?)inferred.SourcePortId ?? DBNull.Value);
-            command.Parameters.AddWithValue("$iwad", (object?)inferred.IwadId ?? DBNull.Value);
-            var gameFileId = Convert.ToInt32(
-                await command.ExecuteScalarAsync(cancellationToken),
-                CultureInfo.InvariantCulture);
+            var gameFileId = await InsertImportedModAsync(connection, transaction, destinationFileName,
+                inspection, inferred.SourcePortId, inferred.IwadId, cancellationToken);
             await transaction.CommitAsync(cancellationToken);
             files.Commit();
             return new NativeImportResult(gameFileId, destinationFileName, destinationPath);
         }
+    }
+
+    private static async Task<int> InsertImportedModAsync(SqliteConnection connection, SqliteTransaction transaction,
+        string fileName, ArchiveInspection inspection, int? sourcePortId, int? iwadId, CancellationToken token,
+        string? titleFallback = null)
+    {
+        var metadata = inspection.Text;
+        await using var command = connection.CreateCommand();
+        command.Transaction = transaction;
+        command.CommandText = """
+            INSERT INTO GameFiles
+                (FileName, Title, Author, Description, ReleaseDate,
+                 Downloaded, MinutesPlayed, Map, MapCount, IsSyncNeeded, SourcePortID, IWadID)
+            VALUES
+                ($fileName, $title, $author, $description, $releaseDate,
+                 $downloaded, 0, $maps, $mapCount, 1, $port, $iwad);
+            SELECT last_insert_rowid();
+            """;
+        command.Parameters.AddWithValue("$fileName", fileName);
+        command.Parameters.AddWithValue("$title", string.IsNullOrWhiteSpace(metadata.Title)
+            ? DatabaseTextSanitizer.SingleLine(titleFallback ?? Path.GetFileNameWithoutExtension(fileName)) : metadata.Title);
+        command.Parameters.AddWithValue("$author", DbValue(string.IsNullOrWhiteSpace(metadata.Author) ? null : metadata.Author));
+        command.Parameters.AddWithValue("$description", DbValue(string.IsNullOrWhiteSpace(metadata.Description) ? null : metadata.Description));
+        command.Parameters.AddWithValue("$releaseDate", DbValue(metadata.ReleaseDate?.ToStorage()));
+        command.Parameters.AddWithValue("$downloaded", DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss.fffffff", CultureInfo.InvariantCulture));
+        command.Parameters.AddWithValue("$maps", DbValue(inspection.Maps.Count == 0 ? null : string.Join(", ", inspection.Maps)));
+        command.Parameters.AddWithValue("$mapCount", inspection.Maps.Count);
+        command.Parameters.AddWithValue("$port", (object?)sourcePortId ?? DBNull.Value);
+        command.Parameters.AddWithValue("$iwad", (object?)iwadId ?? DBNull.Value);
+        return Convert.ToInt32(await command.ExecuteScalarAsync(token), CultureInfo.InvariantCulture);
     }
 
     public async Task<int> UpdateGeneratedMetadataAsync(

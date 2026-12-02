@@ -1451,6 +1451,7 @@ public sealed class UiText(UiLocalization localization)
     public string Favorites => this[nameof(Favorites)]; public string Recent => this[nameof(Recent)];
     public string HomeOpenDetails => this[nameof(HomeOpenDetails)];
     public string HomeShuffleFeatured => this[nameof(HomeShuffleFeatured)];
+    public string UpdateMod => this[nameof(UpdateMod)];
     public string HomeViewRecent => this[nameof(HomeViewRecent)];
     public string HomeBrowseHeading => this[nameof(HomeBrowseHeading)];
     public string HomeRecommendedTab => this[nameof(HomeRecommendedTab)];

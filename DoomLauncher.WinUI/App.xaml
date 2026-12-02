@@ -49,6 +49,7 @@
             <SolidColorBrush x:Key="DoomAccentBrush" Color="#E35D44" />
             <SolidColorBrush x:Key="DoomAccentForegroundBrush" Color="#FFFFFFFF" />
             <SolidColorBrush x:Key="DoomAccentSecondaryBrush" Color="#F07860" />
+            <SolidColorBrush x:Key="DoomAccentSecondaryForegroundBrush" Color="#FF000000" />
             <SolidColorBrush x:Key="DoomSurfaceBrush" Color="#E61B1B1F" />
             <SolidColorBrush x:Key="DoomInsetCardBrush" Color="#FF0D0D0F" />
             <SolidColorBrush x:Key="DoomSidebarBrush" Color="#FF0E0E11" />
