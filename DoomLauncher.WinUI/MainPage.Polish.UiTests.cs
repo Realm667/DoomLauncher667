@@ -667,13 +667,14 @@ public sealed partial class MainPage
                 check(HomeFeaturedArtwork.Clip is RectangleGeometry featuredFrame
                     && FindDescendant<ArtworkViewport>(recent!)?.Clip is RectangleGeometry recentFrame
                     && HomeFeaturedArtwork.IsTitleArtwork == ViewModel.HomeHero.FeaturedArtworkIsTitle
-                    && (!HomeFeaturedArtwork.IsTitleArtwork || IsFourByThree(featuredFrame.Rect)) && IsFourByThree(recentFrame.Rect)
+                    && IsFourByThree(featuredFrame.Rect) && IsFourByThree(recentFrame.Rect)
                     && Math.Abs(featuredFrame.Rect.Width - HomeTitleFrame.ActualWidth) < 2
                     && Math.Abs(featuredFrame.Rect.Height - HomeTitleFrame.ActualHeight) < 2,
                     $"Home fills the entire featured image frame and preserves 4:3 title artwork at {width} DIP");
                 check(FindDescendant<ContentPresenter>(HomeFeaturedCard, "ShowcaseHoverChrome")?.BackgroundTransition?.Duration == TimeSpan.FromMilliseconds(300),
                     "Featured card backgrounds use the native 300 ms hover transition");
-                for (var attempt = 0; attempt < 40 && HomeScreenshotTwoBrush.ImageSource is Microsoft.UI.Xaml.Media.Imaging.BitmapImage { PixelWidth: 0 }; attempt++)
+                for (var attempt = 0; attempt < 40 && (HomeScreenshotOneBrush.ImageSource is BitmapImage { PixelWidth: 0 }
+                    || HomeScreenshotTwoBrush.ImageSource is BitmapImage { PixelWidth: 0 }); attempt++)
                     await Task.Delay(25);
                 await layout();
                 var mediaLeft = HomeHeroMedia.TransformToVisual(HomeHeroLayout).TransformPoint(default).X;
@@ -688,16 +689,20 @@ public sealed partial class MainPage
                     var art = HomeFeaturedArtwork.TransformToVisual(HomeFeaturedCard).TransformPoint(default);
                     var firstScreenshot = HomeScreenshotOne.TransformToVisual(HomeFeaturedCard).TransformPoint(default);
                     var secondScreenshot = HomeScreenshotTwo.TransformToVisual(HomeFeaturedCard).TransformPoint(default);
+                    var firstFrame = new Windows.Foundation.Rect(firstScreenshot.X, firstScreenshot.Y,
+                        HomeScreenshotOne.ActualWidth, HomeScreenshotOne.ActualHeight);
+                    var secondFrame = new Windows.Foundation.Rect(secondScreenshot.X, secondScreenshot.Y,
+                        HomeScreenshotTwo.ActualWidth, HomeScreenshotTwo.ActualHeight);
                     check(HomeScreenshotOneBrush.ImageSource is BitmapImage { PixelWidth: > 0 } firstImage
                         && HomeScreenshotTwoBrush.ImageSource is BitmapImage { PixelWidth: > 0 } secondImage
+                        && firstImage.PixelWidth * secondImage.PixelHeight != secondImage.PixelWidth * firstImage.PixelHeight
                         && HomeScreenshotOne.CornerRadius.TopRight > 0 && HomeScreenshotTwo.CornerRadius.BottomRight > 0
-                        && Math.Abs(HomeScreenshotOne.ActualWidth - HomeScreenshotOne.ActualHeight * firstImage.PixelWidth / firstImage.PixelHeight) < 2
-                        && Math.Abs(HomeScreenshotTwo.ActualWidth - HomeScreenshotTwo.ActualHeight * secondImage.PixelWidth / secondImage.PixelHeight) < 2
-                        && firstScreenshot.X > art.X
-                        && Math.Abs(firstScreenshot.X + HomeScreenshotOne.ActualWidth - secondScreenshot.X - HomeScreenshotTwo.ActualWidth) < 2
-                        && HomeScreenshotOne.ActualHeight > 0 && HomeScreenshotTwo.ActualHeight > 0
-                        && secondScreenshot.Y > firstScreenshot.Y + HomeScreenshotOne.ActualHeight - 1,
-                        $"Featured shows two rounded, uncropped screenshots aligned on the same right edge at {width} DIP");
+                        && HomeScreenshotOneBrush.Stretch == Stretch.UniformToFill && HomeScreenshotTwoBrush.Stretch == Stretch.UniformToFill
+                        && IsFourByThree(firstFrame) && IsFourByThree(secondFrame)
+                        && Math.Abs(firstFrame.Width - secondFrame.Width) < 2 && Math.Abs(firstFrame.Height - secondFrame.Height) < 2
+                        && firstFrame.X > art.X && Math.Abs(firstFrame.Right - secondFrame.Right) < 2
+                        && secondFrame.Y > firstFrame.Bottom - 1,
+                        $"Featured crops different screenshot formats into equal rounded 4:3 frames with the same right edge at {width} DIP");
                 }
                 if (width == 670)
                 {

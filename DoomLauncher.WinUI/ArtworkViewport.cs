@@ -8,7 +8,7 @@ namespace DoomLauncher.WinUI;
 
 public sealed class ArtworkViewport : Panel
 {
-    private const double TitleAspectRatio = 4d / 3;
+    internal const double DoomAspectRatio = 4d / 3;
 
     public static readonly DependencyProperty SourceProperty = DependencyProperty.Register(
         nameof(Source), typeof(BitmapImage), typeof(ArtworkViewport),
@@ -35,7 +35,7 @@ public sealed class ArtworkViewport : Panel
 
     public static readonly DependencyProperty FixedFrameAspectRatioProperty = DependencyProperty.Register(
         nameof(FixedFrameAspectRatio), typeof(double), typeof(ArtworkViewport),
-        new PropertyMetadata(TitleAspectRatio, OnLayoutChanged));
+        new PropertyMetadata(DoomAspectRatio, OnLayoutChanged));
 
     private readonly Image _image = new() { Stretch = Stretch.Fill };
     private readonly RectangleGeometry _clip = new();
@@ -44,11 +44,7 @@ public sealed class ArtworkViewport : Panel
     {
         Clip = _clip;
         Children.Add(_image);
-        _image.ImageOpened += (_, args) =>
-        {
-            InvalidateMeasure();
-            ImageOpened?.Invoke(this, args);
-        };
+        _image.ImageOpened += (_, _) => InvalidateMeasure();
     }
 
     public BitmapImage? Source
@@ -89,7 +85,6 @@ public sealed class ArtworkViewport : Panel
 
     private bool CropsToStandardFrame => IsTitleArtwork || UseFixedFrame;
 
-    public event RoutedEventHandler? ImageOpened;
     public event ExceptionRoutedEventHandler? ImageFailed;
 
     private void ChangeSource(BitmapImage? previous, BitmapImage? image)
@@ -157,7 +152,7 @@ public sealed class ArtworkViewport : Panel
             return frame;
 
         // Classic VGA title screens have 320×200 pixels but displayed at 4:3.
-        var aspect = IsTitleArtwork && CorrectDoomPixels ? TitleAspectRatio : (double)source.PixelWidth / source.PixelHeight;
+        var aspect = IsTitleArtwork && CorrectDoomPixels ? DoomAspectRatio : (double)source.PixelWidth / source.PixelHeight;
         var widthAtFullHeight = frame.Height * aspect;
         var scaleToWidth = CropsToStandardFrame ? widthAtFullHeight < frame.Width : widthAtFullHeight > frame.Width;
         return scaleToWidth ? new Size(frame.Width, frame.Width / aspect) : new Size(widthAtFullHeight, frame.Height);

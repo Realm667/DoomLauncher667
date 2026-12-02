@@ -3,8 +3,6 @@ using DoomLauncher.WinUI.ViewModels;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Controls.Primitives;
-using Microsoft.UI.Xaml.Media;
-using Microsoft.UI.Xaml.Media.Imaging;
 
 namespace DoomLauncher.WinUI;
 
@@ -34,14 +32,11 @@ public sealed partial class MainPage
 
     private void HomeHeroLayout_SizeChanged(object sender, SizeChangedEventArgs args) => UpdateHomeHeroLayout();
 
-    private void HomeHeroImageOpened(object sender, RoutedEventArgs args) => UpdateHomeHeroLayout();
-
     private void UpdateHomeHeroLayout()
     {
         if (HomeHeroLayout?.ActualWidth is not > 0) return;
 
-        const double titleRatio = 4d / 3;
-        const double screenshotRatio = 16d / 9;
+        const double frameRatio = ArtworkViewport.DoomAspectRatio;
         const double imageGap = 8;
         const double textGap = 16;
         const double minimumTextWidth = 270;
@@ -52,15 +47,12 @@ public sealed partial class MainPage
         var hero = ViewModel.HomeHero;
         var showShelf = mediaBudget >= 315 && hero.FeaturedScreenshotsVisibility == Visibility.Visible;
         var hasTwoScreenshots = hero.FeaturedSecondScreenshotVisibility == Visibility.Visible;
-        var mainRatio = hero.FeaturedArtworkIsTitle ? titleRatio : DecodedAspect(HomeFeaturedArtwork.Source, titleRatio);
-        var firstRatio = DecodedAspect(HomeScreenshotOneBrush.ImageSource, screenshotRatio);
-        var secondRatio = DecodedAspect(HomeScreenshotTwoBrush.ImageSource, screenshotRatio);
-        var shelfRatio = showShelf ? hasTwoScreenshots ? Math.Max(firstRatio, secondRatio) : firstRatio : 0;
+        var shelfRatio = showShelf ? frameRatio : 0;
         var shelfRows = hasTwoScreenshots ? 2 : 1;
         var rowGap = hasTwoScreenshots ? imageGap : 0;
         var columnGap = showShelf ? imageGap : 0;
         var preferredHeight = columns ? 264 : Math.Clamp(width * 0.32, 145, 225);
-        var fitHeight = (mediaBudget - columnGap + shelfRatio * rowGap / shelfRows) / (mainRatio + shelfRatio / shelfRows);
+        var fitHeight = (mediaBudget - columnGap + shelfRatio * rowGap / shelfRows) / (frameRatio + shelfRatio / shelfRows);
         var height = Math.Max(0, Math.Floor(Math.Min(preferredHeight, fitHeight)));
         var screenshotHeight = Math.Max(0, (height - rowGap) / shelfRows);
 
@@ -71,16 +63,11 @@ public sealed partial class MainPage
         Grid.SetColumn(HomeHeroMedia, columns ? 1 : 0);
         Grid.SetRow(HomeHeroMedia, columns ? 0 : 1);
         HomeHeroMedia.Height = height;
-        HomeTitleFrame.Width = height * mainRatio;
+        HomeTitleFrame.Width = height * frameRatio;
         HomeScreenshotShelf.Visibility = showShelf ? Visibility.Visible : Visibility.Collapsed;
         HomeScreenshotShelf.Margin = new Thickness(columnGap, 0, 0, 0);
         HomeScreenshotShelf.Width = screenshotHeight * shelfRatio;
-        HomeScreenshotOne.Width = screenshotHeight * firstRatio;
-        HomeScreenshotTwo.Width = screenshotHeight * secondRatio;
     }
-
-    private static double DecodedAspect(ImageSource? source, double fallback) =>
-        source is BitmapImage { PixelWidth: > 0, PixelHeight: > 0 } bitmap ? (double)bitmap.PixelWidth / bitmap.PixelHeight : fallback;
 
     private void HomeRecentMore_Click(object sender, RoutedEventArgs args)
     {
