@@ -1870,13 +1870,15 @@ public sealed partial class MainViewModel(
             string titleKey,
             string descriptionKey,
             string glyph,
+            string artwork,
             int progress,
             int goal) => new(
                 localization.Format(titleKey, goal),
                 localization.Format(descriptionKey, goal),
                 glyph,
                 progress,
-                goal);
+                goal,
+                Artwork: artwork);
 
         AddGroup(
             "exploration",
@@ -1886,88 +1888,93 @@ public sealed partial class MainViewModel(
                 localization.Get("AchievementFirstRunDescription"),
                 "\uE768",
                 _statistics.Played,
-                1),
+                1,
+                Artwork: AchievementArtworkAssets.AccessCard),
             new AchievementItem(
                 localization.Get("AchievementExplorer"),
                 localization.Get("AchievementExplorerDescription"),
                 "\uE7FC",
                 sessions.Maps,
-                25),
+                25,
+                Artwork: AchievementArtworkAssets.MapMonitor),
             new AchievementItem(
                 localization.Get("AchievementSecretHunter"),
                 localization.Get("AchievementSecretHunterDescription"),
                 "\uE72A",
                 sessions.Secrets,
-                100),
-            Tier("AchievementHoursTier", "AchievementHoursTierDescription", "\uE823",
+                100,
+                Artwork: AchievementArtworkAssets.SecretEye),
+            Tier("AchievementHoursTier", "AchievementHoursTierDescription", "\uE823", AchievementArtworkAssets.Hourglass,
                 _statistics.TotalMinutesPlayed / 60, 10),
-            Tier("AchievementHoursTier", "AchievementHoursTierDescription", "\uE823",
+            Tier("AchievementHoursTier", "AchievementHoursTierDescription", "\uE823", AchievementArtworkAssets.Hourglass,
                 _statistics.TotalMinutesPlayed / 60, 20),
-            Tier("AchievementHoursTier", "AchievementHoursTierDescription", "\uE823",
+            Tier("AchievementHoursTier", "AchievementHoursTierDescription", "\uE823", AchievementArtworkAssets.Hourglass,
                 _statistics.TotalMinutesPlayed / 60, 50),
-            Tier("AchievementHoursTier", "AchievementHoursTierDescription", "\uE823",
+            Tier("AchievementHoursTier", "AchievementHoursTierDescription", "\uE823", AchievementArtworkAssets.Hourglass,
                 _statistics.TotalMinutesPlayed / 60, 100));
 
         AddGroup(
             "progress",
             localization.Get("AchievementGroupProgress"),
-            Tier("AchievementFinishedTier", "AchievementFinishedTierDescription", "\uE73E",
+            Tier("AchievementFinishedTier", "AchievementFinishedTierDescription", "\uE73E", AchievementArtworkAssets.ExitSign,
                 _statistics.Finished, 10),
-            Tier("AchievementFinishedTier", "AchievementFinishedTierDescription", "\uE73E",
+            Tier("AchievementFinishedTier", "AchievementFinishedTierDescription", "\uE73E", AchievementArtworkAssets.ExitSign,
                 _statistics.Finished, 50),
-            Tier("AchievementFinishedTier", "AchievementFinishedTierDescription", "\uE73E",
+            Tier("AchievementFinishedTier", "AchievementFinishedTierDescription", "\uE73E", AchievementArtworkAssets.ExitSign,
                 _statistics.Finished, 100),
             new AchievementItem(
                 localization.Get("AchievementAllSkills"),
                 localization.Get("AchievementAllSkillsDescription"),
                 "\uE7C1",
                 sessions.DistinctSkills,
-                5),
+                5,
+                Artwork: AchievementArtworkAssets.ArmoredTrooper),
             new AchievementItem(
                 localization.Get("AchievementIwadCenturion"),
                 localization.Get("AchievementIwadCenturionDescription"),
                 "\uE768",
                 _originalIwadLaunches,
-                100));
+                100,
+                Artwork: AchievementArtworkAssets.Centurion));
 
         AddGroup(
             "combat",
             localization.Get("AchievementGroupCombat"),
-            Tier("AchievementKillsTier", "AchievementKillsTierDescription", "\uE7BA",
+            Tier("AchievementKillsTier", "AchievementKillsTierDescription", "\uE7BA", AchievementArtworkAssets.DefeatedEnemy,
                 sessions.Kills, 500),
-            Tier("AchievementKillsTier", "AchievementKillsTierDescription", "\uE7BA",
+            Tier("AchievementKillsTier", "AchievementKillsTierDescription", "\uE7BA", AchievementArtworkAssets.DefeatedEnemy,
                 sessions.Kills, 2000),
-            Tier("AchievementKillsTier", "AchievementKillsTierDescription", "\uE7BA",
+            Tier("AchievementKillsTier", "AchievementKillsTierDescription", "\uE7BA", AchievementArtworkAssets.DefeatedEnemy,
                 sessions.Kills, 5000),
-            Tier("AchievementKillsTier", "AchievementKillsTierDescription", "\uE7BA",
+            Tier("AchievementKillsTier", "AchievementKillsTierDescription", "\uE7BA", AchievementArtworkAssets.DefeatedEnemy,
                 sessions.Kills, 10000),
-            Tier("AchievementItemsTier", "AchievementItemsTierDescription", "\uE8B7",
+            Tier("AchievementItemsTier", "AchievementItemsTierDescription", "\uE8B7", AchievementArtworkAssets.PickupFlask,
                 sessions.Items, 500),
-            Tier("AchievementItemsTier", "AchievementItemsTierDescription", "\uE8B7",
+            Tier("AchievementItemsTier", "AchievementItemsTierDescription", "\uE8B7", AchievementArtworkAssets.PickupFlask,
                 sessions.Items, 2000),
-            Tier("AchievementItemsTier", "AchievementItemsTierDescription", "\uE8B7",
+            Tier("AchievementItemsTier", "AchievementItemsTierDescription", "\uE8B7", AchievementArtworkAssets.PickupFlask,
                 sessions.Items, 5000),
-            Tier("AchievementItemsTier", "AchievementItemsTierDescription", "\uE8B7",
+            Tier("AchievementItemsTier", "AchievementItemsTierDescription", "\uE8B7", AchievementArtworkAssets.PickupFlask,
                 sessions.Items, 10000));
 
         AddGroup(
             "library",
             localization.Get("AchievementGroupLibrary"),
-            Tier("AchievementLibraryTier", "AchievementLibraryTierDescription", "\uE8F1",
+            Tier("AchievementLibraryTier", "AchievementLibraryTierDescription", "\uE8F1", AchievementArtworkAssets.SkullBook,
                 _catalog.Count, 10),
-            Tier("AchievementLibraryTier", "AchievementLibraryTierDescription", "\uE8F1",
+            Tier("AchievementLibraryTier", "AchievementLibraryTierDescription", "\uE8F1", AchievementArtworkAssets.SkullBook,
                 _catalog.Count, 25),
-            Tier("AchievementLibraryTier", "AchievementLibraryTierDescription", "\uE8F1",
+            Tier("AchievementLibraryTier", "AchievementLibraryTierDescription", "\uE8F1", AchievementArtworkAssets.SkullBook,
                 _catalog.Count, 50),
-            Tier("AchievementLibraryTier", "AchievementLibraryTierDescription", "\uE8F1",
+            Tier("AchievementLibraryTier", "AchievementLibraryTierDescription", "\uE8F1", AchievementArtworkAssets.SkullBook,
                 _catalog.Count, 100),
-            Tier("AchievementIdGamesTier", "AchievementIdGamesTierDescription", "\uE896",
+            Tier("AchievementIdGamesTier", "AchievementIdGamesTierDescription", "\uE896", AchievementArtworkAssets.TeleportFog,
                 _statistics.IdGamesDownloads, 10),
-            Tier("AchievementIdGamesTier", "AchievementIdGamesTierDescription", "\uE896",
+            Tier("AchievementIdGamesTier", "AchievementIdGamesTierDescription", "\uE896", AchievementArtworkAssets.TeleportFog,
                 _statistics.IdGamesDownloads, 25),
-            Tier("AchievementIdGamesTier", "AchievementIdGamesTierDescription", "\uE896",
+            Tier("AchievementIdGamesTier", "AchievementIdGamesTierDescription", "\uE896", AchievementArtworkAssets.TeleportFog,
                 _statistics.IdGamesDownloads, 50),
-            Tier("AchievementIdGamesTier", "AchievementIdGamesTierDescription", "\uE896",
+            Tier("AchievementIdGamesTier", "AchievementIdGamesTierDescription", "\uE896", AchievementArtworkAssets.TeleportFog,
                 _statistics.IdGamesDownloads, 100));
 
         AddGroup(
@@ -1984,13 +1991,15 @@ public sealed partial class MainViewModel(
                 localization.Get("AchievementCollectionImportedDescription"),
                 "\uE8B5",
                 _importedCollectionCount,
-                1),
+                1,
+                Artwork: AchievementArtworkAssets.HornedCyclops),
             new AchievementItem(
                 localization.Get("AchievementFavorites"),
                 localization.Get("AchievementFavoritesDescription"),
                 "\uE734",
                 _favoriteGameFileIds.Count,
-                10));
+                10,
+                Artwork: AchievementArtworkAssets.SkullOrb));
 
         ReplaceItems(Achievements, all);
         ReplaceItems(AchievementGroups, groups);
@@ -1999,27 +2008,33 @@ public sealed partial class MainViewModel(
             new StatisticCardItem(
                 localization.Get("UnlockedAchievements"),
                 $"{all.Count(item => item.IsUnlocked):N0} / {all.Count:N0}",
-                "\uE73E"),
+                "\uE73E",
+                AchievementArtworkAssets.AccessCard),
             new StatisticCardItem(
                 localization.Get("PlayedHours"),
                 (_statistics.TotalMinutesPlayed / 60d).ToString("N1"),
-                "\uE823"),
+                "\uE823",
+                AchievementArtworkAssets.Hourglass),
             new StatisticCardItem(
                 localization.Get("FinishedMods"),
                 _statistics.Finished.ToString("N0"),
-                "\uE7E7"),
+                "\uE7E7",
+                AchievementArtworkAssets.ExitSign),
             new StatisticCardItem(
                 localization.Get("CombatStats"),
                 sessions.Kills.ToString("N0"),
-                "\uE7BA"),
+                "\uE7BA",
+                AchievementArtworkAssets.DefeatedEnemy),
             new StatisticCardItem(
                 localization.Get("CollectedItems"),
                 sessions.Items.ToString("N0"),
-                "\uE719"),
+                "\uE719",
+                AchievementArtworkAssets.PickupFlask),
             new StatisticCardItem(
                 localization.Get("FoundSecrets"),
                 sessions.Secrets.ToString("N0"),
-                "\uE721"),
+                "\uE721",
+                AchievementArtworkAssets.SecretEye),
         });
         ProcessAchievementUnlocks(all);
         UpdateSectionSummary();

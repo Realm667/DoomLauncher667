@@ -15,6 +15,7 @@
     RequestedTheme="Dark"
     mc:Ignorable="d">
     <Page.Resources>
+        <local:AchievementArtworkAppearance x:Key="AchievementArtworkAppearance" />
         <DataTemplate x:Key="NewImportBadgeTemplate" x:DataType="models:LibraryItem">
             <Border Padding="4,1" Background="{ThemeResource DoomControlAccentBrush}"
                     CornerRadius="4" ToolTipService.ToolTip="{x:Bind ImportedOnText}"
@@ -534,6 +535,15 @@
                     Orientation="Horizontal"
                     Spacing="8"
                     Visibility="{x:Bind ViewModel.StandardToolbarVisibility, Mode=OneWay}">
+                    <ToggleButton x:Name="AchievementArtworkStyleButton" Width="40" Height="32" Padding="0"
+                        AutomationProperties.Name="{Binding Source={StaticResource AchievementArtworkAppearance}, Path=Label}"
+                        AutomationProperties.HelpText="{Binding AchievementArtworkStyle}"
+                        ToolTipService.ToolTip="{Binding Source={StaticResource AchievementArtworkAppearance}, Path=Label}"
+                        Visibility="{Binding Source={StaticResource AchievementArtworkAppearance}, Path=OriginalOptionVisibility}"
+                        IsChecked="{Binding Source={StaticResource AchievementArtworkAppearance}, Path=UseOriginal, Mode=OneWay}"
+                        Checked="AchievementArtworkStyle_Toggled" Unchecked="AchievementArtworkStyle_Toggled">
+                        <FontIcon Glyph="&#xE91B;" FontSize="16" AutomationProperties.AccessibilityView="Raw" />
+                    </ToggleButton>
                     <DropDownButton x:Name="LibraryToolsButton" AutomationProperties.Name="{Binding LibraryTools}" ToolTipService.ToolTip="{Binding LibraryTools}">
                         <FontIcon Glyph="&#xE713;" />
                         <DropDownButton.Flyout><MenuFlyout Opening="LibraryTools_Opening">
@@ -1989,9 +1999,9 @@
                                             Height="44"
                                             Background="{ThemeResource DoomSuccessLowBrush}"
                                             CornerRadius="10">
-                                            <FontIcon
-                                                Foreground="{ThemeResource DoomSuccessBrush}"
-                                                Glyph="{Binding Glyph}" />
+                                            <local:AchievementArtworkIcon Width="36" Height="36"
+                                                Artwork="{Binding Artwork}" Glyph="{Binding Glyph}"
+                                                UseOriginal="{Binding Source={StaticResource AchievementArtworkAppearance}, Path=UseOriginal}" />
                                         </Border>
                                         <StackPanel Grid.Column="1" VerticalAlignment="Center" Spacing="2">
                                             <TextBlock Style="{StaticResource MetaTextStyle}" Text="{Binding Label}" />
@@ -2037,11 +2047,9 @@
                                                             <RowDefinition Height="Auto" />
                                                         </Grid.RowDefinitions>
                                                         <Grid>
-                                                            <FontIcon
-                                                                HorizontalAlignment="Left"
-                                                                FontSize="24"
-                                                                Foreground="{ThemeResource DoomSuccessBrush}"
-                                                                Glyph="{Binding Glyph}" />
+                                                            <local:AchievementArtworkIcon Width="40" Height="40" HorizontalAlignment="Left"
+                                                                Artwork="{Binding Artwork}" Glyph="{Binding Glyph}"
+                                                                UseOriginal="{Binding Source={StaticResource AchievementArtworkAppearance}, Path=UseOriginal}" />
                                                             <FontIcon
                                                                 HorizontalAlignment="Right"
                                                                 Foreground="{ThemeResource DoomSuccessBrush}"
