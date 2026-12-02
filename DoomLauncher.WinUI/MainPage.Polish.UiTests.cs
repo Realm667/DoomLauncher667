@@ -67,8 +67,9 @@ public sealed partial class MainPage
             await layout();
             var toolLabels = ((MenuFlyout)tools.Flyout).Items.OfType<MenuFlyoutItem>().Select(item => item.Text);
             check(ToolTipService.GetToolTip(tools)?.ToString() == Strings["EntryTools"]
-                && toolLabels.SequenceEqual(new[] { Strings["EditEntry"], Strings["RescrapeIdGames"], ViewModel.MapsActionText, Strings["MapCaptureAction"], Strings["SaveGames"], Strings["MetadataHistory"] }),
-                "The Tools icon includes the translated command to capture map previews");
+                && toolLabels.SequenceEqual(new[] { Strings["EditEntry"], Strings["UpdateMod"], Strings["RescrapeIdGames"],
+                    ViewModel.MapsActionText, Strings["MapCaptureAction"], Strings["SaveGames"], Strings["MetadataHistory"] }),
+                "The Tools menu includes the translated mod update and map preview commands");
             check(launchOptions.Padding.Right >= 10 && tools.Padding.Right >= 10,
                 "Both sidebar dropdown chevrons have an inset from the right edge");
             tools.Flyout.Hide();
