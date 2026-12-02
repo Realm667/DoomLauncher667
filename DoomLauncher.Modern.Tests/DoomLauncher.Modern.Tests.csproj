@@ -65,6 +65,7 @@
     <Compile Include="..\DoomLauncher.WinUI\Services\WinUiDatabaseSchema.cs" Link="Services\WinUiDatabaseSchema.cs" />
     <Compile Include="..\DoomLauncher.WinUI\Services\TitlePicExtractor.cs" Link="Services\TitlePicExtractor.cs" />
     <Compile Include="..\DoomLauncher.WinUI\Services\NativeGameLaunchService.cs" Link="Services\NativeGameLaunchService.cs" />
+    <Compile Include="..\DoomLauncher.WinUI\Services\MapPreviewCapture.cs" Link="Services\MapPreviewCapture.cs" />
     <Compile Include="..\DoomLauncher.WinUI\Services\SystemProcessStarter.cs" Link="Services\SystemProcessStarter.cs" />
     <Compile Include="..\DoomLauncher.WinUI\Services\LegacyInstallationMigrationService.cs" Link="Services\LegacyInstallationMigrationService.cs" />
     <Compile Include="..\DoomLauncher.WinUI\Models\IdGamesItem.cs" Link="Models\IdGamesItem.cs" />
