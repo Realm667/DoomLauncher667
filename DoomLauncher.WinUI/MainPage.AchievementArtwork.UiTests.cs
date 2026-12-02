@@ -12,6 +12,8 @@ public sealed partial class MainPage
 {
     private async Task VerifyAchievementArtworkAsync(string root, Action<bool, string> check, Func<Task> layout)
     {
+        var screenshots = Path.Combine(root, "visual-qa");
+        Directory.CreateDirectory(screenshots);
         var artwork = ViewModel.Achievements.Select(item => item.Artwork)
             .OfType<string>().Distinct().ToArray();
         check(artwork.Length == 13 && artwork.All(name => File.Exists(
@@ -35,7 +37,7 @@ public sealed partial class MainPage
         }
         check(HasDecodedArtwork<StatisticCardItem>() && HasDecodedArtwork<AchievementItem>(),
             "Native achievement cards and statistics display the Hi-Res images");
-        await CapturePolishAsync(Path.Combine(root, "visual-qa", "achievement-artwork-hi-res.png"), 1, AchievementsScrollViewer);
+        await CapturePolishAsync(Path.Combine(screenshots, "achievement-artwork-hi-res.png"), 1, AchievementsScrollViewer);
 
         if (!AchievementArtworkAssets.OriginalsAvailable)
         {
@@ -51,7 +53,7 @@ public sealed partial class MainPage
             && AchievementArtworkStyleButton is { Visibility: Visibility.Visible, IsChecked: false, Content: FontIcon { Glyph: "\uE91B" } }
             && HasStyleTooltip("Hires Artwork"),
             "The icon-only Hires Artwork button shows its tooltip directly before Library Tools");
-        await CapturePolishAsync(Path.Combine(root, "visual-qa", "achievement-artwork-toolbar.png"), 1, PageHeader);
+        await CapturePolishAsync(Path.Combine(screenshots, "achievement-artwork-toolbar.png"), 1, PageHeader);
 
         async Task SwitchStyleAsync(bool useOriginal)
         {
@@ -92,8 +94,8 @@ public sealed partial class MainPage
                 && opaqueLevels[(int)((opaqueLevels.Count - 1) * 0.95)] >= 155,
                 $"Low Res {name} has deep shadows, bright highlights and a transparent background");
         }
-        await CapturePolishAsync(Path.Combine(root, "visual-qa", "achievement-artwork-low-res.png"), 1, AchievementsScrollViewer);
-        await CapturePolishAsync(Path.Combine(root, "visual-qa", "achievement-artwork-toolbar-low-res.png"), 1, PageHeader);
+        await CapturePolishAsync(Path.Combine(screenshots, "achievement-artwork-low-res.png"), 1, AchievementsScrollViewer);
+        await CapturePolishAsync(Path.Combine(screenshots, "achievement-artwork-toolbar-low-res.png"), 1, PageHeader);
         await SwitchStyleAsync(false);
     }
 }
