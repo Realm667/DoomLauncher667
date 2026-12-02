@@ -1085,7 +1085,7 @@
                     PlayRequested="PlayButton_Click"
                     ReadMoreRequested="ReadMoreButton_Click"
                     RescrapeRequested="RescrapeIdGamesButton_Click" QueueRequested="PersonalQueue_Click"
-                    MapsRequested="MapsProgress_Click" SavesRequested="Saves_Click" HistoryRequested="MetadataHistory_Click"
+                    MapsRequested="MapsProgress_Click" MapCaptureRequested="MapCapture_Click" SavesRequested="Saves_Click" HistoryRequested="MetadataHistory_Click"
                     ScreenshotDeleteRequested="SidebarScreenshotDelete"
                     ScreenshotBatchDeleteRequested="SidebarScreenshotsDelete" />
             </Grid>
@@ -1498,7 +1498,7 @@
                                     PlayRequested="PlayButton_Click"
                                     ReadMoreRequested="ReadMoreButton_Click"
                                     RescrapeRequested="RescrapeIdGamesButton_Click" QueueRequested="PersonalQueue_Click"
-                                    MapsRequested="MapsProgress_Click" SavesRequested="Saves_Click" HistoryRequested="MetadataHistory_Click"
+                                    MapsRequested="MapsProgress_Click" MapCaptureRequested="MapCapture_Click" SavesRequested="Saves_Click" HistoryRequested="MetadataHistory_Click"
                                     ScreenshotDeleteRequested="SidebarScreenshotDelete"
                                     ScreenshotBatchDeleteRequested="SidebarScreenshotsDelete" />
                             </Grid>
@@ -1550,7 +1550,7 @@
                                     PlayRequested="PlayButton_Click"
                                     ReadMoreRequested="ReadMoreButton_Click"
                                     RescrapeRequested="RescrapeIdGamesButton_Click" QueueRequested="PersonalQueue_Click"
-                                    MapsRequested="MapsProgress_Click" SavesRequested="Saves_Click" HistoryRequested="MetadataHistory_Click"
+                                    MapsRequested="MapsProgress_Click" MapCaptureRequested="MapCapture_Click" SavesRequested="Saves_Click" HistoryRequested="MetadataHistory_Click"
                                     ScreenshotDeleteRequested="SidebarScreenshotDelete"
                                     ScreenshotBatchDeleteRequested="SidebarScreenshotsDelete" />
                             </Grid>

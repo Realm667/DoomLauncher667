@@ -21,6 +21,11 @@ public sealed partial class MainPage
                 return;
 
             var token = _loadCancellation.Token;
+            if (screenshot.IsMapPreview)
+            {
+                await RemoveSidebarMapPreviewAsync(screenshot, token);
+                return;
+            }
             var media = await _app.NativeLibraryService.LoadGameMediaAsync(screenshot.GameFileId, token);
             var file = media.Screenshots.FirstOrDefault(item => Path.GetFullPath(item.FullPath)
                 .Equals(screenshot.Uri.LocalPath, StringComparison.OrdinalIgnoreCase));
@@ -38,8 +43,14 @@ public sealed partial class MainPage
         {
             var token = _loadCancellation.Token;
             var media = await _app.NativeLibraryService.LoadGameMediaAsync(screenshot.GameFileId, token);
+            var mapPaths = await Task.Run(() => ReadSidebarMapPreviewPathsAsync(screenshot.GameFileId, token), token);
             var choices = media.Screenshots.Select((item, index) => new ScreenshotDeletionChoice(
                     item.FileId, new Uri(item.FullPath), _app.Localization.Format("ScreenshotSelectionItem", index + 1)))
+                .Concat(mapPaths.Select(path =>
+                {
+                    var uri = new Uri(path);
+                    return new ScreenshotDeletionChoice(null, uri, Path.GetFileNameWithoutExtension(uri.LocalPath));
+                }))
                 .ToArray();
             if (choices.Length == 0)
                 return;
@@ -80,10 +91,34 @@ public sealed partial class MainPage
             if (await dialog.ShowAsync() != ContentDialogResult.Primary)
                 return;
 
-            var ids = thumbnails.SelectedItems.OfType<ScreenshotDeletionChoice>()
-                .Select(item => item.FileId!.Value).ToArray();
-            await _app.NativeLibraryService.RemoveScreenshotsAsync(screenshot.GameFileId, ids, token);
-            await ViewModel.RefreshAsync(token);
-            SyncSelection();
+            var selected = thumbnails.SelectedItems.OfType<ScreenshotDeletionChoice>().ToArray();
+            var ids = selected.Where(item => item.FileId.HasValue).Select(item => item.FileId!.Value).ToArray();
+            var previews = selected.Where(item => !item.FileId.HasValue).Select(item => item.Uri.LocalPath).ToArray();
+            await Task.Run(async () =>
+            {
+                using var files = new FileChangeJournal();
+                if (previews.Length > 0)
+                {
+                    var current = (await ReadSidebarMapPreviewPathsAsync(screenshot.GameFileId, token))
+                        .Select(path => new Uri(path).LocalPath).ToHashSet(StringComparer.OrdinalIgnoreCase);
+                    if (previews.Any(path => !current.Contains(path)))
+                        throw new InvalidOperationException(Strings["ScreenshotSelectionChanged"]);
+                    foreach (var path in previews)
+                    {
+                        token.ThrowIfCancellationRequested();
+                        files.Delete(path);
+                    }
+                }
+                await _app.NativeLibraryService.RemoveScreenshotsAsync(screenshot.GameFileId, ids, token);
+                files.Commit();
+            }, token);
+
+            if (ids.Length > 0)
+            {
+                await ViewModel.RefreshAsync(token);
+                SyncSelection();
+            }
+            if (ViewModel.SelectedGame.GameFileId == screenshot.GameFileId)
+                await RefreshSidebarMapPreviewsAsync(ViewModel.SelectedGame);
         });
 }

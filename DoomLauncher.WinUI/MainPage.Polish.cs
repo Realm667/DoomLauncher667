@@ -151,6 +151,7 @@ public sealed partial class MainPage
         pane.EditRequested += (s,e) => OpenAfterClose(EditButton_Click,s,e);
         pane.RescrapeRequested += (s,e) => OpenAfterClose(RescrapeIdGamesButton_Click,s,e);
         pane.ManageCollectionsRequested += (s,e) => OpenAfterClose(ManageCollectionsButton_Click,s,e);
+        pane.MapCaptureRequested += (s,e) => OpenAfterClose(MapCapture_Click,s,e);
         pane.ScreenshotDeleteRequested += (s, e) => { flyout.Hide(); SidebarScreenshotDelete(s, e); };
         pane.ScreenshotBatchDeleteRequested += (s, e) => { flyout.Hide(); SidebarScreenshotsDelete(s, e); };
         pane.ReadMoreRequested += (s,e) => OpenAfterClose(ReadMoreButton_Click,s,e);

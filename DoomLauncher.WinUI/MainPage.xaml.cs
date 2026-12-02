@@ -242,6 +242,7 @@ public sealed partial class MainPage : Page
     {
         if (args.PropertyName == nameof(MainViewModel.SelectedGame))
         {
+            _ = RefreshSidebarMapPreviewsAsync(ViewModel.SelectedGame);
             SyncSelection();
             CompactDetailsButton.IsEnabled = !ViewModel.SelectedGame.IsPlaceholder;
             CompactCollectionDetailsButton.IsEnabled = CompactDetailsButton.IsEnabled;

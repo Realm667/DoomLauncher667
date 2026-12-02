@@ -131,6 +131,7 @@ public sealed partial class MainPage
                 await CapturePolishAsync(Path.Combine(screenshots,"maps-"+width+".png"),1,mapDialog);
                 mapDialog.Hide();await showing;
             }
+            await VerifyMixedScreenshotDeletionAsync(root, mapEntry.GameFileId, check, layout);
             var sizes=new[] { (800,600),(1024,768),(1280,720),(1440,900),(1920,1080) };
             foreach(var culture in new[] { "en-US","de-DE","fr-FR","es-ES" })
             {
