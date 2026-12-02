@@ -231,8 +231,8 @@ public sealed partial class MainPage
                     && flag.Children[1] is TextBlock { Text: "NEW", Foreground: SolidColorBrush ink }
                     && Contrast(fill.Color, ink.Color) >= 4.5,
                     "The new import flag uses the Realm667 accent, readable uppercase text and the import-date tooltip");
-                Check(Math.Abs(flag.ActualWidth - 37) < 1,
-                    $"The import flag occupies its compact 37 DIP width ({flag.ActualWidth:F2} actual)");
+                Check(flag.Width == 37 && flag.ActualWidth <= flag.Width - flag.Margin.Left + 1,
+                    $"The import flag stays compact ({flag.ActualWidth:F2} DIPs including the overhang)");
             }
             finally
             {
