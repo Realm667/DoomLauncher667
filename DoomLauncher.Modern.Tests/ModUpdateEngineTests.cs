@@ -52,7 +52,10 @@ internal static class ModUpdateEngineTests
             await launch.Session.WaitForExitAsync(timeout.Token);
             launchStarts.Add(starter.StartMilliseconds);
             exitUpdates.Add(clock.Elapsed.TotalMilliseconds - starter.ExitMilliseconds);
-            var log = await File.ReadAllTextAsync(Path.Combine(engineDirectory, logName), timeout.Token);
+            var logPath = Path.Combine(engineDirectory, logName);
+            if (!File.Exists(logPath))
+                logPath = Path.Combine(engineDirectory, $"log-{logName.Replace('.', '-')}.txt");
+            var log = await File.ReadAllTextAsync(logPath, timeout.Token);
             if (!log.Contains(marker, StringComparison.Ordinal) || !log.Contains("DL667_MOD_UPDATE_READY", StringComparison.Ordinal))
                 throw new InvalidOperationException("The configured engine did not finish loading the expected version: " + marker);
             if ((await library.LoadGameMediaAsync(entry.GameFileId)).Screenshots.Count == 0)

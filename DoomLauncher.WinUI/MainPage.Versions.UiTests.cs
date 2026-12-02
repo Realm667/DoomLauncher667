@@ -231,13 +231,16 @@ public sealed partial class MainPage
             try
             {
                 await _app.NativeLibraryService.UpdateGameAsync(originalMod with { IwadId = olderIwad });
+                ViewModel.SetCategoryFilter(ViewModels.LibraryCategoryFilter.Mods);
                 ViewModel.SelectedGame = assignmentMod;
+                SyncSelection();
+                await layout();
                 await ViewModel.LoadLaunchOptionsAsync();
                 check(ViewModel.SelectedIwadOption is { } saved && saved.Id == olderIwad && saved.Name == Strings["KeepExisting"]
                     && ViewModel.IwadOptions[0] == saved && ViewModel.IwadOptions[1].Id is null
                     && ViewModel.IwadOptions.Any(choice => choice.Id == latestIwad)
                     && !ViewModel.IwadOptions.Any(choice => choice.Id == groupIwadIds[1]),
-                    "Sidebar Launch Options offers the group leader and preserves the existing older assignment");
+                    $"Sidebar Launch Options offers the group leader and preserves the existing older assignment (game {ViewModel.SelectedGame.GameFileId}, IWAD {ViewModel.SelectedIwadOption?.Id})");
                 await ViewModel.SaveLaunchDefinitionsAsync();
                 check((await _app.NativeLibraryService.LoadGameAsync(assignmentMod.GameFileId)).IwadId == olderIwad,
                     "Saving untouched Launch Options retains the previously assigned older IWAD");
