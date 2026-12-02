@@ -110,6 +110,7 @@
         </Style>
         <Style x:Key="StatisticsValueStyle" TargetType="TextBlock">
             <Setter Property="Margin" Value="0,3,11,3" />
+            <Setter Property="HorizontalAlignment" Value="Right" />
             <Setter Property="VerticalAlignment" Value="Center" />
             <Setter Property="TextAlignment" Value="Right" />
             <Setter Property="FontWeight" Value="SemiBold" />
