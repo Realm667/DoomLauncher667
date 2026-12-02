@@ -421,6 +421,8 @@ public sealed partial class MainPage
 
     private async Task VerifyAchievementOverlaysAsync(string root, Action<bool, string> check, Func<Task> layout)
     {
+        check(File.Exists(Path.Combine(AppContext.BaseDirectory, "Assets", "Audio", "Achievement.wav")),
+            "The portable launcher includes its achievement cue");
         async Task ExpectOverlayAsync(string key, string label)
         {
             for (var attempt = 0; attempt < 100 && !AchievementNotificationBar.IsOpen; attempt++) await Task.Delay(50);
@@ -456,10 +458,24 @@ public sealed partial class MainPage
         var value = minutes.Parameters.AddWithValue("$minutes", 0);
         try
         {
+            var verifyAudio = Environment.GetEnvironmentVariable("DOOMLAUNCHER_UI_TEST_AUDIO") == "1";
+            var played = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+            if (verifyAudio)
+            {
+                // Allow the previous cue to finish before observing the refresh popup.
+                await Task.Delay(500);
+                var player = _achievementCue ?? throw new InvalidOperationException("The achievement audio player was not created.");
+                player.MediaEnded += (_, _) => played.TrySetResult();
+            }
             value.Value = 1;
             await minutes.ExecuteNonQueryAsync();
             await ViewModel.RefreshAsync();
             await ExpectOverlayAsync("exploration.1", "A real catalog refresh immediately delivers a newly unlocked achievement");
+            if (verifyAudio)
+            {
+                await played.Task.WaitAsync(TimeSpan.FromSeconds(5));
+                check(true, "The achievement cue plays to completion again when a new popup appears");
+            }
             AchievementNotificationBar.IsOpen = false;
             await ExpectSavedQueueAsync();
 

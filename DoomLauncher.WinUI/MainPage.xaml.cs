@@ -95,6 +95,8 @@ public sealed partial class MainPage : Page
             _obsidianGenerationCancellation?.Cancel();
             StopMultiplayerBrowsing();
             _achievementOverlayTimer.Stop();
+            _achievementCue?.Dispose();
+            _achievementCue = null;
             DisposeTileImageWatchers();
         };
     }

@@ -1,6 +1,8 @@
 using DoomLauncher.WinUI.Models;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
+using Windows.Media.Core;
+using Windows.Media.Playback;
 
 namespace DoomLauncher.WinUI;
 
@@ -9,6 +11,7 @@ public sealed partial class MainPage
     private readonly Queue<AchievementItem> _achievementOverlays = new();
     private readonly DispatcherTimer _achievementOverlayTimer = new();
     private AchievementItem? _shownAchievement;
+    private MediaPlayer? _achievementCue;
 
     private void QueueAchievementOverlay(AchievementItem achievement)
     {
@@ -45,9 +48,38 @@ public sealed partial class MainPage
         AchievementNotificationBar.Title = Strings["AchievementUnlockedNotification"];
         AchievementNotificationBar.Message = $"{_shownAchievement.Title} — {_shownAchievement.Description}";
         AchievementNotificationBar.IsOpen = true;
-        ElementSoundPlayer.Play(ElementSoundKind.Show);
         ScheduleAchievementOverlay(TimeSpan.FromSeconds(7));
+        PlayAchievementCue();
     }
+
+    private void PlayAchievementCue()
+    {
+        try
+        {
+            if (_achievementCue is null)
+            {
+                _achievementCue = new MediaPlayer { AudioCategory = MediaPlayerAudioCategory.SoundEffects };
+                _achievementCue.CommandManager.IsEnabled = false;
+                _achievementCue.MediaFailed += (_, error) => LogAchievementSoundFailure(error.ErrorMessage);
+                var path = Path.Combine(AppContext.BaseDirectory, "Assets", "Audio", "Achievement.wav");
+                _achievementCue.Source = MediaSource.CreateFromUri(new Uri(path));
+            }
+            else
+            {
+                _achievementCue.PlaybackSession.Position = TimeSpan.Zero;
+            }
+            _achievementCue.Play();
+        }
+        catch (Exception error)
+        {
+            LogAchievementSoundFailure(error.Message);
+            _achievementCue?.Dispose();
+            _achievementCue = null;
+        }
+    }
+
+    private static void LogAchievementSoundFailure(string message) =>
+        System.Diagnostics.Trace.TraceWarning("Achievement cue: {0}", message);
 
     private void AchievementNotificationBar_Closed(InfoBar sender, InfoBarClosedEventArgs args)
     {
