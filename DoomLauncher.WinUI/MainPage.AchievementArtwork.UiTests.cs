@@ -37,20 +37,29 @@ public sealed partial class MainPage
 
         if (!AchievementArtworkAssets.OriginalsAvailable)
         {
-            check(AchievementArtworkStyleSwitch.Visibility == Visibility.Collapsed,
+            check(AchievementArtworkStyleButton.Visibility == Visibility.Collapsed,
                 "The portable launcher uses Hi-Res when no local original sprites are available");
             return;
         }
 
+        check(PageTools.Children.IndexOf(AchievementArtworkStyleButton) == 0
+            && PageTools.Children.IndexOf(LibraryToolsButton) == 1
+            && AchievementArtworkStyleButton is { Visibility: Visibility.Visible, IsChecked: false, Content: "Hires Artwork" },
+            "The header places the default Hires Artwork button directly before Library Tools");
+        await CapturePolishAsync(Path.Combine(root, "visual-qa", "achievement-artwork-toolbar.png"), 1, PageHeader);
+
         async Task SwitchStyleAsync(bool useOriginal)
         {
-            AchievementArtworkStyleSwitch.IsOn = useOriginal;
+            AchievementArtworkStyleButton.IsChecked = useOriginal;
             for (var attempt = 0; attempt < 60 && AchievementArtworkStyle.UseOriginal != useOriginal; attempt++)
                 await Task.Delay(25);
             await layout();
             var state = await _app.UserLibraryStateStore.LoadAsync();
             check(AchievementArtworkStyle.UseOriginal == useOriginal && state.UseOriginalAchievementArtwork == useOriginal,
                 $"The achievement artwork style switches and persists: {useOriginal}");
+            check(AchievementArtworkStyleButton.IsChecked == useOriginal
+                && Equals(AchievementArtworkStyleButton.Content, useOriginal ? "Low Res Original" : "Hires Artwork"),
+                $"The artwork toolbar button shows the active style: {useOriginal}");
         }
 
         await SwitchStyleAsync(true);
@@ -62,6 +71,7 @@ public sealed partial class MainPage
                 == (AchievementArtworkAssets.GetImage(name, useOriginal: true) is WriteableBitmap)),
             "The original style loads each local sprite and uses Hi-Res for absent sprites");
         await CapturePolishAsync(Path.Combine(root, "visual-qa", "achievement-artwork-low-res.png"), 1, AchievementsScrollViewer);
+        await CapturePolishAsync(Path.Combine(root, "visual-qa", "achievement-artwork-toolbar-low-res.png"), 1, PageHeader);
         await SwitchStyleAsync(false);
     }
 }

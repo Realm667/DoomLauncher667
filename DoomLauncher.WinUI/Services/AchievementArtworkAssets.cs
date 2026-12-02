@@ -115,15 +115,16 @@ internal static class AchievementArtworkAssets
         var maximum = Math.Max(source.R, Math.Max(source.G, source.B));
         var minimum = Math.Min(source.R, Math.Min(source.G, source.B));
         var luminance = 0.2126 * source.R + 0.7152 * source.G + 0.0722 * source.B;
-        // Peak brightness keeps saturated sprite details visible after the hue shift.
-        var tone = Math.Pow(Math.Clamp((0.42 * luminance + 0.58 * maximum) / 255 * 1.14, 0, 1), 0.78);
+        // A steeper shadow curve separates dark sprite details while retaining highlight headroom.
+        var brightness = (0.42 * luminance + 0.58 * maximum) / 255;
+        var tone = brightness <= 0.28 ? brightness * 2 : 0.56 + (brightness - 0.28) * (0.44 / 0.72);
         var accent = Math.Clamp((maximum - minimum - 12) / 215.0, 0, 0.9);
         int Channel(double steel, double teal) =>
             (int)Math.Round(steel + (teal - steel) * accent);
 
         return DrawingColor.FromArgb(source.A,
-            Channel(34 + 206 * tone, 21 + 88 * tone),
-            Channel(42 + 204 * tone, 56 + 194 * tone),
-            Channel(52 + 198 * tone, 70 + 185 * tone));
+            Channel(56 + 184 * tone, 35 + 74 * tone),
+            Channel(68 + 178 * tone, 83 + 167 * tone),
+            Channel(82 + 168 * tone, 100 + 155 * tone));
     }
 }

@@ -51,6 +51,7 @@ public sealed class AchievementArtworkAppearance : INotifyPropertyChanged
 {
     public Visibility OriginalOptionVisibility { get; } =
         AchievementArtworkAssets.OriginalsAvailable ? Visibility.Visible : Visibility.Collapsed;
+    public string Label => UseOriginal ? "Low Res Original" : "Hires Artwork";
 
     private bool _useOriginal;
     public bool UseOriginal
@@ -63,6 +64,7 @@ public sealed class AchievementArtworkAppearance : INotifyPropertyChanged
                 return;
             _useOriginal = available;
             PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(UseOriginal)));
+            PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(Label)));
         }
     }
 

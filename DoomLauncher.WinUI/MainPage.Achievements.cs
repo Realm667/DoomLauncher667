@@ -2,6 +2,7 @@ using DoomLauncher.WinUI.Models;
 using DoomLauncher.WinUI.Services;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
+using Microsoft.UI.Xaml.Controls.Primitives;
 
 namespace DoomLauncher.WinUI;
 
@@ -16,8 +17,8 @@ public sealed partial class MainPage
 
     private async void AchievementArtworkStyle_Toggled(object sender, RoutedEventArgs args)
     {
-        var toggle = (ToggleSwitch)sender;
-        var useOriginal = toggle.IsOn;
+        var toggle = (ToggleButton)sender;
+        var useOriginal = toggle.IsChecked == true;
         if (AchievementArtworkStyle.UseOriginal == useOriginal
             || AchievementArtworkStyle.OriginalOptionVisibility != Visibility.Visible)
             return;
@@ -35,7 +36,7 @@ public sealed partial class MainPage
         }
         catch (Exception error)
         {
-            toggle.IsOn = AchievementArtworkStyle.UseOriginal;
+            toggle.IsChecked = AchievementArtworkStyle.UseOriginal;
             await ShowErrorAsync(Strings["AchievementArtworkSaveFailed"], error.Message);
         }
         finally
