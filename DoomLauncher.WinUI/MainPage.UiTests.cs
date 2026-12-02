@@ -220,18 +220,19 @@ public sealed partial class MainPage
             {
                 ThemeManager.Apply(this, "Realm667");
                 await Layout();
-                var flag = FindDescendant<Grid>(contextGrid, "NewImportFlag");
+                var flag = FindDescendant<Grid>(contextGrid, "NewImportFlag")!;
+                var visuals = Path.Combine(root, "visual-qa");
+                Directory.CreateDirectory(visuals);
+                await CapturePolishAsync(Path.Combine(visuals, "new-import-flag.png"), 1, contextGrid);
                 Check(flag is { Visibility: Visibility.Visible }
-                    && Math.Abs(flag.ActualWidth - 37) < 1
                     && Equals(ToolTipService.GetToolTip(flag), contextTarget.ImportedOnText)
                     && flag.Children[0] is Microsoft.UI.Xaml.Shapes.Path { Data: not null, Fill: SolidColorBrush fill }
                     && fill.Color == BrushColor("DoomAccentBrush")
                     && flag.Children[1] is TextBlock { Text: "NEW", Foreground: SolidColorBrush ink }
                     && Contrast(fill.Color, ink.Color) >= 4.5,
                     "The new import flag uses the Realm667 accent, readable uppercase text and the import-date tooltip");
-                var visuals = Path.Combine(root, "visual-qa");
-                Directory.CreateDirectory(visuals);
-                await CapturePolishAsync(Path.Combine(visuals, "new-import-flag.png"), 1, contextGrid);
+                Check(Math.Abs(flag.ActualWidth - 37) < 1,
+                    $"The import flag occupies its compact 37 DIP width ({flag.ActualWidth:F2} actual)");
             }
             finally
             {
