@@ -3,6 +3,8 @@ using DoomLauncher.WinUI.ViewModels;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Controls.Primitives;
+using Microsoft.UI.Xaml.Media;
+using Microsoft.UI.Xaml.Media.Imaging;
 
 namespace DoomLauncher.WinUI;
 
@@ -30,24 +32,55 @@ public sealed partial class MainPage
         HomeRecentLayout.MaximumRowsOrColumns = useSidePanel ? 1 : 3;
     }
 
-    private void HomeHeroLayout_SizeChanged(object sender, SizeChangedEventArgs args)
+    private void HomeHeroLayout_SizeChanged(object sender, SizeChangedEventArgs args) => UpdateHomeHeroLayout();
+
+    private void HomeHeroImageOpened(object sender, RoutedEventArgs args) => UpdateHomeHeroLayout();
+
+    private void UpdateHomeHeroLayout()
     {
-        var width = args.NewSize.Width;
-        var columns = width >= 650;
+        if (HomeHeroLayout?.ActualWidth is not > 0) return;
+
+        const double titleRatio = 4d / 3;
+        const double screenshotRatio = 16d / 9;
+        const double imageGap = 8;
+        const double textGap = 16;
+        const double minimumTextWidth = 270;
+        var padding = HomeHeroLayout.Padding;
+        var width = Math.Max(0, HomeHeroLayout.ActualWidth - padding.Left - padding.Right);
+        var columns = width >= 660;
+        var mediaBudget = columns ? width - minimumTextWidth - textGap : width;
+        var hero = ViewModel.HomeHero;
+        var showShelf = mediaBudget >= 315 && hero.FeaturedScreenshotsVisibility == Visibility.Visible;
+        var hasTwoScreenshots = hero.FeaturedSecondScreenshotVisibility == Visibility.Visible;
+        var mainRatio = hero.FeaturedArtworkIsTitle ? titleRatio : DecodedAspect(HomeFeaturedArtwork.Source, titleRatio);
+        var firstRatio = DecodedAspect(HomeScreenshotOneBrush.ImageSource, screenshotRatio);
+        var secondRatio = DecodedAspect(HomeScreenshotTwoBrush.ImageSource, screenshotRatio);
+        var shelfRatio = showShelf ? hasTwoScreenshots ? Math.Max(firstRatio, secondRatio) : firstRatio : 0;
+        var shelfRows = hasTwoScreenshots ? 2 : 1;
+        var rowGap = hasTwoScreenshots ? imageGap : 0;
+        var columnGap = showShelf ? imageGap : 0;
+        var preferredHeight = columns ? 264 : Math.Clamp(width * 0.32, 145, 225);
+        var fitHeight = (mediaBudget - columnGap + shelfRatio * rowGap / shelfRows) / (mainRatio + shelfRatio / shelfRows);
+        var height = Math.Max(0, Math.Floor(Math.Min(preferredHeight, fitHeight)));
+        var screenshotHeight = Math.Max(0, (height - rowGap) / shelfRows);
+
         HomeHeroLayout.RowSpacing = columns ? 0 : HomeSectionGap;
-        HomeHeroLayout.ColumnSpacing = columns ? 16 : 0;
-        HomeHeroMediaColumn.Width = columns ? new GridLength(1.65, GridUnitType.Star) : new GridLength(0);
+        HomeHeroLayout.ColumnSpacing = columns ? textGap : 0;
+        HomeHeroMediaColumn.Width = columns ? GridLength.Auto : new GridLength(0);
         HomeHeroTextRow.Height = columns ? new GridLength(1, GridUnitType.Star) : GridLength.Auto;
         Grid.SetColumn(HomeHeroMedia, columns ? 1 : 0);
         Grid.SetRow(HomeHeroMedia, columns ? 0 : 1);
-        HomeHeroMedia.Height = columns ? 264 : Math.Round(Math.Clamp(width * 0.32, 145, 225));
+        HomeHeroMedia.Height = height;
+        HomeTitleFrame.Width = height * mainRatio;
+        HomeScreenshotShelf.Visibility = showShelf ? Visibility.Visible : Visibility.Collapsed;
+        HomeScreenshotShelf.Margin = new Thickness(columnGap, 0, 0, 0);
+        HomeScreenshotShelf.Width = screenshotHeight * shelfRatio;
+        HomeScreenshotOne.Width = screenshotHeight * firstRatio;
+        HomeScreenshotTwo.Width = screenshotHeight * secondRatio;
     }
 
-    private void HomeHeroMedia_SizeChanged(object sender, SizeChangedEventArgs args)
-    {
-        var width = args.NewSize.Width;
-        HomeScreenshotShelf.Width = width >= 315 ? Math.Round(width * 0.41) : 0;
-    }
+    private static double DecodedAspect(ImageSource? source, double fallback) =>
+        source is BitmapImage { PixelWidth: > 0, PixelHeight: > 0 } bitmap ? (double)bitmap.PixelWidth / bitmap.PixelHeight : fallback;
 
     private void HomeRecentMore_Click(object sender, RoutedEventArgs args)
     {

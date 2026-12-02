@@ -44,7 +44,11 @@ public sealed class ArtworkViewport : Panel
     {
         Clip = _clip;
         Children.Add(_image);
-        _image.ImageOpened += (_, _) => InvalidateMeasure();
+        _image.ImageOpened += (_, args) =>
+        {
+            InvalidateMeasure();
+            ImageOpened?.Invoke(this, args);
+        };
     }
 
     public BitmapImage? Source
@@ -85,6 +89,7 @@ public sealed class ArtworkViewport : Panel
 
     private bool CropsToStandardFrame => IsTitleArtwork || UseFixedFrame;
 
+    public event RoutedEventHandler? ImageOpened;
     public event ExceptionRoutedEventHandler? ImageFailed;
 
     private void ChangeSource(BitmapImage? previous, BitmapImage? image)

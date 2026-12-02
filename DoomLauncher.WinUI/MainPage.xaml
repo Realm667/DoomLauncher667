@@ -1148,14 +1148,14 @@
                                             </StackPanel>
                                         </Border>
                                     </StackPanel>
-                                    <Grid x:Name="HomeHeroMedia" Grid.Row="1" Height="205" SizeChanged="HomeHeroMedia_SizeChanged">
+                                    <Grid x:Name="HomeHeroMedia" Grid.Row="1" Height="205" HorizontalAlignment="Right">
                                         <Grid.ColumnDefinitions>
-                                            <ColumnDefinition Width="*" />
+                                            <ColumnDefinition Width="Auto" />
                                             <ColumnDefinition Width="Auto" />
                                         </Grid.ColumnDefinitions>
-                                        <Border CornerRadius="{Binding Source={StaticResource DoomThemeAppearance}, Path=SquareCorners, Converter={StaticResource DoomThemeCornerRadiusConverter}, ConverterParameter='10'}" Background="{ThemeResource DoomSurfaceBrush}">
+                                        <Border x:Name="HomeTitleFrame" CornerRadius="{Binding Source={StaticResource DoomThemeAppearance}, Path=SquareCorners, Converter={StaticResource DoomThemeCornerRadiusConverter}, ConverterParameter='10'}" Background="{ThemeResource DoomSurfaceBrush}">
                                             <Grid>
-                                                <local:ArtworkViewport x:Name="HomeFeaturedArtwork"
+                                                <local:ArtworkViewport x:Name="HomeFeaturedArtwork" ImageOpened="HomeHeroImageOpened"
                                                     Source="{x:Bind ViewModel.HomeHero.DetailArtwork, Mode=OneWay}"
                                                     IsTitleArtwork="{x:Bind ViewModel.HomeHero.FeaturedArtworkIsTitle, Mode=OneWay}"
                                                     CorrectDoomPixels="{x:Bind ViewModel.HomeHero.CorrectTitlePixelAspect, Mode=OneWay}" />
@@ -1165,24 +1165,23 @@
                                                     ContentTemplate="{StaticResource ModTileStatusTemplate}" />
                                             </Grid>
                                         </Border>
-                                        <Grid x:Name="HomeScreenshotShelf" Grid.Column="1" Width="0"
-                                            Visibility="{x:Bind ViewModel.HomeHero.FeaturedScreenshotsVisibility, Mode=OneWay}">
-                                            <Grid Margin="8,0,0,0" RowSpacing="8">
+                                        <Grid x:Name="HomeScreenshotShelf" Grid.Column="1" Width="0" Visibility="Collapsed">
+                                            <Grid RowSpacing="8">
                                                 <Grid.RowDefinitions>
                                                     <RowDefinition Height="*" />
                                                     <RowDefinition Height="*" />
                                                 </Grid.RowDefinitions>
-                                                <Border x:Name="HomeScreenshotOne" CornerRadius="{Binding Source={StaticResource DoomThemeAppearance}, Path=SquareCorners, Converter={StaticResource DoomThemeCornerRadiusConverter}, ConverterParameter='8'}"
+                                                <Border x:Name="HomeScreenshotOne" HorizontalAlignment="Right" CornerRadius="{Binding Source={StaticResource DoomThemeAppearance}, Path=SquareCorners, Converter={StaticResource DoomThemeCornerRadiusConverter}, ConverterParameter='8'}"
                                                     Grid.RowSpan="{x:Bind ViewModel.HomeHero.FeaturedFirstScreenshotSpan, Mode=OneWay}">
                                                     <Border.Background>
-                                                        <ImageBrush x:Name="HomeScreenshotOneBrush" Stretch="Uniform"
+                                                        <ImageBrush x:Name="HomeScreenshotOneBrush" Stretch="UniformToFill" ImageOpened="HomeHeroImageOpened"
                                                             ImageSource="{x:Bind ViewModel.HomeHero.FeaturedScreenshotOne, Mode=OneWay}" />
                                                     </Border.Background>
                                                 </Border>
-                                                <Border x:Name="HomeScreenshotTwo" Grid.Row="1" CornerRadius="{Binding Source={StaticResource DoomThemeAppearance}, Path=SquareCorners, Converter={StaticResource DoomThemeCornerRadiusConverter}, ConverterParameter='8'}"
+                                                <Border x:Name="HomeScreenshotTwo" Grid.Row="1" HorizontalAlignment="Right" CornerRadius="{Binding Source={StaticResource DoomThemeAppearance}, Path=SquareCorners, Converter={StaticResource DoomThemeCornerRadiusConverter}, ConverterParameter='8'}"
                                                     Visibility="{x:Bind ViewModel.HomeHero.FeaturedSecondScreenshotVisibility, Mode=OneWay}">
                                                     <Border.Background>
-                                                        <ImageBrush x:Name="HomeScreenshotTwoBrush" Stretch="Uniform"
+                                                        <ImageBrush x:Name="HomeScreenshotTwoBrush" Stretch="UniformToFill" ImageOpened="HomeHeroImageOpened"
                                                             ImageSource="{x:Bind ViewModel.HomeHero.FeaturedScreenshotTwo, Mode=OneWay}" />
                                                     </Border.Background>
                                                 </Border>

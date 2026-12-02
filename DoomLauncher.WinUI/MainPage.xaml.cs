@@ -263,6 +263,8 @@ public sealed partial class MainPage : Page
         }
         if (args.PropertyName == nameof(MainViewModel.HomeRecent))
             UpdateHomeShowcase();
+        if (args.PropertyName == nameof(MainViewModel.HomeHero))
+            UpdateHomeHeroLayout();
         if (args.PropertyName == nameof(MainViewModel.HomeBrowse))
             UpdateHomeBrowse();
         if (args.PropertyName != nameof(MainViewModel.LaunchStatus))

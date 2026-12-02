@@ -667,25 +667,37 @@ public sealed partial class MainPage
                 check(HomeFeaturedArtwork.Clip is RectangleGeometry featuredFrame
                     && FindDescendant<ArtworkViewport>(recent!)?.Clip is RectangleGeometry recentFrame
                     && HomeFeaturedArtwork.IsTitleArtwork == ViewModel.HomeHero.FeaturedArtworkIsTitle
-                    && (!HomeFeaturedArtwork.IsTitleArtwork || IsFourByThree(featuredFrame.Rect)) && IsFourByThree(recentFrame.Rect),
-                    $"Home preserves 4:3 for its title artwork at {width} DIP");
+                    && (!HomeFeaturedArtwork.IsTitleArtwork || IsFourByThree(featuredFrame.Rect)) && IsFourByThree(recentFrame.Rect)
+                    && Math.Abs(featuredFrame.Rect.Width - HomeTitleFrame.ActualWidth) < 2
+                    && Math.Abs(featuredFrame.Rect.Height - HomeTitleFrame.ActualHeight) < 2,
+                    $"Home fills the entire featured image frame and preserves 4:3 title artwork at {width} DIP");
                 check(FindDescendant<ContentPresenter>(HomeFeaturedCard, "ShowcaseHoverChrome")?.BackgroundTransition?.Duration == TimeSpan.FromMilliseconds(300),
                     "Featured card backgrounds use the native 300 ms hover transition");
                 for (var attempt = 0; attempt < 40 && HomeScreenshotTwoBrush.ImageSource is Microsoft.UI.Xaml.Media.Imaging.BitmapImage { PixelWidth: 0 }; attempt++)
                     await Task.Delay(25);
+                await layout();
+                var mediaLeft = HomeHeroMedia.TransformToVisual(HomeHeroLayout).TransformPoint(default).X;
+                var rightEdge = HomeHeroLayout.ActualWidth - HomeHeroLayout.Padding.Right;
+                check(Math.Abs(mediaLeft + HomeHeroMedia.ActualWidth - rightEdge) < 2
+                    && (Grid.GetColumn(HomeHeroMedia) == 0 || Math.Abs(HomeHeroText.ActualWidth + HomeHeroLayout.Padding.Left
+                        + HomeHeroLayout.ColumnSpacing - mediaLeft) < 2),
+                    $"Featured media reaches the right inset and text fills the remaining width at {width} DIP");
                 await CapturePolishAsync(Path.Combine(screenshots, $"home-responsive-{width}.png"), 1);
-                if (HomeHeroMedia.ActualWidth >= 315)
+                if (HomeScreenshotShelf.Visibility == Visibility.Visible)
                 {
                     var art = HomeFeaturedArtwork.TransformToVisual(HomeFeaturedCard).TransformPoint(default);
                     var firstScreenshot = HomeScreenshotOne.TransformToVisual(HomeFeaturedCard).TransformPoint(default);
                     var secondScreenshot = HomeScreenshotTwo.TransformToVisual(HomeFeaturedCard).TransformPoint(default);
-                    check(HomeScreenshotOneBrush.ImageSource is Microsoft.UI.Xaml.Media.Imaging.BitmapImage { PixelWidth: > 0 }
-                        && HomeScreenshotTwoBrush.ImageSource is Microsoft.UI.Xaml.Media.Imaging.BitmapImage { PixelWidth: > 0 }
-                        && HomeScreenshotOneBrush.Stretch == Stretch.Uniform && HomeScreenshotTwoBrush.Stretch == Stretch.Uniform
-                        && firstScreenshot.X > art.X && Math.Abs(firstScreenshot.X - secondScreenshot.X) < 1
+                    check(HomeScreenshotOneBrush.ImageSource is BitmapImage { PixelWidth: > 0 } firstImage
+                        && HomeScreenshotTwoBrush.ImageSource is BitmapImage { PixelWidth: > 0 } secondImage
+                        && HomeScreenshotOne.CornerRadius.TopRight > 0 && HomeScreenshotTwo.CornerRadius.BottomRight > 0
+                        && Math.Abs(HomeScreenshotOne.ActualWidth - HomeScreenshotOne.ActualHeight * firstImage.PixelWidth / firstImage.PixelHeight) < 2
+                        && Math.Abs(HomeScreenshotTwo.ActualWidth - HomeScreenshotTwo.ActualHeight * secondImage.PixelWidth / secondImage.PixelHeight) < 2
+                        && firstScreenshot.X > art.X
+                        && Math.Abs(firstScreenshot.X + HomeScreenshotOne.ActualWidth - secondScreenshot.X - HomeScreenshotTwo.ActualWidth) < 2
                         && HomeScreenshotOne.ActualHeight > 0 && HomeScreenshotTwo.ActualHeight > 0
                         && secondScreenshot.Y > firstScreenshot.Y + HomeScreenshotOne.ActualHeight - 1,
-                        $"Featured shows the title artwork beside two stacked screenshots at {width} DIP");
+                        $"Featured shows two rounded, uncropped screenshots aligned on the same right edge at {width} DIP");
                 }
                 if (width == 670)
                 {
