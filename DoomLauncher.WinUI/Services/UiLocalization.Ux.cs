@@ -166,6 +166,8 @@ public sealed partial class UiLocalization
             ["ArchiveMissing", "The local mod archive is unavailable.", "Das lokale Mod-Archiv ist nicht verfügbar.", "L’archive locale est indisponible.", "El archivo local no está disponible."],
             ["NoMaps", "No supported maps were found in this archive.", "Keine unterstützten Maps in diesem Archiv gefunden.", "Aucune carte prise en charge.", "No se encontraron mapas compatibles."],
             ["MapPreview", "Automap", "Automap", "Carte automatique", "Automapa"],
+            ["MapPreviewEnlarge", "Enlarge {0}", "{0} vergrößern", "Agrandir : {0}", "Ampliar: {0}"],
+            ["MapPreviewBack", "Back to maps", "Zurück zu den Maps", "Retour aux cartes", "Volver a los mapas"],
             ["MapCaptureAction", "Generate map previews", "Map-Vorschauen erzeugen", "Générer les aperçus des cartes", "Generar vistas previas de mapas"],
             ["MapCapturePrompt", "Capture the player’s starting view for each map with UZDoom in the background?", "Die Spieler-Startansicht jeder Map mit UZDoom im Hintergrund aufnehmen?", "Capturer en arrière-plan la vue initiale de chaque carte avec UZDoom ?", "¿Capturar en segundo plano la vista inicial de cada mapa con UZDoom?"],
             ["MapCaptureLater", "Not now", "Jetzt nicht", "Pas maintenant", "Ahora no"],

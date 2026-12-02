@@ -306,8 +306,37 @@ public sealed partial class MainPage
                     && FindDescendant<StackPanel>(mapContent, "MapGeometryMetrics") is not null
                     && FindDescendant<StackPanel>(mapContent, "MapObjectMetrics") is not null,
                     "Maps shows its organized metrics and renders the initial automap without a checkbox at " + width);
+                var mapList = FindDescendant<ListView>(mapContent, "MapList")!;
+                var selectionBeforePreview = mapList.SelectedItem;
+                var tileWidth = automapTile.ActualWidth;
+                foreach (var (buttonName, image, screenshotName) in new (string, ImageSource?, string)[]
+                {
+                    ("OpenAutomapImage", automap.Source, "automap"),
+                    ("OpenPlayerStartImage", start.Source, "player-start"),
+                })
+                {
+                    var opener = FindDescendant<Button>(mapContent, buttonName)!;
+                    check(opener.Visibility == Visibility.Visible && opener.IsTabStop, $"The {screenshotName} tile is keyboard actionable at {width}");
+                    ((IInvokeProvider)new ButtonAutomationPeer(opener).GetPattern(PatternInterface.Invoke)).Invoke();
+                    await layout();
+                    var fullView = FindDescendant<ScrollViewer>(mapContent, "MapFullImageView")!;
+                    var fullImage = FindDescendant<Image>(fullView, "MapFullImage")!;
+                    check(fullView.Visibility == Visibility.Visible && fullView.ZoomMode == ZoomMode.Enabled
+                        && fullImage.ActualWidth > tileWidth && fullImage.Stretch == Stretch.Uniform
+                        && ReferenceEquals(fullImage.Source, image) && mapDialog.PrimaryButtonText.Length == 0
+                        && mapDialog.CloseButtonText == Strings["MapPreviewBack"],
+                        $"The {screenshotName} tile opens a larger, uncropped, zoomable view at {width}");
+                    if (width == 1440)
+                        await CapturePolishAsync(Path.Combine(screenshots, $"maps-full-{screenshotName}.png"), 1, mapDialog);
+                    var back = FindDescendant<Button>(mapDialog, "CloseButton")!;
+                    ((IInvokeProvider)new ButtonAutomationPeer(back).GetPattern(PatternInterface.Invoke)).Invoke();
+                    await layout();
+                    check(fullView.Visibility == Visibility.Collapsed && ReferenceEquals(_activeThemedDialog, mapDialog)
+                        && ReferenceEquals(mapList.SelectedItem, selectionBeforePreview) && mapDialog.PrimaryButtonText == Strings["LaunchSelectedMap"],
+                        $"Closing the enlarged {screenshotName} returns to the same map at {width}");
+                }
                 var firstMapImage = automap.Source;
-                FindDescendant<ListView>(mapContent, "MapList")!.SelectedIndex = 1;
+                mapList.SelectedIndex = 1;
                 for (var attempt = 0; attempt < 80 && (automap.Source is null || ReferenceEquals(automap.Source, firstMapImage)); attempt++) await Task.Delay(25);
                 check(automap.Source is Microsoft.UI.Xaml.Media.Imaging.BitmapImage { PixelWidth: > 0 }
                     && !ReferenceEquals(automap.Source, firstMapImage) && mapTitle.Text.StartsWith("MAP02"),
@@ -315,7 +344,8 @@ public sealed partial class MainPage
                 for (var attempt = 0; attempt < 80 && start.Source is not BitmapImage { PixelWidth: > 0 }; attempt++) await Task.Delay(25);
                 await CapturePolishAsync(Path.Combine(screenshots,"maps-"+width+".png"),1,mapDialog);
                 check(start.Source is BitmapImage { PixelWidth: > 0, UriSource: { } placeholderUri }
-                    && placeholderUri == expectedPlaceholder && !start.UseFixedFrame,
+                    && placeholderUri == expectedPlaceholder && !start.UseFixedFrame
+                    && FindDescendant<Button>(mapContent, "OpenPlayerStartImage")?.Visibility == Visibility.Collapsed,
                     $"A missing start view displays the standard placeholder in the right tile at {width} ({start.Source?.UriSource}, {start.Source?.PixelWidth}px, cover={start.UseFixedFrame})");
                 mapDialog.Hide();await showing;
             }

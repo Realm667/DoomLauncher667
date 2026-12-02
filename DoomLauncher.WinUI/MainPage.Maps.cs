@@ -43,22 +43,21 @@ public sealed partial class MainPage
         AutomationProperties.SetName(preview, Strings["MapPreview"]);
         var background = MapBrowserService.PreviewBackground;
         var automapBrush = new SolidColorBrush(Windows.UI.Color.FromArgb(background.A, background.R, background.G, background.B));
-        var imageScroll = new ScrollViewer { Content = preview, HorizontalContentAlignment = HorizontalAlignment.Center,
-            VerticalContentAlignment = VerticalAlignment.Center, ZoomMode = ZoomMode.Enabled,
-            HorizontalScrollBarVisibility = ScrollBarVisibility.Auto, VerticalScrollBarVisibility = ScrollBarVisibility.Auto,
-            MinZoomFactor = .25f, MaxZoomFactor = 5, Background = automapBrush };
         const double tileAspect = 16d / 9;
         var startImage = new ArtworkViewport { Name = "PlayerStartPreview", IsTitleArtwork = false,
             UseFixedFrame = true, FixedFrameAspectRatio = tileAspect };
         AutomationProperties.SetName(startImage, Strings["MapStartView"]);
         var status = MapTileNote(string.Empty);
         AutomationProperties.SetLiveSetting(status, AutomationLiveSetting.Polite);
-        var automapTile = new Grid { Name = "AutomapTile", Background = automapBrush, Children = { imageScroll, status } };
-        var startTile = new Grid { Name = "PlayerStartTile", Background = (Brush)Application.Current.Resources["DoomSurfaceElevatedBrush"], Children = { startImage } };
+        var openAutomap = CreateMapImageButton("OpenAutomapImage", Strings["MapPreview"]);
+        var openStart = CreateMapImageButton("OpenPlayerStartImage", Strings["MapStartView"]);
+        var automapTile = new Grid { Name = "AutomapTile", Background = automapBrush, Children = { preview, status, openAutomap } };
+        var startTile = new Grid { Name = "PlayerStartTile", Background = (Brush)Application.Current.Resources["DoomSurfaceElevatedBrush"], Children = { startImage, openStart } };
         void SetStartView(BitmapImage source, bool hasScreenshot)
         {
             startImage.UseFixedFrame = hasScreenshot;
             startImage.Source = source;
+            openStart.Visibility = hasScreenshot ? Visibility.Visible : Visibility.Collapsed;
             AutomationProperties.SetName(startImage, Strings[hasScreenshot ? "MapStartView" : "MapStartViewMissing"]);
         }
         startImage.ImageFailed += (_, _) =>
@@ -119,6 +118,7 @@ public sealed partial class MainPage
             SetMapMetrics(geometry, "MapGeometry", ("MapVertices", map.Vertices.Count), ("MapLines", map.Lines.Count), ("MapSectors", map.Sectors));
             SetMapMetrics(objects, "MapObjects", ("MapThings", map.Things), ("MapMonsters", map.StandardMonsters), ("MapItems", map.StandardItems), ("MapSecrets", map.Secrets));
             preview.Source = null;
+            openAutomap.Visibility = Visibility.Collapsed;
             status.Text = Strings["MapPreviewLoading"];
             status.Visibility = Visibility.Visible;
             try
@@ -130,7 +130,7 @@ public sealed partial class MainPage
                 await bitmap.SetSourceAsync(stream);
                 token.ThrowIfCancellationRequested();
                 preview.Source = bitmap;
-                imageScroll.ChangeView(0, 0, 1, true);
+                openAutomap.Visibility = Visibility.Visible;
                 status.Visibility = Visibility.Collapsed;
             }
             catch (OperationCanceledException) { }
@@ -153,8 +153,69 @@ public sealed partial class MainPage
         content.Children.Add(columns);
         if (scan.Warnings.Count > 0)
             content.Children.Add(new TextBlock { Text = string.Join("\n", scan.Warnings), TextWrapping = TextWrapping.Wrap });
-        var dialog = FeatureDialog(title, new ScrollViewer { Content = content, MaxHeight = 720 }, Strings["LaunchSelectedMap"]);
+        var mapsView = new ScrollViewer { Content = content, MaxHeight = 720 };
+        var largeImage = new Image { Name = "MapFullImage", Stretch = Stretch.Uniform };
+        var largeView = new ScrollViewer
+        {
+            Name = "MapFullImageView", Content = largeImage, Visibility = Visibility.Collapsed,
+            ZoomMode = ZoomMode.Enabled, MinZoomFactor = 1, MaxZoomFactor = 5,
+            HorizontalScrollMode = ScrollMode.Enabled, VerticalScrollMode = ScrollMode.Enabled,
+            HorizontalScrollBarVisibility = ScrollBarVisibility.Auto, VerticalScrollBarVisibility = ScrollBarVisibility.Auto,
+        };
+        largeView.SizeChanged += (_, args) =>
+        {
+            largeImage.Width = args.NewSize.Width;
+            largeImage.Height = args.NewSize.Height;
+        };
+        var dialogBody = new Grid { Width = dialogWidth, Children = { mapsView, largeView } };
+        var dialog = FeatureDialog(title, dialogBody, Strings["LaunchSelectedMap"]);
         if (trackingAvailable) { dialog.SecondaryButtonText = Strings["LaunchNextMap"]; dialog.IsSecondaryButtonEnabled = maps.Any(map => !completed.Contains(map.Name)); }
+        var mapsTitle = dialog.Title;
+        var secondary = dialog.SecondaryButtonText;
+        Button? imageOpener = null;
+        double mapsOffset = 0;
+        void OpenImage(Button opener, ImageSource? source, string imageLabel, Brush fill)
+        {
+            if (source is null || list.SelectedItem is not ListViewItem { Tag: MapDocument map }) return;
+            imageOpener = opener;
+            mapsOffset = mapsView.VerticalOffset;
+            largeImage.Source = source;
+            AutomationProperties.SetName(largeImage, imageLabel);
+            largeView.Background = fill;
+            largeView.Height = UiLayoutPolicy.DialogHeight(XamlRoot.Size.Height);
+            largeView.Visibility = Visibility.Visible;
+            mapsView.Visibility = Visibility.Collapsed;
+            var imageTitle = CreateDraggableDialogTitle($"{map.Name} · {imageLabel}");
+            imageTitle.MinWidth = Math.Min(imageTitle.MinWidth, dialogWidth);
+            dialog.Title = imageTitle;
+            dialog.PrimaryButtonText = dialog.SecondaryButtonText = string.Empty;
+            dialog.CloseButtonText = Strings["MapPreviewBack"];
+            largeView.ChangeView(0, 0, 1, true);
+            largeView.Focus(FocusState.Programmatic);
+        }
+        openAutomap.Click += (_, _) => OpenImage(openAutomap, preview.Source, Strings["MapPreview"], automapBrush);
+        openStart.Click += (_, _) => OpenImage(openStart, startImage.Source, Strings["MapStartView"], startTile.Background);
+        dialog.Closing += (_, args) =>
+        {
+            if (imageOpener is not { } opener || _loadCancellation.IsCancellationRequested) return;
+            args.Cancel = true;
+            imageOpener = null;
+            largeView.ChangeView(0, 0, 1, true);
+            largeView.Visibility = Visibility.Collapsed;
+            largeImage.Source = null;
+            mapsView.Visibility = Visibility.Visible;
+            dialog.Title = mapsTitle;
+            dialog.PrimaryButtonText = Strings["LaunchSelectedMap"];
+            dialog.SecondaryButtonText = secondary;
+            dialog.CloseButtonText = Strings["Close"];
+            var offset = mapsOffset;
+            DispatcherQueue.TryEnqueue(Microsoft.UI.Dispatching.DispatcherQueuePriority.Low, () =>
+            {
+                if (imageOpener is not null) return;
+                opener.Focus(FocusState.Programmatic);
+                mapsView.ChangeView(null, offset, null, true);
+            });
+        };
         list.SelectedIndex = 0;
         ContentDialogResult result;
         try { result = await dialog.ShowAsync(); }
@@ -168,6 +229,30 @@ public sealed partial class MainPage
             : result == ContentDialogResult.Secondary ? maps.FirstOrDefault(map => !completed.Contains(map.Name)) : null;
         if (selected is not null)
             await ViewModel.LaunchFeatureRequestAsync(new GameLaunchRequest(game.GameFileId, game.Title, Map: selected.Name), _loadCancellation.Token);
+    }
+
+    private Button CreateMapImageButton(string name, string label)
+    {
+        var resources = Application.Current.Resources;
+        var button = new Button
+        {
+            Name = name, Visibility = Visibility.Collapsed, Background = new SolidColorBrush(Microsoft.UI.Colors.Transparent),
+            HorizontalAlignment = HorizontalAlignment.Stretch, VerticalAlignment = VerticalAlignment.Stretch,
+            HorizontalContentAlignment = HorizontalAlignment.Right, VerticalContentAlignment = VerticalAlignment.Bottom,
+            Padding = new Thickness(8), BorderThickness = new Thickness(0), UseSystemFocusVisuals = true,
+            Content = new Border
+            {
+                Padding = new Thickness(7), CornerRadius = new CornerRadius(4),
+                Background = (Brush)resources["DoomSurfaceElevatedBrush"],
+                Child = new FontIcon { Glyph = "\uE740", FontSize = 14 },
+            },
+        };
+        button.Resources["ButtonBackgroundPointerOver"] = resources["DoomControlAccentLowBrush"];
+        button.Resources["ButtonBackgroundPressed"] = resources["DoomControlAccentLowBrush"];
+        var description = _app.Localization.Format("MapPreviewEnlarge", label);
+        ToolTipService.SetToolTip(button, description);
+        AutomationProperties.SetName(button, description);
+        return button;
     }
 
     private static Grid MapTwoColumns(FrameworkElement left, FrameworkElement right)
