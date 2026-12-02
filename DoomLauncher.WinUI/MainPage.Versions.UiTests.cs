@@ -219,7 +219,9 @@ public sealed partial class MainPage
             check(Microsoft.UI.Xaml.Automation.AutomationProperties.GetName(GroupVersionsButton)=="Versionen gruppieren",
                 "Grouping toggle exposes its translated accessibility name");
             Width=1440;ApplyResponsiveLayout();await layout();
-            var groupIwadIds = header.VersionMembers.Select(member => member.CatalogEntry.OwnIwadId!.Value).ToArray();
+            var groupIwadIds = ViewModel.ListRows.Single(row => row.IsVersionGroup).VersionMembers
+                .Select(member => member.CatalogEntry.OwnIwadId!.Value).ToArray();
+            check(groupIwadIds.Length == 3, "Launch choices are checked against the three versions in the current group");
             var assignmentMod = ViewModel.CatalogItems.First(item => item.Category == "Mod");
             var originalMod = await _app.NativeLibraryService.LoadGameAsync(assignmentMod.GameFileId);
             var latestIwad = groupIwadIds[0];
@@ -240,7 +242,9 @@ public sealed partial class MainPage
                     && ViewModel.IwadOptions[0] == saved && ViewModel.IwadOptions[1].Id is null
                     && ViewModel.IwadOptions.Any(choice => choice.Id == latestIwad)
                     && !ViewModel.IwadOptions.Any(choice => choice.Id == groupIwadIds[1]),
-                    $"Sidebar Launch Options offers the group leader and preserves the existing older assignment (game {ViewModel.SelectedGame.GameFileId}, IWAD {ViewModel.SelectedIwadOption?.Id})");
+                    "Sidebar Launch Options offers the group leader and preserves the existing older assignment " +
+                    $"(group {string.Join(',', groupIwadIds)}, game {ViewModel.SelectedGame.GameFileId}, selected {ViewModel.SelectedIwadOption}, " +
+                    $"expected label {Strings["KeepExisting"]}, list {string.Join("; ", ViewModel.IwadOptions.Select(choice => $"{choice.Id}:{choice.Name}"))})");
                 await ViewModel.SaveLaunchDefinitionsAsync();
                 check((await _app.NativeLibraryService.LoadGameAsync(assignmentMod.GameFileId)).IwadId == olderIwad,
                     "Saving untouched Launch Options retains the previously assigned older IWAD");
