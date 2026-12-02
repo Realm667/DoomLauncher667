@@ -28,11 +28,15 @@
             </StackPanel>
         </DataTemplate>
         <DataTemplate x:Key="NewImportBadgeTemplate" x:DataType="models:LibraryItem">
-            <Border Padding="4,1" Background="{ThemeResource DoomControlAccentBrush}"
-                    CornerRadius="{Binding Source={StaticResource DoomThemeAppearance}, Path=SquareCorners, Converter={StaticResource DoomThemeCornerRadiusConverter}, ConverterParameter='4'}" ToolTipService.ToolTip="{x:Bind ImportedOnText}"
-                    Visibility="{x:Bind NewBadgeVisibility, Mode=OneWay}">
-                <TextBlock Text="New" FontSize="10" FontWeight="SemiBold" Foreground="{ThemeResource DoomControlAccentForegroundBrush}" />
-            </Border>
+            <Grid x:Name="NewImportFlag" MinWidth="37" Height="16" Margin="-2,-1,0,0"
+                  ToolTipService.ToolTip="{x:Bind ImportedOnText}"
+                  Visibility="{x:Bind NewBadgeVisibility, Mode=OneWay}">
+                <Path Data="M 0,0 L 37,0 L 30,16 L 0,16 Z" Stretch="Fill"
+                      Fill="{ThemeResource DoomAccentBrush}" />
+                <TextBlock Margin="4,0,10,0" VerticalAlignment="Center" Text="NEW"
+                           FontSize="10" FontWeight="Bold" CharacterSpacing="50"
+                           Foreground="{ThemeResource DoomAccentForegroundBrush}" />
+            </Grid>
         </DataTemplate>
         <models:ListColumnLayout x:Key="ListColumnLayout" IncludeDownloaded="False" />
         <models:ListColumnLayout x:Key="CollectionListColumnLayout" />
