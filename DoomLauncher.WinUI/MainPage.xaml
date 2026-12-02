@@ -546,6 +546,12 @@
                     Orientation="Horizontal"
                     Spacing="8"
                     Visibility="{x:Bind ViewModel.StandardToolbarVisibility, Mode=OneWay}">
+                    <ToggleButton x:Name="AchievementArtworkStyleButton"
+                        Content="{Binding Source={StaticResource AchievementArtworkAppearance}, Path=Label}"
+                        ToolTipService.ToolTip="{Binding AchievementArtworkStyle}"
+                        Visibility="{Binding Source={StaticResource AchievementArtworkAppearance}, Path=OriginalOptionVisibility}"
+                        IsChecked="{Binding Source={StaticResource AchievementArtworkAppearance}, Path=UseOriginal, Mode=OneWay}"
+                        Checked="AchievementArtworkStyle_Toggled" Unchecked="AchievementArtworkStyle_Toggled" />
                     <DropDownButton x:Name="LibraryToolsButton" AutomationProperties.Name="{Binding LibraryTools}" ToolTipService.ToolTip="{Binding LibraryTools}">
                         <FontIcon Glyph="&#xE713;" />
                         <DropDownButton.Flyout><MenuFlyout Opening="LibraryTools_Opening">
@@ -2000,11 +2006,6 @@
                 x:Name="AchievementsScrollViewer"
                 Visibility="{Binding ViewModel.AchievementsVisibility, ElementName=RootPage}">
                     <StackPanel Spacing="24">
-                    <ToggleSwitch x:Name="AchievementArtworkStyleSwitch" HorizontalAlignment="Left"
-                        Header="{Binding AchievementArtworkStyle}" OffContent="Hi-Res" OnContent="Low Res Original"
-                        Visibility="{Binding Source={StaticResource AchievementArtworkAppearance}, Path=OriginalOptionVisibility}"
-                        IsOn="{Binding Source={StaticResource AchievementArtworkAppearance}, Path=UseOriginal, Mode=OneWay}"
-                        Toggled="AchievementArtworkStyle_Toggled" />
                     <ItemsControl ItemsSource="{Binding ViewModel.AchievementSummary, ElementName=RootPage}">
                         <ItemsControl.ItemsPanel>
                             <ItemsPanelTemplate>
