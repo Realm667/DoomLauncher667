@@ -17,7 +17,8 @@ public sealed partial class LibraryItem : INotifyPropertyChanged
         "ms-appx:///Assets/Library/grayscale/doom2.png";
     private BitmapImage? _artwork;
     private BitmapImage? _detailArtwork;
-    private IReadOnlyList<BitmapImage>? _images;
+    private IReadOnlyList<string>? _gameImages;
+    private IReadOnlyList<string> _mapPreviewPaths = [];
     private int _currentImageIndex;
     private bool _isFavorite;
     private bool _isFinished;
@@ -181,8 +182,8 @@ public sealed partial class LibraryItem : INotifyPropertyChanged
 
     public void InvalidateArtwork()
     {
-        _artwork = null; _detailArtwork = null; _images = null; _currentImageIndex = 0;
-        foreach (var property in new[] { nameof(Artwork), nameof(DetailArtwork), nameof(Images),
+        _artwork = null; _detailArtwork = null; _gameImages = null; _currentImageIndex = 0;
+        foreach (var property in new[] { nameof(Artwork), nameof(DetailArtwork),
                      nameof(FeaturedScreenshotOne), nameof(FeaturedScreenshotTwo) })
             OnPropertyChanged(property);
         NotifyImageChanged();
@@ -225,18 +226,25 @@ public sealed partial class LibraryItem : INotifyPropertyChanged
     public BitmapImage DetailArtwork => _detailArtwork ??=
         GetArtwork(_detailArtworkPath, 1600);
     public bool CorrectTitlePixelAspect => _usesDoomPixelAspect;
-    public IReadOnlyList<BitmapImage> Images => _images ??=
+    private bool DetailArtworkIsScreenshot => ScreenshotPaths.Contains(_detailArtworkPath, StringComparer.OrdinalIgnoreCase);
+    private IReadOnlyList<string> GameImages => _gameImages ??=
         new[] { _detailArtworkPath }
             .Concat(ScreenshotPaths)
             .Distinct(StringComparer.OrdinalIgnoreCase)
-            .Select(path => GetArtwork(path, 1600))
             .ToArray();
-    public BitmapImage CurrentImage => Images[_currentImageIndex];
-    public bool CurrentImageIsTitle => _currentImageIndex == 0;
-    public bool HasMultipleImages => Images.Count > 1;
+    private int ImageCount => GameImages.Count + _mapPreviewPaths.Count;
+    internal int SidebarScreenshotCount => ImageCount - (DetailArtworkIsScreenshot ? 0 : 1);
+    private string CurrentImagePath => CurrentImageIsMapPreview
+        ? _mapPreviewPaths[_currentImageIndex - GameImages.Count]
+        : GameImages[_currentImageIndex];
+    public BitmapImage CurrentImage => GetArtwork(CurrentImagePath, 1600);
+    public bool CurrentImageIsTitle => _currentImageIndex == 0 && !DetailArtworkIsScreenshot;
+    public bool CurrentImageIsMapPreview => _currentImageIndex >= GameImages.Count;
+    public bool CanDeleteCurrentScreenshot => !IsPlaceholder && !CurrentImageIsTitle;
+    public bool HasMultipleImages => ImageCount > 1;
     public Visibility SliderVisibility =>
         HasMultipleImages ? Visibility.Visible : Visibility.Collapsed;
-    public string ImageCounter => $"{_currentImageIndex + 1} / {Images.Count}";
+    public string ImageCounter => $"{_currentImageIndex + 1} / {ImageCount}";
     public bool IsFinished
     {
         get => _isFinished;
@@ -292,11 +300,27 @@ public sealed partial class LibraryItem : INotifyPropertyChanged
 
     public event PropertyChangedEventHandler? PropertyChanged;
 
+    internal void SetMapPreviewPaths(IReadOnlyList<string> paths)
+    {
+        if (_mapPreviewPaths.SequenceEqual(paths, StringComparer.OrdinalIgnoreCase)) return;
+        if (CurrentImageIsMapPreview)
+        {
+            var current = CurrentImagePath;
+            var index = -1;
+            for (var candidate = 0; candidate < paths.Count; candidate++)
+                if (paths[candidate].Equals(current, StringComparison.OrdinalIgnoreCase)) { index = candidate; break; }
+            if (index < 0) index = Math.Min(_currentImageIndex - GameImages.Count, paths.Count - 1);
+            _currentImageIndex = GameImages.Count + index;
+        }
+        _mapPreviewPaths = paths;
+        NotifyImageChanged();
+    }
+
     public void ShowPreviousImage()
     {
         if (!HasMultipleImages)
             return;
-        _currentImageIndex = (_currentImageIndex - 1 + Images.Count) % Images.Count;
+        _currentImageIndex = (_currentImageIndex - 1 + ImageCount) % ImageCount;
         NotifyImageChanged();
     }
 
@@ -304,7 +328,7 @@ public sealed partial class LibraryItem : INotifyPropertyChanged
     {
         if (!HasMultipleImages)
             return;
-        _currentImageIndex = (_currentImageIndex + 1) % Images.Count;
+        _currentImageIndex = (_currentImageIndex + 1) % ImageCount;
         NotifyImageChanged();
     }
 
@@ -312,6 +336,8 @@ public sealed partial class LibraryItem : INotifyPropertyChanged
     {
         OnPropertyChanged(nameof(CurrentImage));
         OnPropertyChanged(nameof(CurrentImageIsTitle));
+        OnPropertyChanged(nameof(CanDeleteCurrentScreenshot));
+        OnPropertyChanged(nameof(SliderVisibility));
         OnPropertyChanged(nameof(ImageCounter));
     }
 

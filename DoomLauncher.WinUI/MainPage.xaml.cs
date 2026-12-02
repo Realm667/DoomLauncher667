@@ -27,7 +27,7 @@ public sealed partial class MainPage : Page
     private ScrollViewer? _listScrollViewer;
     private bool _synchronizingHorizontalScroll;
     private bool _showList = true;
-    private bool _showCollectionList = true;
+    private bool _showCollectionList;
     private bool _showCollectionDetailList;
     private bool _collectionsCollapsed;
     private bool _isRescraping;
@@ -243,6 +243,7 @@ public sealed partial class MainPage : Page
     {
         if (args.PropertyName == nameof(MainViewModel.SelectedGame))
         {
+            _ = RefreshSidebarMapPreviewsAsync(ViewModel.SelectedGame);
             SyncSelection();
             CompactDetailsButton.IsEnabled = !ViewModel.SelectedGame.IsPlaceholder;
             CompactCollectionDetailsButton.IsEnabled = CompactDetailsButton.IsEnabled;

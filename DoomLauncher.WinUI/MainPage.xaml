@@ -16,6 +16,17 @@
     mc:Ignorable="d">
     <Page.Resources>
         <local:AchievementArtworkAppearance x:Key="AchievementArtworkAppearance" />
+        <ItemsPanelTemplate x:Key="ScreenshotDeletionPanel">
+            <ItemsWrapGrid Orientation="Horizontal" ItemWidth="148" ItemHeight="118" />
+        </ItemsPanelTemplate>
+        <DataTemplate x:Key="ScreenshotDeletionThumbnail" x:DataType="models:ScreenshotDeletionChoice">
+            <StackPanel Width="132" Spacing="4">
+                <Border Width="132" Height="82" Background="{ThemeResource DoomSurfaceElevatedBrush}">
+                    <Image Source="{x:Bind Thumbnail}" Stretch="Uniform" AutomationProperties.AccessibilityView="Raw" />
+                </Border>
+                <TextBlock Text="{x:Bind Label}" TextWrapping="NoWrap" TextTrimming="CharacterEllipsis" />
+            </StackPanel>
+        </DataTemplate>
         <DataTemplate x:Key="NewImportBadgeTemplate" x:DataType="models:LibraryItem">
             <Border Padding="4,1" Background="{ThemeResource DoomControlAccentBrush}"
                     CornerRadius="4" ToolTipService.ToolTip="{x:Bind ImportedOnText}"
@@ -1084,7 +1095,9 @@
                     PlayRequested="PlayButton_Click"
                     ReadMoreRequested="ReadMoreButton_Click"
                     RescrapeRequested="RescrapeIdGamesButton_Click" QueueRequested="PersonalQueue_Click"
-                    MapsRequested="MapsProgress_Click" SavesRequested="Saves_Click" HistoryRequested="MetadataHistory_Click" />
+                    MapsRequested="MapsProgress_Click" MapCaptureRequested="MapCapture_Click" SavesRequested="Saves_Click" HistoryRequested="MetadataHistory_Click"
+                    ScreenshotDeleteRequested="SidebarScreenshotDelete"
+                    ScreenshotBatchDeleteRequested="SidebarScreenshotsDelete" />
             </Grid>
 
 
@@ -1262,8 +1275,7 @@
                 Grid.Row="2"
                 Visibility="{x:Bind ViewModel.CollectionsVisibility, Mode=OneWay}">
                 <Grid
-                    x:Name="CollectionGridHost"
-                    Visibility="Collapsed">
+                    x:Name="CollectionGridHost">
                     <Grid x:Name="CollectionOverviewHost">
                         <GridView
                             IsItemClickEnabled="True"
@@ -1496,7 +1508,9 @@
                                     PlayRequested="PlayButton_Click"
                                     ReadMoreRequested="ReadMoreButton_Click"
                                     RescrapeRequested="RescrapeIdGamesButton_Click" QueueRequested="PersonalQueue_Click"
-                                    MapsRequested="MapsProgress_Click" SavesRequested="Saves_Click" HistoryRequested="MetadataHistory_Click" />
+                                    MapsRequested="MapsProgress_Click" MapCaptureRequested="MapCapture_Click" SavesRequested="Saves_Click" HistoryRequested="MetadataHistory_Click"
+                                    ScreenshotDeleteRequested="SidebarScreenshotDelete"
+                                    ScreenshotBatchDeleteRequested="SidebarScreenshotsDelete" />
                             </Grid>
 
                             <Grid
@@ -1546,7 +1560,9 @@
                                     PlayRequested="PlayButton_Click"
                                     ReadMoreRequested="ReadMoreButton_Click"
                                     RescrapeRequested="RescrapeIdGamesButton_Click" QueueRequested="PersonalQueue_Click"
-                                    MapsRequested="MapsProgress_Click" SavesRequested="Saves_Click" HistoryRequested="MetadataHistory_Click" />
+                                    MapsRequested="MapsProgress_Click" MapCaptureRequested="MapCapture_Click" SavesRequested="Saves_Click" HistoryRequested="MetadataHistory_Click"
+                                    ScreenshotDeleteRequested="SidebarScreenshotDelete"
+                                    ScreenshotBatchDeleteRequested="SidebarScreenshotsDelete" />
                             </Grid>
                         </Grid>
                     </Grid>
@@ -1554,6 +1570,7 @@
 
                 <ListView
                     x:Name="CollectionListHost"
+                    Visibility="Collapsed"
                     Margin="0,0,18,0"
                     SelectionMode="None"
                     ScrollViewer.HorizontalScrollBarVisibility="Disabled"

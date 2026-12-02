@@ -82,9 +82,16 @@ public sealed partial class MainPage
         check(restored.IsTrash, "Disabling the filter restores the same marked entry");
         GameList.ScrollIntoView(restored, ScrollIntoViewAlignment.Leading);
         await layout();
-        var container = (ListViewItem)GameList.ContainerFromItem(restored);
-        var contextRow = FindDescendants<Grid>(container, "").First(grid => grid.Tag is "LibraryColumnGrid");
-        var menu = CreateLibraryItemContextMenu(contextRow)!;
+        Grid? contextRow = null;
+        await WaitForAsync(() =>
+        {
+            if (GameList.ContainerFromItem(restored) is not ListViewItem container)
+                return false;
+            contextRow = FindDescendants<Grid>(container, "").FirstOrDefault(grid => grid.Tag is "LibraryColumnGrid"
+                && grid.DataContext is LibraryItem row && row.GameFileId == restored.GameFileId && row.IsTrash);
+            return contextRow is not null;
+        }, "The recycled row is rebound to the restored marked entry");
+        var menu = CreateLibraryItemContextMenu(contextRow!)!;
         var remove = menu.Items.OfType<MenuFlyoutItem>().Single(action => action.Text == Strings["RemoveTrash"]);
         ContextTrash_Click(remove, new RoutedEventArgs());
         await WaitForAsync(() => !restored.IsTrash, "The context menu removes the mark from its own row");

@@ -23,6 +23,17 @@ internal sealed class FileChangeJournal : IDisposable
 
     public void Commit() => committed = true;
 
+    public void Delete(string path)
+    {
+        path = Path.GetFullPath(path);
+        if (!File.Exists(path))
+            return;
+
+        var backup = path + $".rollback-{Guid.NewGuid():N}";
+        File.Move(path, backup);
+        changes.Add((path, backup));
+    }
+
     public void Dispose()
     {
         foreach (var change in changes.AsEnumerable().Reverse())
