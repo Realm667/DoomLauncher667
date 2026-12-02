@@ -7,6 +7,10 @@ namespace DoomLauncher.WinUI;
 
 public sealed partial class GameDetailsPane : UserControl
 {
+    private readonly MenuFlyout _screenshotMenu = new();
+    private readonly MenuFlyoutItem _deleteScreenshot = new() { Icon = new FontIcon { Glyph = "\uE74D" } };
+    private readonly MenuFlyoutItem _deleteScreenshots = new() { Icon = new FontIcon { Glyph = "\uE74D" } };
+
     public static readonly DependencyProperty ViewModelProperty =
         DependencyProperty.Register(
             nameof(ViewModel),
@@ -16,7 +20,13 @@ public sealed partial class GameDetailsPane : UserControl
 
     public GameDetailsPane()
     {
+        _screenshotMenu.Items.Add(_deleteScreenshot);
+        _screenshotMenu.Items.Add(_deleteScreenshots);
+        _screenshotMenu.Opening += ScreenshotMenu_Opening;
+        _deleteScreenshot.Click += DeleteScreenshot_Click;
+        _deleteScreenshots.Click += DeleteScreenshots_Click;
         InitializeComponent();
+        ArtworkFrame.ContextFlyout = _screenshotMenu;
         SizeChanged += (_, _) =>
         {
             LaunchOptionsContent.Width = Math.Max(220, Math.Min(300, (XamlRoot?.Size.Width ?? 420) - 100));
@@ -52,6 +62,39 @@ public sealed partial class GameDetailsPane : UserControl
     public event RoutedEventHandler? MapsRequested;
     public event RoutedEventHandler? SavesRequested;
     public event RoutedEventHandler? HistoryRequested;
+
+    public event EventHandler<SidebarScreenshotEventArgs>? ScreenshotDeleteRequested;
+    public event EventHandler<SidebarScreenshotEventArgs>? ScreenshotBatchDeleteRequested;
+
+    private SidebarScreenshotEventArgs? GetCurrentScreenshot()
+    {
+        if (ViewModel?.SelectedGame is not { IsPlaceholder: false, CurrentImage.UriSource: { IsFile: true } uri } game
+            || !game.ScreenshotPaths.Any(path => new Uri(path) == uri))
+            return null;
+        return new SidebarScreenshotEventArgs(game.GameFileId, game.Title, uri);
+    }
+
+    private void ScreenshotMenu_Opening(object? sender, object args)
+    {
+        _deleteScreenshot.Text = DataContext is UiText strings ? strings["DeleteScreenshot"] : "Delete screenshot";
+        _deleteScreenshot.Tag = GetCurrentScreenshot();
+        _deleteScreenshot.IsEnabled = _deleteScreenshot.Tag is not null;
+        _deleteScreenshots.Text = DataContext is UiText text ? text["DeleteMultipleScreenshots"] : "Delete multiple screenshots";
+        _deleteScreenshots.Tag = ViewModel?.SelectedGame.ScreenshotPaths.Count > 1 ? _deleteScreenshot.Tag : null;
+        _deleteScreenshots.IsEnabled = _deleteScreenshots.Tag is not null;
+    }
+
+    private void DeleteScreenshot_Click(object sender, RoutedEventArgs args)
+    {
+        if (sender is MenuFlyoutItem { Tag: SidebarScreenshotEventArgs screenshot })
+            ScreenshotDeleteRequested?.Invoke(this, screenshot);
+    }
+
+    private void DeleteScreenshots_Click(object sender, RoutedEventArgs args)
+    {
+        if (sender is MenuFlyoutItem { Tag: SidebarScreenshotEventArgs screenshot })
+            ScreenshotBatchDeleteRequested?.Invoke(this, screenshot);
+    }
 
     private async void PersonalRating_Changed(RatingControl sender, object args)
     {
@@ -140,4 +183,11 @@ public sealed partial class GameDetailsPane : UserControl
 
     private void ReadMoreButton_Click(object sender, RoutedEventArgs args) =>
         ReadMoreRequested?.Invoke(this, args);
+}
+
+public sealed class SidebarScreenshotEventArgs(int gameFileId, string title, Uri uri) : EventArgs
+{
+    public int GameFileId { get; } = gameFileId;
+    public string Title { get; } = title;
+    public Uri Uri { get; } = uri;
 }

@@ -123,9 +123,20 @@ public sealed partial class SqliteNativeLibraryService
         await using var connection = await OpenConnectionAsync(cancellationToken);
         var values = await LoadConfigurationAsync(connection, cancellationToken);
         var gameFileDirectory = ResolveGameFileDirectory(databasePath, values);
+        return await ReadGameMediaAsync(connection, null, gameFileDirectory, gameFileId, cancellationToken);
+    }
+
+    private static async Task<GameMediaData> ReadGameMediaAsync(
+        SqliteConnection connection,
+        SqliteTransaction? transaction,
+        string gameFileDirectory,
+        int gameFileId,
+        CancellationToken cancellationToken)
+    {
         NativeMediaFile? titleArtwork = null;
         var screenshots = new List<NativeMediaFile>();
         await using var command = connection.CreateCommand();
+        command.Transaction = transaction;
         command.CommandText =
             """
             SELECT FileID, FileName, FileTypeID, COALESCE(FileOrder, 0)
@@ -405,40 +416,73 @@ public sealed partial class SqliteNativeLibraryService
         }
     }
 
-    public async Task RemoveScreenshotAsync(
+    public Task RemoveScreenshotAsync(
         int gameFileId,
         int screenshotFileId,
+        CancellationToken cancellationToken = default) =>
+        RemoveScreenshotsAsync(gameFileId, [screenshotFileId], cancellationToken);
+
+    public async Task RemoveScreenshotsAsync(
+        int gameFileId,
+        IReadOnlyList<int> screenshotFileIds,
         CancellationToken cancellationToken = default)
     {
-        var media = await LoadGameMediaAsync(gameFileId, cancellationToken);
-        var screenshot = media.Screenshots.FirstOrDefault(
-            item => item.FileId == screenshotFileId)
-            ?? throw new InvalidOperationException("Der Screenshot wurde nicht gefunden.");
-        await using (var connection = await OpenConnectionAsync(cancellationToken))
+        var selectedIds = screenshotFileIds.ToHashSet();
+        if (selectedIds.Count == 0)
+            return;
+
+        var databasePath = databaseLocator.FindDatabase();
+        await using var connection = await OpenConnectionAsync(cancellationToken);
+        var values = await LoadConfigurationAsync(connection, cancellationToken);
+        var gameFileDirectory = ResolveGameFileDirectory(databasePath, values);
+        var screenshotDirectory = Path.Combine(gameFileDirectory, "Screenshots");
+        using var files = new FileChangeJournal();
+        await using var transaction = (SqliteTransaction)await connection.BeginTransactionAsync(cancellationToken);
+        var media = await ReadGameMediaAsync(connection, transaction, gameFileDirectory, gameFileId, cancellationToken);
+        var selected = media.Screenshots.Where(item => selectedIds.Contains(item.FileId)).ToArray();
+        if (selected.Length != selectedIds.Count)
+            throw new InvalidOperationException("Der Screenshot wurde nicht gefunden.");
+
+        await using (var command = connection.CreateCommand())
         {
-            await using var command = connection.CreateCommand();
+            command.Transaction = transaction;
             command.CommandText =
                 """
                 DELETE FROM Files
                 WHERE FileID=$fileId AND GameFileID=$gameFileId AND FileTypeID=1;
                 """;
-            command.Parameters.AddWithValue("$fileId", screenshotFileId);
+            var fileId = command.Parameters.Add("$fileId", SqliteType.Integer);
             command.Parameters.AddWithValue("$gameFileId", gameFileId);
-            if (await command.ExecuteNonQueryAsync(cancellationToken) != 1)
-                throw new InvalidOperationException("Der Screenshot wurde nicht gefunden.");
+            foreach (var screenshot in selected)
+            {
+                fileId.Value = screenshot.FileId;
+                if (await command.ExecuteNonQueryAsync(cancellationToken) != 1)
+                    throw new InvalidOperationException("Der Screenshot wurde nicht gefunden.");
+            }
         }
-        DeleteIfExists(screenshot.FullPath);
-        var remaining = (await LoadGameMediaAsync(gameFileId, cancellationToken))
-            .Screenshots
-            .Select(item => item.FileId)
-            .ToArray();
-        if (remaining.Length > 0)
+
+        await using (var references = connection.CreateCommand())
         {
-            await SetScreenshotOrderAsync(
-                gameFileId,
-                remaining,
-                cancellationToken);
+            references.Transaction = transaction;
+            references.CommandText = "SELECT 1 FROM Files WHERE FileTypeID=1 AND FileName=$name COLLATE NOCASE LIMIT 1;";
+            var filename = references.Parameters.Add("$name", SqliteType.Text);
+            foreach (var screenshot in selected.DistinctBy(item => item.FullPath, StringComparer.OrdinalIgnoreCase))
+            {
+                var relative = Path.GetRelativePath(screenshotDirectory, screenshot.FullPath);
+                if (Path.IsPathRooted(relative) || relative == ".."
+                    || relative.StartsWith(".." + Path.DirectorySeparatorChar, StringComparison.Ordinal))
+                    throw new InvalidOperationException("Die Screenshot-Datei liegt außerhalb des verwalteten Ordners.");
+
+                filename.Value = screenshot.FileName;
+                if (await references.ExecuteScalarAsync(cancellationToken) is null)
+                    files.Delete(screenshot.FullPath);
+            }
         }
+
+        var remaining = media.Screenshots.Where(item => !selectedIds.Contains(item.FileId)).Select(item => item.FileId).ToArray();
+        await UpdateScreenshotOrderAsync(connection, transaction, gameFileId, remaining, cancellationToken);
+        await transaction.CommitAsync(cancellationToken);
+        files.Commit();
     }
 
     public async Task SetScreenshotOrderAsync(
@@ -449,6 +493,17 @@ public sealed partial class SqliteNativeLibraryService
         await using var connection = await OpenConnectionAsync(cancellationToken);
         await using var transaction =
             (SqliteTransaction)await connection.BeginTransactionAsync(cancellationToken);
+        await UpdateScreenshotOrderAsync(connection, transaction, gameFileId, screenshotFileIds, cancellationToken);
+        await transaction.CommitAsync(cancellationToken);
+    }
+
+    private static async Task UpdateScreenshotOrderAsync(
+        SqliteConnection connection,
+        SqliteTransaction transaction,
+        int gameFileId,
+        IReadOnlyList<int> screenshotFileIds,
+        CancellationToken cancellationToken)
+    {
         for (var index = 0; index < screenshotFileIds.Count; index++)
         {
             await using var command = connection.CreateCommand();
@@ -465,7 +520,6 @@ public sealed partial class SqliteNativeLibraryService
             if (await command.ExecuteNonQueryAsync(cancellationToken) != 1)
                 throw new InvalidOperationException("Die Screenshot-Reihenfolge ist ungültig.");
         }
-        await transaction.CommitAsync(cancellationToken);
     }
 
     public async Task SetScreenshotAsTitleArtworkAsync(
