@@ -1,3 +1,4 @@
+using DoomLauncher.WinUI.Services;
 using System.ComponentModel;
 using System.Runtime.CompilerServices;
 
@@ -21,7 +22,7 @@ public sealed class IdGamesItem : INotifyPropertyChanged
     public long SizeBytes { get; init; }
     public IdGamesItem Self => this;
 
-    public string ReleaseDateText => ReleaseDate?.ToString("d") ?? "—";
+    public string ReleaseDateText => ReleaseDate is { } date ? PublicationDate.FromDateTime(date).ToDisplay() : "—";
     public string RatingText => $"{Math.Max(0, Rating):0.#}/5";
     public string SizeText => SizeBytes > 0
         ? $"{SizeBytes / 1024d / 1024d:0.#} MB"

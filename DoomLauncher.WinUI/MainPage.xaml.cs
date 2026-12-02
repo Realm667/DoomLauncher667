@@ -1102,9 +1102,11 @@ public sealed partial class MainPage : Page
                     $"{item.Title}\n{item.Author}\n{item.ReleaseDateText} · " +
                     $"{item.RatingText}\n\n{item.Description}";
                 var before = new Dictionary<string, object?> { ["Title"] = currentMetadata.Title, ["Author"] = currentMetadata.Author,
-                    ["Description"] = currentMetadata.Description, ["ReleaseDate"] = currentMetadata.ReleaseDate, ["Rating"] = currentMetadata.Rating, ["Maps"] = currentMetadata.MapCount };
+                    ["Description"] = currentMetadata.Description,
+                    ["ReleaseDate"] = PublicationDate.ParseStored(currentMetadata.ReleaseDate)?.ToDisplay() ?? currentMetadata.ReleaseDate,
+                    ["Rating"] = currentMetadata.Rating, ["Maps"] = currentMetadata.MapCount };
                 var after = new Dictionary<string, object?> { ["Title"] = item.Title, ["Author"] = item.Author, ["Description"] = item.Description,
-                    ["ReleaseDate"] = item.ReleaseDate?.ToString("d"), ["Rating"] = item.Rating, ["Maps"] = Strings["RecountMaps"] };
+                    ["ReleaseDate"] = item.ReleaseDateText, ["Rating"] = item.Rating, ["Maps"] = Strings["RecountMaps"] };
                 foreach (var field in LibraryFeatureStore.MetadataFields)
                     fieldChecks[field].Content = new TextBlock { Text = $"{Strings[field]}: {ShortValue(before[field])}\n→ {ShortValue(after[field])}", TextWrapping = TextWrapping.Wrap, MaxWidth = 510 };
             }
@@ -2464,11 +2466,12 @@ public sealed partial class MainPage : Page
                 Header = Strings.Author,
                 Text = game.Author,
             };
+            var initialReleaseDateText = PublicationDate.ParseStored(game.ReleaseDate)?.ToDisplay() ?? game.ReleaseDate ?? "";
             var releaseDateBox = new TextBox
             {
                 Name = "EditPublicationDate",
                 Header = Strings.ReleaseDate,
-                Text = game.ReleaseDate ?? "",
+                Text = initialReleaseDateText,
                 PlaceholderText = Strings["PublicationDateFormats"],
             };
             var descriptionBox = new TextBox
@@ -2880,7 +2883,7 @@ public sealed partial class MainPage : Page
                 TextBox? focus = null;
                 if (string.IsNullOrWhiteSpace(titleBox.Text))
                     focus = titleBox;
-                else if (releaseDateBox.Text != game.ReleaseDate && !string.IsNullOrWhiteSpace(releaseDateBox.Text)
+                else if (releaseDateBox.Text != initialReleaseDateText && !string.IsNullOrWhiteSpace(releaseDateBox.Text)
                     && PublicationDate.ParseReadable(releaseDateBox.Text, CultureInfo.CurrentCulture) is null)
                     focus = releaseDateBox;
                 validationText.Visibility = focus is null ? Visibility.Collapsed : Visibility.Visible;
@@ -2919,7 +2922,7 @@ public sealed partial class MainPage : Page
                     {
                         Title = titleBox.Text,
                         Author = authorBox.Text,
-                        ReleaseDate = releaseDateBox.Text == game.ReleaseDate ? null : releaseDateBox.Text,
+                        ReleaseDate = releaseDateBox.Text == initialReleaseDateText ? null : releaseDateBox.Text,
                         Description = descriptionBox.Text,
                         SourcePortId = (sourcePortBox.SelectedItem as NativeChoice)?.Id,
                         IwadId = (iwadBox?.SelectedItem as NativeChoice)?.Id,

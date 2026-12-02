@@ -129,7 +129,7 @@ public sealed partial class MainPage
                 "Realized IWAD Author cell displays researched catalog credits after refresh");
             var releaseCell = editionRow.Children.OfType<TextBlock>().Single(text => Grid.GetColumn(text) == 3);
             var mapsCell = editionRow.Children.OfType<TextBlock>().Single(text => Grid.GetColumn(text) == 4);
-            Check(editionItem.ReleaseDateAt == new DateTime(1995, 2, 7) && releaseCell.Text == editionItem.ReleaseDate
+            Check(editionItem.ReleaseDateAt == new DateTime(1995, 2, 7) && releaseCell.Text == "1995/02/07"
                 && editionItem.MapCount == 27 && mapsCell.Text == "27",
                 "Realized IWAD columns display the verified release date and map count");
             var launchChoices = await _app.LaunchOptionsCatalog.LoadAsync(editionItem.GameFileId);
@@ -150,17 +150,17 @@ public sealed partial class MainPage
             var saveDateButton = FindDescendant<Button>(releaseDialog, "PrimaryButton")!;
             var saveDatePeer = FrameworkElementAutomationPeer.CreatePeerForElement(saveDateButton) ?? new ButtonAutomationPeer(saveDateButton);
             var invokeSave = (IInvokeProvider)saveDatePeer.GetPattern(PatternInterface.Invoke);
-            dateBox.Text = "2014-13";
+            dateBox.Text = "2014/13";
             invokeSave.Invoke();
             await Layout();
             Check(!editRelease.IsCompleted && ReferenceEquals(_activeThemedDialog, releaseDialog),
                 "Edit Entry keeps the dialog open for an invalid publication month");
-            dateBox.Text = "2014-06";
+            dateBox.Text = "2014/06";
             invokeSave.Invoke();
             await editRelease.WaitAsync(TimeSpan.FromSeconds(10));
             await Layout();
             Check((await _app.NativeLibraryService.LoadGameAsync(editionItem.GameFileId)).ReleaseDate == "2014-06"
-                && ViewModel.Games.Single().ReleaseDate == new DateOnly(2014, 6, 1).ToString("Y"),
+                && ViewModel.Games.Single().ReleaseDate == "2014/06",
                 "Edit Entry saves month and year and renders the date without a day");
             await _app.NativeLibraryService.UpdateGameAsync(editChoices);
             await ViewModel.RefreshAsync();

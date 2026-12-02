@@ -37,7 +37,7 @@ internal static class IwadIdentityTests
             var delaweare = IwadVersionDetector.StoredReleaseMetadata("9691100ff85b0902be3851890ec5aca9", 83219726, "", "1.0.0.0");
             var german = System.Globalization.CultureInfo.GetCultureInfo("de-DE");
             Require(delaweare.ReleaseDate?.ToStorage() == "2014-06"
-                && delaweare.ReleaseDate?.ToDisplay(german) == "Juni 2014"
+                && delaweare.ReleaseDate?.ToDisplay() == "2014/06"
                 && PublicationDate.ParseReadable("Juni 2014", german) == delaweare.ReleaseDate,
                 "Exact IWAD detection and localized entry preserve Delaweare's month precision.");
             var registered = IwadVersionDetector.IdentifyHash("", "7742089b4468a736cadb659a7deca3320fe6dcbd", 11159840);
@@ -133,8 +133,10 @@ internal static class IwadIdentityTests
             foreach (var (input, stored, display) in new[]
             {
                 ("2014", "2014", "2014"),
-                ("2014-06", "2014-06", "June 2014"),
-                ("2014-06-05", "2014-06-05", "6/5/2014"),
+                ("2014-06", "2014-06", "2014/06"),
+                ("2014/06", "2014-06", "2014/06"),
+                ("2014-06-05", "2014-06-05", "2014/06/05"),
+                ("1995/02/07", "1995-02-07", "1995/02/07"),
                 ("", "", "—"),
             })
             {

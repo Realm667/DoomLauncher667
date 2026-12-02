@@ -24,12 +24,14 @@ internal readonly partial record struct PublicationDate
         _ => "yyyy-MM-dd",
     }, Invariant);
 
-    public string ToDisplay(CultureInfo culture) => _precision switch
+    public string ToDisplay() => _date.ToString(_precision switch
     {
-        Precision.Year => _date.ToString("yyyy", Invariant),
-        Precision.Month => _date.ToString("Y", culture),
-        _ => _date.ToString("d", culture),
-    };
+        Precision.Year => "yyyy",
+        Precision.Month => "yyyy/MM",
+        _ => "yyyy/MM/dd",
+    }, Invariant);
+
+    public static PublicationDate FromDateTime(DateTime value) => new(DateOnly.FromDateTime(value), Precision.Day);
 
     public static PublicationDate? ParseIso(string? value)
     {
@@ -50,7 +52,7 @@ internal readonly partial record struct PublicationDate
     {
         if (string.IsNullOrWhiteSpace(value)) return null;
         var text = value.Trim();
-        if (ParseIso(text) is { } iso) return iso;
+        if (ParseIso(text.Replace('/', '-')) is { } iso) return iso;
 
         if (DateOnly.TryParseExact(text, MonthFormats, culture, DateTimeStyles.AllowWhiteSpaces, out var month))
             return new PublicationDate(new DateOnly(month.Year, month.Month, 1), Precision.Month);

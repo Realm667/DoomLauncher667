@@ -257,7 +257,7 @@ public sealed class SqliteLibraryCatalog(
                 author.Length > 0 ? author : "—",
                 ownIwad is null ? "Mod" : "IWAD",
                 releaseDate?.Year.ToString(CultureInfo.InvariantCulture) ?? "—",
-                releaseDate?.ToDisplay(CultureInfo.CurrentCulture) ?? "—",
+                releaseDate?.ToDisplay() ?? "—",
                 mapCount > 0 ? mapCount.ToString(CultureInfo.CurrentCulture) : maps ?? "—",
                 FormatRating(reader),
                 !string.IsNullOrWhiteSpace(GetNullableString(reader, "Downloaded"))

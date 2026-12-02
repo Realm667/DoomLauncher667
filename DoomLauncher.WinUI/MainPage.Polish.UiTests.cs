@@ -451,7 +451,11 @@ public sealed partial class MainPage
                 await using (var metadata = demo.CreateCommand())
                 {
                     metadata.CommandText = """
-                        UPDATE GameFiles SET ReleaseDate = $date, MapCount = $maps
+                        UPDATE GameFiles SET ReleaseDate = CASE Title
+                            WHEN 'Seed 000' THEN '1995-02-07'
+                            WHEN 'Seed 001' THEN '1994-12-10'
+                            WHEN 'Seed 002' THEN '1995-02-10'
+                            ELSE $date END, MapCount = $maps
                         WHERE Title GLOB 'Seed *';
                         """;
                     metadata.Parameters.AddWithValue("$date", new DateTime(2023, 9, 27));
@@ -466,6 +470,18 @@ public sealed partial class MainPage
                 }
             }
             await ViewModel.RefreshAsync();_showCollectionList=false;UpdateCollectionsViewControls();
+            ViewModel.SetSortOrder(LibrarySortOrder.Title);
+            var sampleDates = new[] { "1994/12/10", "1995/02/07", "1995/02/10" };
+            IEnumerable<string> VisibleSampleDates() => ViewModel.Games
+                .Where(game => game.Title is "Seed 000" or "Seed 001" or "Seed 002").Select(game => game.ReleaseDate);
+            ColumnHeader_Click(ReleaseDateHeader, new RoutedEventArgs());
+            await layout();
+            check(VisibleSampleDates().SequenceEqual(sampleDates), "Release Date sorts zero-padded dates chronologically across years and days");
+            await CapturePolishAsync(Path.Combine(screenshots, "library-release-date-sort.png"), 1);
+            ColumnHeader_Click(ReleaseDateHeader, new RoutedEventArgs());
+            await layout();
+            check(VisibleSampleDates().SequenceEqual(sampleDates.Reverse()), "Release Date reverses the chronological order on a second click");
+            ViewModel.SetSortOrder(LibrarySortOrder.Title); UpdateSortHeaders();
             await VerifyAdaptiveSectionsAsync(screenshots, check, layout);
             foreach(var section in new[] { LibrarySection.Home,LibrarySection.Collections,LibrarySection.Generate,LibrarySection.Achievements })
             {
@@ -549,8 +565,10 @@ public sealed partial class MainPage
                 Id = index + 1, Title = $"Community map pack {index + 1}", Author = "Fixture author",
                 FileName = $"community-map-pack-{index + 1}.zip", Directory = "levels/doom2/",
                 Description = "A collection of community maps with varied combat, exploration and secret areas.",
-                ReleaseDate = new DateTime(2026, 11, 15), Rating = 4, SizeBytes = 1_572_864, ActionText = Strings["Download"],
+                ReleaseDate = new DateTime(2026, 1, 5), Rating = 4, SizeBytes = 1_572_864, ActionText = Strings["Download"],
             });
+        check(ViewModel.DiscoverItems.All(item => item.ReleaseDateText == "2026/01/05"),
+            "Discover uses the same zero-padded year-first release date");
 
         async Task ShowAsync(LibrarySection section, int width)
         {
