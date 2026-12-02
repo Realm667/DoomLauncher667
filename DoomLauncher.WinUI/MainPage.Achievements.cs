@@ -1,4 +1,5 @@
 using DoomLauncher.WinUI.Models;
+using DoomLauncher.WinUI.Services;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
 
@@ -9,6 +10,45 @@ public sealed partial class MainPage
     private readonly Queue<AchievementItem> _achievementOverlays = new();
     private readonly DispatcherTimer _achievementOverlayTimer = new();
     private AchievementItem? _shownAchievement;
+
+    private AchievementArtworkAppearance AchievementArtworkStyle =>
+        (AchievementArtworkAppearance)Resources["AchievementArtworkAppearance"];
+
+    private async void AchievementArtworkStyle_Toggled(object sender, RoutedEventArgs args)
+    {
+        var toggle = (ToggleSwitch)sender;
+        var useOriginal = toggle.IsOn;
+        if (AchievementArtworkStyle.UseOriginal == useOriginal
+            || AchievementArtworkStyle.OriginalOptionVisibility != Visibility.Visible)
+            return;
+
+        toggle.IsEnabled = false;
+        try
+        {
+            _userState = await _app.UserLibraryStateStore.UpdateAsync(
+                current => current with { UseOriginalAchievementArtwork = useOriginal }, _loadCancellation.Token);
+            AchievementArtworkStyle.UseOriginal = useOriginal;
+            UpdateAchievementNotificationIcon();
+        }
+        catch (OperationCanceledException) when (_loadCancellation.IsCancellationRequested)
+        {
+        }
+        catch (Exception error)
+        {
+            toggle.IsOn = AchievementArtworkStyle.UseOriginal;
+            await ShowErrorAsync(Strings["AchievementArtworkSaveFailed"], error.Message);
+        }
+        finally
+        {
+            toggle.IsEnabled = true;
+        }
+    }
+
+    private void UpdateAchievementNotificationIcon()
+    {
+        var image = AchievementArtworkAssets.GetImage(_shownAchievement?.Artwork, AchievementArtworkStyle.UseOriginal);
+        AchievementNotificationBar.IconSource = image is null ? null : new ImageIconSource { ImageSource = image };
+    }
 
     private void QueueAchievementOverlay(AchievementItem achievement)
     {
@@ -42,6 +82,7 @@ public sealed partial class MainPage
         _shownAchievement = _achievementOverlays.Dequeue();
         AchievementNotificationBar.Title = Strings["AchievementUnlockedNotification"];
         AchievementNotificationBar.Message = $"{_shownAchievement.Title} — {_shownAchievement.Description}";
+        UpdateAchievementNotificationIcon();
         AchievementNotificationBar.IsOpen = true;
         ElementSoundPlayer.Play(ElementSoundKind.Show);
         ScheduleAchievementOverlay(TimeSpan.FromSeconds(7));

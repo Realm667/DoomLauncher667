@@ -98,7 +98,8 @@ public sealed class JsonUserLibraryStateStore : IUserLibraryStateStore
             NormalizeAchievementQueue(state.PendingAchievementPopups ?? state.UnseenAchievementKeys),
             state.TileWidth,
             trash,
-            state.HideTrash);
+            state.HideTrash,
+            state.UseOriginalAchievementArtwork);
     }
 
     public async Task SaveAsync(
@@ -153,7 +154,8 @@ public sealed class JsonUserLibraryStateStore : IUserLibraryStateStore
                         NormalizeAchievementQueue(state.PendingAchievementPopups),
                         state.TileWidth,
                         state.TrashGameFileIds?.Order().ToArray(),
-                        state.HideTrash),
+                        state.HideTrash,
+                        state.UseOriginalAchievementArtwork),
                     cancellationToken: cancellationToken);
                 await stream.FlushAsync(cancellationToken);
                 stream.Flush(flushToDisk: true);
@@ -331,5 +333,6 @@ public sealed class JsonUserLibraryStateStore : IUserLibraryStateStore
         string[]? PendingAchievementPopups = null,
         double? TileWidth = null,
         int[]? TrashGameFileIds = null,
-        bool HideTrash = false);
+        bool HideTrash = false,
+        bool UseOriginalAchievementArtwork = false);
 }

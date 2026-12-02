@@ -8,7 +8,8 @@ public sealed record AchievementItem(
     string Glyph,
     int Progress,
     int Goal,
-    string Key = "")
+    string Key = "",
+    string? Artwork = null)
 {
     public bool IsUnlocked => Progress >= Goal;
     public double ProgressPercent => Goal <= 0
@@ -27,4 +28,5 @@ public sealed record AchievementGroup(
 public sealed record StatisticCardItem(
     string Label,
     string Value,
-    string Glyph);
+    string Glyph,
+    string? Artwork = null);

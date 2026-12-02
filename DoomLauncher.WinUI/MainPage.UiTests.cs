@@ -58,6 +58,10 @@ public sealed partial class MainPage
                 && TileWidth == CollectionTileSizeSlider.Value,
                 "Home, Library and Collections share the same tile size");
             HomeTileSizeSlider.Value = previousTileWidth;
+            var artworkTestSection = ViewModel.ActiveSection;
+            await Navigate(LibrarySection.Achievements);
+            await VerifyAchievementArtworkAsync(root, Check, Layout);
+            await Navigate(artworkTestSection);
             var originalVersionTestSection = ViewModel.ActiveSection;
             var originalVersionTestSelection = ViewModel.SelectedGame.GameFileId;
             var iwadInput = Path.Combine(root, "ui-version-iwad.wad");

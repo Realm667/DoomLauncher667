@@ -56,6 +56,7 @@ public sealed partial class MainPage : Page
             _app.LibraryFeatures);
         ViewModel.AchievementUnlocked += ViewModel_AchievementUnlocked;
         InitializeComponent();
+        AchievementArtworkStyle.UseOriginal = _app.InitialUserState.UseOriginalAchievementArtwork;
         if (_app.InitialUserState.TileWidth is { } tileWidth)
             TileLayout.SetWidth(tileWidth);
         ConfigureLibraryReconciliation();
