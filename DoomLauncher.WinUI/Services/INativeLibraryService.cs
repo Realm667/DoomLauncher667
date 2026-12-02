@@ -134,6 +134,11 @@ public interface INativeLibraryService
         int screenshotFileId,
         CancellationToken cancellationToken = default);
 
+    Task RemoveScreenshotsAsync(
+        int gameFileId,
+        IReadOnlyList<int> screenshotFileIds,
+        CancellationToken cancellationToken = default);
+
     Task SetScreenshotOrderAsync(
         int gameFileId,
         IReadOnlyList<int> screenshotFileIds,

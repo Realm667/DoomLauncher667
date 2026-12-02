@@ -158,6 +158,7 @@ public sealed partial class MainPage
         pane.HistoryRequested += (s,e) => OpenAfterClose(MetadataHistory_Click,s,e);
         pane.ScreenshotOpenRequested += (s,e) => { flyout.Hide(); SidebarScreenshotOpen(s,e); };
         pane.ScreenshotDeleteRequested += (s,e) => { flyout.Hide(); SidebarScreenshotDelete(s,e); };
+        pane.ScreenshotBatchDeleteRequested += (s,e) => { flyout.Hide(); SidebarScreenshotsDelete(s,e); };
         flyout.ShowAt((FrameworkElement)sender);
         await Task.CompletedTask;
     }

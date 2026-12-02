@@ -11,10 +11,18 @@ namespace DoomLauncher.WinUI;
 
 public sealed partial class MainPage
 {
-    private static ListViewItem CreateMapProgressItem(MapDocument map, bool completed, bool trackingAvailable = true) => new()
+    private static ListViewItem CreateMapProgressItem(MapDocument map, bool completed, bool trackingAvailable = true)
     {
-        Content = new TextBlock { Text = (trackingAvailable ? (completed ? "✓ " : "○ ") : "") + map.Label, TextWrapping = TextWrapping.Wrap, MaxWidth = 250 }, Tag = map,
-    };
+        var label = new TextBlock
+        {
+            Text = (trackingAvailable && completed ? "✓ " : string.Empty) + map.Label,
+            TextWrapping = TextWrapping.NoWrap,
+            MaxLines = 1,
+            TextTrimming = TextTrimming.Clip,
+        };
+        ToolTipService.SetToolTip(label, map.Label);
+        return new ListViewItem { Content = label, Tag = map, HorizontalContentAlignment = HorizontalAlignment.Stretch };
+    }
     private async Task ShowMapsAsync()
     {
         var game = ViewModel.SelectedGame; if (game.IsPlaceholder) return;
@@ -39,6 +47,8 @@ public sealed partial class MainPage
         var narrow = XamlRoot.Size.Width < 960;
         var dialogWidth = UiLayoutPolicy.DialogWidth(XamlRoot.Size.Width, 1000);
         var list = new ListView { Name = "MapList", Height = narrow ? 144 : Math.Min(440, UiLayoutPolicy.DialogHeight(XamlRoot.Size.Height) - 100), SelectionMode = ListViewSelectionMode.Single };
+        ScrollViewer.SetHorizontalScrollMode(list, ScrollMode.Disabled);
+        ScrollViewer.SetHorizontalScrollBarVisibility(list, ScrollBarVisibility.Disabled);
         var preview = new Image { Name = "AutomapPreview", Stretch = Stretch.Uniform };
         AutomationProperties.SetName(preview, Strings["MapPreview"]);
         var background = MapBrowserService.PreviewBackground;

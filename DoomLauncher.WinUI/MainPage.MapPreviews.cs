@@ -36,13 +36,7 @@ public sealed partial class MainPage
         var token = load.Token;
         try
         {
-            var paths = await Task.Run<IReadOnlyList<string>>(async () =>
-            {
-                if (!Directory.Exists(_app.LaunchService.GetMapPreviewGameDirectory(game.GameFileId))) return [];
-                var archive = await _app.NativeLibraryService.ResolveManagedGameFileAsync(game.GameFileId, token);
-                return File.Exists(archive)
-                    ? MapPreviewCapture.ImagePaths(_app.LaunchService.GetMapPreviewDirectory(game.GameFileId, archive!)) : [];
-            }, token);
+            var paths = await Task.Run(() => ReadSidebarMapPreviewPathsAsync(game.GameFileId, token), token);
             if (!token.IsCancellationRequested && ReferenceEquals(ViewModel.SelectedGame, game)) game.SetMapPreviewPaths(paths);
         }
         catch (OperationCanceledException) when (token.IsCancellationRequested) { }
@@ -52,6 +46,15 @@ public sealed partial class MainPage
             System.Diagnostics.Trace.TraceWarning("Sidebar map previews: {0}", error.Message);
         }
         finally { if (ReferenceEquals(_sidebarMapPreviewLoad, load)) _sidebarMapPreviewLoad = null; }
+    }
+
+    private async Task<IReadOnlyList<string>> ReadSidebarMapPreviewPathsAsync(int gameFileId, CancellationToken token)
+    {
+        if (!Directory.Exists(_app.LaunchService.GetMapPreviewGameDirectory(gameFileId)))
+            return [];
+        var archive = await _app.NativeLibraryService.ResolveManagedGameFileAsync(gameFileId, token);
+        return File.Exists(archive)
+            ? MapPreviewCapture.ImagePaths(_app.LaunchService.GetMapPreviewDirectory(gameFileId, archive!)) : [];
     }
 
     private async void MapCapture_Click(object sender, RoutedEventArgs args) =>

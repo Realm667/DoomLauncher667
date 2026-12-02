@@ -17,6 +17,7 @@ public sealed partial class GameDetailsPane : UserControl
 {
     private readonly MenuFlyout _screenshotMenu = new();
     private readonly MenuFlyoutItem _deleteScreenshot = new() { Icon = new FontIcon { Glyph = "\uE74D" } };
+    private readonly MenuFlyoutItem _deleteScreenshots = new() { Icon = new FontIcon { Glyph = "\uE74D" } };
 
     public static readonly DependencyProperty ViewModelProperty =
         DependencyProperty.Register(
@@ -28,8 +29,10 @@ public sealed partial class GameDetailsPane : UserControl
     public GameDetailsPane()
     {
         _screenshotMenu.Items.Add(_deleteScreenshot);
+        _screenshotMenu.Items.Add(_deleteScreenshots);
         _screenshotMenu.Opening += ScreenshotMenu_Opening;
         _deleteScreenshot.Click += DeleteScreenshot_Click;
+        _deleteScreenshots.Click += DeleteScreenshots_Click;
         InitializeComponent();
         SizeChanged += (_, _) =>
         {
@@ -68,6 +71,7 @@ public sealed partial class GameDetailsPane : UserControl
     public event RoutedEventHandler? HistoryRequested;
     public event EventHandler<SidebarScreenshotEventArgs>? ScreenshotOpenRequested;
     public event EventHandler<SidebarScreenshotEventArgs>? ScreenshotDeleteRequested;
+    public event EventHandler<SidebarScreenshotEventArgs>? ScreenshotBatchDeleteRequested;
 
     private SidebarScreenshotEventArgs? GetCurrentScreenshot()
     {
@@ -91,12 +95,21 @@ public sealed partial class GameDetailsPane : UserControl
         _deleteScreenshot.Text = DataContext is UiText strings ? strings["DeleteScreenshot"] : "Delete screenshot";
         _deleteScreenshot.Tag = ViewModel?.SelectedGame.CanDeleteCurrentScreenshot == true ? GetCurrentScreenshot() : null;
         _deleteScreenshot.IsEnabled = _deleteScreenshot.Tag is not null;
+        _deleteScreenshots.Text = DataContext is UiText text ? text["DeleteMultipleScreenshots"] : "Delete multiple screenshots";
+        _deleteScreenshots.Tag = ViewModel?.SelectedGame.SidebarScreenshotCount > 1 ? _deleteScreenshot.Tag : null;
+        _deleteScreenshots.IsEnabled = _deleteScreenshots.Tag is not null;
     }
 
     private void DeleteScreenshot_Click(object sender, RoutedEventArgs args)
     {
         if (sender is MenuFlyoutItem { Tag: SidebarScreenshotEventArgs screenshot })
             ScreenshotDeleteRequested?.Invoke(this, screenshot);
+    }
+
+    private void DeleteScreenshots_Click(object sender, RoutedEventArgs args)
+    {
+        if (sender is MenuFlyoutItem { Tag: SidebarScreenshotEventArgs screenshot })
+            ScreenshotBatchDeleteRequested?.Invoke(this, screenshot);
     }
 
     private async void PersonalRating_Changed(RatingControl sender, object args)

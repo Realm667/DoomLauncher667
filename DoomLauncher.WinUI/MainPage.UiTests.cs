@@ -54,6 +54,9 @@ public sealed partial class MainPage
             await VerifyAchievementOverlaysAsync(root, Check, Layout);
             await Navigate(LibrarySection.Achievements);
             await VerifyAchievementArtworkAsync(root, Check, Layout);
+            await Navigate(LibrarySection.Collections);
+            Check(CollectionOverviewHost.Visibility == Visibility.Visible && CollectionGridHost.Visibility == Visibility.Visible
+                && CollectionListHost.Visibility == Visibility.Collapsed, "Collections open in the grid view by default");
             await Navigate(LibrarySection.Library);
             var originalTileWidths = (Library: TileWidth, Home: HomeTileWidth, Collections: CollectionTileWidth);
             var savedTileWidths = _app.InitialUserState;
@@ -305,8 +308,12 @@ public sealed partial class MainPage
                 "Lost compatibility hides tracking immediately but preserves recorded completions");
             Check(CreateMapProgressItem(new MapDocument("MAP01", "Test", "fixture.wad", "UDMF", [], [], 0, 0, null, null, null), true, false).Content is TextBlock { Text: "MAP01 · Test" },
                 "Unsupported map browser omits completion symbols");
-            Check(CreateMapProgressItem(new MapDocument("MAP01", "Test", "fixture.wad", "UDMF", [], [], 0, 0, null, null, null), true).Content is TextBlock
-                && typeof(LibraryFeatureStore).GetMethod("SetMapFinishedAsync") is null,
+            var mapRow = new MapDocument("MAP01", "Test", "fixture.wad", "UDMF", [], [], 0, 0, null, null, null);
+            Check(CreateMapProgressItem(mapRow, false).Content is TextBlock
+                { Text: "MAP01 · Test", TextWrapping: TextWrapping.NoWrap, TextTrimming: TextTrimming.Clip, MaxLines: 1 }
+                && CreateMapProgressItem(mapRow, true).Content is TextBlock { Text: "✓ MAP01 · Test" },
+                "Map rows clip to one line, omit empty circles and keep completed checks");
+            Check(typeof(LibraryFeatureStore).GetMethod("SetMapFinishedAsync") is null,
                 "Map progress has read-only status rows and no manual completion API");
             await Navigate(LibrarySection.Library); await Layout();
             LibraryToolsButton.Flyout.ShowAt(LibraryToolsButton); await Layout();

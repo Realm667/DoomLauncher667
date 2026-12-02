@@ -239,6 +239,7 @@ public sealed partial class LibraryItem : INotifyPropertyChanged
             .Distinct(StringComparer.OrdinalIgnoreCase)
             .ToArray();
     private int ImageCount => GameImages.Count + _mapPreviewPaths.Count;
+    internal int SidebarScreenshotCount => ImageCount - (DetailArtworkIsScreenshot ? 0 : 1);
     private string CurrentImagePath => CurrentImageIsMapPreview
         ? _mapPreviewPaths[_currentImageIndex - GameImages.Count]
         : GameImages[_currentImageIndex];

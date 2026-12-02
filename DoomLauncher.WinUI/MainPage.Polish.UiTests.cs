@@ -363,8 +363,8 @@ public sealed partial class MainPage
             var previewMenu = (MenuFlyout)galleryButton.ContextFlyout;
             previewMenu.ShowAt(galleryButton);
             await layout();
-            var deletePreview = (MenuFlyoutItem)previewMenu.Items.Single();
-            check(deletePreview.IsEnabled && deletePreview.Text == Strings["DeleteScreenshot"], "A map preview can be deleted from the sidebar context menu");
+            var deletePreview = previewMenu.Items.OfType<MenuFlyoutItem>().Single(item => item.Text == Strings["DeleteScreenshot"]);
+            check(deletePreview.IsEnabled, "A map preview can be deleted from the sidebar context menu");
             ((IInvokeProvider)new MenuFlyoutItemAutomationPeer(deletePreview).GetPattern(PatternInterface.Invoke)).Invoke();
             for (var attempt = 0; attempt < 80 && _activeThemedDialog?.PrimaryButtonText != Strings["DeleteScreenshot"]; attempt++) await Task.Delay(25);
             await layout();
@@ -375,6 +375,25 @@ public sealed partial class MainPage
             check(!File.Exists(previewPath) && File.Exists(otherPreviewPath) && galleryMedia.Screenshots.Count == 1
                 && galleryMedia.TitleArtwork is not null && gallery.CurrentImage.UriSource == new Uri(otherPreviewPath)
                 && ReferenceEquals(ViewModel.SelectedGame, gallery), "Deleting a map preview removes only its file and advances to the remaining image for the selected mod");
+            previewMenu.ShowAt(galleryButton);
+            await layout();
+            var deleteGallery = previewMenu.Items.OfType<MenuFlyoutItem>().Single(item => item.Text == Strings["DeleteMultipleScreenshots"]);
+            ((IInvokeProvider)new MenuFlyoutItemAutomationPeer(deleteGallery).GetPattern(PatternInterface.Invoke)).Invoke();
+            for (var attempt = 0; attempt < 80 && _activeThemedDialog?.Title as string != Strings["DeleteMultipleScreenshots"]; attempt++)
+                await Task.Delay(25);
+            var galleryDialog = _activeThemedDialog!;
+            await layout();
+            var galleryGrid = FindDescendant<GridView>(galleryDialog, "ScreenshotDeletionGrid")!;
+            var galleryChoices = galleryGrid.Items.OfType<ScreenshotDeletionChoice>().ToArray();
+            check(galleryChoices.Length == 2 && galleryChoices.Any(item => item.FileId == galleryMedia.Screenshots[0].FileId)
+                && galleryChoices.Any(item => item.FileId is null && item.Uri == new Uri(otherPreviewPath)),
+                "The screenshot gallery includes generated map previews alongside regular captures");
+            galleryGrid.SelectAll();
+            galleryDialog.Hide();
+            await layout();
+            check(File.Exists(galleryMedia.Screenshots[0].FullPath) && File.Exists(otherPreviewPath)
+                && (await _app.NativeLibraryService.LoadGameMediaAsync(mapEntry.GameFileId)).Screenshots.Count == 1,
+                "Cancelling a selected screenshot batch leaves its files and library entries intact");
             var generatedFolder = Path.Combine(root, "Data", "Mods", "Generated");
             Directory.CreateDirectory(generatedFolder);
             var generatedPath = Path.Combine(generatedFolder, "ui-generated.wad");
@@ -925,8 +944,8 @@ public sealed partial class MainPage
             var screenshotMenu = (MenuFlyout)screenshotButton.ContextFlyout;
             screenshotMenu.ShowAt(screenshotButton);
             await layout();
-            var deleteScreenshot = (MenuFlyoutItem)screenshotMenu.Items.Single();
-            check(deleteScreenshot.IsEnabled && deleteScreenshot.Text == Strings["DeleteScreenshot"], "The screenshot context menu offers Delete screenshot");
+            var deleteScreenshot = screenshotMenu.Items.OfType<MenuFlyoutItem>().Single(item => item.Text == Strings["DeleteScreenshot"]);
+            check(deleteScreenshot.IsEnabled, "The screenshot context menu offers Delete screenshot");
             ((IInvokeProvider)new MenuFlyoutItemAutomationPeer(deleteScreenshot).GetPattern(PatternInterface.Invoke)).Invoke();
             for (var attempt = 0; attempt < 80 && _activeThemedDialog?.PrimaryButtonText != Strings["DeleteScreenshot"]; attempt++) await Task.Delay(25);
             var deleteDialog = _activeThemedDialog!;
@@ -936,6 +955,43 @@ public sealed partial class MainPage
             check((await library.LoadGameMediaAsync(gameId)).Screenshots.Select(screenshot => screenshot.FileId)
                     .SequenceEqual(original.Screenshots.Select(screenshot => screenshot.FileId)) && ViewModel.SelectedGame.GameFileId == gameId,
                 "Confirming screenshot deletion removes only the displayed capture and keeps the mod selected");
+
+            await library.AddScreenshotsAsync(gameId, [screenshotFile, vgaFile, portraitFile]);
+            var screenshotsWithBatch = (await library.LoadGameMediaAsync(gameId)).Screenshots;
+            var removed = screenshotsWithBatch.Skip(original.Screenshots.Count).Take(2).ToArray();
+            var kept = screenshotsWithBatch.Where(item => !removed.Contains(item)).ToArray();
+            await SelectFixtureAsync();
+            ViewModel.SelectedGame.ShowNextImage();
+            await layout();
+            screenshotMenu.ShowAt(screenshotButton);
+            await layout();
+            var deleteMultiple = screenshotMenu.Items.OfType<MenuFlyoutItem>().Single(item => item.Text == Strings["DeleteMultipleScreenshots"]);
+            check(deleteMultiple.IsEnabled, "The screenshot context menu opens a multi-selection gallery");
+            ((IInvokeProvider)new MenuFlyoutItemAutomationPeer(deleteMultiple).GetPattern(PatternInterface.Invoke)).Invoke();
+            for (var attempt = 0; attempt < 80 && _activeThemedDialog?.Title as string != Strings["DeleteMultipleScreenshots"]; attempt++)
+                await Task.Delay(25);
+            var batchDialog = _activeThemedDialog!;
+            await layout();
+            var thumbnails = FindDescendant<GridView>(batchDialog, "ScreenshotDeletionGrid")!;
+            for (var attempt = 0; attempt < 80 && !VisualDescendants<Image>(thumbnails).Any(photo => photo.Source is BitmapImage { PixelWidth: > 0 }); attempt++)
+                await Task.Delay(25);
+            check(!batchDialog.IsPrimaryButtonEnabled && thumbnails.SelectionMode == ListViewSelectionMode.Multiple
+                && thumbnails.Items.Count == screenshotsWithBatch.Count
+                && VisualDescendants<Image>(thumbnails).Any(photo => photo.Source is BitmapImage { PixelWidth: > 0 }),
+                "The screenshot gallery loads thumbnails, excludes title artwork and requires a selection");
+            var removedIds = removed.Select(item => item.FileId).ToHashSet();
+            foreach (var choice in thumbnails.Items.OfType<ScreenshotDeletionChoice>().Where(item => item.FileId is { } id && removedIds.Contains(id)))
+                thumbnails.SelectedItems.Add(choice);
+            await layout();
+            check(batchDialog.IsPrimaryButtonEnabled && batchDialog.PrimaryButtonText == _app.Localization.Format("DeleteScreenshotSelectionCount", 2),
+                "The screenshot gallery counts both selected captures");
+            await CapturePolishAsync(Path.Combine(screenshots, "sidebar-screenshot-selection.png"), 1, batchDialog);
+            ((IInvokeProvider)new ButtonAutomationPeer(FindDescendant<Button>(batchDialog, "PrimaryButton")!).GetPattern(PatternInterface.Invoke)).Invoke();
+            for (var attempt = 0; attempt < 80 && ViewModel.SelectedGame.ScreenshotPaths.Count != kept.Length; attempt++) await Task.Delay(25);
+            check(removed.Length == 2 && removed.All(item => !File.Exists(item.FullPath)) && kept.All(item => File.Exists(item.FullPath))
+                && (await library.LoadGameMediaAsync(gameId)).Screenshots.Select(item => item.FileId).SequenceEqual(kept.Select(item => item.FileId))
+                && ViewModel.SelectedGame.GameFileId == gameId && ViewModel.SelectedGame.ScreenshotPaths.Count == kept.Length,
+                "Batch screenshot deletion removes only selected captures, preserves their neighbors and refreshes the same mod");
 
             await library.SetTitleArtworkAsync(gameId, vgaFile);
             await SelectFixtureAsync();
