@@ -50,7 +50,8 @@ public sealed partial class MainPage
             await RefreshSidebarMapPreviewsAsync(game);
             game.ShowPreviousImage();
             await layout();
-            check(game.CurrentImageIsMapPreview && game.CurrentImage.UriSource == new Uri(keepPreview),
+            check(game.CurrentImageIsMapPreview && game.CurrentImage.UriSource == new Uri(keepPreview)
+                && game.ScreenshotPaths.Count == original.Screenshots.Count + 1,
                 "Generated map previews are available in the screenshot carousel");
 
             var frame = (Border)LibraryDetailsPane.FindName("ArtworkFrame");
@@ -80,9 +81,10 @@ public sealed partial class MainPage
             await CapturePolishAsync(Path.Combine(visuals, "mixed-screenshot-selection.png"), 1, dialog);
             var confirm = FindDescendant<Button>(dialog, "PrimaryButton")!;
             ((IInvokeProvider)new ButtonAutomationPeer(confirm).GetPattern(PatternInterface.Invoke)).Invoke();
-            for (var attempt = 0; attempt < 80 && (File.Exists(secondPreview) || ViewModel.SelectedGame.ScreenshotPaths.Contains(imported.FullPath)); attempt++)
+            for (var attempt = 0; attempt < 80 && ViewModel.SelectedGame.ScreenshotPaths.Count != original.Screenshots.Count; attempt++)
                 await Task.Delay(25);
             check(!File.Exists(removePreview) && !File.Exists(secondPreview) && !File.Exists(imported.FullPath) && File.Exists(keepPreview)
+                && ViewModel.SelectedGame.GameFileId == gameId && ViewModel.SelectedGame.ScreenshotPaths.Count == original.Screenshots.Count
                 && (await library.LoadGameMediaAsync(gameId)).Screenshots.Select(item => item.FileId)
                     .SequenceEqual(original.Screenshots.Select(item => item.FileId)),
                 "One confirmation deletes both selected map previews and the regular screenshot and keeps the unchecked preview");
