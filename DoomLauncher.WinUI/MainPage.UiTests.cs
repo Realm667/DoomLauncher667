@@ -356,6 +356,18 @@ public sealed partial class MainPage
             }
             await Navigate(LibrarySection.Home);
             Check(featuredFavorites.Any(game => game.GameFileId == ViewModel.HomeHero.GameFileId), "Home Featured selects a favorite");
+            var beforeShuffle = ViewModel.HomeHero.GameFileId;
+            var selectedBeforeShuffle = ViewModel.SelectedGame.GameFileId;
+            Check(HomeFeaturedShuffle.IsEnabled
+                && Microsoft.UI.Xaml.Automation.AutomationProperties.GetName(HomeFeaturedShuffle) == Strings["HomeShuffleFeatured"],
+                "Home exposes a localized and accessible Featured shuffle button");
+            ((IInvokeProvider)new ButtonAutomationPeer(HomeFeaturedShuffle).GetPattern(PatternInterface.Invoke)).Invoke();
+            await Layout();
+            Check(ViewModel.ActiveSection == LibrarySection.Home && ViewModel.SelectedGame.GameFileId == selectedBeforeShuffle
+                && ViewModel.HomeHero.GameFileId != beforeShuffle && featuredFavorites.Contains(ViewModel.HomeHero)
+                && ReferenceEquals(HomeFeaturedCard.Tag, ViewModel.HomeHero)
+                && ViewModel.HomeBrowse.Recommendations.All(game => game.GameFileId != ViewModel.HomeHero.GameFileId),
+                "Featured shuffle changes the card to another favorite in place and updates its details target");
             var previousFeatured = ViewModel.HomeHero.GameFileId;
             for (var index = 0; index < 6; index++)
             {

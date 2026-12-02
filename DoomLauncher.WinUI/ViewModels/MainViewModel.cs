@@ -386,6 +386,7 @@ public sealed partial class MainViewModel(
     }
     public bool HasIdGamesStatus => !string.IsNullOrWhiteSpace(IdGamesStatus);
     public Visibility HomeFeaturedVisibility => HomeHero.IsPlaceholder ? Visibility.Collapsed : Visibility.Visible;
+    public bool CanRotateHomeFeatured { get; private set; }
     public Visibility HomeEmptyVisibility => HomeHero.IsPlaceholder && _isInitialized ? Visibility.Visible : Visibility.Collapsed;
     public bool HomeHasHiddenMods => HideTrash && HomeHero.IsPlaceholder && _catalog.Any(game => game.Category == "Mod" && game.IsTrash);
     public string HomeEmptyMessage => localization.Get(HomeHasHiddenMods ? "HomeModsHidden" : "HomeEmptyMods");
@@ -1666,6 +1667,8 @@ public sealed partial class MainViewModel(
     private void RebuildHomeGroups(bool rotateFeatured = false)
     {
         var mods = VisibleCatalog().Where(game => game.Category == "Mod").ToArray();
+        CanRotateHomeFeatured = mods.Length > 1;
+        OnPropertyChanged(nameof(CanRotateHomeFeatured));
         var newest = mods
             .Where(game => game.ReleaseDateAt.HasValue)
             .OrderByDescending(game => game.ReleaseDateAt)
@@ -1710,6 +1713,25 @@ public sealed partial class MainViewModel(
         OnPropertyChanged(nameof(HomeEmptyMessage));
         OnPropertyChanged(nameof(HomeEmptyActionText));
         UpdateSectionSummary();
+    }
+
+    internal void RotateHomeFeatured()
+    {
+        if (!CanRotateHomeFeatured) return;
+
+        var previous = HomeHero;
+        var alternatives = VisibleCatalog().Where(game => game.Category == "Mod" && game.GameFileId != previous.GameFileId).ToArray();
+        var nextId = FeaturedModSelector.Choose(
+            alternatives.Where(game => _favoriteGameFileIds.Contains(game.GameFileId)).Select(game => game.GameFileId).ToArray(),
+            alternatives.Select(game => game.GameFileId).ToArray(), previous.GameFileId, rotate: true);
+        if (alternatives.FirstOrDefault(game => game.GameFileId == nextId) is not { } next) return;
+
+        HomeHero = next;
+        if (HomeBrowse.Recommendations.Any(game => game.GameFileId == next.GameFileId))
+            HomeBrowse = HomeBrowse with
+            {
+                Recommendations = HomeBrowse.Recommendations.Select(game => game.GameFileId == next.GameFileId ? previous : game).ToArray(),
+            };
     }
 
     private void RebuildCollectionGroups()

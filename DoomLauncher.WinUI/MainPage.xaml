@@ -99,6 +99,23 @@
                 </Setter.Value>
             </Setter>
         </Style>
+        <Style x:Key="StatisticsLabelStyle" TargetType="TextBlock" BasedOn="{StaticResource MetaTextStyle}">
+            <Setter Property="Margin" Value="11,3,0,3" />
+            <Setter Property="VerticalAlignment" Value="Center" />
+            <Setter Property="TextTrimming" Value="CharacterEllipsis" />
+        </Style>
+        <Style x:Key="StatisticsValueStyle" TargetType="TextBlock">
+            <Setter Property="Margin" Value="0,3,11,3" />
+            <Setter Property="VerticalAlignment" Value="Center" />
+            <Setter Property="TextAlignment" Value="Right" />
+            <Setter Property="FontWeight" Value="SemiBold" />
+        </Style>
+        <Style x:Key="StatisticsRuleStyle" TargetType="Border">
+            <Setter Property="Height" Value="1" />
+            <Setter Property="Margin" Value="11,0" />
+            <Setter Property="VerticalAlignment" Value="Bottom" />
+            <Setter Property="Background" Value="{ThemeResource DoomSubtleStrokeBrush}" />
+        </Style>
         <Style x:Key="ShowcaseButtonStyle" TargetType="Button">
             <Setter Property="Padding" Value="0" />
             <Setter Property="BorderThickness" Value="0" />
@@ -400,16 +417,16 @@
         <NavigationView.PaneFooter>
             <Border x:Name="SidebarStatistics"
                 Margin="8,8,8,4"
-                Padding="12"
-                Background="{StaticResource DoomSurfaceBrush}"
+                Background="{ThemeResource DoomSurfaceBrush}"
+                BorderThickness="1" BorderBrush="{ThemeResource DoomSubtleStrokeBrush}"
                 CornerRadius="{Binding Source={StaticResource DoomThemeAppearance}, Path=SquareCorners, Converter={StaticResource DoomThemeCornerRadiusConverter}, ConverterParameter='10'}">
-                <StackPanel Spacing="6">
-                    <TextBlock
-                        FontFamily="{Binding Source={StaticResource DoomThemeAppearance}, Path=HeadlineFont}"
-                        FontSize="11"
-                        FontWeight="SemiBold"
-                        Text="{Binding LibraryStatistics}" />
-                    <Grid ColumnSpacing="8" RowSpacing="3">
+                <StackPanel>
+                    <Border Padding="11,8" BorderThickness="0,0,0,1" BorderBrush="{ThemeResource DoomSubtleStrokeBrush}">
+                        <TextBlock FontFamily="{Binding Source={StaticResource DoomThemeAppearance}, Path=HeadlineFont}"
+                            FontSize="11" FontWeight="SemiBold" CharacterSpacing="45"
+                            AutomationProperties.HeadingLevel="Level2" Text="{Binding LibraryStatistics}" TextWrapping="Wrap" />
+                    </Border>
+                    <Grid x:Name="SidebarStatisticsTable" ColumnSpacing="8" Margin="0,1,0,2">
                         <Grid.ColumnDefinitions>
                             <ColumnDefinition Width="*" />
                             <ColumnDefinition Width="Auto" />
@@ -422,18 +439,23 @@
                             <RowDefinition Height="Auto" />
                             <RowDefinition Height="Auto" />
                         </Grid.RowDefinitions>
-                        <TextBlock Style="{StaticResource MetaTextStyle}" FontFamily="{Binding Source={StaticResource DoomThemeAppearance}, Path=BodyFont}" Text="{Binding Mods}" />
-                        <TextBlock Grid.Column="1" Text="{x:Bind ViewModel.TotalEntriesValue, Mode=OneWay}" />
-                        <TextBlock Grid.Row="1" Style="{StaticResource MetaTextStyle}" FontFamily="{Binding Source={StaticResource DoomThemeAppearance}, Path=BodyFont}" Text="{Binding Maps}" />
-                        <TextBlock Grid.Row="1" Grid.Column="1" Text="{x:Bind ViewModel.TotalMapsValue, Mode=OneWay}" />
-                        <TextBlock Grid.Row="2" Style="{StaticResource MetaTextStyle}" FontFamily="{Binding Source={StaticResource DoomThemeAppearance}, Path=BodyFont}" Text="{Binding TotalPlayedHours}" />
-                        <TextBlock Grid.Row="2" Grid.Column="1" Text="{x:Bind ViewModel.TotalPlayedHoursValue, Mode=OneWay}" />
-                        <TextBlock Grid.Row="3" Style="{StaticResource MetaTextStyle}" FontFamily="{Binding Source={StaticResource DoomThemeAppearance}, Path=BodyFont}" Text="{Binding PlayedMods}" />
-                        <TextBlock Grid.Row="3" Grid.Column="1" Text="{x:Bind ViewModel.PlayedEntriesValue, Mode=OneWay}" />
-                        <TextBlock Grid.Row="4" Style="{StaticResource MetaTextStyle}" FontFamily="{Binding Source={StaticResource DoomThemeAppearance}, Path=BodyFont}" Text="{Binding UnplayedMods}" />
-                        <TextBlock Grid.Row="4" Grid.Column="1" Text="{x:Bind ViewModel.UnplayedEntriesValue, Mode=OneWay}" />
-                        <TextBlock Grid.Row="5" Style="{StaticResource MetaTextStyle}" FontFamily="{Binding Source={StaticResource DoomThemeAppearance}, Path=BodyFont}" Text="{Binding FinishedEntries}" />
-                        <TextBlock Grid.Row="5" Grid.Column="1" Text="{x:Bind ViewModel.FinishedEntriesValue, Mode=OneWay}" />
+                        <Border Grid.ColumnSpan="2" Style="{StaticResource StatisticsRuleStyle}" />
+                        <Border Grid.Row="1" Grid.ColumnSpan="2" Style="{StaticResource StatisticsRuleStyle}" />
+                        <Border Grid.Row="2" Grid.ColumnSpan="2" Style="{StaticResource StatisticsRuleStyle}" />
+                        <Border Grid.Row="3" Grid.ColumnSpan="2" Style="{StaticResource StatisticsRuleStyle}" />
+                        <Border Grid.Row="4" Grid.ColumnSpan="2" Style="{StaticResource StatisticsRuleStyle}" />
+                        <TextBlock Style="{StaticResource StatisticsLabelStyle}" Text="{Binding Mods}" />
+                        <TextBlock Grid.Column="1" Style="{StaticResource StatisticsValueStyle}" Text="{x:Bind ViewModel.TotalEntriesValue, Mode=OneWay}" />
+                        <TextBlock Grid.Row="1" Style="{StaticResource StatisticsLabelStyle}" Text="{Binding Maps}" />
+                        <TextBlock Grid.Row="1" Grid.Column="1" Style="{StaticResource StatisticsValueStyle}" Text="{x:Bind ViewModel.TotalMapsValue, Mode=OneWay}" />
+                        <TextBlock Grid.Row="2" Style="{StaticResource StatisticsLabelStyle}" Text="{Binding TotalPlayedHours}" />
+                        <TextBlock Grid.Row="2" Grid.Column="1" Style="{StaticResource StatisticsValueStyle}" Text="{x:Bind ViewModel.TotalPlayedHoursValue, Mode=OneWay}" />
+                        <TextBlock Grid.Row="3" Style="{StaticResource StatisticsLabelStyle}" Text="{Binding PlayedMods}" />
+                        <TextBlock Grid.Row="3" Grid.Column="1" Style="{StaticResource StatisticsValueStyle}" Text="{x:Bind ViewModel.PlayedEntriesValue, Mode=OneWay}" />
+                        <TextBlock Grid.Row="4" Style="{StaticResource StatisticsLabelStyle}" Text="{Binding UnplayedMods}" />
+                        <TextBlock Grid.Row="4" Grid.Column="1" Style="{StaticResource StatisticsValueStyle}" Text="{x:Bind ViewModel.UnplayedEntriesValue, Mode=OneWay}" />
+                        <TextBlock Grid.Row="5" Style="{StaticResource StatisticsLabelStyle}" Text="{Binding FinishedEntries}" />
+                        <TextBlock Grid.Row="5" Grid.Column="1" Style="{StaticResource StatisticsValueStyle}" Text="{x:Bind ViewModel.FinishedEntriesValue, Mode=OneWay}" />
                     </Grid>
                 </StackPanel>
             </Border>
@@ -1108,12 +1130,14 @@
                             <ColumnDefinition Width="*" />
                             <ColumnDefinition x:Name="HomeRecentColumn" Width="0" />
                         </Grid.ColumnDefinitions>
-                        <Button x:Name="HomeFeaturedCard" Grid.Row="1"
-                            MinHeight="282" Click="OverviewButton_Click" ContextRequested="LibraryItem_ContextRequested"
-                            Style="{StaticResource ShowcaseButtonStyle}" CornerRadius="{Binding Source={StaticResource DoomThemeAppearance}, Path=SquareCorners, Converter={StaticResource DoomThemeCornerRadiusConverter}, ConverterParameter='16'}" Tag="{x:Bind ViewModel.HomeHero, Mode=OneWay}"
-                            AutomationProperties.Name="{x:Bind ViewModel.HomeHero.Title, Mode=OneWay}">
-                            <Border CornerRadius="{Binding Source={StaticResource DoomThemeAppearance}, Path=SquareCorners, Converter={StaticResource DoomThemeCornerRadiusConverter}, ConverterParameter='16'}" BorderThickness="1" BorderBrush="{ThemeResource DoomSubtleStrokeBrush}"
-                                Background="{ThemeResource DoomSurfaceElevatedBrush}">
+                        <Grid x:Name="HomeFeaturedHost" Grid.Row="1">
+                            <Button x:Name="HomeFeaturedCard" MinHeight="282" Click="OverviewButton_Click" ContextRequested="LibraryItem_ContextRequested"
+                                Style="{StaticResource ShowcaseButtonStyle}" CornerRadius="{Binding Source={StaticResource DoomThemeAppearance}, Path=SquareCorners, Converter={StaticResource DoomThemeCornerRadiusConverter}, ConverterParameter='16'}"
+                                Tag="{x:Bind ViewModel.HomeHero, Mode=OneWay}" AutomationProperties.Name="{x:Bind ViewModel.HomeHero.Title, Mode=OneWay}">
+                                <Border CornerRadius="{Binding Source={StaticResource DoomThemeAppearance}, Path=SquareCorners, Converter={StaticResource DoomThemeCornerRadiusConverter}, ConverterParameter='16'}"
+                                    BorderThickness="1" BorderBrush="{ThemeResource DoomSubtleStrokeBrush}" />
+                            </Button>
+                            <Border Margin="1">
                                 <Grid x:Name="HomeHeroLayout" SizeChanged="HomeHeroLayout_SizeChanged" Padding="18" ColumnSpacing="16" RowSpacing="14">
                                     <Grid.RowDefinitions>
                                         <RowDefinition x:Name="HomeHeroTextRow" Height="Auto" />
@@ -1124,7 +1148,7 @@
                                         <ColumnDefinition x:Name="HomeHeroMediaColumn" Width="0" />
                                     </Grid.ColumnDefinitions>
                                     <StackPanel x:Name="HomeHeroText" Spacing="10" VerticalAlignment="Center">
-                                        <StackPanel Orientation="Horizontal" Spacing="9">
+                                        <StackPanel Orientation="Horizontal" Spacing="9" IsHitTestVisible="False">
                                             <Border Width="3" Height="16" CornerRadius="{Binding Source={StaticResource DoomThemeAppearance}, Path=SquareCorners, Converter={StaticResource DoomThemeCornerRadiusConverter}, ConverterParameter='1.5'}"
                                                 Background="{ThemeResource DoomControlAccentBrush}" />
                                             <TextBlock Text="{Binding Featured}" FontWeight="SemiBold" FontSize="12" CharacterSpacing="70"
@@ -1132,23 +1156,32 @@
                                         </StackPanel>
                                         <TextBlock Text="{x:Bind ViewModel.HomeHero.Title, Mode=OneWay}" FontSize="32" FontWeight="SemiBold"
                                             FontFamily="{Binding Source={StaticResource DoomThemeAppearance}, Path=HeadlineFont}" TextWrapping="Wrap"
-                                            MaxLines="2" TextTrimming="CharacterEllipsis" />
+                                            MaxLines="2" TextTrimming="CharacterEllipsis" IsHitTestVisible="False" />
                                         <TextBlock Text="{x:Bind ViewModel.HomeHero.HomeCardMetadata, Mode=OneWay}" FontSize="13"
-                                            Foreground="{ThemeResource TextFillColorSecondaryBrush}" TextTrimming="CharacterEllipsis" />
+                                            Foreground="{ThemeResource TextFillColorSecondaryBrush}" TextTrimming="CharacterEllipsis" IsHitTestVisible="False" />
                                         <TextBlock Text="{x:Bind ViewModel.HomeHero.DescriptionPreview, Mode=OneWay}" MaxLines="3"
                                             Foreground="{ThemeResource TextFillColorSecondaryBrush}" TextWrapping="Wrap"
-                                            TextTrimming="CharacterEllipsis" Visibility="{x:Bind ViewModel.HomeHero.HomeDescriptionVisibility, Mode=OneWay}" />
-                                        <Border HorizontalAlignment="Left" Padding="12,8" CornerRadius="{Binding Source={StaticResource DoomThemeAppearance}, Path=SquareCorners, Converter={StaticResource DoomThemeCornerRadiusConverter}, ConverterParameter='7'}" Margin="0,4,0,0"
-                                            Background="{ThemeResource AccentButtonBackground}">
-                                            <StackPanel Orientation="Horizontal" Spacing="10">
-                                                <TextBlock Text="{Binding HomeOpenDetails}" FontWeight="SemiBold"
-                                                    Foreground="{StaticResource DoomFilledButtonTextBrush}" />
-                                                <FontIcon Glyph="&#xE76C;" FontSize="12" VerticalAlignment="Center"
-                                                    Foreground="{StaticResource DoomFilledButtonTextBrush}" />
-                                            </StackPanel>
-                                        </Border>
+                                            TextTrimming="CharacterEllipsis" IsHitTestVisible="False"
+                                            Visibility="{x:Bind ViewModel.HomeHero.HomeDescriptionVisibility, Mode=OneWay}" />
+                                        <StackPanel Orientation="Horizontal" Spacing="8" Margin="0,4,0,0">
+                                            <Border Height="36" Padding="12,0" IsHitTestVisible="False"
+                                                CornerRadius="{Binding Source={StaticResource DoomThemeAppearance}, Path=SquareCorners, Converter={StaticResource DoomThemeCornerRadiusConverter}, ConverterParameter='7'}"
+                                                Background="{ThemeResource AccentButtonBackground}">
+                                                <StackPanel Orientation="Horizontal" Spacing="10" VerticalAlignment="Center">
+                                                    <TextBlock Text="{Binding HomeOpenDetails}" FontWeight="SemiBold"
+                                                        Foreground="{StaticResource DoomFilledButtonTextBrush}" />
+                                                    <FontIcon Glyph="&#xE76C;" FontSize="12" VerticalAlignment="Center"
+                                                        Foreground="{StaticResource DoomFilledButtonTextBrush}" />
+                                                </StackPanel>
+                                            </Border>
+                                            <Button x:Name="HomeFeaturedShuffle" Width="38" Height="36" Padding="0" Click="HomeFeaturedShuffle_Click"
+                                                IsEnabled="{x:Bind ViewModel.CanRotateHomeFeatured, Mode=OneWay}"
+                                                AutomationProperties.Name="{Binding HomeShuffleFeatured}" ToolTipService.ToolTip="{Binding HomeShuffleFeatured}">
+                                                <FontIcon Glyph="&#xE8B1;" FontSize="16" />
+                                            </Button>
+                                        </StackPanel>
                                     </StackPanel>
-                                    <Grid x:Name="HomeHeroMedia" Grid.Row="1" Height="205" HorizontalAlignment="Right">
+                                    <Grid x:Name="HomeHeroMedia" Grid.Row="1" Height="205" HorizontalAlignment="Right" IsHitTestVisible="False">
                                         <Grid.ColumnDefinitions>
                                             <ColumnDefinition Width="Auto" />
                                             <ColumnDefinition Width="Auto" />
@@ -1204,7 +1237,7 @@
                                     </Grid>
                                 </Grid>
                             </Border>
-                        </Button>
+                        </Grid>
                         <Border x:Name="HomeRecentPanel" Padding="14" CornerRadius="{Binding Source={StaticResource DoomThemeAppearance}, Path=SquareCorners, Converter={StaticResource DoomThemeCornerRadiusConverter}, ConverterParameter='12'}" BorderThickness="1"
                             BorderBrush="{ThemeResource DoomSubtleStrokeBrush}"
                             Background="{ThemeResource DoomSurfaceBrush}"

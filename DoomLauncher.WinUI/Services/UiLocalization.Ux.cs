@@ -28,6 +28,7 @@ public sealed partial class UiLocalization
             ["HomeNoFavorites", "Mark mods as favorites to find them here.", "Markiere Mods als Favoriten, damit sie hier erscheinen.", "Ajoutez des mods aux favoris pour les retrouver ici.", "Marca mods como favoritos para encontrarlos aquí."],
             ["HomeNoGameMods", "No mods are linked to a configured game yet.", "Deinen Mods ist noch kein eingerichtetes Spiel zugeordnet.", "Aucun mod n’est associé à un jeu configuré.", "Ningún mod está vinculado a un juego configurado."],
             ["HomeOpenDetails", "Open details", "Details öffnen", "Ouvrir les détails", "Abrir detalles"],
+            ["HomeShuffleFeatured", "Show another featured mod", "Andere Featured-Mod anzeigen", "Afficher un autre mod à la une", "Mostrar otro mod destacado"],
             ["HomeViewRecent", "View all recently played", "Zuletzt gespielte Mods anzeigen", "Voir les jeux joués récemment", "Ver todos los juegos recientes"],
             ["HomeEmptyMods", "No mods in your library yet", "Du hast noch keine Mods in der Bibliothek", "Votre bibliothèque ne contient pas encore de mods", "Tu biblioteca aún no contiene mods"],
             ["GroupVersions", "Group versions", "Versionen gruppieren", "Grouper les versions", "Agrupar versiones"],
