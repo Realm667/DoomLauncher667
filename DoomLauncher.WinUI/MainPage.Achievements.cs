@@ -12,6 +12,8 @@ public sealed partial class MainPage
 
     private void QueueAchievementOverlay(AchievementItem achievement)
     {
+        if (_shownAchievement?.Key == achievement.Key || _achievementOverlays.Any(item => item.Key == achievement.Key))
+            return;
         _achievementOverlays.Enqueue(achievement);
         if (!_achievementOverlayTimer.IsEnabled && _shownAchievement is null)
             ScheduleAchievementOverlay(TimeSpan.FromMilliseconds(700));
@@ -33,7 +35,7 @@ public sealed partial class MainPage
             return;
         }
         if (_achievementOverlays.Count == 0 || _loadCancellation.IsCancellationRequested) return;
-        if (HasOpenPopup() || _isRescraping || _isImporting)
+        if (HasOpenPopup() || ViewModel.IsLoading || ViewModel.IsLaunching || ViewModel.IsGameRunning || _isRescraping || _isImporting)
         {
             ScheduleAchievementOverlay(TimeSpan.FromSeconds(1));
             return;

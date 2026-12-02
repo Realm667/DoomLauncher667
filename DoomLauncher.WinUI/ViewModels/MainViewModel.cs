@@ -89,7 +89,7 @@ public sealed partial class MainViewModel(
         new(0, 0, 0, 0, 0, [], new SessionStatisticsData(0, 0, 0, 0, 0, 0, 0, 0));
 
     public event PropertyChangedEventHandler? PropertyChanged;
-    public event Action<AchievementItem>? AchievementUnlocked;
+    public event Action<AchievementItem>? AchievementOverlayRequested;
     private List<string> _pendingAchievementPopups = [];
     public event Action? ImportsRevealed;
 
@@ -762,7 +762,7 @@ public sealed partial class MainViewModel(
         OnPropertyChanged(nameof(FinishedButtonText));
         RebuildHomeGroups();
         RebuildCollectionGroups();
-        RebuildAchievements();
+        await RebuildAchievementsAsync();
         NotifyStatisticsChanged();
         if (_sortOrder == LibrarySortOrder.Finished)
             ApplyFilter(gameFileId);
@@ -879,7 +879,7 @@ public sealed partial class MainViewModel(
                     RebuildVersionRows();
                 RebuildHomeGroups();
             }
-            RebuildAchievements();
+            await RebuildAchievementsAsync();
         }
         catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
         {
@@ -1528,7 +1528,7 @@ public sealed partial class MainViewModel(
             RebuildCollectionGroups();
             RebuildGeneratedMods();
             _statistics = statistics;
-            RebuildAchievements();
+            await RebuildAchievementsAsync();
             NotifyStatisticsChanged();
             _isInitialized = true;
             OnPropertyChanged(nameof(HomeEmptyVisibility));
@@ -1870,7 +1870,7 @@ public sealed partial class MainViewModel(
         OnPropertyChanged(nameof(IwadStatistics));
     }
 
-    private void RebuildAchievements()
+    private async Task RebuildAchievementsAsync()
     {
         var sessions = _statistics.Sessions;
         var all = new List<AchievementItem>();
@@ -2044,13 +2044,18 @@ public sealed partial class MainViewModel(
                 sessions.Secrets.ToString("N0"),
                 "\uE721"),
         });
-        ProcessAchievementUnlocks(all);
         UpdateSectionSummary();
+        await ProcessAchievementUnlocksAsync(all);
+        if (_pendingAchievementPopups.Count > 0)
+        {
+            foreach (var achievement in PendingAchievementOverlays())
+                AchievementOverlayRequested?.Invoke(achievement);
+        }
     }
 
     public void TriggerDebugAchievementNotification()
     {
-        AchievementUnlocked?.Invoke(new AchievementItem(
+        AchievementOverlayRequested?.Invoke(new AchievementItem(
             localization.Get("DebugAchievementTitle"),
             localization.Get("DebugAchievementDescription"),
             "\uE73E",
@@ -2059,7 +2064,7 @@ public sealed partial class MainViewModel(
             "debug.notification"));
     }
 
-    private void ProcessAchievementUnlocks(
+    private async Task ProcessAchievementUnlocksAsync(
         IReadOnlyCollection<AchievementItem> achievements)
     {
         var unlocked = achievements
@@ -2080,17 +2085,18 @@ public sealed partial class MainViewModel(
                 if (!_notifiedAchievementKeys.Add(achievement.Key))
                     continue;
                 _unseenAchievementKeys.Add(achievement.Key);
-                _pendingAchievementPopups.Add(achievement.Key);
+                if (!_pendingAchievementPopups.Contains(achievement.Key, StringComparer.Ordinal))
+                    _pendingAchievementPopups.Add(achievement.Key);
                 stateChanged = true;
             }
         }
         if (!stateChanged)
             return;
         NotifyAchievementBadgeChanged();
-        _ = PersistAchievementNotificationStateAsync();
+        await PersistAchievementNotificationStateAsync();
     }
 
-    internal IReadOnlyList<AchievementItem> PendingAchievementOverlays()
+    private IReadOnlyList<AchievementItem> PendingAchievementOverlays()
     {
         var unlocked = Achievements.Where(item => item.IsUnlocked && item.Key.Length > 0)
             .ToDictionary(item => item.Key, StringComparer.Ordinal);

@@ -50,6 +50,7 @@ public sealed partial class MainPage
             Width = 1440; Height = 900;
             await Layout(); ApplyResponsiveLayout(); await Layout();
             Check(GameList.IsLoaded && LibraryDetailsPane.IsLoaded, "Native list and shared details are loaded");
+            await VerifyAchievementOverlaysAsync(root, Check, Layout);
             var originalTileWidths = (Library: TileWidth, Home: HomeTileWidth, Collections: CollectionTileWidth);
             var savedTileWidths = _app.InitialUserState;
             Check((savedTileWidths.HomeTileWidth ?? savedTileWidths.TileWidth) is not { } homeWidth || HomeTileSizeSlider.Value == homeWidth,
@@ -407,17 +408,6 @@ public sealed partial class MainPage
             { Name = $"Sample {index + 1}", Endpoint = new(System.Net.IPAddress.Loopback, 10670 + index), Ping = ping }).ToArray();
             await CheckServerLatencyColorsAsync(table, latencyFixtures, Check, Layout);
             await CapturePolishAsync(Path.Combine(root, "visual-qa", "multiplayer-latency.png"), 1);
-            QueueAchievementOverlay(new AchievementItem("First fixture achievement", "Test the first overlay", "\uE73E", 1, 1));
-            QueueAchievementOverlay(new AchievementItem("Second fixture achievement", "Test the next overlay", "\uE73E", 1, 1));
-            AchievementOverlayTimer_Tick(null, EventArgs.Empty); await Layout();
-            Check(AchievementNotificationBar.IsOpen && AchievementNotificationBar.Message.StartsWith("First fixture achievement"),
-                "The achievement overlay shows the first of multiple queued entries");
-            await CapturePolishAsync(Path.Combine(root, "visual-qa", "achievement-overlay.png"), 1, AchievementNotificationBar);
-            AchievementNotificationBar.IsOpen = false; await Layout();
-            AchievementOverlayTimer_Tick(null, EventArgs.Empty); await Layout();
-            Check(AchievementNotificationBar.IsOpen && AchievementNotificationBar.Message.StartsWith("Second fixture achievement"),
-                "Closing an achievement reveals the next queued item in order");
-            AchievementNotificationBar.IsOpen = false;
             await CheckExternalDefinitionSaveAsync(root, Check, Layout);
             await RunPolishUiChecksAsync(root, Check, Layout);
             await RunTrashUiChecksAsync(root, Check, Layout);
@@ -427,6 +417,81 @@ public sealed partial class MainPage
         await File.WriteAllTextAsync(report + ".tmp", JsonSerializer.Serialize(new { Passed = failure is null, Checks = checks, Error = failure }));
         File.Move(report + ".tmp", report);
         _app.MainWindow!.Close();
+    }
+
+    private async Task VerifyAchievementOverlaysAsync(string root, Action<bool, string> check, Func<Task> layout)
+    {
+        async Task ExpectOverlayAsync(string key, string label)
+        {
+            for (var attempt = 0; attempt < 100 && !AchievementNotificationBar.IsOpen; attempt++) await Task.Delay(50);
+            check(AchievementNotificationBar.IsOpen && _shownAchievement?.Key == key, label);
+        }
+
+        async Task ExpectSavedQueueAsync(params string[] keys)
+        {
+            for (var attempt = 0; attempt < 100; attempt++)
+            {
+                var state = await _app.UserLibraryStateStore.LoadAsync();
+                if (state.PendingAchievementPopups?.SequenceEqual(keys) == true) return;
+                await Task.Delay(50);
+            }
+            check(false, $"The saved achievement queue is [{string.Join(", ", keys)}]");
+        }
+
+        await ExpectOverlayAsync("library.1", "Startup renders a pending achievement carried across an app restart");
+        await ExpectSavedQueueAsync("library.1", "library.2");
+        Directory.CreateDirectory(Path.Combine(root, "visual-qa"));
+        await CapturePolishAsync(Path.Combine(root, "visual-qa", "achievement-overlay.png"), 1, AchievementNotificationBar);
+        AchievementNotificationBar.IsOpen = false;
+        await ExpectOverlayAsync("library.2", "A newly earned startup achievement follows the restored entry in queue order");
+        await ExpectSavedQueueAsync("library.2");
+        AchievementNotificationBar.IsOpen = false;
+        await ExpectSavedQueueAsync();
+
+        await using var connection = new Microsoft.Data.Sqlite.SqliteConnection(
+            new Microsoft.Data.Sqlite.SqliteConnectionStringBuilder { DataSource = Path.Combine(root, "DoomLauncher.sqlite") }.ToString());
+        await connection.OpenAsync();
+        await using var minutes = connection.CreateCommand();
+        minutes.CommandText = "UPDATE GameFiles SET MinutesPlayed=$minutes WHERE Title='Seed 000'";
+        var value = minutes.Parameters.AddWithValue("$minutes", 0);
+        try
+        {
+            value.Value = 1;
+            await minutes.ExecuteNonQueryAsync();
+            await ViewModel.RefreshAsync();
+            await ExpectOverlayAsync("exploration.1", "A real catalog refresh immediately delivers a newly unlocked achievement");
+            AchievementNotificationBar.IsOpen = false;
+            await ExpectSavedQueueAsync();
+
+            var update = CreateLauncherUpdateDialog(new LauncherRelease("1.9.9",
+                new Uri(LauncherUpdateService.Repository + "/releases/download/v1.9.9/test.zip"),
+                new string('0', 64), null, LauncherUpdateService.Repository));
+            var showing = update.ShowAsync();
+            try
+            {
+                await layout();
+                value.Value = 600;
+                await minutes.ExecuteNonQueryAsync();
+                await ViewModel.RefreshAsync();
+                await ExpectSavedQueueAsync("exploration.4");
+                await Task.Delay(1200);
+                check(HasOpenPopup() && !AchievementNotificationBar.IsOpen,
+                    "During a launcher update prompt, the earned achievement stays in the saved queue");
+            }
+            finally { update.Hide(); await showing; }
+            await ExpectOverlayAsync("exploration.4", "The deferred achievement is rendered when the update prompt closes");
+            AchievementNotificationBar.IsOpen = false;
+            await ExpectSavedQueueAsync();
+            await ViewModel.RefreshAsync();
+            await Task.Delay(850);
+            check(!AchievementNotificationBar.IsOpen, "Another refresh does not replay acknowledged achievements");
+        }
+        finally
+        {
+            value.Value = 0;
+            await minutes.ExecuteNonQueryAsync();
+            await ViewModel.RefreshAsync();
+        }
     }
 
     private static async Task CheckServerLatencyColorsAsync(MultiplayerServerTable table,

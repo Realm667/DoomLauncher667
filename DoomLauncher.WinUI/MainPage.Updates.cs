@@ -21,7 +21,8 @@ public sealed partial class MainPage
             var release = await updater.CheckAsync(AppVersion.Current,
                 await LauncherUpdateService.LoadSkippedAsync(root, _loadCancellation.Token), _loadCancellation.Token);
             if (release is null) return;
-            while (_isImporting || ViewModel.IsLaunching || ViewModel.IsGameRunning || _obsidianGenerationCancellation is not null || _isRescraping
+            while (_isImporting || ViewModel.IsLoading || ViewModel.IsLaunching || ViewModel.IsGameRunning || _obsidianGenerationCancellation is not null || _isRescraping
+                || _shownAchievement is not null
                 || VisualTreeHelper.GetOpenPopupsForXamlRoot(XamlRoot).Count > 0)
                 await Task.Delay(1000, _loadCancellation.Token);
             var result = await CreateLauncherUpdateDialog(release).ShowAsync();

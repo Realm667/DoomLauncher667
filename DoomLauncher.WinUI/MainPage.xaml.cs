@@ -55,7 +55,7 @@ public sealed partial class MainPage : Page
             _app.UserLibraryStateStore,
             _app.Localization,
             _app.LibraryFeatures);
-        ViewModel.AchievementUnlocked += ViewModel_AchievementUnlocked;
+        ViewModel.AchievementOverlayRequested += ViewModel_AchievementOverlayRequested;
         InitializeComponent();
         if (_app.InitialUserState.TileWidth is { } tileWidth)
             TileLayout.SetWidth(tileWidth);
@@ -238,8 +238,6 @@ public sealed partial class MainPage : Page
                 $"User state: {Environment.GetEnvironmentVariable(JsonUserLibraryStateStore.StateEnvironmentVariable)}",
                 "Command line: --debug");
         }
-        foreach (var achievement in ViewModel.PendingAchievementOverlays())
-            QueueAchievementOverlay(achievement);
         _ = CheckForLauncherUpdatesAsync();
     }
 
@@ -476,7 +474,7 @@ public sealed partial class MainPage : Page
         }
     }
 
-    private void ViewModel_AchievementUnlocked(AchievementItem achievement)
+    private void ViewModel_AchievementOverlayRequested(AchievementItem achievement)
     {
         DispatcherQueue.TryEnqueue(() => QueueAchievementOverlay(achievement));
     }

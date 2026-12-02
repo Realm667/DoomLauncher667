@@ -44,6 +44,16 @@ internal static class ReliabilityTests
             await insert.ExecuteNonQueryAsync();
         }
         transaction.Commit();
+        var statePath = Path.Combine(root, "Data", "UserState", "DoomLauncher.WinUI.state.json");
+        Directory.CreateDirectory(Path.GetDirectoryName(statePath)!);
+        await File.WriteAllTextAsync(statePath, """
+            {
+              "AchievementNotificationsInitialized": true,
+              "NotifiedAchievementKeys": ["library.1", "library.3"],
+              "UnseenAchievementKeys": ["library.1"],
+              "PendingAchievementPopups": ["library.1"]
+            }
+            """);
         var inputs = Path.Combine(root, "UIInputs"); Directory.CreateDirectory(inputs);
         MakeArchive(inputs, "ui-alpha", "UI Alpha"); MakeArchive(inputs, "ui-beta", "UI Beta");
         await File.WriteAllTextAsync(Path.Combine(root, ".ui-test-instance"), "isolated-ui-fixture");
