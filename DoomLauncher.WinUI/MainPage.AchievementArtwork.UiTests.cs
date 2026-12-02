@@ -1,6 +1,7 @@
 using DoomLauncher.WinUI.Models;
 using DoomLauncher.WinUI.Services;
 using Microsoft.UI.Xaml;
+using Microsoft.UI.Xaml.Automation;
 using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Media.Imaging;
 
@@ -42,10 +43,13 @@ public sealed partial class MainPage
             return;
         }
 
+        bool HasStyleTooltip(string label) => Equals(ToolTipService.GetToolTip(AchievementArtworkStyleButton), label)
+            && AutomationProperties.GetName(AchievementArtworkStyleButton) == label;
         check(PageTools.Children.IndexOf(AchievementArtworkStyleButton) == 0
             && PageTools.Children.IndexOf(LibraryToolsButton) == 1
-            && AchievementArtworkStyleButton is { Visibility: Visibility.Visible, IsChecked: false, Content: "Hires Artwork" },
-            "The header places the default Hires Artwork button directly before Library Tools");
+            && AchievementArtworkStyleButton is { Visibility: Visibility.Visible, IsChecked: false, Content: FontIcon { Glyph: "\uE91B" } }
+            && HasStyleTooltip("Hires Artwork"),
+            "The icon-only Hires Artwork button shows its tooltip directly before Library Tools");
         await CapturePolishAsync(Path.Combine(root, "visual-qa", "achievement-artwork-toolbar.png"), 1, PageHeader);
 
         async Task SwitchStyleAsync(bool useOriginal)
@@ -58,8 +62,8 @@ public sealed partial class MainPage
             check(AchievementArtworkStyle.UseOriginal == useOriginal && state.UseOriginalAchievementArtwork == useOriginal,
                 $"The achievement artwork style switches and persists: {useOriginal}");
             check(AchievementArtworkStyleButton.IsChecked == useOriginal
-                && Equals(AchievementArtworkStyleButton.Content, useOriginal ? "Low Res Original" : "Hires Artwork"),
-                $"The artwork toolbar button shows the active style: {useOriginal}");
+                && HasStyleTooltip(useOriginal ? "Low Res Original" : "Hires Artwork"),
+                $"The artwork icon tooltip and accessible name show the active style: {useOriginal}");
         }
 
         await SwitchStyleAsync(true);
