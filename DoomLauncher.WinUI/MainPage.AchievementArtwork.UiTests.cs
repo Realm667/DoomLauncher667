@@ -1,3 +1,4 @@
+using System.Runtime.InteropServices.WindowsRuntime;
 using DoomLauncher.WinUI.Models;
 using DoomLauncher.WinUI.Services;
 using Microsoft.UI.Xaml;
@@ -74,6 +75,23 @@ public sealed partial class MainPage
                 File.Exists(Path.Combine(AppContext.BaseDirectory, "Assets", "Achievements", "Originals", name + ".png"))
                 == (AchievementArtworkAssets.GetImage(name, useOriginal: true) is WriteableBitmap)),
             "The original style loads each local sprite and uses Hi-Res for absent sprites");
+        foreach (var name in new[] { AchievementArtworkAssets.ExitSign, AchievementArtworkAssets.MapMonitor })
+        {
+            if (AchievementArtworkAssets.GetImage(name, useOriginal: true) is not WriteableBitmap sprite)
+                continue;
+            var pixels = new byte[sprite.PixelWidth * sprite.PixelHeight * 4];
+            using var buffer = sprite.PixelBuffer.AsStream();
+            buffer.ReadExactly(pixels);
+            var opaqueLevels = new List<double>();
+            for (var offset = 0; offset < pixels.Length; offset += 4)
+                if (pixels[offset + 3] == 255)
+                    opaqueLevels.Add(0.0722 * pixels[offset] + 0.7152 * pixels[offset + 1] + 0.2126 * pixels[offset + 2]);
+            opaqueLevels.Sort();
+            check(pixels[3] == 0 && opaqueLevels.Count > 0
+                && opaqueLevels[(int)((opaqueLevels.Count - 1) * 0.05)] <= 50
+                && opaqueLevels[(int)((opaqueLevels.Count - 1) * 0.95)] >= 155,
+                $"Low Res {name} has deep shadows, bright highlights and a transparent background");
+        }
         await CapturePolishAsync(Path.Combine(root, "visual-qa", "achievement-artwork-low-res.png"), 1, AchievementsScrollViewer);
         await CapturePolishAsync(Path.Combine(root, "visual-qa", "achievement-artwork-toolbar-low-res.png"), 1, PageHeader);
         await SwitchStyleAsync(false);

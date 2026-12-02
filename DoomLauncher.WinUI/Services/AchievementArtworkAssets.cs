@@ -25,6 +25,7 @@ internal static class AchievementArtworkAssets
 
     private const int ImageSize = 144;
     private const int SpriteArea = 132;
+    private const double HighlightLevel = 0.72;
     private static readonly string[] SpriteNames =
     [
         ExitSign, DefeatedEnemy, PickupFlask, SecretEye, ArmoredTrooper, TeleportFog, SkullBook,
@@ -74,9 +75,21 @@ internal static class AchievementArtworkAssets
                 return null;
 
             var colors = new DrawingColor[sprite.Width * sprite.Height];
+            var levels = new List<double>(colors.Length);
             for (var y = 0; y < sprite.Height; y++)
+            {
                 for (var x = 0; x < sprite.Width; x++)
-                    colors[y * sprite.Width + x] = AdjustColor(sprite.GetPixel(x, y));
+                {
+                    var color = sprite.GetPixel(x, y);
+                    colors[y * sprite.Width + x] = color;
+                    if (color.A >= 128)
+                        levels.Add(Brightness(color));
+                }
+            }
+            levels.Sort();
+            var highlight = levels.Count == 0 ? HighlightLevel : levels[(int)((levels.Count - 1) * 0.95)];
+            for (var index = 0; index < colors.Length; index++)
+                colors[index] = AdjustColor(colors[index], highlight);
 
             var scale = SpriteArea / (double)Math.Max(sprite.Width, sprite.Height);
             var width = Math.Max(1, (int)Math.Round(sprite.Width * scale));
@@ -110,21 +123,29 @@ internal static class AchievementArtworkAssets
         }
     }
 
-    private static DrawingColor AdjustColor(DrawingColor source)
+    private static double Brightness(DrawingColor color) =>
+        (0.55 * (0.2126 * color.R + 0.7152 * color.G + 0.0722 * color.B)
+            + 0.45 * Math.Max(color.R, Math.Max(color.G, color.B))) / 255;
+
+    private static DrawingColor AdjustColor(DrawingColor source, double highlight)
     {
         var maximum = Math.Max(source.R, Math.Max(source.G, source.B));
         var minimum = Math.Min(source.R, Math.Min(source.G, source.B));
-        var luminance = 0.2126 * source.R + 0.7152 * source.G + 0.0722 * source.B;
-        // A steeper shadow curve separates dark sprite details while retaining highlight headroom.
-        var brightness = (0.42 * luminance + 0.58 * maximum) / 255;
-        var tone = brightness <= 0.28 ? brightness * 2 : 0.56 + (brightness - 0.28) * (0.44 / 0.72);
-        var accent = Math.Clamp((maximum - minimum - 12) / 215.0, 0, 0.9);
+        var brightness = Brightness(source);
+        // Bring up weak highlights without lifting black or clipping pixels above the selected level.
+        if (highlight is > 0 and < HighlightLevel)
+        {
+            brightness = brightness <= highlight ? brightness * (HighlightLevel / highlight)
+                : HighlightLevel + (brightness - highlight) * ((1 - HighlightLevel) / (1 - highlight));
+        }
+        var tone = brightness * brightness * (3 - 2 * brightness);
+        var accent = 0.18 + 0.82 * Math.Clamp((maximum - minimum) / 150.0, 0, 1);
         int Channel(double steel, double teal) =>
             (int)Math.Round(steel + (teal - steel) * accent);
 
         return DrawingColor.FromArgb(source.A,
-            Channel(56 + 184 * tone, 35 + 74 * tone),
-            Channel(68 + 178 * tone, 83 + 167 * tone),
-            Channel(82 + 168 * tone, 100 + 155 * tone));
+            Channel(15 + 217 * tone, 4 + 61 * tone),
+            Channel(23 + 220 * tone, 26 + 225 * tone),
+            Channel(30 + 220 * tone, 34 + 210 * tone));
     }
 }
