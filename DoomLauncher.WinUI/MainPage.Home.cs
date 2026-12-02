@@ -40,21 +40,26 @@ public sealed partial class MainPage
         const double imageGap = 8;
         const double textGap = 16;
         const double minimumTextWidth = 270;
+        const double expandedTextWidth = 340;
         var padding = HomeHeroLayout.Padding;
         var width = Math.Max(0, HomeHeroLayout.ActualWidth - padding.Left - padding.Right);
         var columns = width >= 660;
         var mediaBudget = columns ? width - minimumTextWidth - textGap : width;
         var hero = ViewModel.HomeHero;
-        var showShelf = mediaBudget >= 315 && hero.FeaturedScreenshotsVisibility == Visibility.Visible;
-        var hasTwoScreenshots = hero.FeaturedSecondScreenshotVisibility == Visibility.Visible;
-        var shelfRatio = showShelf ? frameRatio : 0;
-        var shelfRows = hasTwoScreenshots ? 2 : 1;
-        var rowGap = hasTwoScreenshots ? imageGap : 0;
-        var columnGap = showShelf ? imageGap : 0;
+        var screenshotCount = hero.FeaturedScreenshotCount;
+        var showShelf = mediaBudget >= 315 && screenshotCount > 0;
+        var shelfRows = screenshotCount > 1 ? 2 : 1;
+        var rowGap = shelfRows == 2 ? imageGap : 0;
         var preferredHeight = columns ? 264 : Math.Clamp(width * 0.32, 145, 225);
-        var fitHeight = (mediaBudget - columnGap + shelfRatio * rowGap / shelfRows) / (frameRatio + shelfRatio / shelfRows);
+        var preferredScreenshotWidth = (preferredHeight - rowGap) * frameRatio / shelfRows;
+        var expandedMediaWidth = preferredHeight * frameRatio + 2 * (preferredScreenshotWidth + imageGap);
+        var showExtraShelf = columns && screenshotCount >= 3 && width >= expandedTextWidth + textGap + expandedMediaWidth;
+        var shelfColumns = showExtraShelf ? 2 : showShelf ? 1 : 0;
+        var shelfRatio = shelfColumns * frameRatio;
+        var fitHeight = (mediaBudget - shelfColumns * imageGap + shelfRatio * rowGap / shelfRows) / (frameRatio + shelfRatio / shelfRows);
         var height = Math.Max(0, Math.Floor(Math.Min(preferredHeight, fitHeight)));
         var screenshotHeight = Math.Max(0, (height - rowGap) / shelfRows);
+        var screenshotWidth = screenshotHeight * frameRatio;
 
         HomeHeroLayout.RowSpacing = columns ? 0 : HomeSectionGap;
         HomeHeroLayout.ColumnSpacing = columns ? textGap : 0;
@@ -65,8 +70,14 @@ public sealed partial class MainPage
         HomeHeroMedia.Height = height;
         HomeTitleFrame.Width = height * frameRatio;
         HomeScreenshotShelf.Visibility = showShelf ? Visibility.Visible : Visibility.Collapsed;
-        HomeScreenshotShelf.Margin = new Thickness(columnGap, 0, 0, 0);
-        HomeScreenshotShelf.Width = screenshotHeight * shelfRatio;
+        HomeScreenshotShelf.Margin = new Thickness(showShelf ? imageGap : 0, 0, 0, 0);
+        HomeScreenshotShelf.ColumnSpacing = showExtraShelf ? imageGap : 0;
+        HomeScreenshotShelf.Width = shelfColumns * screenshotWidth + HomeScreenshotShelf.ColumnSpacing;
+        HomeExtraScreenshotColumn.Width = new GridLength(showExtraShelf ? screenshotWidth : 0);
+        HomeScreenshotThree.Visibility = showExtraShelf ? Visibility.Visible : Visibility.Collapsed;
+        HomeScreenshotFour.Visibility = showExtraShelf && screenshotCount >= 4 ? Visibility.Visible : Visibility.Collapsed;
+        HomeScreenshotThreeBrush.ImageSource = showExtraShelf ? hero.GetFeaturedScreenshot(2) : null;
+        HomeScreenshotFourBrush.ImageSource = HomeScreenshotFour.Visibility == Visibility.Visible ? hero.GetFeaturedScreenshot(3) : null;
     }
 
     private void HomeRecentMore_Click(object sender, RoutedEventArgs args)

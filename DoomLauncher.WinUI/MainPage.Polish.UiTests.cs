@@ -573,7 +573,7 @@ public sealed partial class MainPage
         }
 
         var originalScreenshots = new Dictionary<int, HashSet<int>>();
-        var sampleScreenshots = Enumerable.Range(1, 2).Select(index =>
+        var sampleScreenshots = Enumerable.Range(1, 4).Select(index =>
             Path.Combine(Path.GetDirectoryName(screenshots)!, $"home-preview-{index}.png")).ToArray();
         for (var index = 0; index < sampleScreenshots.Length; index++)
             if (!File.Exists(sampleScreenshots[index]))
@@ -625,6 +625,12 @@ public sealed partial class MainPage
                 $"The visible vertical scrollbar has its own gutter at {width} DIP");
         }
 
+        Windows.Foundation.Rect FeaturedFrame(FrameworkElement element)
+        {
+            var origin = element.TransformToVisual(HomeFeaturedCard).TransformPoint(default);
+            return new Windows.Foundation.Rect(origin.X, origin.Y, element.ActualWidth, element.ActualHeight);
+        }
+
         try
         {
             HomeScrollViewer.VerticalScrollBarVisibility = ScrollBarVisibility.Visible;
@@ -647,7 +653,17 @@ public sealed partial class MainPage
                 {
                     var media = await library.LoadGameMediaAsync(heroId);
                     originalScreenshots.Add(heroId, media.Screenshots.Select(item => item.FileId).ToHashSet());
-                    await library.AddScreenshotsAsync(heroId, sampleScreenshots);
+                    await library.AddScreenshotsAsync(heroId, width == 1920 ? sampleScreenshots[..3] : sampleScreenshots);
+                    if (width == 1920 && media.Screenshots.Count == 0)
+                    {
+                        await ViewModel.RefreshAsync();
+                        await layout();
+                        check(HomeScreenshotThree.Visibility == Visibility.Visible && HomeScreenshotThreeBrush.ImageSource is not null
+                            && HomeScreenshotFour.Visibility == Visibility.Collapsed && HomeScreenshotFourBrush.ImageSource is null,
+                            "Wide Featured shows a third screenshot when no fourth screenshot exists");
+                    }
+                    if (width == 1920)
+                        await library.AddScreenshotsAsync(heroId, sampleScreenshots[3..]);
                     await ViewModel.RefreshAsync();
                     await layout();
                 }
@@ -674,7 +690,9 @@ public sealed partial class MainPage
                 check(FindDescendant<ContentPresenter>(HomeFeaturedCard, "ShowcaseHoverChrome")?.BackgroundTransition?.Duration == TimeSpan.FromMilliseconds(300),
                     "Featured card backgrounds use the native 300 ms hover transition");
                 for (var attempt = 0; attempt < 40 && (HomeScreenshotOneBrush.ImageSource is BitmapImage { PixelWidth: 0 }
-                    || HomeScreenshotTwoBrush.ImageSource is BitmapImage { PixelWidth: 0 }); attempt++)
+                    || HomeScreenshotTwoBrush.ImageSource is BitmapImage { PixelWidth: 0 }
+                    || HomeScreenshotThreeBrush.ImageSource is BitmapImage { PixelWidth: 0 }
+                    || HomeScreenshotFourBrush.ImageSource is BitmapImage { PixelWidth: 0 }); attempt++)
                     await Task.Delay(25);
                 await layout();
                 var mediaLeft = HomeHeroMedia.TransformToVisual(HomeHeroLayout).TransformPoint(default).X;
@@ -684,15 +702,16 @@ public sealed partial class MainPage
                         + HomeHeroLayout.ColumnSpacing - mediaLeft) < 2),
                     $"Featured media reaches the right inset and text fills the remaining width at {width} DIP");
                 await CapturePolishAsync(Path.Combine(screenshots, $"home-responsive-{width}.png"), 1);
+                check(width == 1920
+                    ? HomeScreenshotThree.Visibility == Visibility.Visible && HomeScreenshotFour.Visibility == Visibility.Visible
+                    : HomeScreenshotThree.Visibility == Visibility.Collapsed && HomeScreenshotFour.Visibility == Visibility.Collapsed
+                        && HomeScreenshotThreeBrush.ImageSource is null && HomeScreenshotFourBrush.ImageSource is null,
+                    $"Featured only loads and shows the second screenshot column when there is room at {width} DIP");
                 if (HomeScreenshotShelf.Visibility == Visibility.Visible)
                 {
-                    var art = HomeFeaturedArtwork.TransformToVisual(HomeFeaturedCard).TransformPoint(default);
-                    var firstScreenshot = HomeScreenshotOne.TransformToVisual(HomeFeaturedCard).TransformPoint(default);
-                    var secondScreenshot = HomeScreenshotTwo.TransformToVisual(HomeFeaturedCard).TransformPoint(default);
-                    var firstFrame = new Windows.Foundation.Rect(firstScreenshot.X, firstScreenshot.Y,
-                        HomeScreenshotOne.ActualWidth, HomeScreenshotOne.ActualHeight);
-                    var secondFrame = new Windows.Foundation.Rect(secondScreenshot.X, secondScreenshot.Y,
-                        HomeScreenshotTwo.ActualWidth, HomeScreenshotTwo.ActualHeight);
+                    var art = FeaturedFrame(HomeFeaturedArtwork);
+                    var firstFrame = FeaturedFrame(HomeScreenshotOne);
+                    var secondFrame = FeaturedFrame(HomeScreenshotTwo);
                     check(HomeScreenshotOneBrush.ImageSource is BitmapImage { PixelWidth: > 0 } firstImage
                         && HomeScreenshotTwoBrush.ImageSource is BitmapImage { PixelWidth: > 0 } secondImage
                         && firstImage.PixelWidth * secondImage.PixelHeight != secondImage.PixelWidth * firstImage.PixelHeight
@@ -703,6 +722,23 @@ public sealed partial class MainPage
                         && firstFrame.X > art.X && Math.Abs(firstFrame.Right - secondFrame.Right) < 2
                         && secondFrame.Y > firstFrame.Bottom - 1,
                         $"Featured crops different screenshot formats into equal rounded 4:3 frames with the same right edge at {width} DIP");
+                    if (width == 1920)
+                    {
+                        var thirdFrame = FeaturedFrame(HomeScreenshotThree);
+                        var fourthFrame = FeaturedFrame(HomeScreenshotFour);
+                        check(HomeScreenshotThreeBrush.ImageSource is BitmapImage { PixelWidth: > 0 } thirdImage
+                            && HomeScreenshotFourBrush.ImageSource is BitmapImage { PixelWidth: > 0 } fourthImage
+                            && new[] { HomeScreenshotOneBrush.ImageSource, HomeScreenshotTwoBrush.ImageSource, thirdImage, fourthImage }
+                                .OfType<BitmapImage>().Select(image => image.UriSource).Distinct().Count() == 4
+                            && HomeScreenshotThree.CornerRadius.TopRight > 0 && HomeScreenshotFour.CornerRadius.BottomRight > 0
+                            && HomeScreenshotThreeBrush.Stretch == Stretch.UniformToFill && HomeScreenshotFourBrush.Stretch == Stretch.UniformToFill
+                            && IsFourByThree(thirdFrame) && IsFourByThree(fourthFrame)
+                            && Math.Abs(thirdFrame.Width - firstFrame.Width) < 2 && Math.Abs(fourthFrame.Width - secondFrame.Width) < 2
+                            && Math.Abs(thirdFrame.Y - firstFrame.Y) < 2 && Math.Abs(fourthFrame.Y - secondFrame.Y) < 2
+                            && thirdFrame.X > firstFrame.Right && Math.Abs(thirdFrame.Right - fourthFrame.Right) < 2
+                            && Math.Abs(thirdFrame.Right - FeaturedFrame(HomeHeroMedia).Right) < 2 && HomeHeroText.ActualWidth >= 339,
+                            "Wide Featured fits four distinct, equal 4:3 screenshots aligned in two columns beside readable text");
+                    }
                 }
                 if (width == 670)
                 {

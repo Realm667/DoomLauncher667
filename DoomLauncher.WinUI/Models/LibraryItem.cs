@@ -220,12 +220,14 @@ public sealed partial class LibraryItem : INotifyPropertyChanged
     private IReadOnlyList<string>? _featuredScreenshotPaths;
     private IReadOnlyList<string> FeaturedScreenshotPaths => _featuredScreenshotPaths ??= ScreenshotPaths
         .Where(path => !path.Equals(_detailArtworkPath, StringComparison.OrdinalIgnoreCase))
-        .Distinct(StringComparer.OrdinalIgnoreCase).Take(2).ToArray();
-    public BitmapImage? FeaturedScreenshotOne => FeaturedScreenshotPaths.Count > 0 ? GetArtwork(FeaturedScreenshotPaths[0], 720) : null;
-    public BitmapImage? FeaturedScreenshotTwo => FeaturedScreenshotPaths.Count > 1 ? GetArtwork(FeaturedScreenshotPaths[1], 720) : null;
-    public Visibility FeaturedScreenshotsVisibility => FeaturedScreenshotPaths.Count > 0 ? Visibility.Visible : Visibility.Collapsed;
-    public Visibility FeaturedSecondScreenshotVisibility => FeaturedScreenshotPaths.Count > 1 ? Visibility.Visible : Visibility.Collapsed;
-    public int FeaturedFirstScreenshotSpan => FeaturedScreenshotPaths.Count > 1 ? 1 : 2;
+        .Distinct(StringComparer.OrdinalIgnoreCase).Take(4).ToArray();
+    internal int FeaturedScreenshotCount => FeaturedScreenshotPaths.Count;
+    internal BitmapImage? GetFeaturedScreenshot(int index) =>
+        index < FeaturedScreenshotCount ? GetArtwork(FeaturedScreenshotPaths[index], 720) : null;
+    public BitmapImage? FeaturedScreenshotOne => GetFeaturedScreenshot(0);
+    public BitmapImage? FeaturedScreenshotTwo => GetFeaturedScreenshot(1);
+    public Visibility FeaturedSecondScreenshotVisibility => FeaturedScreenshotCount > 1 ? Visibility.Visible : Visibility.Collapsed;
+    public int FeaturedFirstScreenshotSpan => FeaturedScreenshotCount > 1 ? 1 : 2;
     public string TagsText { get; } = string.Empty;
     public BitmapImage Artwork => _artwork ??= GetArtwork(_artworkPath);
     public BitmapImage DetailArtwork => _detailArtwork ??=
