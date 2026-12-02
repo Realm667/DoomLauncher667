@@ -11,6 +11,12 @@
 - Keep existing Collection groups when navigating back to them; rebuild them when their data or sort order changes.
 - Add opt-in synthetic native performance checks covering startup, filtering, sorting, collection navigation, import, metadata/artwork refresh and view-state retention.
 
+## 1.1.7
+
+- Add illustrated achievement artwork and a higher-contrast style for locally supplied original sprites.
+- Delete regular screenshots and generated map previews together from a thumbnail picker in the sidebar.
+- Open Collections in grid view by default and keep map names on a single line.
+
 ## 1.0.0 - 2026-11-12
 
 - First stable release of the portable Doom Launcher 667 WinUI client.
