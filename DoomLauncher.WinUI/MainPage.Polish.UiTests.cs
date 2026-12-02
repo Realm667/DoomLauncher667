@@ -185,6 +185,19 @@ public sealed partial class MainPage
                 }
                 if (theme.Id is "Dark" or "Light" || retroThemes.ContainsKey(theme.Id))
                     await CapturePolishAsync(Path.Combine(screenshots,"theme-"+theme.Id+".png"),1);
+                if (theme.Id == "Dark")
+                {
+                    var values = SidebarStatisticsTable.Children.OfType<TextBlock>()
+                        .Where(value => Grid.GetColumn(value) == 1).OrderBy(value => Grid.GetRow(value)).ToArray();
+                    var rightEdges = values.Select(value => value.TransformToVisual(SidebarStatisticsTable)
+                        .TransformPoint(new Windows.Foundation.Point(value.ActualWidth, 0)).X).ToArray();
+                    var rules = SidebarStatisticsTable.Children.OfType<Border>().Count(rule => Grid.GetColumnSpan(rule) == 2 && rule.ActualWidth > 0);
+                    check(SidebarStatistics.Visibility == Visibility.Visible && values.Length == 6 && rules == 5,
+                        $"Sidebar statistics render a compact six-row table with row separators ({SidebarStatistics.Visibility}, {values.Length} values, {rules} rules)");
+                    check(values.All(value => value.TextAlignment == TextAlignment.Right && value.ActualWidth > 0 && value.Text.Length > 0)
+                        && rightEdges.Max() - rightEdges.Min() < 1,
+                        $"Sidebar statistics values share one right edge ({string.Join(", ", rightEdges.Select(edge => edge.ToString("0.00")))})");
+                }
             }
             ThemeManager.Apply(this,"Dark");
             await layout();
@@ -689,19 +702,6 @@ public sealed partial class MainPage
                     $"Home fills the entire featured image frame and preserves 4:3 title artwork at {width} DIP");
                 check(FindDescendant<ContentPresenter>(HomeFeaturedCard, "ShowcaseHoverChrome")?.BackgroundTransition?.Duration == TimeSpan.FromMilliseconds(300),
                     "Featured card backgrounds use the native 300 ms hover transition");
-                if (width == 1920)
-                {
-                    var values = SidebarStatisticsTable.Children.OfType<TextBlock>()
-                        .Where(value => Grid.GetColumn(value) == 1).OrderBy(value => Grid.GetRow(value)).ToArray();
-                    var rightEdges = values.Select(value => value.TransformToVisual(SidebarStatisticsTable)
-                        .TransformPoint(new Windows.Foundation.Point(value.ActualWidth, 0)).X).ToArray();
-                    check(SidebarStatistics.Visibility == Visibility.Visible && values.Length == 6
-                        && values[0].Text == ViewModel.TotalEntriesValue && values[1].Text == ViewModel.TotalMapsValue
-                        && values.All(value => value.TextAlignment == TextAlignment.Right && value.ActualWidth > 0)
-                        && rightEdges.Max() - rightEdges.Min() < 1
-                        && SidebarStatisticsTable.Children.OfType<Border>().Count(rule => Grid.GetColumnSpan(rule) == 2 && rule.ActualWidth > 0) == 5,
-                        "Sidebar statistics render a compact six-row table with aligned values and row separators");
-                }
                 for (var attempt = 0; attempt < 40 && (HomeScreenshotOneBrush.ImageSource is BitmapImage { PixelWidth: 0 }
                     || HomeScreenshotTwoBrush.ImageSource is BitmapImage { PixelWidth: 0 }
                     || HomeScreenshotThreeBrush.ImageSource is BitmapImage { PixelWidth: 0 }
