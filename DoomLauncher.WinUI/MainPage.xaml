@@ -28,7 +28,7 @@
             </StackPanel>
         </DataTemplate>
         <DataTemplate x:Key="NewImportBadgeTemplate" x:DataType="models:LibraryItem">
-            <Grid x:Name="NewImportFlag" MinWidth="37" Height="16" Margin="-2,-1,0,0"
+            <Grid x:Name="NewImportFlag" Width="37" Height="16" Margin="-2,-1,0,0"
                   ToolTipService.ToolTip="{x:Bind ImportedOnText}"
                   Visibility="{x:Bind NewBadgeVisibility, Mode=OneWay}">
                 <Path Data="M 0,0 L 37,0 L 30,16 L 0,16 Z" Stretch="Fill"

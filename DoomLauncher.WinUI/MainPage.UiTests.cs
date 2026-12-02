@@ -222,6 +222,7 @@ public sealed partial class MainPage
                 await Layout();
                 var flag = FindDescendant<Grid>(contextGrid, "NewImportFlag");
                 Check(flag is { Visibility: Visibility.Visible }
+                    && Math.Abs(flag.ActualWidth - 37) < 1
                     && Equals(ToolTipService.GetToolTip(flag), contextTarget.ImportedOnText)
                     && flag.Children[0] is Microsoft.UI.Xaml.Shapes.Path { Data: not null, Fill: SolidColorBrush fill }
                     && fill.Color == BrushColor("DoomAccentBrush")
