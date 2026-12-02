@@ -207,6 +207,29 @@ public sealed partial class MainPage
             GameList.ScrollIntoView(contextTarget); await Layout();
             var contextRow = (ListViewItem)GameList.ContainerFromItem(contextTarget);
             var contextGrid = FindDescendants<Grid>(contextRow, "").First(grid => grid.Tag is "LibraryColumnGrid");
+            try
+            {
+                ThemeManager.Apply(this, "Realm667");
+                await Layout();
+                var flag = FindDescendant<Grid>(contextGrid, "NewImportFlag")!;
+                var visuals = Path.Combine(root, "visual-qa");
+                Directory.CreateDirectory(visuals);
+                await CapturePolishAsync(Path.Combine(visuals, "new-import-flag.png"), 1, contextGrid);
+                Check(flag is { Visibility: Visibility.Visible }
+                    && Equals(ToolTipService.GetToolTip(flag), contextTarget.ImportedOnText)
+                    && flag.Children[0] is Microsoft.UI.Xaml.Shapes.Path { Data: not null, Fill: SolidColorBrush fill }
+                    && fill.Color == BrushColor("DoomAccentBrush")
+                    && flag.Children[1] is TextBlock { Text: "NEW", Foreground: SolidColorBrush ink }
+                    && Contrast(fill.Color, ink.Color) >= 4.5,
+                    "The new import flag uses the Realm667 accent, readable uppercase text and the import-date tooltip");
+                Check(flag.Width == 37 && flag.ActualWidth <= flag.Width - flag.Margin.Left + 1,
+                    $"The import flag stays compact ({flag.ActualWidth:F2} DIPs including the overhang)");
+            }
+            finally
+            {
+                ThemeManager.Apply(this, _userState.Theme);
+                await Layout();
+            }
             var menu = CreateLibraryItemContextMenu(contextGrid)!;
             var entryActions = menu.Items.OfType<MenuFlyoutItem>().ToArray();
             menu.ShowAt(contextGrid); await Layout();
