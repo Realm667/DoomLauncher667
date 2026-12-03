@@ -811,7 +811,8 @@ public sealed class FirstSetupService(
                 {
                     var candidates = await IwadVersionDetector.ScanArchiveAsync(
                         file,
-                        cancellationToken);
+                        cancellationToken,
+                        forModScan: true);
                     if (candidates.Count > 0)
                     {
                         prompts.Add(new IwadInModsPrompt(
@@ -888,7 +889,8 @@ public sealed class FirstSetupService(
                 {
                     isIwad = (await IwadVersionDetector.ScanArchiveAsync(
                         file,
-                        cancellationToken)).Count > 0;
+                        cancellationToken,
+                        forModScan: true)).Count > 0;
                 }
                 if (isIwad && hasDecision
                     && iwadAction == IwadInModsAction.MoveAndRegister)

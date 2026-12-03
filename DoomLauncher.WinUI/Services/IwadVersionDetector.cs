@@ -230,7 +230,8 @@ internal static class IwadVersionDetector
 
     internal static bool IsPayload(string path) => Path.GetExtension(path).ToLowerInvariant() is ".wad" or ".pk3" or ".ipk3";
 
-    public static async Task<IReadOnlyList<IwadArchiveCandidate>> ScanArchiveAsync(string archivePath, CancellationToken token)
+    public static async Task<IReadOnlyList<IwadArchiveCandidate>> ScanArchiveAsync(string archivePath, CancellationToken token,
+        bool forModScan = false)
     {
         archivePath = Path.GetFullPath(archivePath);
         if (!File.Exists(archivePath)) return [];
@@ -259,7 +260,56 @@ internal static class IwadVersionDetector
                 throw new InvalidDataException($"Der IWAD-Dateiname {candidate.InternalFileName} kommt mehrfach im Archiv vor. Bitte getrennte Archive verwenden.");
             result.Add(candidate);
         }
+        if (forModScan && result.Count > 0 && await DeclaresDifferentBaseAsync(archive, result, token)) return [];
         return result;
+    }
+
+    private static async Task<bool> DeclaresDifferentBaseAsync(IArchive archive, IReadOnlyList<IwadArchiveCandidate> candidates,
+        CancellationToken token)
+    {
+        var knownNames = _identities!.Names.ToHashSet(StringComparer.OrdinalIgnoreCase);
+        var includedNames = new HashSet<string>(candidates.Select(candidate => candidate.InternalFileName), StringComparer.OrdinalIgnoreCase);
+        foreach (var candidate in candidates)
+        {
+            var group = GameMetadata(candidate.SuggestedName)?.GroupEdition;
+            var aliases = _identities.Rules.Where(rule => rule.Edition.Equals(candidate.SuggestedName, StringComparison.OrdinalIgnoreCase)
+                || !string.IsNullOrEmpty(group) && group == GameMetadata(rule.Edition)?.GroupEdition).SelectMany(rule => rule.Names).ToArray();
+            if (aliases.Length == 0 && !knownNames.Contains(candidate.InternalFileName)) return false;
+            includedNames.UnionWith(aliases);
+        }
+
+        var required = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+        async Task ReadGameInfoAsync(Stream stream)
+        {
+            using var reader = new StreamReader(stream);
+            var file = Regex.Match(await reader.ReadToEndAsync(token),
+                "^\\s*IWAD\\s*=\\s*\"([a-z0-9_.-]+\\.(?:wad|pk3|ipk3))\"[ \\t]*(?://[^\\r\\n]*)?\\r?$",
+                RegexOptions.IgnoreCase | RegexOptions.Multiline | RegexOptions.CultureInvariant);
+            if (file.Success && knownNames.Contains(file.Groups[1].Value)) required.Add(file.Groups[1].Value);
+        }
+        static bool IsGameInfo(string? name) => string.Equals(name, "GAMEINFO", StringComparison.OrdinalIgnoreCase)
+            || string.Equals(name, "GAMEINFO.TXT", StringComparison.OrdinalIgnoreCase);
+
+        foreach (var entry in archive.Entries.Where(entry => !entry.IsDirectory && entry.Size > 0))
+        {
+            token.ThrowIfCancellationRequested();
+            if (entry.Size <= 64 * 1024 && IsGameInfo(entry.Key))
+            {
+                await ReadGameInfoAsync(entry.OpenEntryStream());
+                continue;
+            }
+            if (entry.Size > 64L * 1024 * 1024 || !string.Equals(Path.GetExtension(entry.Key), ".pk3", StringComparison.OrdinalIgnoreCase)
+                || includedNames.Contains(Path.GetFileName(entry.Key ?? string.Empty))) continue;
+            await using var source = entry.OpenEntryStream();
+            await using var payload = await CopyBoundedAsync(source, entry.Size, token);
+            using var zip = new System.IO.Compression.ZipArchive(payload, System.IO.Compression.ZipArchiveMode.Read);
+            foreach (var info in zip.Entries.Where(info => IsGameInfo(info.FullName) && info.Length is > 0 and <= 65536))
+                await ReadGameInfoAsync(info.Open());
+        }
+
+        // A conversion may contain a genuine IWAD as input and still explicitly
+        // require another base. Keep that bundle intact in Mods during discovery.
+        return required.Count > 0 && !required.Overlaps(includedNames);
     }
 
     private static async Task<IwadArchiveCandidate?> ReadCandidateAsync(Stream input, string fileName, CancellationToken token)
@@ -340,7 +390,7 @@ internal static class IwadVersionDetector
         var edition = rule?.Edition ?? customName;
         var verifiedEdition = rule is { MustContain.Length: > 1 };
         return new(iwadHeader || rule is not null || customName.Length > 0, false, edition, "", digest,
-            edition.Length == 0 ? "" : MakeLabel(edition, rule?.Required ?? "", _identities.Source,
+             edition.Length == 0 ? "" : MakeLabel(edition, rule?.Required ?? "", _identities!.Source,
                 groupEdition: verifiedEdition ? GameMetadata(edition)?.GroupEdition ?? "" : "",
                 verifiedEdition: verifiedEdition));
     }

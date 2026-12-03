@@ -123,6 +123,31 @@ internal static class IwadIdentityTests
                 Require((await IwadVersionDetector.ScanArchiveAsync(renamed, default)).Count == 0,
                     "An unverified PWAD remains a patch even with base-game markers: " + string.Join(" ", signature));
             }
+            foreach (var required in new[] { "heretic.wad", "doom.wad" })
+            {
+                var conversion = Path.Combine(root, required + ".zip");
+                using (var zip = ZipFile.Open(conversion, ZipArchiveMode.Create))
+                {
+                    using (var entry = zip.CreateEntry("doom-payload.wad").Open())
+                    {
+                        var ultimateRule = rules.EnumerateArray().Single(rule => rule.GetProperty("edition").GetString() == "The Ultimate DOOM");
+                        var bytes = Wad(ultimateRule.GetProperty("mustContain").EnumerateArray().Select(name => name.GetString()!).ToArray());
+                        bytes[0] = (byte)'I';
+                        entry.Write(bytes);
+                    }
+                    using var payload = new MemoryStream();
+                    using (var packageFile = new ZipArchive(payload, ZipArchiveMode.Create, leaveOpen: true))
+                    using (var text = new StreamWriter(packageFile.CreateEntry("GAMEINFO.TXT").Open()))
+                        text.Write($"IWAD = \"{required}\"\n");
+                    using var packageEntryStream = zip.CreateEntry("conversion.pk3").Open();
+                    payload.Position = 0;
+                    payload.CopyTo(packageEntryStream);
+                }
+                Require((await IwadVersionDetector.ScanArchiveAsync(conversion, default)).Count == 1,
+                    "Conversions continue to expose embedded IWAD data to explicitly requested IWAD scans and metadata protection.");
+                Require((await IwadVersionDetector.ScanArchiveAsync(conversion, default, forModScan: true)).Count == (required == "doom.wad" ? 1 : 0),
+                    "Only a conflicting base declaration keeps the detected IWAD from triggering a mod-scan relocation prompt.");
+            }
             var database = Path.Combine(root, "DoomLauncher.sqlite");
             File.Copy(Path.Combine(AppContext.BaseDirectory, "Assets", "DoomLauncher.Empty.sqlite"), database);
             var locator = new Locator(database); var library = new SqliteNativeLibraryService(locator);
@@ -206,11 +231,12 @@ internal static class IwadIdentityTests
                 Require(bytes.ToArray().SequenceEqual(original), "Original package bytes must survive import.");
             }
             var sve = Path.Combine(root, "renamed-veteran.wad");
-            await File.WriteAllBytesAsync(sve, Wad("MAP35", "I_RELB", "FXAA_F"));
+            var veteranBytes = Wad("MAP35", "I_RELB", "FXAA_F"); veteranBytes[0] = (byte)'I';
+            await File.WriteAllBytesAsync(sve, veteranBytes);
             try { await library.ImportIwadAsync(sve); throw new Exception("Veteran component accepted without Strife base."); }
             catch (InvalidOperationException) { }
             Require((await library.LoadLauncherDefinitionsAsync()).Iwads.Count == 1, "Missing dependency must roll back all component rows.");
-            var strife = Path.Combine(root, "my-base.wad"); var baseBytes = Wad("MAP01", "MAP33", "ENDSTRF");
+            var strife = Path.Combine(root, "my-base.wad"); var baseBytes = Wad("MAP01", "MAP33", "ENDSTRF"); baseBytes[0] = (byte)'I';
             await File.WriteAllBytesAsync(strife, baseBytes);
             await library.ImportIwadAsync(strife);
             var component = await library.ImportIwadAsync(sve);
