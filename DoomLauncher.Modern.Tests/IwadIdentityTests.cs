@@ -71,6 +71,12 @@ internal static class IwadIdentityTests
             await File.WriteAllBytesAsync(renamed, Wad("MAP01"));
             Require((await IwadVersionDetector.ScanArchiveAsync(renamed, default)).Count == 0,
                 "An ordinary MAP01 patch must not become a Doom II IWAD.");
+            await File.WriteAllBytesAsync(renamed, Wad("MAP01", "MAP33", "CWILV32", "TITLEPIC"));
+            Require((await IwadVersionDetector.ScanArchiveAsync(renamed, default)).Count == 0,
+                "A Lunacy-style PWAD with the Xbox bonus-map markers is not a standalone IWAD.");
+            await File.WriteAllBytesAsync(renamed, Wad("MAP01", "MAP33", "CWILV32", "PLAYPAL", "COLORMAP"));
+            Require((await IwadVersionDetector.ScanArchiveAsync(renamed, default)).Single().SuggestedName == "DOOM 2: XBox Edition",
+                "The Xbox markers still identify a standalone PWAD with the Doom II base resources.");
             var database = Path.Combine(root, "DoomLauncher.sqlite");
             File.Copy(Path.Combine(AppContext.BaseDirectory, "Assets", "DoomLauncher.Empty.sqlite"), database);
             var locator = new Locator(database); var library = new SqliteNativeLibraryService(locator);

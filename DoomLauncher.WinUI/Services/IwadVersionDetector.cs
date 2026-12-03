@@ -330,10 +330,12 @@ internal static class IwadVersionDetector
                         "\\bName\\s*=\\s*\"([^\"]+)\"", RegexOptions.IgnoreCase).Groups[1].Value);
             }
         }
+        // Doom II map and menu markers appear in mods too. An IWAD header or
+        // core palette data distinguishes those base-game variants from patches.
+        var hasBaseResources = names.Contains("PLAYPAL") && names.Contains("COLORMAP");
         var rule = _identities!.Rules.FirstOrDefault(rule => rule.MustContain.Length > 0
-            && rule.MustContain.All(names.Contains)
-            // One-map patches are not standalone games. Specific game markers may identify PWAD IWADs.
-            && (iwadHeader || rule.MustContain.Length > 1));
+            && (iwadHeader || (rule.MustContain.Length > 1 && (!rule.RequiresBaseResources || hasBaseResources)))
+            && rule.MustContain.All(names.Contains));
         var edition = rule?.Edition ?? customName;
         var verifiedEdition = rule is { MustContain.Length: > 1 };
         return new(iwadHeader || rule is not null || customName.Length > 0, false, edition, "", digest,
@@ -389,7 +391,8 @@ internal static class IwadVersionDetector
         string GroupEdition = "", int? ReleaseOrder = null, string GroupVersionLabel = "",
         string? ReleaseDate = null, int? MapCount = null, string[]? MapNames = null, string BaseVersion = "");
     private sealed record IdentityCatalog(string Source, string[] Names, IdentityRule[] Rules, IdentityGame[]? Games);
-    private sealed record IdentityRule(string Edition, string[] Names, string[] MustContain, string Required);
+    private sealed record IdentityRule(string Edition, string[] Names, string[] MustContain, string Required,
+        bool RequiresBaseResources = false);
     private sealed record IdentityGame(string[] Editions, string Author, string Description, string GroupEdition = "");
     private sealed record IwadVersionNote(string Md5, long Size, string De, string En);
     private sealed record IdentityLabel(string Edition, string Required, string Source, string Author = "",

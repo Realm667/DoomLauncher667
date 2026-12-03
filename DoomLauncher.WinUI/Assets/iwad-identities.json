@@ -709,6 +709,7 @@
     },
     {
       "edition": "DOOM 2: BFG Edition",
+      "requiresBaseResources": true,
       "names": [
         "doom2bfg.wad"
       ],
@@ -727,6 +728,7 @@
     },
     {
       "edition": "DOOM 2: KEX Edition",
+      "requiresBaseResources": true,
       "names": [
         "doom2kex.wad"
       ],
@@ -742,6 +744,7 @@
     },
     {
       "edition": "DOOM 2: Unity Edition",
+      "requiresBaseResources": true,
       "names": [
         "doom2unity.wad"
       ],
@@ -758,6 +761,7 @@
     },
     {
       "edition": "DOOM 2: XBox Edition",
+      "requiresBaseResources": true,
       "names": [
         "doom2xbox.wad"
       ],
@@ -773,6 +777,7 @@
     },
     {
       "edition": "DOOM 2: L'Enfer sur Terre",
+      "requiresBaseResources": true,
       "names": [
         "doom2f.wad"
       ],
