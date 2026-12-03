@@ -6,6 +6,7 @@ public sealed partial class UiLocalization
     {
         string[][] rows =
         [
+            ["ModReferencedIwadMissing", "This mod needs a specific registered IWAD. The matching archive was missing or its checksum did not match.", "Dieser Mod benötigt ein bestimmtes registriertes IWAD. Das passende Archiv fehlt oder seine Prüfsumme stimmt nicht überein.", "Ce mod nécessite un IWAD enregistré précis. L’archive correspondante est absente ou sa somme de contrôle ne correspond pas.", "Este mod necesita un IWAD registrado concreto. Falta el archivo correspondiente o su suma de comprobación no coincide."],
             ["BulkMetadataTitle", "Refresh metadata & title art…", "Metadaten und Titelbilder ergänzen …", "Compléter les métadonnées et les images de titre…", "Completar metadatos e imágenes de título…"],
             ["BulkMetadataScope", "Scope", "Auswahlbereich", "Périmètre", "Ámbito"],
             ["BulkMetadataLibrary", "Entire library", "Gesamte Bibliothek", "Toute la bibliothèque", "Toda la biblioteca"],

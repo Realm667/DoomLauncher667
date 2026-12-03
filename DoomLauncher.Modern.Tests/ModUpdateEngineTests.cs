@@ -5,6 +5,31 @@ using DoomLauncher.WinUI.Services;
 
 internal static class ModUpdateEngineTests
 {
+    internal static async Task VerifyReferencedEngineAsync(string database, int gameId, string save)
+    {
+        var root = Path.GetDirectoryName(database)!;
+        var originalSaveHash = await SaveGameService.HashAsync(save);
+        foreach (var run in new[] { (Name: "map", Map: "E1M1", Save: (string?)null), (Name: "resume", Map: (string?)null, Save: save) })
+        {
+            using var timeout = new CancellationTokenSource(TimeSpan.FromSeconds(30));
+            var starter = new ReferencedEngineStarter(root, run.Name);
+            var launcher = new NativeGameLaunchService(new Locator(database), starter);
+            var result = await launcher.LaunchAsync(new(gameId, "Doom to Heretic", Map: run.Map, SaveGamePath: run.Save,
+                AllowUnverifiedSave: run.Save is not null), timeout.Token);
+            await result.Session.WaitForExitAsync(timeout.Token);
+            var log = await File.ReadAllTextAsync(Path.Combine(root, run.Name + ".log"));
+            if (!log.Contains("DL667_REFERENCED_IWAD", StringComparison.Ordinal)
+                || !log.Contains("DOOM_MOD.WAD", StringComparison.Ordinal)
+                || (run.Map is not null && !log.Contains("E1M1 -", StringComparison.Ordinal)))
+                throw new InvalidOperationException("The engine did not finish loading the referenced conversion: " + run.Name);
+            if (run.Save is not null && (!log.Contains("E1M1 -", StringComparison.OrdinalIgnoreCase)
+                && !System.Text.RegularExpressions.Regex.IsMatch(log, @"\bE[1-5]M[1-9] - ")))
+                throw new InvalidOperationException("The legacy save did not load an episode map.");
+            Console.WriteLine("PASS UZDoom loaded the referenced IWAD and " + run.Name);
+        }
+        if (await SaveGameService.HashAsync(save) != originalSaveHash) throw new InvalidOperationException("The existing save was changed.");
+    }
+
     internal static async Task RunAsync(string engine, string iwad, string fixture)
     {
         var root = Path.Combine(fixture, Guid.NewGuid().ToString("N"));
@@ -77,6 +102,45 @@ internal static class ModUpdateEngineTests
     private sealed record Locator(string Database) : IDoomLauncherDatabaseLocator
     {
         public string FindDatabase() => Database;
+    }
+
+    private sealed class ReferencedEngineStarter(string root, string runName) : IProcessStarter
+    {
+        public IGameLaunchSession Start(ProcessStartInfo info)
+        {
+            if (!Path.GetFullPath(info.FileName).StartsWith(root + Path.DirectorySeparatorChar, StringComparison.OrdinalIgnoreCase))
+                throw new InvalidOperationException("The engine test must run inside its isolated copy.");
+            var config = Path.Combine(root, "uzdoom-test.ini");
+            File.WriteAllText(config, "[LastRun]\nVersion=225\n[GlobalSettings]\nvid_fullscreen=false\ni_pauseinbackground=false\n");
+            var commands = Path.Combine(root, "commands.cfg");
+            File.WriteAllText(commands, "wait 40; echo DL667_REFERENCED_IWAD; quit\n");
+            foreach (var value in new[] { "-noautoload", "-noautoexec", "-nosound", "-nomusic", "-nojoy", "-window", "-stdout",
+                "-config", config, "-exec", commands }) info.ArgumentList.Add(value);
+            info.UseShellExecute = false;
+            info.CreateNoWindow = true;
+            info.WindowStyle = ProcessWindowStyle.Hidden;
+            info.RedirectStandardOutput = true;
+            info.RedirectStandardError = true;
+            var process = Process.Start(info) ?? throw new InvalidOperationException("The test engine did not start.");
+            return new ReferencedEngineSession(process, Path.Combine(root, runName + ".log"));
+        }
+
+        private sealed class ReferencedEngineSession(Process process, string log) : IGameLaunchSession
+        {
+            private readonly Task<string> _output = process.StandardOutput.ReadToEndAsync();
+            private readonly Task<string> _errors = process.StandardError.ReadToEndAsync();
+            public int ProcessId => process.Id;
+            public async Task WaitForExitAsync(CancellationToken cancellationToken)
+            {
+                using (process)
+                {
+                    try { await process.WaitForExitAsync(cancellationToken); }
+                    catch (OperationCanceledException) { if (!process.HasExited) process.Kill(entireProcessTree: true); throw; }
+                    finally { await File.WriteAllTextAsync(log, await _output + "\n" + await _errors); }
+                    if (process.ExitCode != 0) throw new InvalidOperationException($"Engine exited with code {process.ExitCode}.");
+                }
+            }
+        }
     }
 
     private sealed class EngineStarter(string directory, string logName, Stopwatch clock) : IProcessStarter

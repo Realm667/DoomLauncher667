@@ -14,6 +14,12 @@ if (args.Length == 4 && args[0] == "--verify-mod-update-engine")
     return 0;
 }
 
+if (args.Length == 4 && args[0] == "--verify-referenced-iwad-launch")
+{
+    await ModUpdateEngineTests.VerifyReferencedEngineAsync(Path.GetFullPath(args[1]), int.Parse(args[2]), Path.GetFullPath(args[3]));
+    return 0;
+}
+
 if (args.Length == 3 && args[0] == "--verify-archive-url")
 {
     using var client = new System.Net.Http.HttpClient { Timeout = TimeSpan.FromSeconds(30) };

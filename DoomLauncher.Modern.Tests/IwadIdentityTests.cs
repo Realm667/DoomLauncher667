@@ -259,6 +259,42 @@ internal static class IwadIdentityTests
                 throw new Exception("Launch capture did not run.");
             }
             catch (CapturedLaunch) { }
+            var referenceMod = Path.Combine(root, "conversion-with-reference.zip");
+            using (var zip = ZipFile.Open(referenceMod, ZipArchiveMode.Create))
+            {
+                using (var wad = zip.CreateEntry("conversion.wad").Open()) wad.Write(Wad("MAP01"));
+                using var reference = zip.CreateEntry("DoomLauncher667.IwadReference.json").Open();
+                await System.Text.Json.JsonSerializer.SerializeAsync(reference, new
+                {
+                    FileName = "DOOM_MOD.WAD",
+                    Md5 = componentDefinition.Md5,
+                    Sha256 = Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(veteranBytes)),
+                });
+            }
+            var referenced = await library.ImportAsync(referenceMod);
+            await using (var connection = await new LibraryFeatureStore(locator).OpenAsync())
+            {
+                await using var selection = connection.CreateCommand();
+                selection.CommandText = "UPDATE GameFiles SET SettingsSpecificFiles='DOOM_MOD.WAD;conversion.wad' WHERE GameFileID=$id";
+                selection.Parameters.AddWithValue("$id", referenced.GameFileId);
+                await selection.ExecuteNonQueryAsync();
+            }
+            var baseId = definitions.Iwads.Single(i => i.InternalFileName == "my-base.wad").IwadId;
+            var referenceLaunch = new NativeGameLaunchService(locator, new CapturingStarter(info =>
+            {
+                var args = info.ArgumentList.ToList();
+                var fileIndex = args.IndexOf("-file");
+                Require(fileIndex >= 0 && Path.GetFileName(args[fileIndex + 1]) == "DOOM_MOD.WAD"
+                    && File.ReadAllBytes(args[fileIndex + 1]).SequenceEqual(veteranBytes)
+                    && Path.GetFileName(args[fileIndex + 2]) == "conversion.wad",
+                    "Only a checksum-verified registered IWAD supplies the explicitly selected alias ahead of the conversion files.");
+            }));
+            try
+            {
+                await referenceLaunch.LaunchAsync(new(referenced.GameFileId, "Referenced conversion", definitions.SourcePorts.Single().SourcePortId, baseId));
+                throw new Exception("Referenced IWAD launch capture did not run.");
+            }
+            catch (CapturedLaunch) { }
             var directLauncher = new NativeGameLaunchService(locator, new CapturingStarter(info =>
             {
                 var arguments = info.ArgumentList.ToList();

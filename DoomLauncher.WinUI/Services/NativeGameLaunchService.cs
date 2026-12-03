@@ -1,6 +1,7 @@
 using System.Diagnostics;
 using System.Globalization;
 using System.IO.Compression;
+using System.Security.Cryptography;
 using System.Text;
 using System.Text.Json;
 using DoomLauncher.Modern.Core.Launch;
@@ -190,12 +191,15 @@ public sealed class NativeGameLaunchService(
             }
             if (game.GameFileId != selectedIwad.GameFileId && request.Multiplayer is null)
             {
+                var gameArchive = Path.Combine(gameDirectory, game.FileName);
+                var specificFiles = SplitValues(settings.SpecificFiles);
                 launchFiles.AddRange(await PrepareGameArchiveAsync(
-                    Path.Combine(gameDirectory, game.FileName),
+                    gameArchive,
                     sessionDirectory,
                     supportedExtensions,
-                    SplitValues(settings.SpecificFiles),
-                    cancellationToken));
+                    specificFiles,
+                    cancellationToken, archive => PrepareReferencedModIwadAsync(connection, gameDirectory, sessionDirectory,
+                        archive, specificFiles, cancellationToken)));
             }
 
             if (request.Multiplayer?.Mods is { } networkFiles)
@@ -564,12 +568,59 @@ public sealed class NativeGameLaunchService(
         await command.ExecuteNonQueryAsync(cancellationToken);
     }
 
+    private static async Task<string?> PrepareReferencedModIwadAsync(SqliteConnection connection, string gameDirectory,
+        string sessionDirectory, ZipArchive zip, IReadOnlySet<string> specificFiles, CancellationToken token)
+    {
+        if (specificFiles.Count == 0) return null;
+        var entry = zip.GetEntry("DoomLauncher667.IwadReference.json");
+        if (entry is null) return null;
+        if (entry.Length is <= 0 or > 4096) throw new InvalidDataException("Invalid mod IWAD reference.");
+        await using var referenceStream = entry.Open();
+        var reference = await JsonSerializer.DeserializeAsync<ModIwadReference>(referenceStream, cancellationToken: token);
+        if (reference is null || string.IsNullOrWhiteSpace(reference.FileName)
+            || reference.FileName != Path.GetFileName(reference.FileName) || reference.FileName.IndexOfAny(Path.GetInvalidFileNameChars()) >= 0
+            || !reference.FileName.EndsWith(".wad", StringComparison.OrdinalIgnoreCase)
+            || !IsHexDigest(reference.Md5, 32) || !IsHexDigest(reference.Sha256, 64))
+            throw new InvalidDataException("Invalid mod IWAD reference.");
+
+        // A saved explicit file selection opts in to resolving the missing member locally.
+        if (!specificFiles.Contains(reference.FileName) || zip.Entries.Any(file => file.Name.Equals(reference.FileName, StringComparison.OrdinalIgnoreCase)))
+            return null;
+        await using var command = connection.CreateCommand();
+        command.CommandText = """
+            SELECT g.FileName, i.FileName FROM WinUI_IwadMetadata m
+            JOIN IWads i ON i.IWadID=m.IWadID JOIN GameFiles g ON g.GameFileID=i.GameFileID
+            WHERE m.Md5=$md5 COLLATE NOCASE ORDER BY i.IWadID;
+            """;
+        command.Parameters.AddWithValue("$md5", reference.Md5);
+        await using var matches = await command.ExecuteReaderAsync(token);
+        while (await matches.ReadAsync(token))
+        {
+            var source = Path.Combine(gameDirectory, Environment.ExpandEnvironmentVariables(matches.GetString(0)));
+            if (!File.Exists(source)) continue;
+            await using var input = await IwadVersionDetector.OpenIwadStreamAsync(source, matches.GetString(1), token);
+            var digest = Convert.ToHexString(await SHA256.HashDataAsync(input, token));
+            if (!digest.Equals(reference.Sha256, StringComparison.OrdinalIgnoreCase)) continue;
+            input.Position = 0;
+            var target = Path.Combine(sessionDirectory, reference.FileName);
+            await using var output = File.Create(target);
+            await input.CopyToAsync(output, token);
+            return target;
+        }
+        throw new MissingLaunchDefinitionException("ModReferencedIwadMissing");
+    }
+
+    private sealed record ModIwadReference(string FileName, string Md5, string Sha256);
+
+    private static bool IsHexDigest(string? digest, int length) => digest?.Length == length && digest.All(Uri.IsHexDigit);
+
     private static async Task<IReadOnlyList<string>> PrepareGameArchiveAsync(
         string archivePath,
         string sessionDirectory,
         IReadOnlySet<string> supportedExtensions,
         IReadOnlySet<string> specificFiles,
-        CancellationToken cancellationToken)
+        CancellationToken cancellationToken,
+        Func<ZipArchive, Task<string?>>? prepareReferencedIwad = null)
     {
         if (!File.Exists(archivePath) && !Directory.Exists(archivePath))
             throw new FileNotFoundException("Eine Mod-Datei wurde nicht gefunden.", archivePath);
@@ -591,6 +642,8 @@ public sealed class NativeGameLaunchService(
             || extension.Equals(".pk3", StringComparison.OrdinalIgnoreCase) || extension.Equals(".ipk3", StringComparison.OrdinalIgnoreCase) || extension.Equals(".pke", StringComparison.OrdinalIgnoreCase))
         {
             using var archive = ZipFile.OpenRead(archivePath);
+            if (prepareReferencedIwad is not null && await prepareReferencedIwad(archive) is { } reference)
+                result.Add(reference);
             foreach (var entry in archive.Entries)
             {
                 cancellationToken.ThrowIfCancellationRequested();
