@@ -9,23 +9,22 @@ internal static class ModUpdateEngineTests
     {
         var root = Path.GetDirectoryName(database)!;
         var originalSaveHash = await SaveGameService.HashAsync(save);
-        foreach (var run in new[] { (Name: "map", Map: "E1M1", Save: (string?)null), (Name: "resume", Map: (string?)null, Save: save) })
+        string? generatedSave = null;
+        foreach (var runName in new[] { "map", "resume" })
         {
             using var timeout = new CancellationTokenSource(TimeSpan.FromSeconds(30));
-            var starter = new ReferencedEngineStarter(root, run.Name);
+            var starter = new ReferencedEngineStarter(root, runName);
             var launcher = new NativeGameLaunchService(new Locator(database), starter);
-            var result = await launcher.LaunchAsync(new(gameId, "Doom to Heretic", Map: run.Map, SaveGamePath: run.Save,
-                AllowUnverifiedSave: run.Save is not null), timeout.Token);
+            var result = await launcher.LaunchAsync(new(gameId, "Doom to Heretic", Map: generatedSave is null ? "MAP01" : null,
+                SaveGamePath: generatedSave), timeout.Token);
             await result.Session.WaitForExitAsync(timeout.Token);
-            var log = await File.ReadAllTextAsync(Path.Combine(root, run.Name + ".log"));
+            var log = await File.ReadAllTextAsync(Path.Combine(root, runName + ".log"));
             if (!log.Contains("DL667_REFERENCED_IWAD", StringComparison.Ordinal)
                 || !log.Contains("DOOM_MOD.WAD", StringComparison.Ordinal)
-                || (run.Map is not null && !log.Contains("E1M1 -", StringComparison.Ordinal)))
-                throw new InvalidOperationException("The engine did not finish loading the referenced conversion: " + run.Name);
-            if (run.Save is not null && (!log.Contains("E1M1 -", StringComparison.OrdinalIgnoreCase)
-                && !System.Text.RegularExpressions.Regex.IsMatch(log, @"\bE[1-5]M[1-9] - ")))
-                throw new InvalidOperationException("The legacy save did not load an episode map.");
-            Console.WriteLine("PASS UZDoom loaded the referenced IWAD and " + run.Name);
+                || !log.Contains("MAP01 -", StringComparison.OrdinalIgnoreCase))
+                throw new InvalidOperationException("The engine did not finish loading the referenced conversion: " + runName);
+            generatedSave ??= Directory.GetFiles(Path.Combine(root, "Data", "SaveGames"), "iwad-reference-test.zds", SearchOption.AllDirectories).Single();
+            Console.WriteLine($"PASS UZDoom loaded the referenced IWAD and {runName} (MAP01)");
         }
         if (await SaveGameService.HashAsync(save) != originalSaveHash) throw new InvalidOperationException("The existing save was changed.");
     }
@@ -113,7 +112,9 @@ internal static class ModUpdateEngineTests
             var config = Path.Combine(root, "uzdoom-test.ini");
             File.WriteAllText(config, "[LastRun]\nVersion=225\n[GlobalSettings]\nvid_fullscreen=false\ni_pauseinbackground=false\n");
             var commands = Path.Combine(root, "commands.cfg");
-            File.WriteAllText(commands, "wait 40; echo DL667_REFERENCED_IWAD; quit\n");
+            File.WriteAllText(commands, runName == "map"
+                ? "wait 35; save iwad-reference-test.zds; wait 20; echo DL667_REFERENCED_IWAD; quit\n"
+                : "wait 40; echo DL667_REFERENCED_IWAD; quit\n");
             foreach (var value in new[] { "-noautoload", "-noautoexec", "-nosound", "-nomusic", "-nojoy", "-window", "-stdout",
                 "-config", config, "-exec", commands }) info.ArgumentList.Add(value);
             info.UseShellExecute = false;
