@@ -73,9 +73,51 @@ internal static class ReliabilityTests
             await VerifyLeaseAsync(root);
             await VerifyIwadMetadataProtectionAsync(root);
             await VerifyBackupsAndDuplicatesAsync(root);
+            await VerifyStartupMapBackfillAsync(root);
             await VerifyUrlArchiveAsync(root);
         }
         finally { SqliteConnection.ClearAllPools(); Directory.Delete(root, true); }
+    }
+
+    private static async Task VerifyStartupMapBackfillAsync(string root)
+    {
+        var fixture = Path.Combine(root, "map-backfill");
+        await PrepareUiAsync(fixture);
+        await PerformanceTests.PrepareCollectionsAndArchiveAsync(fixture, 65);
+        var source = Path.Combine(fixture, "UIInputs", "ui-alpha.zip");
+        var first = Path.Combine(fixture, "Data", "Mods", "seed-0.zip");
+        var second = Path.Combine(fixture, "Data", "Mods", "seed-1.zip");
+        File.Copy(source, first);
+        File.Copy(source, second);
+        var database = Path.Combine(fixture, "DoomLauncher.sqlite");
+        var library = new SqliteNativeLibraryService(new Locator(database));
+        await using var connection = new SqliteConnection($"Data Source={database}");
+        await connection.OpenAsync();
+        await using var command = connection.CreateCommand();
+        command.CommandText = """
+            UPDATE GameFiles SET Map='MAP05', MapCount=1 WHERE FileName='Mods/seed-2.zip';
+            CREATE TRIGGER reject_second_backfill BEFORE UPDATE OF Map ON GameFiles
+            WHEN OLD.FileName='Mods/seed-1.zip' BEGIN SELECT RAISE(ABORT, 'fixture backfill failure'); END;
+            """;
+        await command.ExecuteNonQueryAsync();
+        var failed = false;
+        try { await library.BackfillMapMetadataAsync(); }
+        catch (SqliteException exception) when (exception.Message.Contains("fixture backfill failure", StringComparison.Ordinal)) { failed = true; }
+        command.CommandText = """
+            SELECT (SELECT COUNT(*) FROM GameFiles WHERE Map='MAP01')
+                 + (SELECT COUNT(*) FROM WinUI_Migrations WHERE MigrationKey='MapMetadataV1');
+            """;
+        Check(failed && Convert.ToInt32(await command.ExecuteScalarAsync()) == 0,
+            "A failed startup map backfill rolls back both entry updates and the completion marker");
+        command.CommandText = "DROP TRIGGER reject_second_backfill;";
+        await command.ExecuteNonQueryAsync();
+        Check(await library.BackfillMapMetadataAsync() == 2 && await library.BackfillMapMetadataAsync() == 0,
+            "The startup backfill retries safely and skips its completed migration");
+        command.CommandText = "SELECT COUNT(*) FROM GameFiles WHERE MapCount=1 AND Map IN ('MAP01', 'MAP05');";
+        Check(Convert.ToInt32(await command.ExecuteScalarAsync()) == 3
+            && File.ReadAllBytes(first).SequenceEqual(File.ReadAllBytes(source))
+            && File.ReadAllBytes(second).SequenceEqual(File.ReadAllBytes(source)),
+            "The archive inventory retains offline map metadata and leaves present archives intact");
     }
 
     private static async Task VerifyUrlArchiveAsync(string root)
