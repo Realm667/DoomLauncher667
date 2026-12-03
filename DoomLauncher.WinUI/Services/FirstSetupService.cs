@@ -795,8 +795,9 @@ public sealed class FirstSetupService(
         IProgress<double>? progress = null)
     {
         progress?.Report(0);
-        var (_, root) = await GetLayoutAsync(cancellationToken);
+        var (databasePath, root) = await GetLayoutAsync(cancellationToken);
         var directory = Path.Combine(root, "Mods");
+        var registeredIwads = await LoadRegisteredModIwadsAsync(databasePath, root, directory, cancellationToken);
         var files = Directory.GetFiles(directory, "*", SearchOption.AllDirectories)
             .Where(file => ModExtensions.Contains(Path.GetExtension(file))).ToArray();
         var prompts = new List<IwadInModsPrompt>();
@@ -809,10 +810,10 @@ public sealed class FirstSetupService(
             {
                 try
                 {
-                    var candidates = await IwadVersionDetector.ScanArchiveAsync(
+                    var candidates = await FindUnregisteredModIwadsAsync(
                         file,
-                        cancellationToken,
-                        forModScan: true);
+                        registeredIwads,
+                        cancellationToken);
                     if (candidates.Count > 0)
                     {
                         prompts.Add(new IwadInModsPrompt(
@@ -843,6 +844,34 @@ public sealed class FirstSetupService(
         return new(prompts, unreadableArchives);
     }
 
+    private async Task<ILookup<string, NativeIwadDefinition>> LoadRegisteredModIwadsAsync(
+        string databasePath, string root, string modsDirectory, CancellationToken token)
+    {
+        var definitions = await libraryService.LoadLauncherDefinitionsAsync(token);
+        var registered = new List<(string Path, NativeIwadDefinition Definition)>();
+        foreach (var iwad in definitions.Iwads.Where(iwad => iwad.Md5.Length > 0))
+        {
+            try
+            {
+                if (ResolveManagedReference(databasePath, root, modsDirectory, iwad.ArchiveFileName) is { } path)
+                    registered.Add((path, iwad));
+            }
+            catch (Exception error) when (error is ArgumentException or NotSupportedException or PathTooLongException)
+            { Trace.TraceWarning("Invalid registered IWAD archive path: {0}", error.Message); }
+        }
+        return registered.ToLookup(item => item.Path, item => item.Definition, StringComparer.OrdinalIgnoreCase);
+    }
+
+    private static async Task<IReadOnlyList<IwadArchiveCandidate>> FindUnregisteredModIwadsAsync(
+        string archivePath, ILookup<string, NativeIwadDefinition> registeredIwads, CancellationToken token)
+    {
+        var candidates = await IwadVersionDetector.ScanArchiveAsync(archivePath, token, forModScan: true);
+        var registered = registeredIwads[Path.GetFullPath(archivePath)];
+        return candidates.Where(candidate => !registered.Any(definition =>
+            definition.InternalFileName.Equals(candidate.InternalFileName, StringComparison.OrdinalIgnoreCase)
+            && definition.Md5.Equals(candidate.Md5, StringComparison.OrdinalIgnoreCase))).ToArray();
+    }
+
     public async Task<SetupScanResult> ScanModsAsync(
         CancellationToken cancellationToken,
         IProgress<double>? progress,
@@ -859,6 +888,9 @@ public sealed class FirstSetupService(
             AttributesToSkip = 0,
         }).Where(file => ModExtensions.Contains(Path.GetExtension(file)))
             .OrderBy(file => file, StringComparer.OrdinalIgnoreCase).ToArray();
+        var registeredIwads = preflight is null
+            ? await LoadRegisteredModIwadsAsync(databasePath, root, directory, cancellationToken)
+            : null;
         var imported = 0;
         var updated = 0;
         var skipped = 0;
@@ -884,13 +916,13 @@ public sealed class FirstSetupService(
                     fullPath,
                     out iwadAction) == true;
                 var isIwad = hasDecision;
-                if (preflight is null
+                if (registeredIwads is not null
                     && ArchiveExtensions.Contains(Path.GetExtension(file)))
                 {
-                    isIwad = (await IwadVersionDetector.ScanArchiveAsync(
+                    isIwad = (await FindUnregisteredModIwadsAsync(
                         file,
-                        cancellationToken,
-                        forModScan: true)).Count > 0;
+                        registeredIwads,
+                        cancellationToken)).Count > 0;
                 }
                 if (isIwad && hasDecision
                     && iwadAction == IwadInModsAction.MoveAndRegister)

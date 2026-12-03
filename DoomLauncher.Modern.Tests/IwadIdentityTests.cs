@@ -44,6 +44,7 @@ internal static class IwadIdentityTests
         Directory.CreateDirectory(root);
         try
         {
+            await VerifyRegisteredModArchiveAsync(Path.Combine(root, "registered-mod"));
             Require(!MapTrackingService.IsUnsupportedLogProtocol("UZDoom", "5.0.0-rc.1")
                 && MapTrackingService.IsUnsupportedLogProtocol("UZDoom", "5.0.3")
                 && MapTrackingService.IsUnsupportedLogProtocol("UZDoom", "5.1.0")
@@ -340,6 +341,50 @@ internal static class IwadIdentityTests
             Console.WriteLine("PASS 45 ordered UZDoom identities, exact edition/version and aliases; renamed IPK3 and IWAD identity; PWAD lookalikes excluded; unknown version remains blank");
         }
         finally { Microsoft.Data.Sqlite.SqliteConnection.ClearAllPools(); Directory.Delete(root, true); }
+    }
+
+    private static async Task VerifyRegisteredModArchiveAsync(string root)
+    {
+        Directory.CreateDirectory(root);
+        var db = Path.Combine(root, "DoomLauncher.sqlite");
+        File.Copy(Path.Combine(AppContext.BaseDirectory, "Assets", "DoomLauncher.Empty.sqlite"), db);
+        var locator = new Locator(db);
+        var library = new SqliteNativeLibraryService(locator);
+        var setup = new FirstSetupService(locator, library);
+        await setup.EnsureManagedLayoutAsync();
+        var bytes = Wad("MAP01");
+        bytes[0] = (byte)'I';
+        var raw = Path.Combine(root, "base.wad");
+        await File.WriteAllBytesAsync(raw, bytes);
+        var imported = await library.ImportIwadAsync(raw);
+        var mods = Path.Combine(root, (await library.LoadSettingsAsync()).GameFileDirectory, "Mods");
+        var registeredPath = Path.Combine(mods, "registered.zip");
+        File.Copy(imported.DestinationPath, registeredPath);
+        var otherPath = Path.Combine(mods, "new-archive.zip");
+        File.Copy(imported.DestinationPath, otherPath);
+        await using (var connection = await new LibraryFeatureStore(locator).OpenAsync())
+        {
+            await using var update = connection.CreateCommand();
+            update.CommandText = "UPDATE GameFiles SET FileName='Mods\\registered.zip' WHERE GameFileID=$id";
+            update.Parameters.AddWithValue("$id", imported.GameFileId);
+            await update.ExecuteNonQueryAsync();
+        }
+        var candidate = (await IwadVersionDetector.ScanArchiveAsync(registeredPath, default)).Single();
+        var preflight = await setup.InspectModsForIwadsAsync(default);
+        Require(preflight.Prompts.Count == 1 && preflight.Prompts[0].FileName == "new-archive.zip",
+            "The mod scanner must offer a new archive but skip the already registered member at its verified path.");
+        var result = await setup.ScanModsAsync();
+        Require(result.Warnings.Count == 1 && result.Warnings[0].Contains("new-archive.zip", StringComparison.Ordinal)
+            && (await library.LoadGameAsync(imported.GameFileId)).FileName == "Mods\\registered.zip",
+            "The direct mod scan must not re-register or displace the known archive.");
+        File.Delete(registeredPath);
+        bytes = Wad("MAP01", "MAP02");
+        bytes[0] = (byte)'I';
+        using (var zip = ZipFile.Open(registeredPath, ZipArchiveMode.Create))
+        using (var wad = zip.CreateEntry(candidate.InternalFileName).Open()) wad.Write(bytes);
+        var changed = await setup.InspectModsForIwadsAsync(default);
+        Require(changed.Prompts.Count == 2, "A changed IWAD checksum must still be surfaced under an already registered path.");
+        Console.WriteLine("PASS The mod scanner suppresses repeat prompts for a checksum-verified IWAD already registered at that path.");
     }
 
     internal static byte[] Wad(params string[] names)
