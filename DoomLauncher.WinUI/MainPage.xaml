@@ -655,7 +655,9 @@
                             Click="CategoryFilter_Click"
                             Style="{StaticResource PillToggleStyle}" CornerRadius="{Binding Source={StaticResource DoomThemeAppearance}, Path=SquareCorners, Converter={StaticResource DoomThemeCornerRadiusConverter}, ConverterParameter='6'}"
                             Tag="Iwads"
-                            Content="{Binding Iwads}" />
+                            Content="{Binding GamesFilter}"
+                            ToolTipService.ToolTip="{Binding GamesFilterHint}"
+                            AutomationProperties.HelpText="{Binding GamesFilterHint}" />
                         <ToggleButton
                             x:Name="ModsFilterButton"
                             Click="CategoryFilter_Click"

@@ -107,6 +107,11 @@ public sealed partial class MainPage
             await CapturePolishAsync(Path.Combine(root, "visual-qa", "iwad-version-inline.png"), 1);
             var previousLanguage = _app.Localization.Language;
             _app.Localization.SetLanguage("de-DE");
+            await Layout();
+            const string gamesHint = "Eigenständige Basisspiele (IWAD oder IPK3)";
+            Check(Equals(IwadFilterButton.Content, "Games") && Equals(ToolTipService.GetToolTip(IwadFilterButton), gamesHint)
+                && Microsoft.UI.Xaml.Automation.AutomationProperties.GetHelpText(IwadFilterButton) == gamesHint,
+                "Games explains the standalone game filter in its tooltip and accessibility help text");
             var updateDialog = CreateLauncherUpdateDialog(new LauncherRelease("1.1.0", new Uri(LauncherUpdateService.Repository + "/releases/download/v1.1.0/test.zip"), new string('0', 64), null, LauncherUpdateService.Repository));
             Check(updateDialog.PrimaryButtonText == "Jetzt aktualisieren" && updateDialog.SecondaryButtonText == "Version überspringen"
                 && updateDialog.CloseButtonText == "Später erinnern" && updateDialog.DefaultButton == ContentDialogButton.Close,

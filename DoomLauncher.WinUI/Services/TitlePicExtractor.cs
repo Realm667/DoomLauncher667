@@ -8,6 +8,7 @@ internal static class TitlePicExtractor
 {
     private static readonly string[] TitleNames = ["TITLEPIC", "TITLE"];
     private static readonly string[] ImageExtensions = [".png", ".jpg", ".jpeg", ".bmp"];
+    private static readonly string[] PackageExtensions = [".pk3", ".pk7", ".ipk3", ".ipk7"];
 
     public static async Task<byte[]?> TryExtractPngAsync(
         string archivePath,
@@ -30,7 +31,11 @@ internal static class TitlePicExtractor
         if (!File.Exists(archivePath))
             return null;
 
-        using var payload = await ArchivePayload.OpenAsync(archivePath, cancellationToken);
+        var selectedPackage = PackageExtensions.Contains(Path.GetExtension(internalWadFileName), StringComparer.OrdinalIgnoreCase)
+            ? Path.GetFileName(internalWadFileName) : null;
+        using var payload = await ArchivePayload.OpenAsync(archivePath, cancellationToken, selectedPackage);
+        if (selectedPackage is not null && !payload.FileName.Equals(selectedPackage, StringComparison.OrdinalIgnoreCase))
+            return null;
         archivePath = payload.Path;
 
         var extension = Path.GetExtension(archivePath);
@@ -39,9 +44,8 @@ internal static class TitlePicExtractor
             return TryExtractFromWad(
                 await File.ReadAllBytesAsync(archivePath, cancellationToken));
         }
-        if (!extension.Equals(".zip", StringComparison.OrdinalIgnoreCase)
-            && !extension.Equals(".pk3", StringComparison.OrdinalIgnoreCase)
-            && !extension.Equals(".pk7", StringComparison.OrdinalIgnoreCase))
+        var isPackage = PackageExtensions.Contains(extension, StringComparer.OrdinalIgnoreCase);
+        if (!extension.Equals(".zip", StringComparison.OrdinalIgnoreCase) && !isPackage)
         {
             return null;
         }
@@ -51,7 +55,7 @@ internal static class TitlePicExtractor
             .Where(entry => !entry.IsDirectory)
             .ToArray();
         var usePackageImages = string.IsNullOrWhiteSpace(internalWadFileName)
-            || (extension.Equals(".pk3", StringComparison.OrdinalIgnoreCase)
+            || (isPackage
                 && payload.FileName.Equals(Path.GetFileName(internalWadFileName), StringComparison.OrdinalIgnoreCase));
         foreach (var titleName in usePackageImages ? TitleNames : Array.Empty<string>())
         {

@@ -311,6 +311,21 @@ internal static class IwadLibraryTests
         var bytes = await TitlePicExtractor.TryExtractPngAsync(wrapper, "square1.pk3", default);
         Require(bytes is not null && await TitlePicExtractor.TryExtractPngAsync(wrapper, "other.pk3", default) is null,
             "An IWAD imports the TITLEPIC from its selected PK3 payload regardless of case.");
+
+        var ipk3 = Path.Combine(root, "chex3gzd-rc5.ipk3");
+        File.Copy(package, ipk3);
+        var distribution = Path.Combine(root, "chex-iwad.zip");
+        using (var zip = ZipFile.Open(distribution, ZipArchiveMode.Create))
+        {
+            zip.CreateEntryFromFile(ipk3, "game/CHEX3GZD-RC5.IPK3");
+            using var readme = new StreamWriter(zip.CreateEntry("README.txt").Open());
+            readme.Write("Synthetic standalone game distribution");
+        }
+        var looseArt = await TitlePicExtractor.TryExtractPngAsync(ipk3, "chex3gzd-rc5.ipk3", default);
+        var wrappedArt = await TitlePicExtractor.TryExtractPngAsync(distribution, "chex3gzd-rc5.ipk3", default);
+        Require(looseArt is not null && wrappedArt is not null && looseArt.SequenceEqual(wrappedArt)
+            && await TitlePicExtractor.TryExtractPngAsync(distribution, "unrelated.ipk3", default) is null,
+            "An IWAD imports its TITLEPIC from loose IPK3 files and the selected member of a distribution ZIP with companion files.");
     }
 
     private static async Task VerifyEarlyAlphaTitlePicturesAsync(string root)

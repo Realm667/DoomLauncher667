@@ -37,6 +37,8 @@ public sealed partial class UiLocalization
             ["DownloadedOn", "Downloaded", "Heruntergeladen", "Téléchargé", "Descargado"],
             ["Iwad", "IWAD", "IWAD", "IWAD", "IWAD"],
             ["Iwads", "IWADs", "IWADs", "IWAD", "IWAD"],
+            ["GamesFilter", "Games", "Games", "Jeux", "Juegos"],
+            ["GamesFilterHint", "Standalone base games (IWAD or IPK3)", "Eigenständige Basisspiele (IWAD oder IPK3)", "Jeux de base autonomes (IWAD ou IPK3)", "Juegos base independientes (IWAD o IPK3)"],
             ["ModLibrary", "MOD LIBRARY", "MOD-BIBLIOTHEK", "BIBLIOTHÈQUE DE MODS", "BIBLIOTECA DE MODS"],
             ["Mods", "Mods", "Mods", "Mods", "Mods"],
             ["Play", "Play", "Spielen", "Jouer", "Jugar"],

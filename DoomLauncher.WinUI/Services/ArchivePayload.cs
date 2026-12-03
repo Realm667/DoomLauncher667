@@ -11,7 +11,7 @@ internal sealed class ArchivePayload(string path) : IDisposable
     public string Path { get; private set; } = path;
     public string FileName { get; private set; } = System.IO.Path.GetFileName(path);
 
-    public static async Task<ArchivePayload> OpenAsync(string path, CancellationToken token)
+    public static async Task<ArchivePayload> OpenAsync(string path, CancellationToken token, string? selectedPackage = null)
     {
         var payload = new ArchivePayload(System.IO.Path.GetFullPath(path));
         try
@@ -19,12 +19,15 @@ internal sealed class ArchivePayload(string path) : IDisposable
             for (var depth = 0; ; depth++)
             {
                 token.ThrowIfCancellationRequested();
+                if (selectedPackage is not null && payload.FileName.Equals(selectedPackage, StringComparison.OrdinalIgnoreCase))
+                    return payload;
                 if (!new[] { ".zip", ".pk3", ".pk7", ".7z", ".rar" }.Contains(
                         System.IO.Path.GetExtension(payload.Path), StringComparer.OrdinalIgnoreCase))
                     return payload;
                 using var archive = ArchiveFactory.OpenArchive(payload.Path);
-                var entries = archive.Entries.Where(entry => !entry.IsDirectory).Take(2).ToArray();
-                if (entries.Length != 1 || !new[] { ".zip", ".pk3", ".pk7" }.Contains(
+                var entries = archive.Entries.Where(entry => !entry.IsDirectory && (selectedPackage is null
+                    || string.Equals(System.IO.Path.GetFileName(entry.Key), selectedPackage, StringComparison.OrdinalIgnoreCase))).Take(2).ToArray();
+                if (entries.Length != 1 || selectedPackage is null && !new[] { ".zip", ".pk3", ".pk7" }.Contains(
                         System.IO.Path.GetExtension(entries[0].Key), StringComparer.OrdinalIgnoreCase))
                     return payload;
                 var entry = entries[0];
