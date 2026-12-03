@@ -7,6 +7,7 @@ namespace DoomLauncher.WinUI.Services;
 internal static class TitlePicExtractor
 {
     private static readonly string[] TitleNames = ["TITLEPIC", "TITLE"];
+    private static readonly string[] WadTitleNames = [.. TitleNames, "DMENUPIC"];
     private static readonly string[] ImageExtensions = [".png", ".jpg", ".jpeg", ".bmp"];
     private static readonly string[] PackageExtensions = [".pk3", ".pk7", ".ipk3", ".ipk7"];
 
@@ -116,7 +117,7 @@ internal static class TitlePicExtractor
     {
         if (!TryReadWadLumps(wad, out var lumps))
             return null;
-        var title = TitleNames
+        var title = WadTitleNames
             .Select(name => lumps.FirstOrDefault(lump =>
                 lump.Name.Equals(name, StringComparison.OrdinalIgnoreCase)))
             .FirstOrDefault(lump => lump.Data is not null);

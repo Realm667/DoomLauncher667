@@ -330,7 +330,7 @@ internal static class IwadLibraryTests
 
     private static async Task VerifyEarlyAlphaTitlePicturesAsync(string root)
     {
-        foreach (var planar in new[] { false, true })
+        foreach (var (planar, lumpName) in new[] { (false, "TITLEPIC"), (true, "TITLEPIC"), (false, "DMENUPIC") })
         {
             var header = planar ? 4 : 8;
             var title = new byte[64000 + header];
@@ -342,8 +342,8 @@ internal static class IwadLibraryTests
                 title[header + (planar ? x * 16000 : x)] = (byte)(x + 1);
                 titlePalette[(x + 1) * 3] = (byte)(64 + x);
             }
-            var path = Path.Combine(root, $"alpha-{planar}.wad");
-            var lumps = new[] { ("TITLEPIC", title), ("PLAYPAL", new byte[768]), ("TITLEPAL", titlePalette) };
+            var path = Path.Combine(root, $"title-{planar}-{lumpName}.wad");
+            var lumps = new[] { (lumpName, title), ("PLAYPAL", new byte[768]), ("TITLEPAL", titlePalette) };
             var directory = 12 + lumps.Sum(lump => lump.Item2.Length);
             using (var writer = new BinaryWriter(File.Create(path)))
             {
@@ -361,7 +361,7 @@ internal static class IwadLibraryTests
                 }
             }
             var png = await TitlePicExtractor.TryExtractPngAsync(path, default);
-            Require(png is not null, "The early Alpha TITLEPIC must decode.");
+            Require(png is not null, "A WAD title graphic must decode whether stored as TITLEPIC or only as DMENUPIC.");
             using var stream = new MemoryStream(png!);
             using var bitmap = new System.Drawing.Bitmap(stream);
             Require(bitmap.Width == 320 && bitmap.Height == 200
