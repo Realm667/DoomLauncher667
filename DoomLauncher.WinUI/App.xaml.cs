@@ -44,7 +44,7 @@ public partial class App : Application
     internal ILibraryCatalog LibraryCatalog { get; }
     internal ILaunchOptionsCatalog LaunchOptionsCatalog { get; }
     internal NativeGameLaunchService LaunchService { get; }
-    internal INativeLibraryService NativeLibraryService { get; }
+    internal SqliteNativeLibraryService NativeLibraryService { get; }
     internal LibraryFeatureStore LibraryFeatures { get; }
     internal IObsidianService ObsidianService { get; }
     internal ILegacyInstallationMigrationService MigrationService { get; }

@@ -327,6 +327,7 @@ public sealed partial class MainPage
                 && typeof(MainPage).Assembly.GetType("DoomLauncher.WinUI.Services.PersonalSyncService") is null,
                 "Retired synchronization is absent from native tools and compiled application");
             Check(Strings["ImportBatchTitle"] != "ImportBatchTitle" && Strings["Maintenance"] != "Maintenance", "New workflow labels resolve");
+            await VerifyBulkMetadataDialogAsync(root, Check, Layout);
             await using (var connection = new Microsoft.Data.Sqlite.SqliteConnection(new Microsoft.Data.Sqlite.SqliteConnectionStringBuilder
                 { DataSource = Path.Combine(root, "DoomLauncher.sqlite"), Pooling = false }.ToString()))
             {

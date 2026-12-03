@@ -15,7 +15,7 @@ internal static class IwadIdentityTests
         var library = new SqliteNativeLibraryService(locator);
         var setup = new FirstSetupService(locator, library);
         await setup.EnsureManagedLayoutAsync();
-        var mods = Path.Combine((await library.LoadSettingsAsync()).GameFileDirectory, "Mods");
+        var mods = Path.Combine(fixture, (await library.LoadSettingsAsync()).GameFileDirectory, "Mods");
         foreach (var file in files) File.Copy(file, Path.Combine(mods, Path.GetFileName(file)));
 
         var control = Path.Combine(mods, "known-base.zip");

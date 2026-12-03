@@ -60,6 +60,7 @@ if (args.Length == 3 && args[0] == "--verify-local-archive-copy")
 if (args.Length == 1 && args[0] == "--verify-local-archive-refresh")
 {
     await LocalArchiveRefreshTests.RunAsync();
+    await BulkMetadataTests.RunAsync();
     return 0;
 }
 
@@ -159,6 +160,12 @@ if (args.Length == 1 && args[0] == "--verify-iwad-versions")
     await IwadLibraryTests.VerifyAsync();
     await IwadIdentityTests.VerifyAsync();
     await LauncherUpdateTests.VerifyAsync();
+    return 0;
+}
+
+if (args.Length == 3 && args[0] == "--verify-iwad-mod-scan")
+{
+    await IwadIdentityTests.VerifyModScanAsync(Path.GetFullPath(args[1]), Path.GetFullPath(args[2]));
     return 0;
 }
 
@@ -521,6 +528,7 @@ try
     await StabilizationTests.RunAsync();
     await ReliabilityTests.RunAsync();
     await LocalArchiveRefreshTests.RunAsync();
+    await BulkMetadataTests.RunAsync();
     PerformanceTests.VerifyReconciliation();
     await ExpansionTests.RunAsync();
     Check(

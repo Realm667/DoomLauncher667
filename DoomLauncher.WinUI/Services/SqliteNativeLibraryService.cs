@@ -1044,24 +1044,7 @@ public sealed partial class SqliteNativeLibraryService(
                 delete.Parameters.AddWithValue("$gameFileId", gameFileId);
                 await delete.ExecuteNonQueryAsync(cancellationToken);
             }
-            await using (var insertTitlePic = connection.CreateCommand())
-            {
-                insertTitlePic.Transaction = transaction;
-                insertTitlePic.CommandText =
-                    """
-                    INSERT INTO Files
-                        (GameFileID, FileName, DateCreated, FileTypeID, FileOrder)
-                    VALUES
-                        ($gameFileId, $fileName, $created, 6, 0);
-                    SELECT last_insert_rowid();
-                    """;
-                insertTitlePic.Parameters.AddWithValue("$gameFileId", gameFileId);
-                insertTitlePic.Parameters.AddWithValue("$fileName", titlePicName);
-                insertTitlePic.Parameters.AddWithValue(
-                    "$created",
-                    DateTime.Now.ToString("O", CultureInfo.InvariantCulture));
-                await insertTitlePic.ExecuteScalarAsync(cancellationToken);
-            }
+            await InsertTitlePicAsync(connection, transaction, gameFileId, titlePicName, 0, cancellationToken);
             await transaction.CommitAsync(cancellationToken);
         }
         catch
@@ -1082,6 +1065,22 @@ public sealed partial class SqliteNativeLibraryService(
             DeleteIfExists(Path.Combine(directory, oldFile.Name));
         }
         return true;
+    }
+
+    private static async Task InsertTitlePicAsync(SqliteConnection connection, SqliteTransaction transaction,
+        int gameFileId, string fileName, long order, CancellationToken token)
+    {
+        await using var insert = connection.CreateCommand();
+        insert.Transaction = transaction;
+        insert.CommandText = """
+            INSERT INTO Files (GameFileID, FileName, DateCreated, FileTypeID, FileOrder)
+            VALUES ($gameFileId, $fileName, $created, 6, $order);
+            """;
+        insert.Parameters.AddWithValue("$gameFileId", gameFileId);
+        insert.Parameters.AddWithValue("$fileName", fileName);
+        insert.Parameters.AddWithValue("$created", DateTime.Now.ToString("O", CultureInfo.InvariantCulture));
+        insert.Parameters.AddWithValue("$order", order);
+        await insert.ExecuteNonQueryAsync(token);
     }
 
     public async Task<LibraryStatisticsData> LoadStatisticsAsync(

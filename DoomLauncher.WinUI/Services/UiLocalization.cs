@@ -1471,6 +1471,7 @@ public sealed partial class UiLocalization
 
 public sealed class UiText(UiLocalization localization)
 {
+    public string BulkMetadataTitle => this[nameof(BulkMetadataTitle)];
     public string Details => this[nameof(Details)];
     public string EntryTools => this[nameof(EntryTools)];
     public string MapCaptureAction => this[nameof(MapCaptureAction)];

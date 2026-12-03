@@ -12,7 +12,9 @@ internal sealed record ArchiveTextMetadata(
     PublicationDate? ReleaseDate,
     string Game,
     string SourcePort,
-    string FileName = "")
+    string FileName = "",
+    string RequiredEngine = "",
+    string RequiredFiles = "")
 {
     public static ArchiveTextMetadata Empty { get; } =
         new(string.Empty, string.Empty, string.Empty, null, string.Empty, string.Empty);
@@ -23,7 +25,8 @@ internal sealed record ArchiveTextMetadata(
         + (string.IsNullOrWhiteSpace(Description) ? 0 : 1)
         + (ReleaseDate.HasValue ? 1 : 0)
         + (string.IsNullOrWhiteSpace(Game) ? 0 : 1)
-        + (string.IsNullOrWhiteSpace(SourcePort) ? 0 : 1);
+        + (string.IsNullOrWhiteSpace(SourcePort) ? 0 : 1)
+        + (string.IsNullOrWhiteSpace(RequiredFiles) ? 0 : 1);
 }
 
 internal static class ArchiveTextMetadataReader
@@ -37,7 +40,7 @@ internal static class ArchiveTextMetadataReader
         "release date", "date", "filename", "game", "advanced engine needed",
         "primary purpose", "additional credits to", "email address",
         "misc. author info", "base", "build time", "editors used",
-        "known bugs", "may not run with", "tested with",
+        "known bugs", "may not run with", "tested with", "iwad", "required files", "dependencies", "requires",
     ];
 
     public static async Task<ArchiveTextMetadata> ReadAsync(
@@ -142,7 +145,9 @@ internal static class ArchiveTextMetadataReader
             ParseDate(dateText),
             DatabaseTextSanitizer.SingleLine(game),
             DatabaseTextSanitizer.SingleLine(sourcePort),
-            DatabaseTextSanitizer.SingleLine(FindSingleLine(lines, "filename")));
+            DatabaseTextSanitizer.SingleLine(FindSingleLine(lines, "filename")),
+            DatabaseTextSanitizer.SingleLine(FindSingleLine(lines, "advanced engine needed")),
+            DatabaseTextSanitizer.SingleLine(string.Join(" · ", FindValues(lines, "required files", "dependencies", "requires"))));
     }
 
     private static string ArchiveIdentity(string? fileName)
