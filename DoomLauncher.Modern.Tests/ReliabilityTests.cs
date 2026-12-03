@@ -98,6 +98,22 @@ internal static class ReliabilityTests
             await library.AddScreenshotsAsync(entry.GameFileId, [screenshot]);
         }
         var missing = (await library.LoadGameMediaAsync(originals[1].GameFileId)).TitleArtwork!.FullPath;
+        var existing = (await library.LoadGameMediaAsync(originals[0].GameFileId)).TitleArtwork!.FullPath;
+        await catalog.LoadAsync();
+        using (File.Open(existing, FileMode.Open, FileAccess.Read, FileShare.None))
+        {
+            var warm = await catalog.LoadAsync();
+            Check(warm.Entries.Single(entry => entry.GameFileId == originals[0].GameFileId).UsesDoomPixelAspect,
+                "Unchanged title pictures retain their VGA correction without reopening the file");
+        }
+        File.Copy(screenshot, missing, overwrite: true);
+        var changed = await catalog.LoadAsync();
+        Check(!changed.Entries.Single(entry => entry.GameFileId == originals[1].GameFileId).UsesDoomPixelAspect,
+            "Replacing a title picture invalidates its cached VGA correction");
+        await File.WriteAllTextAsync(Path.Combine(fixture, "Data", "UserState", "titlepic-aspects-v1.json"), "{");
+        var recovered = await catalog.LoadAsync();
+        Check(recovered.Entries.Single(entry => entry.GameFileId == originals[0].GameFileId).UsesDoomPixelAspect,
+            "An unreadable aspect cache is rebuilt from the original artwork");
         File.Delete(missing);
         var items = (await catalog.LoadAsync()).Entries.ToDictionary(entry => entry.GameFileId);
         foreach (var original in originals)

@@ -94,6 +94,8 @@ public sealed partial class MainPage
             {
                 foreach (var (stage, milliseconds) in _app.StartupTimings)
                     diagnostics[$"startup-{stage}"] = milliseconds;
+                if (Environment.GetCommandLineArgs().Contains("--ui-input-latency-test"))
+                    results["bootstrap-to-input"] = [await MeasurePortableInputAsync(Layout, Measure, Check, diagnostics)];
                 return;
             }
             if (Environment.GetCommandLineArgs().Contains("--ui-refresh-visual-test"))
@@ -195,6 +197,86 @@ public sealed partial class MainPage
               MediansMs = results.ToDictionary(p => p.Key, p => p.Value.Order().ElementAt(p.Value.Count / 2)) }, new JsonSerializerOptions { WriteIndented = true }));
             File.Move(report + ".tmp", report, true);
             if (!Environment.GetCommandLineArgs().Contains("--keep-test-window")) _app.MainWindow!.Close();
+        }
+    }
+
+    private async Task<double> MeasurePortableInputAsync(Func<Task> layout, Func<string, Func<Task>, Task> measure,
+        Action<bool, string> check, IDictionary<string, double> diagnostics)
+    {
+        var input = FindDescendant<TextBox>(SearchBox)
+            ?? throw new InvalidOperationException("The library search field is missing.");
+        if (!input.Focus(FocusState.Keyboard) || GameList.ContainerFromIndex(0) is null)
+            throw new InvalidOperationException("The library cannot accept input.");
+        var started = long.Parse(Environment.GetEnvironmentVariable("DOOMLAUNCHER_TEST_START_TICKS")!);
+        var startup = Stopwatch.GetElapsedTime(started).TotalMilliseconds;
+        LibraryItem FixtureGame(string variable)
+        {
+            var title = Environment.GetEnvironmentVariable(variable);
+            var game = ViewModel.Games.Single(item => item.Title == title);
+            if (!game.CorrectTitlePixelAspect)
+                throw new InvalidOperationException($"Expected an existing 320x200 title picture for '{title}'.");
+            return game;
+        }
+        var first = FixtureGame("DOOMLAUNCHER_TEST_FIRST_TITLE");
+        var second = FixtureGame("DOOMLAUNCHER_TEST_SECOND_TITLE");
+        var viewport = (ArtworkViewport)LibraryDetailsPane.FindName("DetailsArtworkViewport");
+        var displayed = viewport.Children.OfType<Image>().Single();
+        bool DetailsReady(LibraryItem item) =>
+            ReferenceEquals(GameList.SelectedItem, item) && ReferenceEquals(ViewModel.SelectedGame, item)
+            && displayed.ActualWidth > 0 && displayed.Source is Microsoft.UI.Xaml.Media.Imaging.BitmapImage { PixelWidth: > 0 } source
+            && source.UriSource == new Uri(item.CatalogEntry.DetailArtworkPath)
+            && Descendants(LibraryDetailsPane).OfType<TextBlock>().Any(label => label.Text == item.Title && label.ActualWidth > 0);
+        await measure("first-selection", async () =>
+        {
+            GameList.SelectedItem = first;
+            await Until(() => DetailsReady(first), "first details");
+        });
+        await measure("selection", async () =>
+        {
+            GameList.SelectedItem = second;
+            await Until(() => DetailsReady(second), "second details");
+        });
+        GameList.SelectedItem = first;
+        GameList.SelectedItem = second;
+        await Until(() => DetailsReady(second), "rapid selection");
+        await layout();
+        check(DetailsReady(second), "A rapid selection change displays the final title and preview");
+
+        void EnterText(string text) { input.SelectAll(); input.SelectedText = text; }
+        var query = first.Title;
+        var expected = ViewModel.Games.Where(item => item.Title.Equals(query, StringComparison.OrdinalIgnoreCase)).ToArray();
+        await measure("search-input", async () =>
+        {
+            EnterText(query);
+            await Until(() => ViewModel.Games.SequenceEqual(expected) &&
+                GameList.ContainerFromItem(first) is ListViewItem { ActualWidth: > 0 }, "search results for " + query);
+        });
+        EnterText("zzzz");
+        await Task.Delay(15);
+        EnterText(second.Title[..Math.Min(2, second.Title.Length)]);
+        await Task.Delay(15);
+        EnterText(second.Title);
+        await Until(() => ViewModel.Games.Count == 1 && DetailsReady(second), "rapid typing");
+        await layout();
+        check(ViewModel.Games.Single() == second && DetailsReady(second), "Rapid typing displays the final result, selection and preview");
+        diagnostics["classic-previews-sharing-list-bitmap"] =
+            new[] { first, second }.Count(item => ReferenceEquals(item.CurrentImage, item.Artwork));
+        var filterClock = Stopwatch.StartNew();
+        ViewModel.Filter(query);
+        SyncSelection();
+        diagnostics["synchronous-filter-and-selection-ms"] = filterClock.Elapsed.TotalMilliseconds;
+
+        return startup;
+
+        async Task Until(Func<bool> ready, string condition)
+        {
+            var wait = Stopwatch.StartNew();
+            while (!ready())
+            {
+                if (wait.Elapsed > TimeSpan.FromSeconds(8))
+                    throw new TimeoutException($"Waiting for {condition} (input '{input.Text}', selected '{ViewModel.SelectedGame.Title}', rows {ViewModel.Games.Count}).");
+                await Task.Delay(8);
+            }
         }
     }
 

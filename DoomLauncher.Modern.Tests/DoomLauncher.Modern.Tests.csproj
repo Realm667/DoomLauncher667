@@ -40,6 +40,7 @@
   <ItemGroup>
     <Compile Include="..\DoomLauncher.WinUI\Services\FileChangeJournal.cs" Link="Services\FileChangeJournal.cs" />
     <Compile Include="..\DoomLauncher.WinUI\Services\SqliteLibraryCatalog.cs" Link="Services\SqliteLibraryCatalog.cs" />
+    <Compile Include="..\DoomLauncher.WinUI\Services\TitlePictureAspectCache.cs" Link="Services\TitlePictureAspectCache.cs" />
     <Compile Include="..\DoomLauncher.WinUI\Services\ILibraryCatalog.cs" Link="Services\ILibraryCatalog.cs" />
     <Compile Include="..\DoomLauncher.WinUI\Services\ArchiveInspection.cs" Link="Services\ArchiveInspection.cs" />
     <Compile Include="..\DoomLauncher.Modern.Core\Launch\*.cs">

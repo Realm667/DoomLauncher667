@@ -277,8 +277,9 @@ public sealed class SqliteLibraryCatalog(
         }
 
         var resultEntries = entries.ToArray();
-        // Header reads contain little data but each can wait for a separate
-        // round trip on SMB. Limit concurrency and leave single-entry reads cheap.
+        var cache = titlePicProbes.Count > 1 ? new TitlePictureAspectCache(Path.GetDirectoryName(databasePath)!) : null;
+        // The folder listing already supplies size and timestamps over SMB.
+        // Only new or changed title pictures need a separate header read.
         if (titlePicProbes.Count == 1)
             ReadTitlePicAspect(titlePicProbes[0]);
         else if (titlePicProbes.Count > 1)
@@ -287,6 +288,7 @@ public sealed class SqliteLibraryCatalog(
                 CancellationToken = cancellationToken,
                 MaxDegreeOfParallelism = 8,
             }, ReadTitlePicAspect);
+        cache?.Save();
 
         return new LibraryCatalogResult(
             resultEntries,
@@ -297,7 +299,10 @@ public sealed class SqliteLibraryCatalog(
 
         void ReadTitlePicAspect((int Index, string Path) probe)
         {
-            if (UsesDoomPixelAspect(probe.Path))
+            var correct = cache is not null && mediaFiles.TitlePictures.TryGetValue(probe.Path, out var file)
+                ? cache.UsesDoomPixelAspect(file)
+                : UsesDoomPixelAspect(probe.Path);
+            if (correct)
                 resultEntries[probe.Index] = resultEntries[probe.Index] with { UsesDoomPixelAspect = true };
         }
     }
@@ -501,7 +506,9 @@ public sealed class SqliteLibraryCatalog(
             : (fallbackArtwork, false, null);
     }
 
-    internal static bool UsesDoomPixelAspect(string path)
+    internal static bool UsesDoomPixelAspect(string path) => ReadTitlePictureAspect(path) == true;
+
+    internal static bool? ReadTitlePictureAspect(string path)
     {
         try
         {
@@ -526,7 +533,7 @@ public sealed class SqliteLibraryCatalog(
             or IOException
             or UnauthorizedAccessException)
         {
-            return false;
+            return null;
         }
     }
 
@@ -549,6 +556,7 @@ public sealed class SqliteLibraryCatalog(
     private sealed class CatalogMediaFiles(string gameFileDirectory, bool bulkLoad)
     {
         private readonly Dictionary<string, HashSet<string>?> _namesByFolder = new(StringComparer.Ordinal);
+        internal Dictionary<string, FileInfo> TitlePictures { get; } = new(StringComparer.Ordinal);
 
         internal string? Find(string folder, string fileName)
         {
@@ -560,8 +568,17 @@ public sealed class SqliteLibraryCatalog(
                 {
                     try
                     {
-                        names = Directory.EnumerateFiles(parent).Select(Path.GetFileName)
-                            .OfType<string>().ToHashSet(StringComparer.Ordinal);
+                        if (folder == "TitlePics")
+                        {
+                            names = new HashSet<string>(StringComparer.Ordinal);
+                            foreach (var file in new DirectoryInfo(parent).EnumerateFiles())
+                            {
+                                names.Add(file.Name);
+                                TitlePictures[file.FullName] = file;
+                            }
+                        }
+                        else names = Directory.EnumerateFiles(parent).Select(Path.GetFileName)
+                                .OfType<string>().ToHashSet(StringComparer.Ordinal);
                     }
                     catch (Exception exception) when (exception is IOException or UnauthorizedAccessException)
                     {

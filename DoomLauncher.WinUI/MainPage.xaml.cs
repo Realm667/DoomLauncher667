@@ -589,12 +589,17 @@ public sealed partial class MainPage : Page
         var cancellationToken = _searchCancellation.Token;
         try
         {
-            await Task.Delay(350, cancellationToken);
+            // Local filtering needs only a short typing pause. Keep remote
+            // /idgames requests debounced while the user finishes the query.
+            await Task.Delay(ViewModel.ActiveSection == LibrarySection.Discover ? 350 : 60, cancellationToken);
             var searchText = sender.Text;
             if (ViewModel.ActiveSection == LibrarySection.Discover)
                 await ViewModel.SearchDiscoverAsync(searchText, cancellationToken);
             else
-                QueueViewUpdate(() => ViewModel.Filter(searchText));
+            {
+                ViewModel.Filter(searchText);
+                SyncSelection();
+            }
         }
         catch (OperationCanceledException)
         {

@@ -233,8 +233,11 @@ public sealed partial class LibraryItem : INotifyPropertyChanged
     public int FeaturedFirstScreenshotSpan => FeaturedScreenshotCount > 1 ? 1 : 2;
     public string TagsText { get; } = string.Empty;
     public BitmapImage Artwork => _artwork ??= GetArtwork(_artworkPath);
+    // A verified 320x200 TITLEPIC already fits in the list bitmap. Share it
+    // with the sidebar and hero instead of fetching and decoding it again.
     public BitmapImage DetailArtwork => _detailArtwork ??=
-        GetArtwork(_detailArtworkPath, 1600);
+        _usesDoomPixelAspect && _detailArtworkPath == _artworkPath
+            ? Artwork : GetArtwork(_detailArtworkPath, 1600);
     public bool DetailArtworkIsScreenshot { get; }
     public bool FeaturedArtworkIsTitle => !DetailArtworkIsScreenshot;
     public bool CorrectTitlePixelAspect => _usesDoomPixelAspect;
@@ -248,7 +251,7 @@ public sealed partial class LibraryItem : INotifyPropertyChanged
     private string CurrentImagePath => CurrentImageIsMapPreview
         ? _mapPreviewPaths[_currentImageIndex - GameImages.Count]
         : GameImages[_currentImageIndex];
-    public BitmapImage CurrentImage => GetArtwork(CurrentImagePath, 1600);
+    public BitmapImage CurrentImage => _currentImageIndex == 0 ? DetailArtwork : GetArtwork(CurrentImagePath, 1600);
     public bool CurrentImageIsTitle => _currentImageIndex == 0 && !DetailArtworkIsScreenshot;
     public bool CurrentImageIsMapPreview => _currentImageIndex >= GameImages.Count;
     public bool CanDeleteCurrentScreenshot => !IsPlaceholder && !CurrentImageIsTitle;
