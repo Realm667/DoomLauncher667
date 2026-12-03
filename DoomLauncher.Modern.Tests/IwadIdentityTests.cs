@@ -124,6 +124,24 @@ internal static class IwadIdentityTests
                 Require((await IwadVersionDetector.ScanArchiveAsync(renamed, default)).Count == 0,
                     "An unverified PWAD remains a patch even with base-game markers: " + string.Join(" ", signature));
             }
+            var spritePatch = Wad("LTFCTOP", "S_START", "STFFC0", "S_END");
+            spritePatch[0] = (byte)'I';
+            await File.WriteAllBytesAsync(renamed, spritePatch);
+            Require((await IwadVersionDetector.ScanArchiveAsync(renamed, default, forModScan: true)).Count == 0,
+                "A sprite and status bar patch without levels or palettes must remain a mod despite its IWAD header.");
+            var legacyMapPatch = Wad("MAP04", "THINGS");
+            System.Buffers.Binary.BinaryPrimitives.WriteInt32LittleEndian(legacyMapPatch.AsSpan(12), int.MaxValue);
+            await File.WriteAllBytesAsync(renamed, legacyMapPatch);
+            Require((await IwadVersionDetector.ScanArchiveAsync(renamed, default, forModScan: true)).Count == 0,
+                "A zero-length map marker has no payload offset to validate.");
+            System.Buffers.Binary.BinaryPrimitives.WriteInt32LittleEndian(legacyMapPatch.AsSpan(16), 1);
+            await File.WriteAllBytesAsync(renamed, legacyMapPatch);
+            try
+            {
+                await IwadVersionDetector.ScanArchiveAsync(renamed, default, forModScan: true);
+                throw new InvalidOperationException("Malformed nonempty WAD lump was accepted.");
+            }
+            catch (InvalidDataException) { }
             foreach (var required in new[] { "heretic.wad", "doom.wad" })
             {
                 var conversion = Path.Combine(root, required + ".zip");

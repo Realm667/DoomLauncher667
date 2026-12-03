@@ -356,7 +356,8 @@ internal static class IwadVersionDetector
                     token.ThrowIfCancellationRequested();
                     var entryOffset = BinaryPrimitives.ReadInt32LittleEndian(directory.AsSpan(index * 16));
                     var length = BinaryPrimitives.ReadInt32LittleEndian(directory.AsSpan(index * 16 + 4));
-                    if (entryOffset < 0 || length < 0 || entryOffset + (long)length > input.Length)
+                    // Legacy editors may leave an arbitrary offset in a marker with no payload.
+                    if (length < 0 || (length > 0 && (entryOffset < 0 || entryOffset + (long)length > input.Length)))
                         throw new InvalidDataException("Invalid IWAD lump directory.");
                     names.Add(Encoding.ASCII.GetString(directory, index * 16 + 8, 8).TrimEnd('\0'));
                 }
@@ -389,7 +390,10 @@ internal static class IwadVersionDetector
             : null;
         var edition = rule?.Edition ?? customName;
         var verifiedEdition = rule is { MustContain.Length: > 1 };
-        return new(iwadHeader || rule is not null || customName.Length > 0, false, edition, "", digest,
+        // Some resource patches use an IWAD header for sprite replacement in vanilla ports.
+        var spritePatch = iwadHeader && rule is null && (names.Contains("S_START") || names.Contains("SS_START"))
+            && !names.Contains("THINGS") && !names.Contains("TEXTMAP") && !names.Contains("PLAYPAL") && !names.Contains("COLORMAP");
+        return new((iwadHeader && !spritePatch) || rule is not null || customName.Length > 0, false, edition, "", digest,
              edition.Length == 0 ? "" : MakeLabel(edition, rule?.Required ?? "", _identities!.Source,
                 groupEdition: verifiedEdition ? GameMetadata(edition)?.GroupEdition ?? "" : "",
                 verifiedEdition: verifiedEdition));
