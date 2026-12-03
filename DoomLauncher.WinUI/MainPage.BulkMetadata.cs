@@ -37,11 +37,16 @@ public sealed partial class MainPage
         var date = Option("ReleaseDate");
         var maps = Option("Maps");
         var dependencies = Option("BulkMetadataDependencies");
+        dependencies.Name = "BulkMetadataDependencies";
+        dependencies.Content = new TextBlock { Text = Strings["BulkMetadataDependencies"], TextWrapping = TextWrapping.Wrap };
+        var applyDependencies = new CheckBox { Name = "BulkMetadataApplyDependencies", IsChecked = false,
+            Content = new TextBlock { Text = Strings["BulkMetadataApplyDependencies"], TextWrapping = TextWrapping.Wrap },
+            Margin = new Thickness(22, 0, 0, 0) };
         var fieldChoices = new StackPanel { Children = { author, description, date, maps } };
         fieldChoices.Margin = new Thickness(22, 0, 0, 0);
         var setup = new StackPanel { Width = UiLayoutPolicy.DialogWidth(XamlRoot.Size.Width, 500), Spacing = 8,
             Children = { scope, new TextBlock { Text = Strings["BulkMetadataRules"], TextWrapping = TextWrapping.Wrap },
-                artwork, metadata, fieldChoices, dependencies } };
+                artwork, metadata, fieldChoices, dependencies, applyDependencies } };
         var input = FeatureDialog(title, new ScrollViewer { MaxHeight = Math.Max(220, XamlRoot.Size.Height - 170), Content = setup }, Strings["BulkMetadataPreview"]);
         input.CloseButtonText = Strings["Cancel"];
         var metadataFields = new[] { author, description, date, maps };
@@ -49,6 +54,8 @@ public sealed partial class MainPage
             option.RegisterPropertyChangedCallback(CheckBox.IsCheckedProperty, (_, _) =>
             {
                 fieldChoices.Visibility = metadata.IsChecked == true ? Visibility.Visible : Visibility.Collapsed;
+                applyDependencies.IsEnabled = dependencies.IsChecked == true;
+                if (!applyDependencies.IsEnabled) applyDependencies.IsChecked = false;
                 input.IsPrimaryButtonEnabled = artwork.IsChecked == true || dependencies.IsChecked == true
                     || (metadata.IsChecked == true && metadataFields.Any(field => field.IsChecked == true));
             });
@@ -61,7 +68,7 @@ public sealed partial class MainPage
             var fillMetadata = metadata.IsChecked == true;
             var options = new BulkMetadataOptions(artwork.IsChecked == true, fillMetadata && author.IsChecked == true,
                 fillMetadata && description.IsChecked == true, fillMetadata && date.IsChecked == true,
-                fillMetadata && maps.IsChecked == true, dependencies.IsChecked == true);
+                fillMetadata && maps.IsChecked == true, dependencies.IsChecked == true, applyDependencies.IsChecked == true);
             var service = _app.NativeLibraryService;
             var preview = await RunBulkMetadataProgressAsync(Strings["BulkMetadataPreview"], (progress, token) =>
                 service.PreviewBulkMetadataAsync(ids, options, progress, token));
@@ -202,7 +209,8 @@ public sealed partial class MainPage
             lines.Add(Strings["BulkMetadataDependencies"]);
             foreach (var entry in row.Dependencies)
             {
-                var evidence = entry.Match is not null ? _app.Localization.Format("BulkMetadataDependencyMatch", entry.Match)
+                var evidence = entry.Match is not null ? _app.Localization.Format(
+                        entry.TargetId.HasValue ? "BulkMetadataDependencyWillApply" : "BulkMetadataDependencyMatch", entry.Match)
                     : Strings[entry.ExactMatches > 1 ? "BulkMetadataDependencyAmbiguous" : "BulkMetadataDependencyUnknown"];
                 lines.Add($"{Strings[entry.Field]}: {entry.Requirement} · {evidence}");
             }

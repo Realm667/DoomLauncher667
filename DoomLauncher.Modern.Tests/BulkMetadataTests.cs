@@ -24,13 +24,13 @@ internal static class BulkMetadataTests
         var library = new SqliteNativeLibraryService(locator);
         var store = new LibraryFeatureStore(locator);
         await new FirstSetupService(locator, library).EnsureManagedLayoutAsync();
-        async Task<NativeImportResult> Import(string name)
+        async Task<NativeImportResult> Import(string name, string game = "Doom II", string required = "add-on.pk3")
         {
             var file = Path.Combine(root, name + ".pk3");
             using (var zip = ZipFile.Open(file, ZipArchiveMode.Create))
             {
                 using (var readme = new StreamWriter(zip.CreateEntry("readme.txt").Open()))
-                    readme.Write($"Title: Archive title {name}\nAuthor: Archive author\nDescription: Archive description\nDate: 2020-03-16\nGame: Doom II\nAdvanced engine needed: UZDoom\nRequired files: add-on.pk3\nTested with: GZDoom\n");
+                    readme.Write($"Title: Archive title {name}\nAuthor: Archive author\nDescription: Archive description\nDate: 2020-03-16\nGame: {game}\nAdvanced engine needed: UZDoom\nRequired files: {required}\nTested with: GZDoom\n");
                 zip.CreateEntry("maps/MAP01.wad");
                 using var picture = new Bitmap(10, 10);
                 picture.SetPixel(0, 0, Color.Maroon);
@@ -113,6 +113,46 @@ internal static class BulkMetadataTests
             "Bulk metadata changes use the existing undo history");
         var replay = await library.ApplyBulkMetadataAsync(plan.Rows.Where(row => row.HasChanges).ToArray(), null, default);
         Check(replay.Updated == 0 && replay.Artwork == 0, "Reapplying the same bulk preview leaves existing files and fields intact");
+
+        var executable = Path.Combine(root, "uzdoom.exe");
+        await File.WriteAllTextAsync(executable, "synthetic executable path");
+        await library.SaveSourcePortAsync(new(null, "UZDoom", ".", "uzdoom.exe", ".wad,.pk3", "-file", ""));
+        await Write($"UPDATE IWads SET Name='Bulk Base' WHERE GameFileID={registeredIwad.GameFileId};");
+        var definitions = await library.LoadLauncherDefinitionsAsync();
+        var portId = definitions.SourcePorts.Single(port => port.Name == "UZDoom").SourcePortId;
+        var iwadId = definitions.Iwads.Single(iwad => iwad.Name == "Bulk Base").IwadId;
+        var complete = await Import("complete", "Bulk Base");
+        var race = await Import("race", "Bulk Base");
+        var alternative = await Import("alternative", "Bulk Base", "add-on.pk3 or missing.pk3");
+        var partial = await Import("partial", "Bulk Base", "add-on.pk3, missing.pk3");
+        var existing = await Import("existing", "Bulk Base");
+        var dependencyScope = new HashSet<int> { complete.GameFileId, race.GameFileId, alternative.GameFileId, partial.GameFileId, existing.GameFileId };
+        await Write($"UPDATE GameFiles SET SourcePortID=NULL, IWadID=NULL WHERE GameFileID IN ({string.Join(',', dependencyScope)});");
+        await Write($"UPDATE GameFiles SET SettingsFiles='existing.pk3', SourcePortID={portId}, IWadID={iwadId} WHERE GameFileID={existing.GameFileId};");
+        var dependencyPlan = await library.PreviewBulkMetadataAsync(dependencyScope, new(false, false, false, false, false, true, true), null, default);
+        var assignments = dependencyPlan.Rows.Single(row => row.Id == complete.GameFileId);
+        Check(assignments.Dependencies.Count(dependency => dependency.TargetId.HasValue) == 3
+            && dependencyPlan.Rows.Where(row => row.Id == alternative.GameFileId || row.Id == partial.GameFileId)
+                .All(row => row.Dependencies.Where(dependency => dependency.Field == "BulkMetadataRequiredFiles").All(dependency => !dependency.TargetId.HasValue))
+            && !dependencyPlan.Rows.Single(row => row.Id == existing.GameFileId).HasChanges
+            && (await library.LoadGameAsync(complete.GameFileId)).SourcePortId is null,
+            "Dependency opt-in proposes exact installed matches, preserves choices and leaves alternatives and incomplete file lists in the report");
+        await Write($"UPDATE GameFiles SET SettingsFiles='edited-after-preview.pk3' WHERE GameFileID={race.GameFileId};");
+        var dependenciesApplied = await library.ApplyBulkMetadataAsync([assignments, dependencyPlan.Rows.Single(row => row.Id == race.GameFileId)], null, default);
+        async Task<string?> SavedFiles(int id)
+        {
+            await using var command = db.CreateCommand();
+            command.CommandText = "SELECT SettingsFiles FROM GameFiles WHERE GameFileID=$id";
+            command.Parameters.AddWithValue("$id", id);
+            return await command.ExecuteScalarAsync() as string;
+        }
+        var configured = await library.LoadGameAsync(complete.GameFileId);
+        Check(dependenciesApplied is { Updated: 2, Artwork: 0 } && dependenciesApplied.Failed.Count == 0
+            && configured.SourcePortId == portId && configured.IwadId == iwadId && await SavedFiles(complete.GameFileId) == addon.FileName
+            && await SavedFiles(existing.GameFileId) == "existing.pk3" && await SavedFiles(race.GameFileId) == "edited-after-preview.pk3",
+            "Confirmed dependencies write the native launch fields and never replace settings edited after preview");
+        var confirmedAgain = await library.ApplyBulkMetadataAsync([assignments], null, default);
+        Check(confirmedAgain is { Updated: 0, Skipped: 1 }, "Applying the same launch dependency plan twice is idempotent");
     }
 
     private static void Check(bool condition, string message)

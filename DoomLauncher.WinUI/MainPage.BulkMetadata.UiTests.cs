@@ -50,6 +50,16 @@ public sealed partial class MainPage
             static void ClickPrimary(ContentDialog dialog) => ((IInvokeProvider)new ButtonAutomationPeer(
                 FindDescendant<Button>(dialog, "PrimaryButton")!).GetPattern(PatternInterface.Invoke)).Invoke();
             var setup = await WaitFor(Strings["BulkMetadataTitle"], Strings["BulkMetadataPreview"]);
+            var dependencies = FindDescendant<CheckBox>(setup, "BulkMetadataDependencies")!;
+            var applyDependencies = FindDescendant<CheckBox>(setup, "BulkMetadataApplyDependencies")!;
+            check(dependencies.Content is TextBlock dependencyLabel && dependencyLabel.Text == Strings["BulkMetadataDependencies"]
+                && applyDependencies.IsEnabled && applyDependencies.IsChecked == false,
+                "The dependencies label spells out what is inspected and applying it is opt-in");
+            applyDependencies.IsChecked = true;
+            dependencies.IsChecked = false;
+            check(!applyDependencies.IsEnabled && applyDependencies.IsChecked == false,
+                "Switching dependency reporting off clears and disables automatic assignment");
+            dependencies.IsChecked = true;
             var scope = FindDescendant<ComboBox>(setup, "BulkMetadataScope")!;
             scope.SelectedIndex = 1;
             check(Equals(scope.SelectedItem, Strings["BulkMetadataCurrentView"]), "Bulk metadata can target the current library filter");
