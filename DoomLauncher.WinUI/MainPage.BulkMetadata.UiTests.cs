@@ -35,7 +35,8 @@ public sealed partial class MainPage
             {
                 for (var attempt = 0; attempt < 160 && !workflow.IsCompleted; attempt++)
                 {
-                    if (_activeThemedDialog is { } dialog && Equals(dialog.Title, title)
+                    if (_activeThemedDialog is { } dialog && dialog.Title is Grid heading
+                        && heading.Children.OfType<Border>().FirstOrDefault()?.Child is TextBlock headingText && headingText.Text == title
                         && (action is null || dialog.PrimaryButtonText == action) && (close is null || dialog.CloseButtonText == close) && dialog.IsLoaded)
                     {
                         await layout();
@@ -43,6 +44,7 @@ public sealed partial class MainPage
                     }
                     await Task.Delay(25);
                 }
+                if (workflow.IsFaulted) await workflow;
                 throw new InvalidOperationException("Bulk metadata dialog did not open: " + title);
             }
             static void ClickPrimary(ContentDialog dialog) => ((IInvokeProvider)new ButtonAutomationPeer(
