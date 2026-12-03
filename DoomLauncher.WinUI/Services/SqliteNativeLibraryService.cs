@@ -119,6 +119,25 @@ public sealed partial class SqliteNativeLibraryService(
         await transaction.CommitAsync(cancellationToken);
     }
 
+    public async Task UpdateLaunchDefinitionAsync(int gameFileId, bool editGame, int? choiceId)
+    {
+        const string origin = "manual";
+        var token = CancellationToken.None;
+        await using var connection = await OpenConnectionAsync(token);
+        await using var transaction = (SqliteTransaction)await connection.BeginTransactionAsync(token);
+        var before = await LibraryFeatureStore.CaptureMetadataAsync(connection, transaction, gameFileId, token);
+        await using var command = connection.CreateCommand();
+        command.Transaction = transaction;
+        command.CommandText = editGame
+            ? "UPDATE GameFiles SET IWadID = $id, IsSyncNeeded = 1 WHERE GameFileID = $game;"
+            : "UPDATE GameFiles SET SourcePortID = $id, IsSyncNeeded = 1 WHERE GameFileID = $game;";
+        command.Parameters.AddWithValue("$id", DbValue(choiceId));
+        command.Parameters.AddWithValue("$game", gameFileId);
+        await command.ExecuteNonQueryAsync(token);
+        await LibraryFeatureStore.RecordMetadataAsync(connection, transaction, gameFileId, origin, before, token);
+        await transaction.CommitAsync(token);
+    }
+
     public async Task<LauncherSettingsData> LoadSettingsAsync(
         CancellationToken cancellationToken = default)
     {
@@ -1228,7 +1247,7 @@ public sealed partial class SqliteNativeLibraryService(
             }
         }
 
-        var updated = 0;
+        var updates = new List<(int Id, string? PreviousMaps, int PreviousCount, string Maps, int Count)>();
         foreach (var entry in entries)
         {
             cancellationToken.ThrowIfCancellationRequested();
@@ -1253,17 +1272,41 @@ public sealed partial class SqliteNativeLibraryService(
                 .ToArray();
             if (mergedMaps.Length == 0)
                 continue;
-            await UpdateMapMetadataAsync(
-                connection,
-                entry.Id,
-                mergedMaps,
-                Math.Max(entry.MapCount, mergedMaps.Length),
-                cancellationToken);
-            updated++;
+            var storedMaps = string.Join(", ", mergedMaps);
+            var count = Math.Max(entry.MapCount, mergedMaps.Length);
+            if (storedMaps != entry.Maps || count != entry.MapCount)
+                updates.Add((entry.Id, entry.Maps, entry.MapCount, storedMaps, count));
         }
 
+        // Keep archive I/O outside the write transaction. Commit the changes and
+        // the migration marker together to avoid a durable commit per game.
+        await using var transaction = (SqliteTransaction)await connection.BeginTransactionAsync(cancellationToken);
+        var updated = 0;
+        await using (var command = connection.CreateCommand())
+        {
+            command.Transaction = transaction;
+            command.CommandText = """
+                UPDATE GameFiles SET Map = $maps, MapCount = $count, IsSyncNeeded = 1
+                WHERE GameFileID = $id AND Map IS $previousMaps AND COALESCE(MapCount, 0) = $previousCount;
+                """;
+            var maps = command.Parameters.Add("$maps", SqliteType.Text);
+            var mapCount = command.Parameters.Add("$count", SqliteType.Integer);
+            var id = command.Parameters.Add("$id", SqliteType.Integer);
+            var previousMaps = command.Parameters.Add("$previousMaps", SqliteType.Text);
+            var previousCount = command.Parameters.Add("$previousCount", SqliteType.Integer);
+            foreach (var update in updates)
+            {
+                id.Value = update.Id;
+                previousMaps.Value = DbValue(update.PreviousMaps);
+                previousCount.Value = update.PreviousCount;
+                maps.Value = update.Maps;
+                mapCount.Value = update.Count;
+                updated += await command.ExecuteNonQueryAsync(cancellationToken);
+            }
+        }
         await using (var marker = connection.CreateCommand())
         {
+            marker.Transaction = transaction;
             marker.CommandText =
                 """
                 INSERT OR REPLACE INTO WinUI_Migrations (MigrationKey, CompletedAt)
@@ -1275,6 +1318,7 @@ public sealed partial class SqliteNativeLibraryService(
                 DateTimeOffset.Now.ToString("O", CultureInfo.InvariantCulture));
             await marker.ExecuteNonQueryAsync(cancellationToken);
         }
+        await transaction.CommitAsync(cancellationToken);
         return updated;
     }
 
@@ -1701,30 +1745,6 @@ public sealed partial class SqliteNativeLibraryService(
             await connection.DisposeAsync();
             throw;
         }
-    }
-
-    private static async Task UpdateMapMetadataAsync(
-        SqliteConnection connection,
-        int gameFileId,
-        IReadOnlyList<string> maps,
-        int mapCount,
-        CancellationToken cancellationToken)
-    {
-        await using var command = connection.CreateCommand();
-        command.CommandText =
-            """
-            UPDATE GameFiles
-            SET Map = $maps,
-                MapCount = $mapCount,
-                IsSyncNeeded = 1
-            WHERE GameFileID = $gameFileId;
-            """;
-        command.Parameters.AddWithValue(
-            "$maps",
-            maps.Count == 0 ? DBNull.Value : string.Join(", ", maps));
-        command.Parameters.AddWithValue("$mapCount", mapCount);
-        command.Parameters.AddWithValue("$gameFileId", gameFileId);
-        await command.ExecuteNonQueryAsync(cancellationToken);
     }
 
     private static async Task<IReadOnlyList<NativeChoice>> LoadChoicesAsync(

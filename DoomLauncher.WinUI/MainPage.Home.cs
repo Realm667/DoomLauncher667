@@ -3,6 +3,7 @@ using DoomLauncher.WinUI.ViewModels;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Controls.Primitives;
+using Microsoft.UI.Xaml.Input;
 
 namespace DoomLauncher.WinUI;
 
@@ -33,6 +34,14 @@ public sealed partial class MainPage
     private void HomeHeroLayout_SizeChanged(object sender, SizeChangedEventArgs args) => UpdateHomeHeroLayout();
 
     private void HomeFeaturedShuffle_Click(object sender, RoutedEventArgs args) => ViewModel.RotateHomeFeatured();
+
+    private void HomeFeaturedHost_PointerEntered(object sender, PointerRoutedEventArgs args)
+    {
+        if (args.Pointer.PointerDeviceType == Microsoft.UI.Input.PointerDeviceType.Mouse && HomeFeaturedHover.Opacity == 0)
+            HomeFeaturedHover.Opacity = 1;
+    }
+
+    private void HomeFeaturedHost_PointerExited(object sender, PointerRoutedEventArgs args) => HomeFeaturedHover.Opacity = 0;
 
     private void UpdateHomeHeroLayout()
     {

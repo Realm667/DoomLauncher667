@@ -708,8 +708,9 @@ public sealed partial class MainPage
                     && Math.Abs(featuredFrame.Rect.Width - HomeTitleFrame.ActualWidth) < 2
                     && Math.Abs(featuredFrame.Rect.Height - HomeTitleFrame.ActualHeight) < 2,
                     $"Home fills the entire featured image frame and preserves 4:3 title artwork at {width} DIP");
-                check(FindDescendant<ContentPresenter>(HomeFeaturedCard, "ShowcaseHoverChrome")?.BackgroundTransition?.Duration == TimeSpan.FromMilliseconds(300),
-                    "Featured card backgrounds use the native 300 ms hover transition");
+                check(HomeFeaturedHover.OpacityTransition?.Duration == TimeSpan.FromMilliseconds(300)
+                    && !HomeFeaturedHover.IsHitTestVisible && ReferenceEquals(HomeFeaturedHover.Parent, HomeFeaturedHost),
+                    "Featured card uses one 300 ms hover transition for the entire surface");
                 for (var attempt = 0; attempt < 40 && (HomeScreenshotOneBrush.ImageSource is BitmapImage { PixelWidth: 0 }
                     || HomeScreenshotTwoBrush.ImageSource is BitmapImage { PixelWidth: 0 }
                     || HomeScreenshotThreeBrush.ImageSource is BitmapImage { PixelWidth: 0 }
@@ -861,6 +862,59 @@ public sealed partial class MainPage
             await layout();
         }
     }
+
+    private async Task VerifyFeaturedPointerAsync(string screenshots, Action<bool, string> check)
+    {
+        var handle = WinRT.Interop.WindowNative.GetWindowHandle(_app.MainWindow);
+        if (!GetCursorPos(out var saved))
+            throw new InvalidOperationException("The interactive test desktop is unavailable.");
+        const uint preserveWindowPlacement = 0x0013; // SWP_NOACTIVATE | SWP_NOMOVE | SWP_NOSIZE
+
+        async Task MoveToAsync(AutomationPeer peer, double horizontal = 0.5)
+        {
+            var bounds = peer.GetBoundingRectangle();
+            var point = new TestCursorPoint { X = (int)(bounds.X + bounds.Width * horizontal), Y = (int)(bounds.Y + bounds.Height / 2) };
+            if (!SetCursorPos(point.X, point.Y) || GetAncestor(WindowFromPoint(point), 2) != handle)
+                throw new InvalidOperationException("The UI test pointer could not move to the rendered card.");
+            await Task.Delay(350);
+        }
+
+        try
+        {
+            SetWindowPos(handle, -1, 0, 0, 0, 0, preserveWindowPlacement); // HWND_TOPMOST
+            var outside = new SliderAutomationPeer(HomeTileSizeSlider);
+            await MoveToAsync(outside);
+            check(HomeFeaturedHover.Opacity == 0, "Featured returns to normal outside the card");
+            await MoveToAsync(new ButtonAutomationPeer(HomeFeaturedCard), 0.65);
+            check(HomeFeaturedHover.Opacity == 1, "Featured highlights when the pointer enters its artwork");
+            await MoveToAsync(new ButtonAutomationPeer(HomeFeaturedShuffle));
+            check(HomeFeaturedHover.Opacity == 1, "Featured remains highlighted over its shuffle button");
+            await CapturePolishAsync(Path.Combine(screenshots, "featured-hover.png"), 1, HomeFeaturedHost);
+            await MoveToAsync(outside);
+            check(HomeFeaturedHover.Opacity == 0, "Featured clears the hover after leaving its child controls");
+        }
+        finally
+        {
+            SetCursorPos(saved.X, saved.Y);
+            SetWindowPos(handle, -2, 0, 0, 0, 0, preserveWindowPlacement); // HWND_NOTOPMOST
+        }
+    }
+
+    [System.Runtime.InteropServices.StructLayout(System.Runtime.InteropServices.LayoutKind.Sequential)]
+    private struct TestCursorPoint { public int X, Y; }
+
+    [System.Runtime.InteropServices.DllImport("user32.dll")]
+    private static extern bool GetCursorPos(out TestCursorPoint point);
+    [System.Runtime.InteropServices.DllImport("user32.dll")]
+    private static extern nint WindowFromPoint(TestCursorPoint point);
+
+    [System.Runtime.InteropServices.DllImport("user32.dll")]
+    private static extern nint GetAncestor(nint window, uint flags);
+
+    [System.Runtime.InteropServices.DllImport("user32.dll")]
+    private static extern bool SetWindowPos(nint window, nint after, int x, int y, int width, int height, uint flags);
+    [System.Runtime.InteropServices.DllImport("user32.dll")]
+    private static extern bool SetCursorPos(int x, int y);
 
     private static bool IsFourByThree(Windows.Foundation.Rect frame) =>
         frame.Height > 0 && Math.Abs(frame.Width - frame.Height * 4 / 3) < 1;

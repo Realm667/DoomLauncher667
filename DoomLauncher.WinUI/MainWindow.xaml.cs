@@ -5,6 +5,7 @@ using Microsoft.UI.Xaml.Media;
 using Windows.Graphics;
 using Windows.UI;
 using DoomLauncher.WinUI.Services;
+using System.Runtime.InteropServices;
 
 namespace DoomLauncher.WinUI;
 
@@ -14,6 +15,7 @@ public sealed partial class MainWindow : Window
     private const int DefaultWindowHeight = 900;
     private const int MinimumWindowWidth = 800;
     private const int MinimumWindowHeight = 600;
+    private const int DwmWindowCloak = 13;
     private readonly App _app;
     private bool _allowClose;
     private ulong _lastDisplay;
@@ -61,6 +63,40 @@ public sealed partial class MainWindow : Window
         };
         RootFrame.Navigate(typeof(MainPage));
     }
+
+    internal MainPage Page => (MainPage)RootFrame.Content;
+
+    internal async Task PrepareStartupWindowAsync()
+    {
+        var ready = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        void Loaded(object sender, RoutedEventArgs args) => ready.TrySetResult();
+        Page.Loaded += Loaded;
+        try
+        {
+            SetStartupCloak(true);
+            Activate();
+            if (!Page.IsLoaded)
+                await ready.Task;
+        }
+        finally { Page.Loaded -= Loaded; }
+    }
+
+    internal void PresentStartupWindow()
+    {
+        SetStartupCloak(false);
+        Activate();
+    }
+
+    private void SetStartupCloak(bool cloak)
+    {
+        // DWM keeps composing the real WinUI window while it is hidden.
+        var enabled = cloak ? 1 : 0;
+        var handle = WinRT.Interop.WindowNative.GetWindowHandle(this);
+        Marshal.ThrowExceptionForHR(DwmSetWindowAttribute(handle, DwmWindowCloak, in enabled, sizeof(int)));
+    }
+
+    [DllImport("dwmapi.dll")]
+    private static extern int DwmSetWindowAttribute(nint window, int attribute, in int value, int size);
 
     private void RestoreWindowSize()
     {

@@ -502,9 +502,9 @@ public sealed partial class MainViewModel(
     public LibrarySortOrder CollectionSortOrder => _collectionSortOrder;
     public bool CollectionSortDescending => _collectionSortDescending;
 
-    public Task LoadAsync(CancellationToken cancellationToken = default)
+    public Task LoadAsync(CancellationToken cancellationToken = default, UserLibraryState? initialState = null, Action? catalogRead = null)
     {
-        return LoadCatalogAsync(forceRefresh: false, preferredGameFileId: null, cancellationToken);
+        return LoadCatalogAsync(forceRefresh: false, preferredGameFileId: null, cancellationToken, initialState, catalogRead);
     }
 
     public Task RefreshAsync(CancellationToken cancellationToken = default)
@@ -917,12 +917,12 @@ public sealed partial class MainViewModel(
         }
     }
 
-    private async Task<UserLibraryState> LoadLibraryMarksAsync(CancellationToken cancellationToken)
+    private async Task<UserLibraryState> LoadLibraryMarksAsync(CancellationToken cancellationToken, UserLibraryState? initialState)
     {
         await _libraryMarksGate.WaitAsync(cancellationToken);
         try
         {
-            var state = await userLibraryStateStore.LoadAsync(cancellationToken);
+            var state = initialState ?? await userLibraryStateStore.LoadAsync(cancellationToken);
             ApplyLibraryMarks(state);
             return state;
         }
@@ -1337,6 +1337,26 @@ public sealed partial class MainViewModel(
         LaunchStatus = localization.Get("LaunchChoicesSaved");
     }
 
+    internal async Task<(IReadOnlyList<LaunchOptionChoice> Choices, int? Assigned)> LoadSidebarLaunchChoicesAsync(
+        int gameId, bool editGame)
+    {
+        var options = await launchOptionsCatalog.LoadAsync(gameId);
+        var entry = await nativeLibraryService.LoadGameAsync(gameId);
+        if (!editGame)
+            return (options.SourcePorts, entry.SourcePortId);
+
+        var games = ModIwadChoices(options.Iwads.Select(option => new NativeChoice(option.Id, option.Name)).ToArray(), entry.IwadId);
+        return (games.Select(game => new LaunchOptionChoice(game.Id, game.Name)).ToArray(), entry.IwadId);
+    }
+
+    internal async Task SaveSidebarLaunchChoiceAsync(int gameId, bool editGame, int? choiceId)
+    {
+        await nativeLibraryService.UpdateLaunchDefinitionAsync(gameId, editGame, choiceId);
+        _launchOptionsGameFileId = null;
+        await LoadCatalogAsync(true, SelectedGame.IsPlaceholder ? gameId : SelectedGame.GameFileId, CancellationToken.None);
+        LaunchStatus = localization.Get("LaunchChoicesSaved");
+    }
+
     public async Task LaunchSelectedWithOptionsAsync(
         CancellationToken cancellationToken = default)
     {
@@ -1465,16 +1485,20 @@ public sealed partial class MainViewModel(
     private Task<bool> LoadCatalogAsync(
         bool forceRefresh,
         int? preferredGameFileId,
-        CancellationToken cancellationToken)
+        CancellationToken cancellationToken,
+        UserLibraryState? initialState = null,
+        Action? catalogRead = null)
     {
         if (!forceRefresh && _isInitialized && !IsLoading) return Task.FromResult(true);
-        return _refreshCoordinator.RequestAsync(() => LoadCatalogCoreAsync(forceRefresh, preferredGameFileId, cancellationToken));
+        return _refreshCoordinator.RequestAsync(() => LoadCatalogCoreAsync(forceRefresh, preferredGameFileId, cancellationToken, initialState, catalogRead));
     }
 
     private async Task<bool> LoadCatalogCoreAsync(
         bool forceRefresh,
         int? preferredGameFileId,
-        CancellationToken cancellationToken)
+        CancellationToken cancellationToken,
+        UserLibraryState? initialState = null,
+        Action? catalogRead = null)
     {
         if (!forceRefresh && _isInitialized)
             return true;
@@ -1491,7 +1515,7 @@ public sealed partial class MainViewModel(
 
         try
         {
-            var userState = await LoadLibraryMarksAsync(cancellationToken);
+            var userState = await LoadLibraryMarksAsync(cancellationToken, initialState);
             if (!_isInitialized)
             {
                 _groupIwadVersions = userState.GroupIwadVersions;
@@ -1532,13 +1556,17 @@ public sealed partial class MainViewModel(
             }
 
             LibraryItem.ClearArtworkCache();
-            var result = await libraryCatalog.LoadAsync(cancellationToken);
-            // Catalog load validates the schema first. These reads then use separate
-            // SQLite connections and do not need to serialize on the UI thread.
+            var catalogTask = libraryCatalog.LoadAsync(cancellationToken);
+            // Startup has already validated the schema when it supplies its state.
+            // Refreshes and other callers still let the catalog validate it first.
+            if (initialState is null)
+                await catalogTask;
             var statisticsTask = Task.Run(() => nativeLibraryService.LoadStatisticsAsync(cancellationToken), cancellationToken);
             var personalTask = Task.Run(() => _features.LoadAsync(cancellationToken), cancellationToken);
             var trackingTask = Task.Run(() => MapTrackingService.LoadCompatibleGameIdsAsync(_features.DatabasePath, cancellationToken), cancellationToken);
-            await Task.WhenAll(statisticsTask, personalTask, trackingTask);
+            await Task.WhenAll(catalogTask, statisticsTask, personalTask, trackingTask);
+            catalogRead?.Invoke();
+            var result = await catalogTask;
             var statistics = await statisticsTask;
             var personalData = await personalTask;
             _trackingGameIds = await trackingTask;

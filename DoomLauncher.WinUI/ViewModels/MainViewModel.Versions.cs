@@ -67,8 +67,14 @@ public sealed partial class MainViewModel
     private static LibraryCatalogEntry ModVersionPlacement(LibraryItem item) => item.CatalogEntry with
     {
         VersionGroup = "mod:" + item.CatalogEntry.ModVersionGroupId,
-        GroupVersionLabel = item.DisplayVersion,
+        GroupVersionLabel = item.IsManuallyGroupedMod ? string.Empty : item.DisplayVersion,
     };
+
+    internal async Task SetManualModGroupAsync(int gameId, int? olderGameId, CancellationToken token)
+    {
+        await nativeLibraryService.SetManualModGroupAsync(gameId, olderGameId, token);
+        await LoadCatalogAsync(true, gameId, token);
+    }
 
     internal async Task<LibraryItem?> UpdateModArchiveAsync(int id, string path, bool keepOldVersion,
         IProgress<double> progress, CancellationToken token)

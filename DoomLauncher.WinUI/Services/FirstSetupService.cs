@@ -165,7 +165,8 @@ public sealed class FirstSetupService(
                        CASE WHEN iwad.IWadID IS NULL THEN 0 ELSE 1 END,
                        iwad.FileName
                 FROM GameFiles game
-                LEFT JOIN IWads iwad ON iwad.GameFileID = game.GameFileID;
+                LEFT JOIN IWads iwad ON iwad.GameFileID = game.GameFileID
+                WHERE instr(game.FileName, '\') = 0 AND instr(game.FileName, '/') = 0;
                 """;
             await using var reader = await command.ExecuteReaderAsync(cancellationToken);
             while (await reader.ReadAsync(cancellationToken))
@@ -178,14 +179,38 @@ public sealed class FirstSetupService(
             }
         }
 
+        var directories = new Dictionary<string, string>(StringComparer.Ordinal)
+        {
+            ["GameFileDirectory"] = root,
+            ["GameWadDirectory"] = gameWads,
+            ["SaveGameDirectory"] = saveGames,
+            ["ScreenshotDirectory"] = screenshots,
+            ["TempDirectory"] = temp,
+            ["DemoDirectory"] = demos,
+        };
+        var configuration = directories.ToDictionary(pair => pair.Key,
+            pair => ToPortableDirectory(databasePath, pair.Value), StringComparer.Ordinal);
+        await using (var command = connection.CreateCommand())
+        {
+            command.CommandText = "SELECT Name, Value FROM Configuration WHERE Name IN ('GameFileDirectory', 'GameWadDirectory', 'SaveGameDirectory', 'ScreenshotDirectory', 'TempDirectory', 'DemoDirectory');";
+            await using var reader = await command.ExecuteReaderAsync(cancellationToken);
+            while (await reader.ReadAsync(cancellationToken))
+            {
+                var name = reader.GetString(0);
+                if (!reader.IsDBNull(1) && configuration.GetValueOrDefault(name) == reader.GetString(1))
+                    configuration.Remove(name);
+            }
+        }
+        const string legacyPortPath = "replace(Directory, '/', '\\') LIKE 'Data\\GameFiles\\%'";
+        await using var legacyPortCheck = connection.CreateCommand();
+        legacyPortCheck.CommandText = $"SELECT EXISTS(SELECT 1 FROM SourcePorts WHERE {legacyPortPath});";
+        var hasLegacyPorts = Convert.ToInt32(await legacyPortCheck.ExecuteScalarAsync(cancellationToken), CultureInfo.InvariantCulture) != 0;
         var updates = new List<(int Id, string FileName)>();
         var movedFiles = new List<(string Source, string Target)>();
         foreach (var reference in references)
         {
             cancellationToken.ThrowIfCancellationRequested();
-            if (Path.IsPathFullyQualified(reference.FileName)
-                || reference.FileName.Contains('\\')
-                || reference.FileName.Contains('/'))
+            if (Path.IsPathFullyQualified(reference.FileName))
             {
                 continue;
             }
@@ -205,9 +230,11 @@ public sealed class FirstSetupService(
             var relative = Path.Combine(directoryName, managedName);
             var source = Path.Combine(root, reference.FileName);
             var target = Path.Combine(root, relative);
-            if (!File.Exists(source) && !File.Exists(target))
+            var sourceExists = File.Exists(source);
+            var targetExists = File.Exists(target);
+            if (!sourceExists && !targetExists)
                 continue;
-            if (File.Exists(source) && !File.Exists(target))
+            if (sourceExists && !targetExists)
             {
                 Directory.CreateDirectory(Path.GetDirectoryName(target)!);
                 File.Move(source, target);
@@ -215,6 +242,9 @@ public sealed class FirstSetupService(
             }
             updates.Add((reference.Id, relative));
         }
+
+        if (updates.Count == 0 && configuration.Count == 0 && !hasLegacyPorts)
+            return new ManagedLayoutMigrationResult(0, movedLayoutFiles);
 
         await using var transaction =
             (SqliteTransaction)await connection.BeginTransactionAsync(cancellationToken);
@@ -230,52 +260,19 @@ public sealed class FirstSetupService(
                 command.Parameters.AddWithValue("$id", update.Id);
                 await command.ExecuteNonQueryAsync(cancellationToken);
             }
-            await UpsertConfigurationAsync(
-                connection,
-                transaction,
-                "GameFileDirectory",
-                ToPortableDirectory(databasePath, root),
-                cancellationToken);
-            await UpsertConfigurationAsync(
-                connection,
-                transaction,
-                "GameWadDirectory",
-                ToPortableDirectory(databasePath, gameWads),
-                cancellationToken);
-            await UpsertConfigurationAsync(
-                connection,
-                transaction,
-                "SaveGameDirectory",
-                ToPortableDirectory(databasePath, saveGames),
-                cancellationToken);
-            await UpsertConfigurationAsync(
-                connection,
-                transaction,
-                "ScreenshotDirectory",
-                ToPortableDirectory(databasePath, screenshots),
-                cancellationToken);
-            await UpsertConfigurationAsync(
-                connection,
-                transaction,
-                "TempDirectory",
-                ToPortableDirectory(databasePath, temp),
-                cancellationToken);
-            await UpsertConfigurationAsync(
-                connection,
-                transaction,
-                "DemoDirectory",
-                ToPortableDirectory(databasePath, demos),
-                cancellationToken);
-            await using (var sourcePortPaths = connection.CreateCommand())
+            foreach (var (name, value) in configuration)
+                await UpsertConfigurationAsync(connection, transaction, name, value, cancellationToken);
+            if (hasLegacyPorts)
             {
+                await using var sourcePortPaths = connection.CreateCommand();
                 sourcePortPaths.Transaction = transaction;
                 sourcePortPaths.CommandText =
-                    """
+                    $"""
                     UPDATE SourcePorts
                     SET Directory = 'Data\' || substr(
                         replace(Directory, '/', '\'),
                         length('Data\GameFiles\') + 1)
-                    WHERE replace(Directory, '/', '\') LIKE 'Data\GameFiles\%';
+                    WHERE {legacyPortPath};
                     """;
                 await sourcePortPaths.ExecuteNonQueryAsync(cancellationToken);
             }

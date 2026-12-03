@@ -15,7 +15,7 @@ public sealed partial class MainPage
     // selection bindings and native layout, rather than timing a detached LINQ query.
     private async Task RunPerformanceChecksAsync()
     {
-        if (!Environment.GetCommandLineArgs().Any(arg => arg is "--ui-performance-test" or "--ui-startup-test" or "--ui-collection-test" or "--ui-refresh-visual-test" or "--ui-version-group-performance-test")) return;
+        if (!Environment.GetCommandLineArgs().Any(arg => arg is "--ui-performance-test" or "--ui-startup-test" or "--ui-collection-test" or "--ui-refresh-visual-test" or "--ui-version-group-performance-test" or "--ui-featured-pointer-test")) return;
         var root = Environment.GetEnvironmentVariable("DOOMLAUNCHER_UI_TEST_ROOT");
         if (root is null || !File.Exists(Path.Combine(root, ".ui-test-instance"))
             || !Path.GetFullPath(GetPortableRoot()).TrimEnd('\\').Equals(Path.GetFullPath(root).TrimEnd('\\'), StringComparison.OrdinalIgnoreCase))
@@ -65,6 +65,14 @@ public sealed partial class MainPage
         {
             await Layout();
             results["process-start-to-library"] = [(DateTime.Now - Process.GetCurrentProcess().StartTime).TotalMilliseconds];
+            if (Environment.GetCommandLineArgs().Contains("--ui-featured-pointer-test"))
+            {
+                await Navigate(LibrarySection.Home);
+                var screenshots = Path.Combine(root, "visual-qa");
+                Directory.CreateDirectory(screenshots);
+                await VerifyFeaturedPointerAsync(screenshots, Check);
+                return;
+            }
             var count = ViewModel.Games.Count;
             if (Environment.GetCommandLineArgs().Contains("--ui-version-group-performance-test"))
             {

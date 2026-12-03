@@ -18,6 +18,7 @@ public sealed partial class GameDetailsPane : UserControl
     private readonly MenuFlyout _screenshotMenu = new();
     private readonly MenuFlyoutItem _deleteScreenshot = new() { Icon = new FontIcon { Glyph = "\uE74D" } };
     private readonly MenuFlyoutItem _deleteScreenshots = new() { Icon = new FontIcon { Glyph = "\uE74D" } };
+    private bool _choosingLaunchDefinition;
     private UiText Strings => DataContext as UiText ?? ((App)Application.Current).Localization.Text;
 
     public static readonly DependencyProperty ViewModelProperty =
@@ -136,10 +137,54 @@ public sealed partial class GameDetailsPane : UserControl
 
     public void CloseLaunchOptions() => LaunchOptionsFlyout.Hide();
 
-    private void ChooseLaunchDefinition_Click(object sender, RoutedEventArgs args)
+    private async void ChooseLaunchDefinition_Click(object sender, RoutedEventArgs args)
     {
-        LaunchOptionsRequested?.Invoke(this, args);
-        LaunchOptionsFlyout.ShowAt((FrameworkElement)sender);
+        if (_choosingLaunchDefinition || ViewModel is not { } viewModel || viewModel.SelectedGame.IsPlaceholder)
+            return;
+
+        var editGame = ReferenceEquals(sender, IwadButton);
+        var title = editGame ? Strings.Iwad : Strings.SourcePort;
+        var gameId = viewModel.SelectedGame.GameFileId;
+        var button = (Button)sender;
+        _choosingLaunchDefinition = true;
+        button.IsEnabled = false;
+        try
+        {
+            var (choices, assigned) = await viewModel.LoadSidebarLaunchChoicesAsync(gameId, editGame);
+            if (viewModel.SelectedGame.GameFileId != gameId || XamlRoot is not { } root)
+                return;
+
+            var choiceBox = new ComboBox
+            {
+                ItemsSource = choices,
+                DisplayMemberPath = nameof(LaunchOptionChoice.Name),
+                SelectedItem = choices.FirstOrDefault(choice => choice.Id == assigned) ?? choices.FirstOrDefault(),
+                HorizontalAlignment = HorizontalAlignment.Stretch,
+            };
+            Microsoft.UI.Xaml.Automation.AutomationProperties.SetName(choiceBox, title);
+            var dialog = new ContentDialog
+            {
+                XamlRoot = root, Title = title, Content = choiceBox, RequestedTheme = ActualTheme,
+                PrimaryButtonText = Strings["Save"], CloseButtonText = Strings["Cancel"],
+            };
+            if (await dialog.ShowAsync() == ContentDialogResult.Primary
+                && choiceBox.SelectedItem is LaunchOptionChoice choice && choice.Id != assigned)
+                await viewModel.SaveSidebarLaunchChoiceAsync(gameId, editGame, choice.Id);
+        }
+        catch (Exception exception)
+        {
+            if (XamlRoot is { } root)
+            {
+                var dialog = new ContentDialog { XamlRoot = root, Title = title, Content = exception.Message,
+                    CloseButtonText = Strings["Close"], RequestedTheme = ActualTheme };
+                await dialog.ShowAsync();
+            }
+        }
+        finally
+        {
+            _choosingLaunchDefinition = false;
+            button.IsEnabled = true;
+        }
     }
 
     private async void SaveLaunchChoices_Click(object sender, RoutedEventArgs args)

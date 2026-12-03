@@ -522,8 +522,6 @@ public sealed class SqliteLibraryCatalog(
 
     internal static bool UsesDoomPixelAspect(string path)
     {
-        if (!File.Exists(path))
-            return false;
         try
         {
             // PNG dimensions live in the 24-byte header. Decoding every full

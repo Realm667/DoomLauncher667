@@ -4,6 +4,8 @@ namespace DoomLauncher.WinUI.Services;
 
 public interface INativeLibraryService
 {
+    Task UpdateLaunchDefinitionAsync(int gameFileId, bool editGame, int? choiceId);
+    Task SetManualModGroupAsync(int gameFileId, int? olderGameFileId, CancellationToken token = default);
     Task<GameEditData> LoadGameAsync(
         int gameFileId,
         CancellationToken cancellationToken = default);

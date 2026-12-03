@@ -7,6 +7,61 @@ namespace DoomLauncher.WinUI;
 
 public sealed partial class MainPage
 {
+    private async void ContextGroupMod_Click(object sender, RoutedEventArgs args)
+    {
+        if (sender is MenuFlyoutItem { Tag: LibraryItem item })
+            await ShowManualModGroupingAsync(item);
+    }
+
+    private async Task ShowManualModGroupingAsync(LibraryItem item)
+    {
+        var candidates = ViewModel.CatalogItems
+            .Where(mod => mod.Category == "Mod" && mod.GameFileId != item.GameFileId)
+            .OrderBy(mod => mod.Title, StringComparer.CurrentCultureIgnoreCase)
+            .Select(mod => new ModGroupingChoice(mod.GameFileId, $"{mod.Title} · {Path.GetFileName(mod.FileName)}"))
+            .ToArray();
+        var search = new TextBox { PlaceholderText = Strings["FilterMods"] };
+        var matches = new ListView { Name = "ModGroupingList", ItemsSource = candidates, Height = 240,
+            DisplayMemberPath = nameof(ModGroupingChoice.Label), SelectionMode = ListViewSelectionMode.Single };
+        var body = new StackPanel { Width = UiLayoutPolicy.DialogWidth(XamlRoot.Size.Width, 500), Spacing = 10 };
+        body.Children.Add(new TextBlock { Text = item.Title, TextWrapping = TextWrapping.Wrap, FontWeight = Microsoft.UI.Text.FontWeights.SemiBold });
+        body.Children.Add(new TextBlock { Text = Strings["GroupModHelp"], TextWrapping = TextWrapping.Wrap });
+        body.Children.Add(search);
+        body.Children.Add(matches);
+        var dialog = new ContentDialog
+        {
+            XamlRoot = XamlRoot, Title = Strings["GroupMod"], Content = body,
+            PrimaryButtonText = Strings["Save"], CloseButtonText = Strings["Cancel"], IsPrimaryButtonEnabled = false,
+        };
+        search.TextChanged += (_, _) => matches.ItemsSource = string.IsNullOrWhiteSpace(search.Text) ? candidates
+            : candidates.Where(candidate => candidate.Label.Contains(search.Text.Trim(), StringComparison.CurrentCultureIgnoreCase)).ToArray();
+        matches.SelectionChanged += (_, _) => dialog.IsPrimaryButtonEnabled = matches.SelectedItem is ModGroupingChoice;
+        ApplyDialogTheme(dialog);
+        FitDialogToViewport(dialog);
+        if (await dialog.ShowAsync() == ContentDialogResult.Primary && matches.SelectedItem is ModGroupingChoice older)
+            await ChangeModGroupingAsync(item, older.Id);
+    }
+
+    private async void ContextUngroupMod_Click(object sender, RoutedEventArgs args)
+    {
+        if (sender is MenuFlyoutItem { Tag: LibraryItem item })
+            await ChangeModGroupingAsync(item, null);
+    }
+
+    private async Task ChangeModGroupingAsync(LibraryItem item, int? olderId)
+    {
+        try
+        {
+            await ViewModel.SetManualModGroupAsync(item.GameFileId, olderId, _loadCancellation.Token);
+            if (olderId.HasValue && !_showList) ViewModeButton_Click(this, new RoutedEventArgs());
+            SyncSelection();
+        }
+        catch (OperationCanceledException) when (_loadCancellation.IsCancellationRequested) { }
+        catch (Exception error) { await ShowErrorAsync(Strings[olderId.HasValue ? "GroupMod" : "UngroupMod"], error.Message); }
+    }
+
+    private sealed record ModGroupingChoice(int Id, string Label);
+
     private async void ContextUpdateMod_Click(object sender, RoutedEventArgs args)
     {
         if (sender is MenuFlyoutItem { Tag: LibraryItem item })

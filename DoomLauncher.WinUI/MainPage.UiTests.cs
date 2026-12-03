@@ -294,6 +294,42 @@ public sealed partial class MainPage
             await ViewModel.SaveLaunchDefinitionsAsync();
             Check((await _app.NativeLibraryService.LoadGameAsync(chosenGame)).SourcePortId == chosenPort,
                 "Details launch assignment persists without altering mod metadata");
+            await _app.NativeLibraryService.ImportIwadAsync(iwadInput);
+            var sidebarGame = (await _app.NativeLibraryService.LoadLauncherDefinitionsAsync()).Iwads.Single();
+            await ViewModel.RefreshAsync();
+            foreach (var (buttonName, label, editGame) in new[]
+            {
+                ("SourcePortButton", Strings.SourcePort, false), ("IwadButton", Strings.Iwad, true),
+            })
+            {
+                var before = await _app.NativeLibraryService.LoadGameAsync(chosenGame);
+                var pickerButton = (Button)LibraryDetailsPane.FindName(buttonName);
+                ((IInvokeProvider)new ButtonAutomationPeer(pickerButton).GetPattern(PatternInterface.Invoke)).Invoke();
+                ContentDialog? picker = null;
+                for (var attempt = 0; attempt < 100 && picker is null; attempt++)
+                {
+                    await Task.Delay(20);
+                    picker = VisualTreeHelper.GetOpenPopupsForXamlRoot(XamlRoot)
+                        .Select(popup => popup.Child as ContentDialog ?? FindDescendant<ContentDialog>(popup))
+                        .FirstOrDefault(dialog => dialog?.Title?.ToString() == label);
+                }
+                Check(picker?.Content is ComboBox, $"Sidebar {label} opens a single-field picker");
+                if (picker?.Content is not ComboBox choices)
+                    throw new InvalidOperationException($"Sidebar picker for {label} did not open.");
+                await CapturePolishAsync(Path.Combine(root, "visual-qa", $"sidebar-launch-{buttonName}.png"), 1, picker);
+                var assigned = (LaunchOptionChoice)choices.SelectedItem;
+                var alternative = choices.Items.OfType<LaunchOptionChoice>().First(option => option.Id != assigned.Id);
+                choices.SelectedItem = alternative;
+                var save = VisualDescendants<Button>(picker).Single(button => button.Name == "PrimaryButton");
+                ((IInvokeProvider)new ButtonAutomationPeer(save).GetPattern(PatternInterface.Invoke)).Invoke();
+                for (var attempt = 0; attempt < 100 && !pickerButton.IsEnabled; attempt++) await Task.Delay(20);
+                var after = await _app.NativeLibraryService.LoadGameAsync(chosenGame);
+                Check(after.SourcePortId == (editGame ? before.SourcePortId : alternative.Id)
+                    && after.IwadId == (editGame ? alternative.Id : before.IwadId), $"Sidebar {label} saves only its own field");
+                await ViewModel.SaveSidebarLaunchChoiceAsync(chosenGame, editGame, assigned.Id);
+            }
+            await _app.NativeLibraryService.DeleteIwadAsync(sidebarGame.IwadId!.Value, deletePhysicalFiles: true);
+            await ViewModel.RefreshAsync();
             await ViewModel.SetPersonalRatingAsync(chosenGame, 4); await Layout();
             Check(ViewModel.PersonalRatingValue == 4 && FindDescendant<RatingControl>(LibraryDetailsPane)?.Value == 4,
                 "Personal stars persist and bind to the native details control");

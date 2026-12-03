@@ -1143,10 +1143,24 @@
                             <ColumnDefinition Width="*" />
                             <ColumnDefinition x:Name="HomeRecentColumn" Width="0" />
                         </Grid.ColumnDefinitions>
-                        <Grid x:Name="HomeFeaturedHost" Grid.Row="1">
+                        <Grid x:Name="HomeFeaturedHost" Grid.Row="1" Background="Transparent"
+                            PointerEntered="HomeFeaturedHost_PointerEntered" PointerExited="HomeFeaturedHost_PointerExited">
+                            <Border Background="{ThemeResource DoomSurfaceElevatedBrush}" IsHitTestVisible="False"
+                                CornerRadius="{Binding Source={StaticResource DoomThemeAppearance}, Path=SquareCorners, Converter={StaticResource DoomThemeCornerRadiusConverter}, ConverterParameter='16'}" />
+                            <Border x:Name="HomeFeaturedHover" Opacity="0" IsHitTestVisible="False"
+                                Background="{ThemeResource ButtonBackgroundPointerOver}"
+                                CornerRadius="{Binding Source={StaticResource DoomThemeAppearance}, Path=SquareCorners, Converter={StaticResource DoomThemeCornerRadiusConverter}, ConverterParameter='16'}">
+                                <Border.OpacityTransition><ScalarTransition Duration="0:0:0.300" /></Border.OpacityTransition>
+                            </Border>
                             <Button x:Name="HomeFeaturedCard" MinHeight="282" Click="OverviewButton_Click" ContextRequested="LibraryItem_ContextRequested"
                                 Style="{StaticResource ShowcaseButtonStyle}" CornerRadius="{Binding Source={StaticResource DoomThemeAppearance}, Path=SquareCorners, Converter={StaticResource DoomThemeCornerRadiusConverter}, ConverterParameter='16'}"
                                 Tag="{x:Bind ViewModel.HomeHero, Mode=OneWay}" AutomationProperties.Name="{x:Bind ViewModel.HomeHero.Title, Mode=OneWay}">
+                                <Button.Template>
+                                    <ControlTemplate TargetType="Button">
+                                        <ContentPresenter Background="Transparent" Content="{TemplateBinding Content}"
+                                            HorizontalContentAlignment="Stretch" VerticalContentAlignment="Stretch" />
+                                    </ControlTemplate>
+                                </Button.Template>
                                 <Border CornerRadius="{Binding Source={StaticResource DoomThemeAppearance}, Path=SquareCorners, Converter={StaticResource DoomThemeCornerRadiusConverter}, ConverterParameter='16'}"
                                     BorderThickness="1" BorderBrush="{ThemeResource DoomSubtleStrokeBrush}" />
                             </Button>

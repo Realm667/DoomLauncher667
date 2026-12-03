@@ -1,5 +1,6 @@
 using DoomLauncher.WinUI.Services;
 using Microsoft.UI.Xaml;
+using Microsoft.UI.Xaml.Media;
 
 namespace DoomLauncher.WinUI;
 
@@ -63,35 +64,48 @@ public partial class App : Application
         {
             _splashWindow = new SplashWindow();
             _splashWindow.Activate();
-            var databasePath = Environment.GetEnvironmentVariable(DoomLauncherDatabaseLocator.DatabaseEnvironmentVariable);
-            if (string.IsNullOrWhiteSpace(databasePath))
+            var prepared = await Task.Run(async () =>
             {
-                try { databasePath = new DoomLauncherDatabaseLocator().FindDatabase(); }
-                catch (FileNotFoundException)
+                var databasePath = Environment.GetEnvironmentVariable(DoomLauncherDatabaseLocator.DatabaseEnvironmentVariable);
+                if (string.IsNullOrWhiteSpace(databasePath))
                 {
-                    var baseDirectory = new DirectoryInfo(AppContext.BaseDirectory);
-                    databasePath = Path.Combine(baseDirectory.Name.Equals("WinUI", StringComparison.OrdinalIgnoreCase)
-                        ? baseDirectory.Parent!.FullName : baseDirectory.FullName, DoomLauncherDatabaseLocator.DatabaseFileName);
+                    try { databasePath = new DoomLauncherDatabaseLocator().FindDatabase(); }
+                    catch (FileNotFoundException)
+                    {
+                        var baseDirectory = new DirectoryInfo(AppContext.BaseDirectory);
+                        databasePath = Path.Combine(baseDirectory.Name.Equals("WinUI", StringComparison.OrdinalIgnoreCase)
+                            ? baseDirectory.Parent!.FullName : baseDirectory.FullName, DoomLauncherDatabaseLocator.DatabaseFileName);
+                    }
                 }
-            }
-            _installationLease = await Task.Run(() => InstallationLease.Acquire(databasePath));
-
-            var stateLoad = UserLibraryStateStore.LoadAsync(
-                CancellationToken.None);
-            InitialUserState = await stateLoad;
+                _installationLease = InstallationLease.Acquire(databasePath);
+                return await UserLibraryStateStore.LoadAsync(CancellationToken.None);
+            });
+            InitialUserState = prepared;
             Localization.SetLanguage(InitialUserState.Language);
-            TileImageDefaults.EnsurePortableCopies();
+            ReportStartupProgress(20);
+            var tileImages = Task.Run(TileImageDefaults.EnsurePortableCopies);
 
-            _window = new MainWindow();
-            _window.Activate();
-            _splashWindow.Close();
+            var main = new MainWindow();
+            _window = main;
+            await main.PrepareStartupWindowAsync();
+            ReportStartupProgress(35);
+            await main.Page.InitializeStartupAsync(tileImages);
+            await PresentStartupWindowAsync();
+        }
+        catch (OperationCanceledException) when (_window is MainWindow main && main.Page.StartupCancelled)
+        {
+            _splashWindow?.Close();
             _splashWindow = null;
+            _installationLease?.Dispose();
+            _installationLease = null;
+            return;
         }
         catch (Exception exception)
         {
             _ = Task.Run(() => WriteDiagnostic(exception));
             _installationLease?.Dispose();
             _installationLease = null;
+            var previousWindow = _window;
             _window = new Window { Title = "Doom Launcher 667" };
             var panel = new Microsoft.UI.Xaml.Controls.StackPanel { Spacing = 16, Padding = new Thickness(32) };
             panel.Children.Add(new Microsoft.UI.Xaml.Controls.TextBlock { Text = exception.Message, TextWrapping = TextWrapping.Wrap });
@@ -102,7 +116,39 @@ public partial class App : Application
             _window.Activate();
             _splashWindow?.Close();
             _splashWindow = null;
+            previousWindow?.Close();
         }
+        if (_window is MainWindow initialized)
+            await initialized.Page.RunAfterStartupAsync();
+    }
+
+    internal void ReportStartupProgress(int progress) => _splashWindow?.ReportProgress(progress);
+
+    internal async Task PresentStartupWindowAsync(bool interactiveSetup = false)
+    {
+        if (_splashWindow is null || _window is not MainWindow main)
+            return;
+
+        main.Page.UpdateLayout();
+        var rendered = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        var frames = 0;
+        void OnRendering(object? sender, object args)
+        {
+            if (++frames == 2)
+                rendered.TrySetResult();
+        }
+        CompositionTarget.Rendering += OnRendering;
+        try
+        {
+            // An occluded or disconnected desktop can throttle compositor callbacks.
+            await Task.WhenAny(rendered.Task, Task.Delay(500));
+        }
+        finally { CompositionTarget.Rendering -= OnRendering; }
+        if (!interactiveSetup)
+            ReportStartupProgress(100);
+        main.PresentStartupWindow();
+        _splashWindow.Close();
+        _splashWindow = null;
     }
 
     private static void App_UnhandledException(

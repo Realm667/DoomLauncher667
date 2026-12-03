@@ -23,8 +23,10 @@ public sealed partial class LibraryItem
     private bool _isVisibleVersionMember;
     private bool _isLastVisibleVersion;
     public string LibraryListTitle => _listTitle ?? Title;
+    internal bool IsManuallyGroupedMod => _entry?.ModVersionGroupId?.StartsWith(SqliteNativeLibraryService.ManualModGroupPrefix, StringComparison.Ordinal) == true;
+
     public string DisplayVersion => _listVersionLabel
-        ?? (_entry?.ModVersionNumber is { } number ? _localization!.Format("ModVersionNumber", number)
+        ?? (_entry?.ModVersionNumber is { } number ? IsManuallyGroupedMod ? Path.GetFileName(FileName) : _localization!.Format("ModVersionNumber", number)
             : IwadVersionDetector.DisplayVersion(Edition, Version, _entry?.BaseVersion ?? ""));
     public bool IsVisibleVersionMember => _isVisibleVersionMember;
     public Visibility VersionBranchContinuationVisibility => _isLastVisibleVersion ? Visibility.Collapsed : Visibility.Visible;

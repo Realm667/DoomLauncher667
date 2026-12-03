@@ -6,6 +6,45 @@ namespace DoomLauncher.WinUI.Services;
 
 public sealed partial class SqliteNativeLibraryService
 {
+    internal const string ManualModGroupPrefix = "manual-";
+
+    public async Task SetManualModGroupAsync(int gameFileId, int? olderGameFileId, CancellationToken token = default)
+    {
+        if (gameFileId == olderGameFileId)
+            throw new ArgumentException("Choose a different mod.", nameof(olderGameFileId));
+
+        await using var connection = await OpenConnectionAsync(token);
+        await using var transaction = (SqliteTransaction)await connection.BeginTransactionAsync(token);
+        var current = await ReadModUpdateTargetAsync(connection, transaction, gameFileId, token);
+        if (olderGameFileId is { } olderId)
+        {
+            if (current.GroupId is not null)
+                throw new InvalidOperationException("The selected mod already belongs to a version group.");
+
+            var older = await ReadModUpdateTargetAsync(connection, transaction, olderId, token);
+            var groupId = older.GroupId ?? ManualModGroupPrefix + Guid.NewGuid().ToString("N");
+            var latest = await FindLatestModVersionAsync(connection, transaction, older.GroupId, token);
+            if (latest is null)
+                await InsertModVersionAsync(connection, transaction, olderId, groupId, 1, token);
+            await InsertModVersionAsync(connection, transaction, gameFileId, groupId, checked((latest?.Number ?? 1) + 1), token);
+        }
+        else if (current.GroupId is { } groupId)
+        {
+            await using var command = connection.CreateCommand();
+            command.Transaction = transaction;
+            command.CommandText = "DELETE FROM WinUI_ModVersions WHERE GameFileID = $id;";
+            command.Parameters.AddWithValue("$id", gameFileId);
+            await command.ExecuteNonQueryAsync(token);
+            if (groupId.StartsWith(ManualModGroupPrefix, StringComparison.Ordinal))
+            {
+                command.CommandText = "DELETE FROM WinUI_ModVersions WHERE GroupID = $group AND (SELECT COUNT(*) FROM WinUI_ModVersions WHERE GroupID = $group) = 1;";
+                command.Parameters.AddWithValue("$group", groupId);
+                await command.ExecuteNonQueryAsync(token);
+            }
+        }
+        await transaction.CommitAsync(token);
+    }
+
     public Task<NativeImportResult> UpdateModArchiveAsync(int gameFileId, string sourcePath, bool keepOldVersion,
         IProgress<double>? progress = null, CancellationToken cancellationToken = default) =>
         Task.Run(() => UpdateModArchiveCoreAsync(gameFileId, sourcePath, keepOldVersion, progress, cancellationToken), cancellationToken);

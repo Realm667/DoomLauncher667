@@ -57,6 +57,7 @@ public sealed partial class MainPage : Page
             _app.LibraryFeatures);
         ViewModel.AchievementOverlayRequested += ViewModel_AchievementOverlayRequested;
         InitializeComponent();
+        HomeFeaturedHost.AddHandler(UIElement.PointerMovedEvent, (PointerEventHandler)HomeFeaturedHost_PointerEntered, handledEventsToo: true);
         AchievementArtworkStyle.UseOriginal = _app.InitialUserState.UseOriginalAchievementArtwork;
         if (_app.InitialUserState.TileWidth is { } tileWidth)
             TileLayout.SetWidth(tileWidth);
@@ -85,7 +86,6 @@ public sealed partial class MainPage : Page
         _achievementOverlayTimer.Tick += AchievementOverlayTimer_Tick;
         ApplyGeneratorLocalization();
 
-        Loaded += MainPage_Loaded;
         Unloaded += (_, _) =>
         {
             _searchCancellation?.Cancel();
@@ -109,6 +109,7 @@ public sealed partial class MainPage : Page
     internal double TileWidth => TileLayout.CardWidth;
     internal double HomeTileWidth => HomeTileLayout.CardWidth;
     internal double CollectionTileWidth => CollectionTileLayout.CardWidth;
+    internal bool StartupCancelled => _loadCancellation.IsCancellationRequested;
     private readonly Dictionary<ComboBoxItem, string> _generatorChoiceKeys = [];
 
     private void ApplyGeneratorLocalization()
@@ -148,7 +149,7 @@ public sealed partial class MainPage : Page
     private AccordionDensityLayout AccordionDensity =>
         (AccordionDensityLayout)Resources[nameof(AccordionDensityLayout)];
 
-    private async void MainPage_Loaded(object sender, RoutedEventArgs args)
+    internal async Task InitializeStartupAsync(Task tileImages)
     {
         _userState = _app.InitialUserState;
         var testedThemes = _userState.TestedThemes.ToHashSet(
@@ -170,11 +171,6 @@ public sealed partial class MainPage : Page
                 LibraryFilterTags = filtersWithoutFinished,
             }, _loadCancellation.Token);
         }
-        _app.Localization.SetLanguage(_userState.Language);
-        ViewModel.NotifyLocalizationChanged();
-        DataContext = null;
-        DataContext = Strings;
-        ApplyGeneratorLocalization();
         ThemeManager.Apply(this, _userState.Theme);
         (_app.MainWindow as MainWindow)?.ApplyTitleBarTheme();
         ListDensity.Apply(_userState.ListDensity);
@@ -185,46 +181,62 @@ public sealed partial class MainPage : Page
         SyncColumnMenu();
         SyncCollectionColumnMenu();
         StartFirstSetupAcceptance();
-        if (!_app.MigrationService.DatabaseExists())
-            await ShowMigrationDialogAsync(firstStart: true);
-        if (!_app.MigrationService.DatabaseExists())
-            await _app.FirstSetupService.EnsureDatabaseAsync(_loadCancellation.Token);
-        if (_app.MigrationService.DatabaseExists())
+        var interactiveSetup = false;
+        var schemaReady = false;
+        var databaseExists = await Task.Run(_app.MigrationService.DatabaseExists, _loadCancellation.Token);
+        // Setup can move legacy artwork into the same folders as the defaults.
+        await tileImages;
+        if (!databaseExists)
         {
-            try
-            {
-                await _app.FirstSetupService.EnsureManagedLayoutAsync(
-                    _loadCancellation.Token);
-                if (await _app.FirstSetupService.ShouldRunWizardAsync(
-                        _loadCancellation.Token))
-                {
-                    await ShowFirstSetupWizardAsync();
-                }
-                // SQLite and archive handlers can perform synchronous work before
-                // their first await. Keep the loading window responsive on disk and SMB.
-                await Task.Run(async () =>
-                {
-                    await _app.NativeLibraryService.CleanupDerivedThumbnailsAsync(_loadCancellation.Token);
-                    await _app.NativeLibraryService.RepairEarlyAlphaArtworkAsync(_loadCancellation.Token);
-                    await _app.NativeLibraryService.BackfillMapMetadataAsync(_loadCancellation.Token);
-                }, _loadCancellation.Token);
-            }
-            catch (OperationCanceledException) when (_loadCancellation.IsCancellationRequested)
-            {
-                return;
-            }
-            catch
-            {
-                // Artwork cleanup is optional and must never block library startup.
-            }
+            interactiveSetup = true;
+            await _app.PresentStartupWindowAsync(interactiveSetup: true);
+            await ShowMigrationDialogAsync(firstStart: true);
+            if (!_app.MigrationService.DatabaseExists())
+                await _app.FirstSetupService.EnsureDatabaseAsync(_loadCancellation.Token);
         }
-        await ViewModel.LoadAsync(_loadCancellation.Token);
+
+        try
+        {
+            var needsWizard = await Task.Run(async () =>
+            {
+                await _app.FirstSetupService.EnsureManagedLayoutAsync(_loadCancellation.Token);
+                return await _app.FirstSetupService.ShouldRunWizardAsync(_loadCancellation.Token);
+            }, _loadCancellation.Token);
+            schemaReady = true;
+            if (needsWizard)
+            {
+                interactiveSetup = true;
+                await _app.PresentStartupWindowAsync(interactiveSetup: true);
+                await ShowFirstSetupWizardAsync();
+            }
+            _app.ReportStartupProgress(50);
+            await Task.Run(async () =>
+            {
+                await _app.NativeLibraryService.CleanupDerivedThumbnailsAsync(_loadCancellation.Token);
+                await _app.NativeLibraryService.RepairEarlyAlphaArtworkAsync(_loadCancellation.Token);
+                await _app.NativeLibraryService.BackfillMapMetadataAsync(_loadCancellation.Token);
+            }, _loadCancellation.Token);
+        }
+        catch (Exception exception) when (exception is not OperationCanceledException)
+        {
+            Debug.WriteLine($"Startup library maintenance failed: {exception}");
+        }
+
+        _app.ReportStartupProgress(65);
+        await ViewModel.LoadAsync(_loadCancellation.Token, schemaReady && !interactiveSetup ? _userState : null,
+            () => _app.ReportStartupProgress(78));
+        _loadCancellation.Token.ThrowIfCancellationRequested();
+        _app.ReportStartupProgress(90);
         ConfigureTileImageWatcher();
         UpdateCollectionsViewControls();
         UpdateCollapseAllCollectionsState();
         SyncSelection();
         UpdateSortHeaders();
         InitializeListScrollSynchronization();
+    }
+
+    internal async Task RunAfterStartupAsync()
+    {
         await RunPerformanceChecksAsync();
         if (_app.UserLibraryStateStore is JsonUserLibraryStateStore { RecoveryNoticeKey: { } notice })
             await ShowActionMessageAsync(Strings["Settings"], Strings[notice], Strings["Close"]);
@@ -820,6 +832,8 @@ public sealed partial class MainPage : Page
         Add("EditEntry", ContextEdit_Click);
         Add("ShowInExplorer", ContextShowInExplorer_Click);
         Add("UpdateMod", ContextUpdateMod_Click, item.Category == "Mod");
+        Add("GroupMod", ContextGroupMod_Click, item.Category == "Mod" && item.CatalogEntry.ModVersionGroupId is null);
+        Add("UngroupMod", ContextUngroupMod_Click, item.Category == "Mod" && !item.IsVersionGroup && item.CatalogEntry.ModVersionGroupId is not null);
         var isIwad = item.Category == "IWAD";
         Add("EditIwadGrouping", ContextEditIwadGrouping_Click, isIwad);
         menu.Items.Add(new MenuFlyoutSeparator());
