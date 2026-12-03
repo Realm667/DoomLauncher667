@@ -863,69 +863,6 @@ public sealed partial class MainPage
         }
     }
 
-    private async Task VerifyFeaturedPointerAsync(string screenshots, Action<bool, string> check)
-    {
-        var window = _app.MainWindow!;
-        var handle = WinRT.Interop.WindowNative.GetWindowHandle(window);
-        if (!GetCursorPos(out var saved))
-            throw new InvalidOperationException("The interactive test desktop is unavailable.");
-        const uint preserveWindowPlacement = 0x0013; // SWP_NOACTIVATE | SWP_NOMOVE | SWP_NOSIZE
-        var position = window.AppWindow.Position;
-
-        async Task MoveToAsync(AutomationPeer peer, double horizontal = 0.5)
-        {
-            var bounds = peer.GetBoundingRectangle();
-            var point = new TestCursorPoint { X = (int)(bounds.X + bounds.Width * horizontal), Y = (int)(bounds.Y + bounds.Height / 2) };
-            var moved = SetCursorPos(point.X, point.Y);
-            var hoveredWindow = WindowFromPoint(point);
-            GetWindowThreadProcessId(hoveredWindow, out var owner);
-            if (!moved || owner != Environment.ProcessId)
-                throw new InvalidOperationException($"The UI test desktop could not hit the launcher at {point.X},{point.Y} ({bounds}, window {hoveredWindow}, process {owner}).");
-            await Task.Delay(350);
-        }
-
-        try
-        {
-            var area = Microsoft.UI.Windowing.DisplayArea.GetFromWindowId(window.AppWindow.Id, Microsoft.UI.Windowing.DisplayAreaFallback.Primary)?.WorkArea;
-            if (area is { } workArea)
-                window.AppWindow.Move(new Windows.Graphics.PointInt32(workArea.X + 20, workArea.Y + 20));
-            SetWindowPos(handle, -1, 0, 0, 0, 0, preserveWindowPlacement); // HWND_TOPMOST
-            window.Activate();
-            await Task.Delay(250);
-            var outside = new SliderAutomationPeer(HomeTileSizeSlider);
-            await MoveToAsync(outside);
-            check(HomeFeaturedHover.Opacity == 0, "Featured returns to normal outside the card");
-            await MoveToAsync(new ButtonAutomationPeer(HomeFeaturedCard), 0.65);
-            check(HomeFeaturedHover.Opacity == 1, "Featured highlights when the pointer enters its artwork");
-            await MoveToAsync(new ButtonAutomationPeer(HomeFeaturedShuffle));
-            check(HomeFeaturedHover.Opacity == 1, "Featured remains highlighted over its shuffle button");
-            await CapturePolishAsync(Path.Combine(screenshots, "featured-hover.png"), 1, HomeFeaturedHost);
-            await MoveToAsync(outside);
-            check(HomeFeaturedHover.Opacity == 0, "Featured clears the hover after leaving its child controls");
-        }
-        finally
-        {
-            SetCursorPos(saved.X, saved.Y);
-            SetWindowPos(handle, -2, 0, 0, 0, 0, preserveWindowPlacement); // HWND_NOTOPMOST
-            window.AppWindow.Move(position);
-        }
-    }
-
-    [System.Runtime.InteropServices.StructLayout(System.Runtime.InteropServices.LayoutKind.Sequential)]
-    private struct TestCursorPoint { public int X, Y; }
-
-    [System.Runtime.InteropServices.DllImport("user32.dll")]
-    private static extern bool GetCursorPos(out TestCursorPoint point);
-    [System.Runtime.InteropServices.DllImport("user32.dll")]
-    private static extern nint WindowFromPoint(TestCursorPoint point);
-
-    [System.Runtime.InteropServices.DllImport("user32.dll")]
-    private static extern uint GetWindowThreadProcessId(nint window, out int process);
-
-    [System.Runtime.InteropServices.DllImport("user32.dll")]
-    private static extern bool SetWindowPos(nint window, nint after, int x, int y, int width, int height, uint flags);
-    [System.Runtime.InteropServices.DllImport("user32.dll")]
-    private static extern bool SetCursorPos(int x, int y);
 
     private static bool IsFourByThree(Windows.Foundation.Rect frame) =>
         frame.Height > 0 && Math.Abs(frame.Width - frame.Height * 4 / 3) < 1;
