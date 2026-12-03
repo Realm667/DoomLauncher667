@@ -1247,23 +1247,49 @@ public sealed partial class SqliteNativeLibraryService(
             }
         }
 
-        var updates = new List<(int Id, string? PreviousMaps, int PreviousCount, string Maps, int Count)>();
-        foreach (var entry in entries)
+        // A catalog can contain thousands of entries whose archives are offline.
+        // Check a shared directory once instead of issuing a stat for each missing file.
+        var candidates = entries.Select(entry =>
         {
-            cancellationToken.ThrowIfCancellationRequested();
             var path = Path.Combine(gameFileDirectory, entry.FileName);
-            IReadOnlyList<string> maps;
+            return (Entry: entry, Path: path, Directory: Path.GetDirectoryName(path) ?? string.Empty);
+        }).ToArray();
+        var directoryContents = new Dictionary<string, HashSet<string>>(StringComparer.OrdinalIgnoreCase);
+        foreach (var group in candidates.GroupBy(candidate => candidate.Directory, StringComparer.OrdinalIgnoreCase))
+        {
+            if (group.Key.Length == 0 || !group.Skip(63).Any())
+                continue;
+            cancellationToken.ThrowIfCancellationRequested();
             try
             {
-                maps = await MapNameExtractor.ExtractAsync(path, cancellationToken);
+                directoryContents[group.Key] = Directory.EnumerateFiles(group.Key)
+                    .Select(Path.GetFileName).OfType<string>().ToHashSet(StringComparer.OrdinalIgnoreCase);
             }
-            catch (Exception exception) when (
-                exception is IOException
-                or InvalidDataException
-                or UnauthorizedAccessException
-                or NotSupportedException)
+            catch (Exception exception) when (exception is IOException or UnauthorizedAccessException or ArgumentException)
             {
-                continue;
+                // Some shares allow opening known files without listing the directory.
+            }
+        }
+
+        var updates = new List<(int Id, string? PreviousMaps, int PreviousCount, string Maps, int Count)>();
+        foreach (var (entry, path, directory) in candidates)
+        {
+            cancellationToken.ThrowIfCancellationRequested();
+            IReadOnlyList<string> maps = [];
+            if (!directoryContents.TryGetValue(directory, out var names) || names.Contains(Path.GetFileName(path)))
+            {
+                try
+                {
+                    maps = await MapNameExtractor.ExtractAsync(path, cancellationToken);
+                }
+                catch (Exception exception) when (
+                    exception is IOException
+                    or InvalidDataException
+                    or UnauthorizedAccessException
+                    or NotSupportedException)
+                {
+                    continue;
+                }
             }
             var mergedMaps = MapNameExtractor.ParseStored(entry.Maps)
                 .Concat(maps)

@@ -90,55 +90,9 @@ public sealed class SqliteLibraryCatalog(
                 COALESCE(ownIwadMetadata.Md5, '') AS OwnIwadMd5,
                 COALESCE(ownIwadMetadata.FileSize, 0) AS OwnIwadSize,
                 COALESCE(ownIwadMetadata.CatalogLabel, '') AS OwnIwadCatalogLabel,
-                COALESCE((
-                    SELECT titlePic.FileName
-                    FROM Files titlePic
-                    WHERE titlePic.GameFileID = game.GameFileID
-                      AND titlePic.FileTypeID = 6
-                    ORDER BY COALESCE(titlePic.FileOrder, 0), titlePic.FileID
-                    LIMIT 1
-                ), (
-                    SELECT thumbnail.FileName
-                    FROM Files thumbnail
-                    WHERE thumbnail.GameFileID = game.GameFileID
-                      AND thumbnail.FileTypeID = $thumbnailFileType
-                    ORDER BY COALESCE(thumbnail.FileOrder, 0), thumbnail.FileID
-                    LIMIT 1
-                )) AS ThumbnailFileName,
-                COALESCE((
-                    SELECT titlePic.FileName
-                    FROM Files titlePic
-                    WHERE titlePic.GameFileID = game.GameFileID
-                      AND titlePic.FileTypeID = 6
-                    ORDER BY COALESCE(titlePic.FileOrder, 0), titlePic.FileID
-                    LIMIT 1
-                ), (
-                    SELECT original.FileName
-                    FROM Files thumbnail
-                    JOIN Files original
-                      ON original.FileID = thumbnail.DerivedFromFileID
-                    WHERE thumbnail.GameFileID = game.GameFileID
-                      AND thumbnail.FileTypeID = $thumbnailFileType
-                    ORDER BY COALESCE(thumbnail.FileOrder, 0), thumbnail.FileID
-                    LIMIT 1
-                )) AS DetailArtworkFileName,
-                COALESCE((
-                    SELECT titlePic.FileTypeID
-                    FROM Files titlePic
-                    WHERE titlePic.GameFileID = game.GameFileID
-                      AND titlePic.FileTypeID = 6
-                    ORDER BY COALESCE(titlePic.FileOrder, 0), titlePic.FileID
-                    LIMIT 1
-                ), (
-                    SELECT original.FileTypeID
-                    FROM Files thumbnail
-                    JOIN Files original
-                      ON original.FileID = thumbnail.DerivedFromFileID
-                    WHERE thumbnail.GameFileID = game.GameFileID
-                      AND thumbnail.FileTypeID = $thumbnailFileType
-                    ORDER BY COALESCE(thumbnail.FileOrder, 0), thumbnail.FileID
-                    LIMIT 1
-                )) AS DetailArtworkFileType,
+                COALESCE(titlePic.FileName, thumbnail.FileName) AS ThumbnailFileName,
+                COALESCE(titlePic.FileName, artworkOriginal.FileName) AS DetailArtworkFileName,
+                COALESCE(titlePic.FileTypeID, artworkOriginal.FileTypeID) AS DetailArtworkFileType,
                 (
                     SELECT GROUP_CONCAT(screenshot.FileName, '|')
                     FROM Files screenshot
@@ -154,6 +108,22 @@ public sealed class SqliteLibraryCatalog(
                     ORDER BY COALESCE(screenshot.FileOrder, 0), screenshot.FileID
                 ) AS ScreenshotFileNames
             FROM GameFiles game
+            LEFT JOIN Files titlePic ON titlePic.FileID = (
+                SELECT file.FileID FROM Files file
+                WHERE file.GameFileID = game.GameFileID AND file.FileTypeID = 6
+                ORDER BY COALESCE(file.FileOrder, 0), file.FileID LIMIT 1
+            )
+            LEFT JOIN Files thumbnail ON thumbnail.FileID = CASE WHEN titlePic.FileName IS NULL THEN (
+                SELECT file.FileID FROM Files file
+                WHERE file.GameFileID = game.GameFileID AND file.FileTypeID = $thumbnailFileType
+                ORDER BY COALESCE(file.FileOrder, 0), file.FileID LIMIT 1
+            ) END
+            LEFT JOIN Files artworkOriginal ON artworkOriginal.FileID = CASE WHEN titlePic.FileName IS NULL THEN (
+                SELECT original.FileID FROM Files file
+                JOIN Files original ON original.FileID = file.DerivedFromFileID
+                WHERE file.GameFileID = game.GameFileID AND file.FileTypeID = $thumbnailFileType
+                ORDER BY COALESCE(file.FileOrder, 0), file.FileID LIMIT 1
+            ) END
             LEFT JOIN WinUI_ModVersions modVersion ON modVersion.GameFileID = game.GameFileID
             LEFT JOIN WinUI_MetadataLocks authorLock
                 ON authorLock.GameFileID = game.GameFileID AND authorLock.Field = 'Author'

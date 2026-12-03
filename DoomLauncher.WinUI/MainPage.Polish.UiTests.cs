@@ -865,23 +865,33 @@ public sealed partial class MainPage
 
     private async Task VerifyFeaturedPointerAsync(string screenshots, Action<bool, string> check)
     {
-        var handle = WinRT.Interop.WindowNative.GetWindowHandle(_app.MainWindow);
+        var window = _app.MainWindow!;
+        var handle = WinRT.Interop.WindowNative.GetWindowHandle(window);
         if (!GetCursorPos(out var saved))
             throw new InvalidOperationException("The interactive test desktop is unavailable.");
         const uint preserveWindowPlacement = 0x0013; // SWP_NOACTIVATE | SWP_NOMOVE | SWP_NOSIZE
+        var position = window.AppWindow.Position;
 
         async Task MoveToAsync(AutomationPeer peer, double horizontal = 0.5)
         {
             var bounds = peer.GetBoundingRectangle();
             var point = new TestCursorPoint { X = (int)(bounds.X + bounds.Width * horizontal), Y = (int)(bounds.Y + bounds.Height / 2) };
-            if (!SetCursorPos(point.X, point.Y) || GetAncestor(WindowFromPoint(point), 2) != handle)
-                throw new InvalidOperationException("The UI test pointer could not move to the rendered card.");
+            var moved = SetCursorPos(point.X, point.Y);
+            var hoveredWindow = WindowFromPoint(point);
+            GetWindowThreadProcessId(hoveredWindow, out var owner);
+            if (!moved || owner != Environment.ProcessId)
+                throw new InvalidOperationException($"The UI test desktop could not hit the launcher at {point.X},{point.Y} ({bounds}, window {hoveredWindow}, process {owner}).");
             await Task.Delay(350);
         }
 
         try
         {
+            var area = Microsoft.UI.Windowing.DisplayArea.GetFromWindowId(window.AppWindow.Id, Microsoft.UI.Windowing.DisplayAreaFallback.Primary)?.WorkArea;
+            if (area is { } workArea)
+                window.AppWindow.Move(new Windows.Graphics.PointInt32(workArea.X + 20, workArea.Y + 20));
             SetWindowPos(handle, -1, 0, 0, 0, 0, preserveWindowPlacement); // HWND_TOPMOST
+            window.Activate();
+            await Task.Delay(250);
             var outside = new SliderAutomationPeer(HomeTileSizeSlider);
             await MoveToAsync(outside);
             check(HomeFeaturedHover.Opacity == 0, "Featured returns to normal outside the card");
@@ -897,6 +907,7 @@ public sealed partial class MainPage
         {
             SetCursorPos(saved.X, saved.Y);
             SetWindowPos(handle, -2, 0, 0, 0, 0, preserveWindowPlacement); // HWND_NOTOPMOST
+            window.AppWindow.Move(position);
         }
     }
 
@@ -909,7 +920,7 @@ public sealed partial class MainPage
     private static extern nint WindowFromPoint(TestCursorPoint point);
 
     [System.Runtime.InteropServices.DllImport("user32.dll")]
-    private static extern nint GetAncestor(nint window, uint flags);
+    private static extern uint GetWindowThreadProcessId(nint window, out int process);
 
     [System.Runtime.InteropServices.DllImport("user32.dll")]
     private static extern bool SetWindowPos(nint window, nint after, int x, int y, int width, int height, uint flags);
