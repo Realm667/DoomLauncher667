@@ -226,16 +226,8 @@ public sealed partial class MainPage
             && displayed.ActualWidth > 0 && displayed.Source is Microsoft.UI.Xaml.Media.Imaging.BitmapImage { PixelWidth: > 0 } source
             && source.UriSource == new Uri(item.CatalogEntry.DetailArtworkPath)
             && Descendants(LibraryDetailsPane).OfType<TextBlock>().Any(label => label.Text == item.Title && label.ActualWidth > 0);
-        await measure("first-selection", async () =>
-        {
-            GameList.SelectedItem = first;
-            await Until(() => DetailsReady(first), "first details");
-        });
-        await measure("selection", async () =>
-        {
-            GameList.SelectedItem = second;
-            await Until(() => DetailsReady(second), "second details");
-        });
+        await MeasureFrame("first-selection", () => GameList.SelectedItem = first, () => DetailsReady(first));
+        await MeasureFrame("selection", () => GameList.SelectedItem = second, () => DetailsReady(second));
         GameList.SelectedItem = first;
         GameList.SelectedItem = second;
         await Until(() => DetailsReady(second), "rapid selection");
@@ -245,12 +237,11 @@ public sealed partial class MainPage
         void EnterText(string text) { input.SelectAll(); input.SelectedText = text; }
         var query = first.Title;
         var expected = ViewModel.Games.Where(item => item.Title.Equals(query, StringComparison.OrdinalIgnoreCase)).ToArray();
-        await measure("search-input", async () =>
-        {
-            EnterText(query);
-            await Until(() => ViewModel.Games.SequenceEqual(expected) &&
-                GameList.ContainerFromItem(first) is ListViewItem { ActualWidth: > 0 }, "search results for " + query);
-        });
+        await MeasureFrame("search-input", () => EnterText(query), () => ViewModel.Games.SequenceEqual(expected)
+            && GameList.ContainerFromItem(first) is ListViewItem { ActualWidth: > 0 } row
+            && Descendants(row).OfType<TextBlock>().Any(label => label.Tag as string == "LibraryRowTitle"
+                && label.ActualWidth > 0 && label.Inlines.OfType<Microsoft.UI.Xaml.Documents.Run>()
+                    .Any(run => run.Text == first.LibraryListTitle)));
         EnterText("zzzz");
         await Task.Delay(15);
         EnterText(second.Title[..Math.Min(2, second.Title.Length)]);
@@ -267,6 +258,27 @@ public sealed partial class MainPage
         diagnostics["synchronous-filter-and-selection-ms"] = filterClock.Elapsed.TotalMilliseconds;
 
         return startup;
+
+        Task MeasureFrame(string name, Action inputAction, Func<bool> ready) => measure(name, async () =>
+        {
+            var frame = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+            var clock = new Stopwatch();
+            void Rendered(object? sender, object args)
+            {
+                if (!ready() || frame.Task.IsCompleted) return;
+                diagnostics[name + "-frame-ms"] = clock.Elapsed.TotalMilliseconds;
+                frame.TrySetResult();
+            }
+            CompositionTarget.Rendering += Rendered;
+            try
+            {
+                clock.Start();
+                inputAction();
+                diagnostics[name + "-handler-ms"] = clock.Elapsed.TotalMilliseconds;
+                await frame.Task.WaitAsync(TimeSpan.FromSeconds(10));
+            }
+            finally { CompositionTarget.Rendering -= Rendered; }
+        });
 
         async Task Until(Func<bool> ready, string condition)
         {
