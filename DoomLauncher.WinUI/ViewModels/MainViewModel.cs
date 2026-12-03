@@ -34,6 +34,7 @@ public sealed partial class MainViewModel(
     private string _errorMessage = string.Empty;
     private string _librarySummary = localization.Get("Loading");
     private string _librarySourceName = string.Empty;
+    private string? _catalogLanguage;
     private bool _isLoading;
     private bool _isLaunching;
     private bool _isGameRunning;
@@ -1383,7 +1384,7 @@ public sealed partial class MainViewModel(
             IsGameRunning = true;
             LaunchStatus = localization.Format(
                 "ProcessRunning",
-                result.Message,
+                localization.Format("StartedWithSourcePort", request.DisplayName, result.SourcePortName),
                 result.Session.ProcessId);
 
             await result.Session.WaitForExitAsync(cancellationToken);
@@ -1542,9 +1543,10 @@ public sealed partial class MainViewModel(
             var personalData = await personalTask;
             _trackingGameIds = await trackingTask;
             var existingItems = _catalog.ToDictionary(item => item.GameFileId);
+            var sameLanguage = _catalogLanguage == localization.Language;
             _launchOptionsGameFileId = null;
             _catalog = result.Entries
-                .Select(entry => existingItems.TryGetValue(entry.GameFileId, out var existing)
+                .Select(entry => sameLanguage && existingItems.TryGetValue(entry.GameFileId, out var existing)
                     && entry.GameFileId != preferredGameFileId && existing.Matches(entry)
                     ? existing : new LibraryItem(
                     entry,
@@ -1578,6 +1580,7 @@ public sealed partial class MainViewModel(
             _isInitialized = true;
             OnPropertyChanged(nameof(HomeEmptyVisibility));
             NotifyStatisticsChanged();
+            _catalogLanguage = localization.Language;
             loadSucceeded = true;
         }
         catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)

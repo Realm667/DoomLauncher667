@@ -18,6 +18,7 @@ public sealed partial class GameDetailsPane : UserControl
     private readonly MenuFlyout _screenshotMenu = new();
     private readonly MenuFlyoutItem _deleteScreenshot = new() { Icon = new FontIcon { Glyph = "\uE74D" } };
     private readonly MenuFlyoutItem _deleteScreenshots = new() { Icon = new FontIcon { Glyph = "\uE74D" } };
+    private UiText Strings => DataContext as UiText ?? ((App)Application.Current).Localization.Text;
 
     public static readonly DependencyProperty ViewModelProperty =
         DependencyProperty.Register(
@@ -51,7 +52,7 @@ public sealed partial class GameDetailsPane : UserControl
         if (sender is not ArtworkViewport image) return;
         const string fallback = "ms-appx:///Assets/Library/grayscale/doom2.png";
         if (!image.ShowFallback(new Uri(fallback))) return;
-        ToolTipService.SetToolTip(image, DataContext is UiText text ? text["ArtworkUnavailable"] : "Artwork unavailable");
+        ToolTipService.SetToolTip(image, Strings["ArtworkUnavailable"]);
     }
 
     public event RoutedEventHandler? PlayRequested;
@@ -93,10 +94,10 @@ public sealed partial class GameDetailsPane : UserControl
 
     private void ScreenshotMenu_Opening(object? sender, object args)
     {
-        _deleteScreenshot.Text = DataContext is UiText strings ? strings["DeleteScreenshot"] : "Delete screenshot";
+        _deleteScreenshot.Text = Strings["DeleteScreenshot"];
         _deleteScreenshot.Tag = ViewModel?.SelectedGame.CanDeleteCurrentScreenshot == true ? GetCurrentScreenshot() : null;
         _deleteScreenshot.IsEnabled = _deleteScreenshot.Tag is not null;
-        _deleteScreenshots.Text = DataContext is UiText text ? text["DeleteMultipleScreenshots"] : "Delete multiple screenshots";
+        _deleteScreenshots.Text = Strings["DeleteMultipleScreenshots"];
         _deleteScreenshots.Tag = ViewModel?.SelectedGame.SidebarScreenshotCount > 1 ? _deleteScreenshot.Tag : null;
         _deleteScreenshots.IsEnabled = _deleteScreenshots.Tag is not null;
     }
@@ -122,7 +123,7 @@ public sealed partial class GameDetailsPane : UserControl
         catch (Exception error)
         {
             var dialog = new ContentDialog { XamlRoot = XamlRoot, Title = "Doom Launcher 667", Content = error.Message,
-                CloseButtonText = DataContext is UiText text ? text["Close"] : "Close", RequestedTheme = ActualTheme };
+                CloseButtonText = Strings["Close"], RequestedTheme = ActualTheme };
             await dialog.ShowAsync();
         }
     }
@@ -149,7 +150,7 @@ public sealed partial class GameDetailsPane : UserControl
         catch (Exception error)
         {
             var dialog = new ContentDialog { XamlRoot = XamlRoot, Title = "Doom Launcher 667", Content = error.Message,
-                CloseButtonText = DataContext is UiText text ? text["Close"] : "Close", RequestedTheme = ActualTheme };
+                CloseButtonText = Strings["Close"], RequestedTheme = ActualTheme };
             await dialog.ShowAsync();
         }
         finally { button.IsEnabled = true; }

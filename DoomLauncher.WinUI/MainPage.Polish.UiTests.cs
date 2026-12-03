@@ -433,10 +433,14 @@ public sealed partial class MainPage
             foreach(var culture in new[] { "en-US","de-DE","fr-FR","es-ES" })
             {
                 _app.Localization.SetLanguage(culture); await ViewModel.RefreshLocalizationAsync(); DataContext=null; DataContext=Strings;
+                ApplyGeneratorLocalization();
                 RestoreViewControls();UpdateSortHeaders();ViewModel.DismissLaunchStatus();
                 var libraryNavigation=ShellNavigation.MenuItems.OfType<NavigationViewItem>().First(item=>item.Tag?.ToString()=="Library");
                 await layout();
                 check(Microsoft.UI.Xaml.Automation.AutomationProperties.GetName(libraryNavigation)==Strings["Library"],"Navigation accessibility names follow the active language: "+culture);
+                check(ObsidianOutputNameBox.PlaceholderText == Strings.ObsidianOutputPlaceholder
+                    && _generatorChoiceKeys.All(choice => choice.Key.Content is string label && label == Strings[choice.Value]
+                        && label != choice.Value), "Generator placeholder and option labels follow the active language: " + culture);
                 foreach(var size in sizes)
                 {
                     var rasterization = XamlRoot.RasterizationScale;
@@ -475,6 +479,7 @@ public sealed partial class MainPage
                 }
             }
             _app.Localization.SetLanguage("en-US"); ViewModel.NotifyLocalizationChanged(); DataContext=null;DataContext=Strings;
+            ApplyGeneratorLocalization();
             window.AppWindow.Resize(new Windows.Graphics.SizeInt32((int)(1440*XamlRoot.RasterizationScale),(int)(900*XamlRoot.RasterizationScale)));await layout();ApplyResponsiveLayout();
             // Populate the documentation view from synthetic fixture entries,
             // never from a private user library or downloaded game data.

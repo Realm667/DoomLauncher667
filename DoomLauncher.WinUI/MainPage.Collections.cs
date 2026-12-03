@@ -616,7 +616,7 @@ public sealed partial class MainPage
         UpdateCollectionsViewControls();
     }
 
-    private static string StoreCollectionArtwork(
+    private string StoreCollectionArtwork(
         string collectionName,
         string sourcePath)
     {
@@ -628,7 +628,7 @@ public sealed partial class MainPage
         Directory.CreateDirectory(artworkDirectory);
         var extension = Path.GetExtension(sourcePath).ToLowerInvariant();
         if (extension is not ".png" and not ".jpg" and not ".jpeg" and not ".bmp")
-            throw new NotSupportedException("Unsupported collection artwork format.");
+            throw new NotSupportedException(Strings["UnsupportedCollectionArtwork"]);
 
         var collectionHash = Convert.ToHexString(SHA256.HashData(
                 Encoding.UTF8.GetBytes(collectionName.ToUpperInvariant())))

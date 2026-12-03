@@ -446,7 +446,7 @@ public sealed partial class UiLocalization
                 ["ExternalPathTitle"]="Externer Pfad schränkt Portabilität ein",
                 ["ExternalPathWarning"]="Der ausgewählte Pfad liegt außerhalb des portablen Doom-Launcher-Verzeichnisses:\n{0}\n\nPortables Stammverzeichnis:\n{1}\n\nDie Verknüpfung funktioniert auf diesem Computer, kann aber nach dem Verschieben des Launcher-Ordners ungültig werden.",
                 ["Continue"]="Fortfahren",
-                ["Achievements"]="Achievements",
+                ["Achievements"]="Erfolge",
                 ["PlayedEntries"]="Gespielt",["UnplayedEntries"]="Ungespielt",
                 ["FinishedEntries"]="Abgeschlossen",
                 ["EntriesAndMapsByIwad"]="Einträge und Maps je IWAD",
@@ -567,7 +567,7 @@ public sealed partial class UiLocalization
                 ["NewCollectionPlaceholder"]="Name der Sammlung",["CollectionsSaveFailed"]="Sammlungen konnten nicht gespeichert werden",
                 ["FinishedSaveFailed"]="Abgeschlossen-Status konnte nicht gespeichert werden",
                 ["Home"]="Start",["Library"]="Bibliothek",["MyLibrary"]="Meine Bibliothek",["Discover"]="Entdecken",["Generate"]="Generieren",
-                ["GenerateSummaryReady"]="Obsidian {0} bereit · Ausgabe wird als Generated importiert",["GenerateSummaryMissing"]="Obsidian-Content ist nicht installiert",
+                ["GenerateSummaryReady"]="Obsidian {0} bereit · generierte Levels werden automatisch importiert",["GenerateSummaryMissing"]="Obsidian-Inhalte sind nicht installiert",
                 ["ObsidianMissingTitle"]="Obsidian-Content nicht gefunden",["ObsidianMissingMessage"]="Lade Obsidian-Content separat herunter und entpacke es nach:\n{0}\n\nDoom Launcher 667 liefert Obsidian nicht mit und lädt es nicht selbst herunter.",
                 ["ObsidianOpenFolder"]="Obsidian-Ordner öffnen",["ObsidianRefresh"]="Erneut erkennen",["ObsidianInstallPath"]="Portable Installation",["ObsidianDetected"]="Erkannt",["ObsidianNotDetected"]="Nicht erkannt",
                 ["GeneratorBasics"]="Level-Einstellungen",["GeneratorArchitecture"]="Architektur",["GeneratorCombat"]="Kampf und Pickups",["GeneratorModules"]="Module",
@@ -575,7 +575,7 @@ public sealed partial class UiLocalization
                 ["MapSize"]="Mapgröße",["Outdoors"]="Außenbereiche",["Caves"]="Höhlen",["Liquids"]="Flüssigkeiten",["Hallways"]="Korridore",["Steepness"]="Höhenunterschiede",
                 ["Monsters"]="Monster",["MonsterStrength"]="Monsterstärke",["Bosses"]="Bosse",["Traps"]="Fallen",["Cages"]="Käfige",["Health"]="Gesundheit",["Ammo"]="Munition",["Weapons"]="Waffen",
                 ["GenerateSky"]="Himmel generieren",["GenerateMusic"]="Musik auswählen",["RandomizeGenerator"]="Zufällig",["GenerateLevel"]="Level generieren",["CancelGeneration"]="Generierung abbrechen",
-                ["GenerationReady"]="Konfiguriere ein Level und lasse es von Obsidian im Hintergrund erzeugen.",["GenerationCompleted"]="{0} wurde generiert, importiert und als Generated markiert.",["GenerationFailed"]="Generierung fehlgeschlagen",["GeneratedFilter"]="Generated",
+                ["GenerationReady"]="Konfiguriere ein Level und lasse es von Obsidian im Hintergrund erzeugen.",["GenerationCompleted"]="{0} wurde generiert und der Bibliothek hinzugefügt.",["GenerationFailed"]="Generierung fehlgeschlagen",["GeneratedFilter"]="Generiert",
                 ["Favorites"]="Favoriten",["Recent"]="Zuletzt gespielt",["Collections"]="Sammlungen",
                 ["Search"]="Bibliothek durchsuchen",["IdGamesSearch"]="/idgames durchsuchen",
                 ["Featured"]="IM RAMPENLICHT",["ExploreNow"]="Entdecken und spielen",
@@ -719,6 +719,26 @@ public sealed partial class UiLocalization
             },
             ["fr-FR"] = new Dictionary<string, string>
             {
+                ["IdGamesConnecting"]="Connexion à /idgames…", ["IdGamesDownloaded"]="{0} a été téléchargé et ajouté à la bibliothèque.",
+                ["IdGamesDownloadFailed"]="Échec du téléchargement depuis /idgames : {0}", ["IdGamesDownloading"]="Téléchargement de {0}…",
+                ["IdGamesDownloadProgress"]="Téléchargement de {0} : {1:0} %", ["IdGamesLoadFailed"]="Impossible de charger /idgames : {0}",
+                ["IdGamesNoResults"]="Aucun résultat sur /idgames.", ["IdGamesResults"]="{0} résultats sur /idgames",
+                ["GeneratedFilter"]="Générés", ["GenerateLevel"]="Générer le niveau", ["GenerateMusic"]="Choisir la musique",
+                ["GenerateSky"]="Générer le ciel", ["GenerateSummaryMissing"]="Obsidian-Content n’est pas installé",
+                ["GenerateSummaryReady"]="Obsidian {0} est prêt · les niveaux importés seront marqués comme générés",
+                ["GenerationCompleted"]="{0} a été généré, importé et marqué comme généré.", ["GenerationFailed"]="Échec de la génération",
+                ["GenerationReady"]="Configurez un niveau pour qu’Obsidian le génère en arrière-plan.", ["CancelGeneration"]="Annuler la génération",
+                ["GeneratorArchitecture"]="Architecture", ["GeneratorBasics"]="Configuration du niveau",
+                ["GeneratorCombat"]="Combat et objets à ramasser", ["GeneratorModules"]="Modules",
+                ["ObsidianDetected"]="Détecté", ["ObsidianInstallPath"]="Installation portable",
+                ["ObsidianMissingTitle"]="Obsidian-Content introuvable",
+                ["ObsidianMissingMessage"]="Téléchargez Obsidian-Content séparément, puis décompressez-le dans :\n{0}\n\nDoom Launcher 667 ne fournit pas et ne télécharge pas Obsidian.",
+                ["ObsidianNotDetected"]="Non détecté", ["ObsidianOpenFolder"]="Ouvrir le dossier Obsidian", ["ObsidianRefresh"]="Relancer la détection",
+                ["Game"]="Jeu", ["Compatibility"]="Compatibilité", ["Length"]="Nombre de niveaux", ["OutputName"]="Nom du fichier de sortie",
+                ["Seed"]="Graine (0 = aléatoire)", ["RandomizeGenerator"]="Tirer au sort", ["MapSize"]="Taille du niveau",
+                ["Outdoors"]="Zones extérieures", ["Caves"]="Grottes", ["Liquids"]="Liquides", ["Hallways"]="Couloirs", ["Steepness"]="Dénivelé",
+                ["Monsters"]="Monstres", ["MonsterStrength"]="Force des monstres", ["Bosses"]="Boss", ["Traps"]="Pièges", ["Cages"]="Cages",
+                ["Health"]="Objets de soin", ["Ammo"]="Munitions", ["Weapons"]="Armes",
                 ["FirstSetupProgressStatus"]="Le dossier de configuration actuel est analysé et importé.",["Next"]="Suivant",["Finish"]="Terminer",
                 ["CheckingModsForIwads"]="Vérification du dossier des mods",["CheckingModsForIwadsStatus"]="Recherche d’IWAD avant l’importation des mods.",["IwadFoundInModsTitle"]="IWAD détecté dans Mods",["IwadFoundInModsMessage"]="{0} contient l’IWAD suivant : {1}\n\nDéplacer le fichier vers Data\\GameWads et l’enregistrer sous Configuration > IWAD, ou le conserver comme mod normal dans Data\\Mods ?",["MoveAndRegisterIwad"]="Déplacer et enregistrer",["KeepAsMod"]="Conserver comme mod",
                 ["IwadTargetAlreadyExists"]="{0} : un fichier du même nom existe déjà dans le dossier IWAD.",["IwadMoveRequired"]="{0} : IWAD détecté ; déplacez-le dans le dossier IWAD ou choisissez son traitement.",["IwadArtworkExtractionFailed"]="Impossible d’extraire l’illustration de {0} : {1}",["MissingModCleanupFailed"]="Impossible de supprimer {0} de la bibliothèque : {1}",
@@ -867,9 +887,9 @@ public sealed partial class UiLocalization
                 ["CheckDatabase"]="Vérifier",
                 ["RepairDatabase"]="Réparer en toute sécurité",
                 ["DatabaseHealthy"]="La base de données est saine",
-                ["DatabaseIssues"]="{0} problème(s) détecté(s)",
-                ["OrphanedRows"]="Relations orphelines : {0}",
-                ["MissingFiles"]="Fichiers gérés manquants : {0}",
+                ["DatabaseIssues"]="Problèmes détectés dans la base de données",
+                ["OrphanedRows"]="Enregistrements orphelins",
+                ["MissingFiles"]="Fichiers manquants",
                 ["ImportBundle"]="Importer une collection de mods portable",
                 ["ExportBundle"]="Exporter une collection de mods portable",
                 ["ExportCollection"]="Collection prédéfinie",
@@ -1040,6 +1060,26 @@ public sealed partial class UiLocalization
             },
             ["es-ES"] = new Dictionary<string, string>
             {
+                ["IdGamesConnecting"]="Conectando con /idgames…", ["IdGamesDownloaded"]="Se ha descargado {0} y añadido a la biblioteca.",
+                ["IdGamesDownloadFailed"]="Error al descargar de /idgames: {0}", ["IdGamesDownloading"]="Descargando {0}…",
+                ["IdGamesDownloadProgress"]="Descargando {0}: {1:0} %", ["IdGamesLoadFailed"]="No se pudo cargar /idgames: {0}",
+                ["IdGamesNoResults"]="No se encontraron resultados en /idgames.", ["IdGamesResults"]="{0} resultados en /idgames",
+                ["GeneratedFilter"]="Generados", ["GenerateLevel"]="Generar nivel", ["GenerateMusic"]="Elegir música",
+                ["GenerateSky"]="Generar cielo", ["GenerateSummaryMissing"]="Obsidian-Content no está instalado",
+                ["GenerateSummaryReady"]="Obsidian {0} está listo · los niveles importados se marcarán como generados",
+                ["GenerationCompleted"]="Se ha generado e importado {0} y se ha marcado como generado.", ["GenerationFailed"]="Error al generar el nivel",
+                ["GenerationReady"]="Configura un nivel para que Obsidian lo genere en segundo plano.", ["CancelGeneration"]="Cancelar generación",
+                ["GeneratorArchitecture"]="Arquitectura", ["GeneratorBasics"]="Configuración del nivel",
+                ["GeneratorCombat"]="Combate y objetos recogibles", ["GeneratorModules"]="Módulos",
+                ["ObsidianDetected"]="Detectado", ["ObsidianInstallPath"]="Instalación portátil",
+                ["ObsidianMissingTitle"]="No se encontró Obsidian-Content",
+                ["ObsidianMissingMessage"]="Descarga Obsidian-Content por separado y descomprímelo en:\n{0}\n\nDoom Launcher 667 no incluye ni descarga Obsidian.",
+                ["ObsidianNotDetected"]="No detectado", ["ObsidianOpenFolder"]="Abrir carpeta de Obsidian", ["ObsidianRefresh"]="Buscar de nuevo",
+                ["Game"]="Juego", ["Compatibility"]="Compatibilidad", ["Length"]="Número de niveles", ["OutputName"]="Nombre del archivo de salida",
+                ["Seed"]="Semilla (0 = aleatoria)", ["RandomizeGenerator"]="Al azar", ["MapSize"]="Tamaño del nivel",
+                ["Outdoors"]="Zonas exteriores", ["Caves"]="Cuevas", ["Liquids"]="Líquidos", ["Hallways"]="Pasillos", ["Steepness"]="Desnivel",
+                ["Monsters"]="Monstruos", ["MonsterStrength"]="Fuerza de los monstruos", ["Bosses"]="Jefes", ["Traps"]="Trampas", ["Cages"]="Jaulas",
+                ["Health"]="Objetos de salud", ["Ammo"]="Munición", ["Weapons"]="Armas",
                 ["FirstSetupProgressStatus"]="Se está escaneando e importando la carpeta de configuración actual.",["Next"]="Siguiente",["Finish"]="Finalizar",
                 ["CheckingModsForIwads"]="Comprobando la carpeta de mods",["CheckingModsForIwadsStatus"]="Buscando IWAD antes de importar los mods.",["IwadFoundInModsTitle"]="IWAD detectado en Mods",["IwadFoundInModsMessage"]="{0} contiene el siguiente IWAD: {1}\n\n¿Mover el archivo a Data\\GameWads y registrarlo en Configuración > IWAD, o conservarlo como mod normal en Data\\Mods?",["MoveAndRegisterIwad"]="Mover y registrar",["KeepAsMod"]="Conservar como mod",
                 ["IwadTargetAlreadyExists"]="{0}: ya existe un archivo con el mismo nombre en la carpeta IWAD.",["IwadMoveRequired"]="{0}: se detectó un IWAD; muévelo a la carpeta IWAD o elige cómo tratarlo.",["IwadArtworkExtractionFailed"]="No se pudo extraer la portada de {0}: {1}",["MissingModCleanupFailed"]="No se pudo eliminar {0} de la biblioteca: {1}",
@@ -1188,9 +1228,9 @@ public sealed partial class UiLocalization
                 ["CheckDatabase"]="Comprobar",
                 ["RepairDatabase"]="Reparar de forma segura",
                 ["DatabaseHealthy"]="La base de datos está en buen estado",
-                ["DatabaseIssues"]="Se detectaron {0} problema(s)",
-                ["OrphanedRows"]="Relaciones huérfanas: {0}",
-                ["MissingFiles"]="Archivos gestionados que faltan: {0}",
+                ["DatabaseIssues"]="Se detectaron problemas en la base de datos",
+                ["OrphanedRows"]="Registros huérfanos",
+                ["MissingFiles"]="Archivos que faltan",
                 ["ImportBundle"]="Importar colección de mods portátil",
                 ["ExportBundle"]="Exportar colección de mods portátil",
                 ["ExportCollection"]="Colección predefinida",
@@ -1391,6 +1431,7 @@ public sealed partial class UiLocalization
             ["A bit more", "Etwas mehr", "Un peu plus", "Un poco más"],
             ["More", "Mehr", "Plus", "Más"],
             ["Easier", "Leichter", "Plus facile", "Más fácil"],
+            ["Weak", "Schwach", "Faible", "Débil"],
             ["Harder", "Schwerer", "Plus difficile", "Más difícil"],
             ["Brutal", "Brutal", "Brutal", "Brutal"],
         ];
@@ -1404,6 +1445,7 @@ public sealed partial class UiLocalization
 
     public string Language { get; private set; } = "en-US";
     public UiText Text { get; private set; } = null!;
+    internal static IReadOnlyDictionary<string, IReadOnlyDictionary<string, string>> Catalogs => Translations;
 
     public void SetLanguage(string language)
     {
@@ -1544,6 +1586,7 @@ public sealed class UiText(UiLocalization localization)
     public string ListActivation => this[nameof(ListActivation)];
     public string GridActivation => this[nameof(GridActivation)];
     public string ObsidianOpenFolder => this[nameof(ObsidianOpenFolder)];
+    public string ObsidianOutputPlaceholder => this[nameof(ObsidianOutputPlaceholder)];
     public string ObsidianRefresh => this[nameof(ObsidianRefresh)];
     public string ObsidianInstallPath => this[nameof(ObsidianInstallPath)];
     public string GeneratorBasics => this[nameof(GeneratorBasics)];

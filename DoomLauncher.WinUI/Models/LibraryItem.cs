@@ -180,6 +180,7 @@ public sealed partial class LibraryItem : INotifyPropertyChanged
     }
     public string ImportedOnText => DownloadedAt is { } date
         ? $"{_localization?.Get("ImportedOn")}: {date:g}" : string.Empty;
+    public string NewBadgeLabel => _localization?.Get("NewImportBadge") ?? string.Empty;
 
     public bool Matches(LibraryCatalogEntry entry) => _entry is not null
         && _entry.Tags.SequenceEqual(entry.Tags)

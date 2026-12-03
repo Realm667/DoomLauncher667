@@ -81,7 +81,7 @@ public sealed partial class MainPage
         var required = new Expander { Header = Strings["RequiredMods"], Content = new ScrollViewer { Content = requiredNames, MaxHeight = 150 }, HorizontalAlignment = HorizontalAlignment.Stretch, HorizontalContentAlignment = HorizontalAlignment.Stretch };
         var technical = new Expander { Header = Strings["TechnicalDetails"], Content = new ScrollViewer { Content = technicalDetails, MaxHeight = 180 }, HorizontalAlignment = HorizontalAlignment.Stretch, HorizontalContentAlignment = HorizontalAlignment.Stretch };
         var ports = new ComboBox { Header = Strings["SourcePort"], ItemsSource = definitions.SourcePorts.Where(item => SaveGameService.SupportsManagedSaves(item.Executable)).ToArray(), DisplayMemberPath = "DisplayLabel", SelectedIndex = 0 };
-        var iwads = new ComboBox { Header = "IWAD", ItemsSource = definitions.Iwads, DisplayMemberPath = "DisplayLabel", SelectedIndex = 0 };
+        var iwads = new ComboBox { Header = Strings["Iwad"], ItemsSource = definitions.Iwads, DisplayMemberPath = "DisplayLabel", SelectedIndex = 0 };
         var join = new Button { Content = Strings["JoinServer"], Style = (Style)Application.Current.Resources["AccentButtonStyle"] };
         var checkFiles = new Button { Content = Strings["CheckServerFiles"] };
         var getFiles = new Button { Content = Strings["GetRequiredMods"] };
@@ -190,7 +190,13 @@ public sealed partial class MainPage
 
         var hostPort = new NumberBox { Header = Strings["ServerPort"], Value = 10666, Minimum = 1, Maximum = 65535, SmallChange = 1 };
         var players = new NumberBox { Header = Strings["Players"], Minimum = 2, Maximum = 64, Value = 2, SmallChange = 1 };
-        var mode = new ComboBox { Header = Strings["GameMode"], ItemsSource = new[] { "coop", "deathmatch", "teamplay" }, SelectedIndex = 0 };
+        var mode = new ComboBox { Header = Strings["GameMode"], Items =
+        {
+            new ComboBoxItem { Tag = "coop", Content = Strings["ModeCooperative"] },
+            new ComboBoxItem { Tag = "deathmatch", Content = Strings["ModeDeathmatch"] },
+            new ComboBoxItem { Tag = "teamplay", Content = Strings["ModeTeamplay"] },
+        } };
+        mode.SelectedIndex = 0;
         var direct = new TextBox { Header = Strings["ServerAddress"], PlaceholderText = "192.168.1.10:10666", MaxLength = 255 };
         var joinDirect = new Button { Content = Strings["DirectConnect"], VerticalAlignment = VerticalAlignment.Bottom };
         var host = new Button { Content = Strings["HostLan"] };
@@ -265,7 +271,7 @@ public sealed partial class MainPage
             var chosen = ChosenMods();
             if (await FeatureDialog(Strings["HostLan"], Note(Strings["HostLanNotice"] + "\n" + string.Join('\n', chosen.Select(item => item.Title))), Strings["HostLan"]).ShowAsync() != ContentDialogResult.Primary) return;
             await ViewModel.LaunchFeatureRequestAsync(new GameLaunchRequest(baseGame.GameFileId, "LAN", SourcePortId: source.SourcePortId, IwadId: selectedIwad.IwadId,
-                Multiplayer: new("host", null, (int)hostPort.Value, (int)players.Value, mode.SelectedItem?.ToString() ?? "coop", chosen.Select(item => new MultiplayerModFile(item.GameFileId, "")).ToArray())), _loadCancellation.Token);
+                Multiplayer: new("host", null, (int)hostPort.Value, (int)players.Value, (mode.SelectedItem as ComboBoxItem)?.Tag as string ?? "coop", chosen.Select(item => new MultiplayerModFile(item.GameFileId, "")).ToArray())), _loadCancellation.Token);
         });
         MultiplayerHost.Content = new ScrollViewer { Content = panel, HorizontalContentAlignment = HorizontalAlignment.Stretch,
             HorizontalScrollBarVisibility = ScrollBarVisibility.Disabled, VerticalScrollBarVisibility = ScrollBarVisibility.Auto };
@@ -311,7 +317,7 @@ public sealed partial class MainPage
     private async Task DownloadServerFileAsync(ServerModFile required)
     {
         if (MultiplayerService.IsProtectedIwad(required.Name)) throw new InvalidOperationException(Strings["NoIwadDownload"]);
-        var url = new TextBox { Header = "HTTPS URL", PlaceholderText = "https://…", Width = 570 };
+        var url = new TextBox { Header = Strings["HttpsUrl"], PlaceholderText = "https://…", Width = 570 };
         var panel = new StackPanel { Spacing = 12, Children = { new TextBlock { Text = required.Name + "\n" + Strings["ServerDownloadNotice"], TextWrapping = TextWrapping.Wrap, MaxWidth = 570 }, url } };
         var find = new Button { Content = Strings["SearchIdgames"] }; panel.Children.Add(find);
         var links = new ListView { DisplayMemberPath = nameof(IdGamesItem.MatchLabel), Height = 140 };

@@ -63,7 +63,7 @@ public sealed class NativeGameLaunchService(
             });
         return new GameLaunchResult(
             session,
-            $"{request.DisplayName} wurde nativ mit {plan.SourcePortName} gestartet.");
+            plan.SourcePortName);
     }
 
     private async Task<NativeLaunchPlan> BuildPlanAsync(

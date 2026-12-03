@@ -15,7 +15,7 @@ public sealed partial class MultiplayerServerTable : UserControl
     [
         (ServerSortColumn.Name, "ServerName", 1, true), (ServerSortColumn.Players, "Players", 70, false),
         (ServerSortColumn.GameMode, "GameMode", 116, false), (ServerSortColumn.Map, "Map", 74, false),
-        (ServerSortColumn.Iwad, "IWAD", 96, false), (ServerSortColumn.Version, "EngineVersion", 105, false),
+        (ServerSortColumn.Iwad, "Iwad", 96, false), (ServerSortColumn.Version, "EngineVersion", 105, false),
         (ServerSortColumn.Ping, "Ping", 58, false), (ServerSortColumn.Password, "Password", 70, false),
         (ServerSortColumn.Address, "Address", 150, false),
     ];

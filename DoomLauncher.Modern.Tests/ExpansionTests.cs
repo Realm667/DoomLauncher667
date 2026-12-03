@@ -27,8 +27,32 @@ internal static class ExpansionTests
             await Personal(a); await Metadata(a); await Maps(root); await Saves(a); await Network(root); await NativeLaunch(a);
             await RemovedSynchronization(a);
             LayoutPolicy();
+            VerifyLocalizationCatalogs();
         }
         finally { SqliteConnection.ClearAllPools(); Directory.Delete(root, true); }
+    }
+
+    private static void VerifyLocalizationCatalogs()
+    {
+        var catalogs = UiLocalization.Catalogs;
+        var english = catalogs["en-US"];
+        var allKeys = catalogs.Values.SelectMany(catalog => catalog.Keys).Distinct(StringComparer.Ordinal).ToArray();
+        static IEnumerable<string> Placeholders(string value) => System.Text.RegularExpressions.Regex
+            .Matches(value, @"(?<!\{)\{(\d+)(?:[:,}])").Select(match => match.Groups[1].Value).Distinct().Order();
+
+        foreach (var (language, catalog) in catalogs)
+        {
+            var missing = allKeys.Where(key => !catalog.TryGetValue(key, out var value)
+                || string.IsNullOrWhiteSpace(value)).ToArray();
+            Check(missing.Length == 0, $"{language}: {allKeys.Length} explicit translations. Missing: {string.Join(", ", missing)}");
+            var formatMismatches = allKeys.Where(key => !Placeholders(english[key]).SequenceEqual(Placeholders(catalog[key]))).ToArray();
+            Check(formatMismatches.Length == 0, $"{language}: matching format placeholders. Mismatches: {string.Join(", ", formatMismatches)}");
+            foreach (var key in allKeys.Where(key => Placeholders(english[key]).Any()))
+                _ = CompositeFormat.Parse(catalog[key]);
+        }
+
+        Check(new[] { "Filter", "NewImportBadge", "GeneratorChoiceWeak", "ModeTeamplay" }.All(english.ContainsKey),
+            "UI and generator keys cannot leak as untranslated identifiers");
     }
     public static async Task PrepareUiAsync(string root)
     {

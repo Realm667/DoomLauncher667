@@ -79,6 +79,7 @@ public partial class App : Application
             var stateLoad = UserLibraryStateStore.LoadAsync(
                 CancellationToken.None);
             InitialUserState = await stateLoad;
+            Localization.SetLanguage(InitialUserState.Language);
             TileImageDefaults.EnsurePortableCopies();
 
             _window = new MainWindow();
@@ -94,7 +95,7 @@ public partial class App : Application
             _window = new Window { Title = "Doom Launcher 667" };
             var panel = new Microsoft.UI.Xaml.Controls.StackPanel { Spacing = 16, Padding = new Thickness(32) };
             panel.Children.Add(new Microsoft.UI.Xaml.Controls.TextBlock { Text = exception.Message, TextWrapping = TextWrapping.Wrap });
-            var close = new Microsoft.UI.Xaml.Controls.Button { Content = "Close" };
+            var close = new Microsoft.UI.Xaml.Controls.Button { Content = Localization.Get("Close") };
             close.Click += (_, _) => _window.Close();
             panel.Children.Add(close);
             _window.Content = panel;

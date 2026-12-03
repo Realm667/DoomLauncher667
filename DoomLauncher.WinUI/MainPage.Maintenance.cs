@@ -45,7 +45,7 @@ public sealed partial class MainPage
     private async Task CreateInstallationBackupAsync(bool includeMods)
     {
         var picker = new FileSavePicker { SuggestedFileName = $"DoomLauncher667-backup-{DateTime.Now:yyyyMMdd-HHmmss}" };
-        picker.FileTypeChoices.Add("Doom Launcher 667 backup", new List<string> { ".zip" });
+        picker.FileTypeChoices.Add(Strings["BackupArchiveFileType"], new List<string> { ".zip" });
         InitializePicker(picker);
         var file = await picker.PickSaveFileAsync(); if (file is null) return;
         using var cancellation = CancellationTokenSource.CreateLinkedTokenSource(_loadCancellation.Token);
@@ -67,7 +67,7 @@ public sealed partial class MainPage
         var root = Path.GetFullPath(GetPortableRoot()).TrimEnd('\\', '/') + Path.DirectorySeparatorChar;
         var target = Path.GetFullPath(folder.Path).TrimEnd('\\', '/') + Path.DirectorySeparatorChar;
         if (target.StartsWith(root, StringComparison.OrdinalIgnoreCase) || root.StartsWith(target, StringComparison.OrdinalIgnoreCase))
-            throw new InvalidOperationException("Restore into a separate empty folder outside the running installation.");
+            throw new InvalidOperationException(Strings["BackupRestoreOutsideInstallation"]);
         using var cancellation = CancellationTokenSource.CreateLinkedTokenSource(_loadCancellation.Token);
         var manifest = await RunProgressDialogAsync(Strings["RestoreBackup"], Strings["MaintenanceDescription"], progress =>
             Task.Run(() => new InstallationBackupService().RestoreAsync(file.Path, folder.Path, progress, cancellation.Token)), cancellation: cancellation);

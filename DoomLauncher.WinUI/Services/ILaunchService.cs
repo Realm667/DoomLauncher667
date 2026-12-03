@@ -16,7 +16,7 @@ public interface ILaunchService
 
 public sealed record GameLaunchResult(
     IGameLaunchSession Session,
-    string Message);
+    string SourcePortName);
 
 public interface IGameLaunchSession
 {
