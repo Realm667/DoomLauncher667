@@ -35,7 +35,7 @@ public sealed partial class MainPage
             check(flag.Visibility == Visibility.Visible && label.Text == expectedLabel
                 && Equals(ToolTipService.GetToolTip(flag), ViewModel.SelectedGame.ImportedOnText)
                 && path.Data is not null && path.Stretch == Stretch.Fill
-                && fill == BrushColor("DoomAccentSecondaryBrush") && Contrast(fill, ink) >= 4.5,
+                && fill == BrushColor("DoomControlAccentBrush") && Contrast(fill, ink) >= 4.5,
                 $"Import flag {context}: {expectedLabel}, #{fill.R:X2}{fill.G:X2}{fill.B:X2}, contrast {Contrast(fill, ink):F2}");
             check(label.ActualWidth > 0 && right <= flag.ActualWidth - 5
                 && flag.ActualWidth <= Math.Min(45, ListDensity.ArtworkWidth - 2) + 0.1 && flag.ActualHeight == 16,

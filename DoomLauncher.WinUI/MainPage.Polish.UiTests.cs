@@ -65,11 +65,13 @@ public sealed partial class MainPage
                 "Play, Launch Options and Tools share the fixed footer in a 2:1:1 split");
             tools.Flyout.ShowAt(tools);
             await layout();
-            var toolLabels = ((MenuFlyout)tools.Flyout).Items.OfType<MenuFlyoutItem>().Select(item => item.Text);
+            var toolsItems = ((MenuFlyout)tools.Flyout).Items;
+            var toolLabels = toolsItems.Select(item => (item as MenuFlyoutItem)?.Text);
             check(ToolTipService.GetToolTip(tools)?.ToString() == Strings["EntryTools"]
                 && toolLabels.SequenceEqual(new[] { Strings["EditEntry"], Strings["UpdateMod"], Strings["RescrapeIdGames"],
-                    ViewModel.MapsActionText, Strings["MapCaptureAction"], Strings["SaveGames"], Strings["MetadataHistory"] }),
-                "The Tools menu includes the translated mod update and map preview commands");
+                    Strings["MetadataHistory"], null, ViewModel.MapsActionText, Strings["MapCaptureAction"], null, Strings["SaveGames"] })
+                && toolsItems[4] is MenuFlyoutSeparator && toolsItems[7] is MenuFlyoutSeparator,
+                "The Tools menu groups entry and metadata, maps, and saves");
             check(launchOptions.Padding.Right >= 10 && tools.Padding.Right >= 10,
                 "Both sidebar dropdown chevrons have an inset from the right edge");
             tools.Flyout.Hide();
@@ -948,6 +950,10 @@ public sealed partial class MainPage
                 "A long description is truncated at four rendered lines and offers Read more");
             check(description.Text.IndexOfAny(['\r', '\n', '\t']) < 0 && readMore.Padding.Left >= 10 && readMore.Padding.Right >= 10,
                 "The description preview collapses whitespace and Read more has horizontal padding");
+            check(readMore.Content is TextBlock { Foreground: SolidColorBrush readMoreText }
+                && readMoreText.Color == Microsoft.UI.Colors.White && readMore.Background is SolidColorBrush readMoreBackground
+                && readMoreBackground.Color.A > 0,
+                "Read more uses a filled button with a white label");
             ReadMoreButton_Click(readMore, new RoutedEventArgs());
             for (var attempt = 0; attempt < 40 && _activeThemedDialog is null; attempt++) await Task.Delay(25);
             var lightbox = _activeThemedDialog;

@@ -37,7 +37,7 @@ public sealed partial class GameDetailsPane : UserControl
         InitializeComponent();
         SizeChanged += (_, _) =>
         {
-            LaunchOptionsContent.Width = Math.Max(220, Math.Min(300, (XamlRoot?.Size.Width ?? 420) - 100));
+            LaunchOptionsContent.Width = Math.Clamp((XamlRoot?.Size.Width ?? 420) - 80, 220, 340);
         };
     }
 

@@ -33,11 +33,11 @@
                   ToolTipService.ToolTip="{x:Bind ImportedOnText}"
                   Visibility="{x:Bind NewBadgeVisibility, Mode=OneWay}">
                 <Path Data="M 0,0 L 45,0 L 38,16 L 0,16 Z" Stretch="Fill"
-                      Fill="{ThemeResource DoomAccentSecondaryBrush}" />
+                      Fill="{ThemeResource DoomControlAccentBrush}" />
                 <Viewbox Margin="4,1,8,1" HorizontalAlignment="Left" VerticalAlignment="Center" StretchDirection="DownOnly">
                     <TextBlock Text="{x:Bind NewBadgeLabel}" FontSize="10" FontWeight="Bold" CharacterSpacing="30"
                                FontFamily="{Binding Source={StaticResource DoomThemeAppearance}, Path=BodyFont}"
-                               Foreground="{ThemeResource DoomAccentSecondaryForegroundBrush}" />
+                               Foreground="{ThemeResource DoomControlAccentForegroundBrush}" />
                 </Viewbox>
             </Grid>
         </DataTemplate>

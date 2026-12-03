@@ -305,14 +305,12 @@
                             Text="{Binding ViewModel.SelectedGame.DetailDescriptionPreview, ElementName=DetailsRoot}"
                             TextWrapping="Wrap" />
                         <Button x:Name="ReadMoreButton"
-                            Padding="10,4"
                             HorizontalAlignment="Left"
-                            Background="Transparent"
-                            BorderThickness="0"
+                            AutomationProperties.Name="{Binding ReadMore}"
                             Click="ReadMoreButton_Click"
-                            Content="{Binding ReadMore}"
-                            Foreground="{ThemeResource DoomControlAccentBrush}"
-                            Visibility="Collapsed" />
+                            Visibility="Collapsed">
+                            <TextBlock Text="{Binding ReadMore}" Foreground="{StaticResource DoomFilledButtonTextBrush}" />
+                        </Button>
                     </StackPanel>
                     <TextBlock x:Name="MapProgressSummary" Text="{Binding ViewModel.SelectedMapProgressText, ElementName=DetailsRoot}" Visibility="{Binding ViewModel.MapProgressVisibility, ElementName=DetailsRoot}" Style="{StaticResource MetaTextStyle}" FontFamily="{Binding Source={StaticResource DoomThemeAppearance}, Path=BodyFont}" />
                 </StackPanel>
@@ -353,7 +351,7 @@
                         </DropDownButton.Content>
                         <DropDownButton.Flyout>
                             <Flyout x:Name="LaunchOptionsFlyout">
-                                <StackPanel x:Name="LaunchOptionsContent" Width="300" Spacing="12">
+                                <StackPanel x:Name="LaunchOptionsContent" Width="340" Spacing="12">
                                     <Grid>
                                         <TextBlock
                                             FontFamily="{Binding Source={StaticResource DoomThemeAppearance}, Path=HeadlineFont}"
@@ -368,29 +366,41 @@
                                             Visibility="{x:Bind ViewModel.LaunchOptionsLoadingVisibility, Mode=OneWay}" />
                                     </Grid>
                                     <ComboBox
+                                        HorizontalAlignment="Stretch"
                                         AutomationProperties.Name="{Binding SourcePort}"
                                         DisplayMemberPath="Name"
                                         Header="{Binding SourcePort}"
                                         ItemsSource="{x:Bind ViewModel.SourcePortOptions, Mode=OneWay}"
                                         SelectedItem="{x:Bind ViewModel.SelectedSourcePortOption, Mode=TwoWay}" />
                                     <ComboBox
+                                        HorizontalAlignment="Stretch"
                                         AutomationProperties.Name="{Binding Iwad}"
                                         DisplayMemberPath="Name"
                                         Header="{Binding Iwad}"
                                         ItemsSource="{x:Bind ViewModel.IwadOptions, Mode=OneWay}"
                                         SelectedItem="{x:Bind ViewModel.SelectedIwadOption, Mode=TwoWay}" />
-                                    <ComboBox
-                                        AutomationProperties.Name="{Binding Map}"
-                                        DisplayMemberPath="Name"
-                                        Header="{Binding Map}"
-                                        ItemsSource="{x:Bind ViewModel.MapOptions, Mode=OneWay}"
-                                        SelectedItem="{x:Bind ViewModel.SelectedMapOption, Mode=TwoWay}" />
-                                    <ComboBox
-                                        AutomationProperties.Name="{Binding Difficulty}"
-                                        DisplayMemberPath="Name"
-                                        Header="{Binding Difficulty}"
-                                        ItemsSource="{x:Bind ViewModel.SkillOptions, Mode=OneWay}"
-                                        SelectedItem="{x:Bind ViewModel.SelectedSkillOption, Mode=TwoWay}" />
+                                    <Grid ColumnSpacing="10">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="*" />
+                                            <ColumnDefinition Width="*" />
+                                        </Grid.ColumnDefinitions>
+                                        <ComboBox
+                                            HorizontalAlignment="Stretch"
+                                            AutomationProperties.Name="{Binding Map}"
+                                            DisplayMemberPath="Name"
+                                            Header="{Binding Map}"
+                                            ItemsSource="{x:Bind ViewModel.MapOptions, Mode=OneWay}"
+                                            SelectedItem="{x:Bind ViewModel.SelectedMapOption, Mode=TwoWay}" />
+                                        <ComboBox
+                                            Grid.Column="1"
+                                            HorizontalAlignment="Stretch"
+                                            AutomationProperties.Name="{Binding Difficulty}"
+                                            DisplayMemberPath="Name"
+                                            Header="{Binding Difficulty}"
+                                            ItemsSource="{x:Bind ViewModel.SkillOptions, Mode=OneWay}"
+                                            SelectedItem="{x:Bind ViewModel.SelectedSkillOption, Mode=TwoWay}" />
+                                    </Grid>
+                                    <Border Height="1" Background="{ThemeResource DoomSubtleStrokeBrush}" />
                                     <Button
                                         HorizontalAlignment="Stretch"
                                         Content="{Binding SaveLaunchChoices}"
@@ -424,10 +434,12 @@
                                 <MenuFlyoutItem x:Name="RefreshModMetadataButton" Text="{Binding RescrapeIdGames}" Click="RescrapeIdGamesButton_Click"
                                     AutomationProperties.HelpText="{Binding RescrapeIdGamesToolTip}"
                                     IsEnabled="{x:Bind ViewModel.CanRefreshModMetadata, Mode=OneWay}" />
+                                <MenuFlyoutItem Text="{Binding MetadataHistory}" Click="HistoryButton_Click" />
+                                <MenuFlyoutSeparator />
                                 <MenuFlyoutItem x:Name="MapsProgressButton" Text="{x:Bind ViewModel.MapsActionText, Mode=OneWay}" Click="MapsButton_Click" />
                                 <MenuFlyoutItem Text="{Binding MapCaptureAction}" Click="MapCaptureButton_Click" />
+                                <MenuFlyoutSeparator />
                                 <MenuFlyoutItem Text="{Binding SaveGames}" Click="SavesButton_Click" />
-                                <MenuFlyoutItem Text="{Binding MetadataHistory}" Click="HistoryButton_Click" />
                             </MenuFlyout>
                         </DropDownButton.Flyout>
                     </DropDownButton>
