@@ -118,7 +118,7 @@ public sealed partial class MainPage
             technicalDetails.Text = $"{Strings["Address"]}: {server.Endpoint}\n\n" + string.Join('\n', server.Files.Select(file => file.Name + "\nMD5: " + (file.Md5 ?? Strings["ChecksumUnavailable"])));
             required.Visibility = technical.Visibility = Visibility.Visible;
             serverConfiguration = ResolveServerConfiguration(definitions, settings.DefaultIwadId, server);
-            serverLaunch.Text = $"{Strings["SourcePort"]}: {serverConfiguration.Port?.DisplayLabel ?? "Zandronum · " + Strings["NotSet"]}\nIWAD: {serverConfiguration.Iwad?.DisplayLabel ?? server.Iwad + " · " + Strings["NotSet"]}";
+            serverLaunch.Text = $"{Strings["SourcePort"]}: {serverConfiguration.Port?.DisplayLabel ?? "Zandronum · " + Strings["NotSet"]}\n{Strings.Iwad}: {serverConfiguration.Iwad?.DisplayLabel ?? server.Iwad + " · " + Strings["NotSet"]}";
             UpdateActions();
         }
         table.SelectedServerChanged += (_, _) => SelectServer();

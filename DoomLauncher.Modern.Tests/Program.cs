@@ -598,8 +598,8 @@ try
     englishLocalization.SetLanguage("en-US");
     Check(
         englishLocalization.Format("IwadTargetAlreadyExists", "DOOM.zip")
-            == "DOOM.zip: A file with the same name already exists in the IWAD folder.",
-        "IWAD-Scanwarnungen folgen der aktiven Sprache");
+            == "DOOM.zip already exists in the game folder.",
+        "Game scan warnings use the active language and terminology");
     var obsidianOptions = new ObsidianGenerationOptions(
         "Test map",
         "doom1",

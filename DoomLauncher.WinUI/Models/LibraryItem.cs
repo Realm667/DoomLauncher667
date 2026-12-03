@@ -84,7 +84,7 @@ public sealed partial class LibraryItem : INotifyPropertyChanged
             || entry.Description.Contains("total conversion", StringComparison.OrdinalIgnoreCase)
             || entry.Tags.Any(tag =>
                 tag.Contains("total conversion", StringComparison.OrdinalIgnoreCase));
-        Meta = $"{entry.Category} · {entry.Year}";
+        Meta = $"{CategoryLabel} · {entry.Year}";
         _artworkPath = entry.ArtworkPath;
         _detailArtworkPath = entry.DetailArtworkPath;
         DetailArtworkIsScreenshot = entry.DetailArtworkIsScreenshot;
@@ -141,6 +141,7 @@ public sealed partial class LibraryItem : INotifyPropertyChanged
     public string Subtitle { get; }
     public string Author { get; } = string.Empty;
     public string Category { get; }
+    public string CategoryLabel => Category == "IWAD" ? _localization?.Get("Iwad") ?? "Game" : Category;
     public string Year { get; }
     public string ReleaseDate { get; } = "—";
     public string Maps { get; } = "—";

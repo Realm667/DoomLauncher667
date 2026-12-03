@@ -91,7 +91,7 @@ public sealed partial class MainPage
         var maxMaps = new NumberBox { Header = Strings["MaximumMaps"], Minimum = 0, Maximum = 99999, Value = 0, SpinButtonPlacementMode = NumberBoxSpinButtonPlacementMode.Compact };
         var rating = new NumberBox { Header = Strings["MinimumRating"], Minimum = 0, Maximum = 5, Value = 0, SmallChange = 1 };
         ComboBox FilterBox(string header, IEnumerable<string> values) => new() { Header = header, ItemsSource = new[] { Strings["All"] }.Concat(values).ToArray(), SelectedIndex = 0, HorizontalAlignment = HorizontalAlignment.Stretch };
-        var iwads = FilterBox(Strings["IWAD"], ViewModel.CatalogItems.Where(item => item.Category == "Mod").Select(item => item.Iwad).Distinct().Order());
+        var iwads = FilterBox(Strings.Iwad, ViewModel.CatalogItems.Where(item => item.Category == "Mod").Select(item => item.Iwad).Distinct().Order());
         var collections = FilterBox(Strings["Collections"], ViewModel.CatalogItems.SelectMany(item => item.Tags).Distinct().Order());
         var ports = FilterBox(Strings["SourcePort"], ViewModel.CatalogItems.Select(item => item.SourcePort).Distinct().Order());
         var result = new TextBlock { TextWrapping = TextWrapping.Wrap, FontSize = 20 };
@@ -155,7 +155,7 @@ public sealed partial class MainPage
         if (await choose.ShowAsync() != ContentDialogResult.Primary || selected.Count == 0) return;
         var settings = await ViewModel.LoadNativeSettingsAsync(_loadCancellation.Token);
         var source = new ComboBox { Header = Strings["SourcePort"], ItemsSource = new[] { new NativeChoice(-1, Strings["KeepExisting"]), new(null, Strings["Automatic"]) }.Concat(settings.SourcePorts.Where(item => item.Id.HasValue)).ToArray(), DisplayMemberPath = "Name", SelectedIndex = 0, HorizontalAlignment = HorizontalAlignment.Stretch };
-        var iwad = new ComboBox { Header = Strings["IWAD"], ItemsSource = new[] { new NativeChoice(-1, Strings["KeepExisting"]), new(null, Strings["Automatic"]) }.Concat(ViewModel.ModIwadChoices(settings.Iwads, null).Where(item => item.Id.HasValue)).ToArray(), DisplayMemberPath = "Name", SelectedIndex = 0, HorizontalAlignment = HorizontalAlignment.Stretch };
+        var iwad = new ComboBox { Header = Strings.Iwad, ItemsSource = new[] { new NativeChoice(-1, Strings["KeepExisting"]), new(null, Strings["Automatic"]) }.Concat(ViewModel.ModIwadChoices(settings.Iwads, null).Where(item => item.Id.HasValue)).ToArray(), DisplayMemberPath = "Name", SelectedIndex = 0, HorizontalAlignment = HorizontalAlignment.Stretch };
         var finished = new ComboBox { Header = Strings["Finished"], ItemsSource = new[] { Strings["KeepExisting"], Strings["Finished"], Strings["NotFinished"] }, SelectedIndex = 0, HorizontalAlignment = HorizontalAlignment.Stretch };
         var tags = (await _app.NativeLibraryService.LoadGameCollectionsAsync(selected.First(), _loadCancellation.Token)).Collections;
         var add = new ListView { Header = Strings["AddCollections"], ItemsSource = tags, DisplayMemberPath = "Name", SelectionMode = ListViewSelectionMode.Multiple, Height = 140 };
@@ -168,7 +168,7 @@ public sealed partial class MainPage
         var edit = new BulkLibraryEdit(portChoice.Id, portChoice.Id != -1, iwadChoice.Id, iwadChoice.Id != -1,
             finished.SelectedIndex == 0 ? null : finished.SelectedIndex == 1,
             add.SelectedItems.OfType<NativeTag>().Select(item => item.TagId).ToHashSet(), remove.SelectedItems.OfType<NativeTag>().Select(item => item.TagId).ToHashSet());
-        var preview = $"{summary.Text}\n\n{Strings["SourcePort"]}: {portChoice.Name}\n{Strings["IWAD"]}: {iwadChoice.Name}\n{Strings["Finished"]}: {finished.SelectedItem}\n+ {string.Join(", ", add.SelectedItems.OfType<NativeTag>().Select(item => item.Name))}\n− {string.Join(", ", remove.SelectedItems.OfType<NativeTag>().Select(item => item.Name))}";
+        var preview = $"{summary.Text}\n\n{Strings["SourcePort"]}: {portChoice.Name}\n{Strings.Iwad}: {iwadChoice.Name}\n{Strings["Finished"]}: {finished.SelectedItem}\n+ {string.Join(", ", add.SelectedItems.OfType<NativeTag>().Select(item => item.Name))}\n− {string.Join(", ", remove.SelectedItems.OfType<NativeTag>().Select(item => item.Name))}";
         if (await FeatureDialog(Strings["ConfirmChanges"], new TextBlock { Text = preview, TextWrapping = TextWrapping.Wrap }, Strings["Apply"]).ShowAsync() != ContentDialogResult.Primary) return;
         await _app.LibraryFeatures.ApplyBulkEditAsync(selected, edit, _loadCancellation.Token); await ViewModel.RefreshAsync(_loadCancellation.Token); SyncSelection();
     }

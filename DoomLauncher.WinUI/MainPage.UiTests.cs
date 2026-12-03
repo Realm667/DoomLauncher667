@@ -91,6 +91,10 @@ public sealed partial class MainPage
             CategoryFilter_Click(IwadFilterButton, new RoutedEventArgs()); await Layout();
             Check(ViewModel.Games.All(item => item.Category == "IWAD") && ViewModel.Games.Any(item => item.Version == "1.6"),
                 "IWAD rows show their own persisted version");
+            Check(LibraryDetailsPane.FindName("DetailsCategory") is TextBlock { Text: "Game" }
+                && LibraryDetailsPane.FindName("IwadButton") is Button gameButton
+                && Microsoft.UI.Xaml.Automation.AutomationProperties.GetName(gameButton) == "Game",
+                "The details badge and base-game field both show Game");
             var versionLibraryItem = ViewModel.Games.Single();
             var versionRow = FindDescendants<Grid>(GameList, "").FirstOrDefault(grid => grid.Tag as string == "LibraryColumnGrid");
             var versionTitle = versionRow?.Children.OfType<TextBlock>().SingleOrDefault(text => text.Tag as string == "LibraryRowTitle");

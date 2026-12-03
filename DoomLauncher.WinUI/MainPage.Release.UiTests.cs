@@ -6,6 +6,7 @@ using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Automation.Peers;
 using Microsoft.UI.Xaml.Automation.Provider;
 using Microsoft.UI.Xaml.Controls;
+using Microsoft.UI.Xaml.Controls.Primitives;
 
 namespace DoomLauncher.WinUI;
 
@@ -29,6 +30,7 @@ public sealed partial class MainPage
         var handled=new HashSet<ContentDialog>();var watch=Stopwatch.StartNew();
         try
         {
+            var gameFormatsExplained = false;
             while(watch.Elapsed.TotalSeconds<120)
             {
                 await Task.Delay(50);
@@ -42,11 +44,18 @@ public sealed partial class MainPage
                     throw new InvalidOperationException("Unexpected setup dialog buttons: "+dialog.PrimaryButtonText+" / "+dialog.CloseButtonText);
                 if(buttonName is null)continue;
                 dialog.UpdateLayout();
+                if (VisualDescendants<TextBlock>(dialog).Any(text => text.Text == Strings["FirstSetupIwadsHelp"]
+                    && text.Text.Contains("IWAD", StringComparison.Ordinal) && text.Text.Contains("IPK3", StringComparison.Ordinal)))
+                    gameFormatsExplained = true;
                 var button=VisualDescendants<Button>(dialog).SingleOrDefault(b=>b.Name==buttonName && b.IsEnabled);
                 if(button is null)continue;
                 handled.Add(dialog);_firstSetupActions.Add(action!);
                 ((IInvokeProvider)new ButtonAutomationPeer(button).GetPattern(PatternInterface.Invoke)).Invoke();
-                if(action==Strings["Finish"])return;
+                if(action==Strings["Finish"])
+                {
+                    if (!gameFormatsExplained) throw new InvalidOperationException("First setup did not explain IWAD and IPK3 game files.");
+                    return;
+                }
             }
             throw new TimeoutException("First-setup dialogs did not finish.");
         }
@@ -70,6 +79,11 @@ public sealed partial class MainPage
             if (showing.IsFaulted) await showing;
             dialog = _activeThemedDialog ?? throw new InvalidOperationException("Definition dialog did not open.");
             await layout();
+            check(VisualDescendants<ToggleButton>(dialog).Any(tab => Microsoft.UI.Xaml.Automation.AutomationProperties.GetName(tab) == "Game")
+                && VisualDescendants<TextBlock>(dialog).Any(text => text.Text == Strings["DefinitionsIntro"]
+                    && text.Text.Contains("IWAD", StringComparison.Ordinal) && text.Text.Contains("IPK3", StringComparison.Ordinal)),
+                "Setup labels the game tab Game and explains the required IWAD or IPK3 file");
+            await CapturePolishAsync(Path.Combine(root, "visual-qa", "setup-game-formats.png"), 1, dialog);
             T Control<T>(string name) where T: FrameworkElement => VisualDescendants<T>(dialog).Single(c => c.Name == name);
             var choices=Control<ListView>("DefinitionSourcePortChoice"); choices.SelectedIndex=0;
             var name=Control<TextBox>("DefinitionSourcePortName");

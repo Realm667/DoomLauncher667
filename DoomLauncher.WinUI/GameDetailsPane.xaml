@@ -115,8 +115,8 @@
                                 <ColumnDefinition Width="Auto" />
                             </Grid.ColumnDefinitions>
                             <TextBlock x:Name="DetailsCategory" FontSize="12" MaxWidth="76" VerticalAlignment="Center"
-                                Text="{Binding ViewModel.SelectedGame.Category, ElementName=DetailsRoot}" TextTrimming="CharacterEllipsis"
-                                ToolTipService.ToolTip="{Binding ViewModel.SelectedGame.Category, ElementName=DetailsRoot}" />
+                                Text="{Binding ViewModel.SelectedGame.CategoryLabel, ElementName=DetailsRoot}" TextTrimming="CharacterEllipsis"
+                                ToolTipService.ToolTip="{Binding ViewModel.SelectedGame.CategoryLabel, ElementName=DetailsRoot}" />
                             <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="4" VerticalAlignment="Center"
                                 ToolTipService.ToolTip="{Binding ViewModel.SelectedGame.TileYearLabel, ElementName=DetailsRoot}">
                                 <FontIcon Style="{StaticResource CardReleaseIconStyle}" />
