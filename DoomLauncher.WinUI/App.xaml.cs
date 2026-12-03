@@ -1,6 +1,8 @@
 using DoomLauncher.WinUI.Services;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Media;
+using System.Collections.Concurrent;
+using System.Diagnostics;
 
 namespace DoomLauncher.WinUI;
 
@@ -9,9 +11,13 @@ public partial class App : Application
     private Window? _window;
     private SplashWindow? _splashWindow;
     private InstallationLease? _installationLease;
+    private readonly Stopwatch? _startupClock;
+    internal ConcurrentDictionary<string, double> StartupTimings { get; } = new();
 
     public App()
     {
+        if (Environment.GetCommandLineArgs().Contains("--ui-startup-test", StringComparer.Ordinal))
+            _startupClock = Stopwatch.StartNew();
         IsDebugMode = Environment.GetCommandLineArgs()
             .Skip(1)
             .Any(argument => argument.Equals(
@@ -64,6 +70,7 @@ public partial class App : Application
         {
             _splashWindow = new SplashWindow();
             _splashWindow.Activate();
+            MarkStartup("splash");
             var prepared = await Task.Run(async () =>
             {
                 var databasePath = Environment.GetEnvironmentVariable(DoomLauncherDatabaseLocator.DatabaseEnvironmentVariable);
@@ -78,8 +85,10 @@ public partial class App : Application
                     }
                 }
                 _installationLease = InstallationLease.Acquire(databasePath);
+                MarkStartup("lease");
                 return await UserLibraryStateStore.LoadAsync(CancellationToken.None);
             });
+            MarkStartup("state");
             InitialUserState = prepared;
             Localization.SetLanguage(InitialUserState.Language);
             ReportStartupProgress(20);
@@ -88,9 +97,11 @@ public partial class App : Application
             var main = new MainWindow();
             _window = main;
             await main.PrepareStartupWindowAsync();
+            MarkStartup("window-layout");
             ReportStartupProgress(35);
             await main.Page.InitializeStartupAsync(tileImages);
             await PresentStartupWindowAsync();
+            MarkStartup("window-visible");
         }
         catch (OperationCanceledException) when (_window is MainWindow main && main.Page.StartupCancelled)
         {
@@ -123,6 +134,12 @@ public partial class App : Application
     }
 
     internal void ReportStartupProgress(int progress) => _splashWindow?.ReportProgress(progress);
+
+    internal void MarkStartup(string stage)
+    {
+        if (_startupClock is not null)
+            StartupTimings[stage] = _startupClock.Elapsed.TotalMilliseconds;
+    }
 
     internal async Task PresentStartupWindowAsync(bool interactiveSetup = false)
     {

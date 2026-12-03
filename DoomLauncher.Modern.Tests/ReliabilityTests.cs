@@ -74,9 +74,41 @@ internal static class ReliabilityTests
             await VerifyIwadMetadataProtectionAsync(root);
             await VerifyBackupsAndDuplicatesAsync(root);
             await VerifyStartupMapBackfillAsync(root);
+            await VerifyBulkCatalogArtworkAsync(root);
             await VerifyUrlArchiveAsync(root);
         }
         finally { SqliteConnection.ClearAllPools(); Directory.Delete(root, true); }
+    }
+
+    private static async Task VerifyBulkCatalogArtworkAsync(string root)
+    {
+        var fixture = Path.Combine(root, "catalog-artwork");
+        await PrepareUiAsync(fixture);
+        var locator = new Locator(Path.Combine(fixture, "DoomLauncher.sqlite"));
+        var library = new SqliteNativeLibraryService(locator);
+        var catalog = new SqliteLibraryCatalog(locator, new UiLocalization());
+        var originals = (await catalog.LoadAsync()).Entries.Take(2).ToArray();
+        var title = Path.Combine(fixture, "classic.png");
+        var screenshot = Path.Combine(fixture, "capture.png");
+        using (var picture = new System.Drawing.Bitmap(320, 200)) picture.Save(title, System.Drawing.Imaging.ImageFormat.Png);
+        using (var picture = new System.Drawing.Bitmap(800, 600)) picture.Save(screenshot, System.Drawing.Imaging.ImageFormat.Png);
+        foreach (var entry in originals)
+        {
+            await library.SetTitleArtworkAsync(entry.GameFileId, title);
+            await library.AddScreenshotsAsync(entry.GameFileId, [screenshot]);
+        }
+        var missing = (await library.LoadGameMediaAsync(originals[1].GameFileId)).TitleArtwork!.FullPath;
+        File.Delete(missing);
+        var items = (await catalog.LoadAsync()).Entries.ToDictionary(entry => entry.GameFileId);
+        foreach (var original in originals)
+        {
+            var bulk = items[original.GameFileId];
+            var single = (await catalog.LoadEntryAsync(original.GameFileId))!;
+            Check(bulk.ArtworkPath == single.ArtworkPath && bulk.DetailArtworkPath == single.DetailArtworkPath
+                && bulk.ScreenshotPaths.SequenceEqual(single.ScreenshotPaths) && bulk.ScreenshotPaths.Count == 1
+                && bulk.UsesDoomPixelAspect == (original == originals[0]) && single.UsesDoomPixelAspect == bulk.UsesDoomPixelAspect,
+                "Bulk artwork reads match single-entry results, retaining screenshots and applying VGA correction only to the existing title picture");
+        }
     }
 
     private static async Task VerifyStartupMapBackfillAsync(string root)

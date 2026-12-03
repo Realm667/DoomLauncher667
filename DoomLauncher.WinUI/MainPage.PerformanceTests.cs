@@ -90,7 +90,12 @@ public sealed partial class MainPage
             Check(count >= 65 && GameList.ContainerFromIndex(0) is not null, "Library is rendered");
             var realized = Enumerable.Range(0, count).Count(i => GameList.ContainerFromIndex(i) is not null);
             Check(realized < Math.Min(100, count), $"List virtualization: {realized}/{count}");
-            if (Environment.GetCommandLineArgs().Contains("--ui-startup-test")) return;
+            if (Environment.GetCommandLineArgs().Contains("--ui-startup-test"))
+            {
+                foreach (var (stage, milliseconds) in _app.StartupTimings)
+                    diagnostics[$"startup-{stage}"] = milliseconds;
+                return;
+            }
             if (Environment.GetCommandLineArgs().Contains("--ui-refresh-visual-test"))
             {
                 _app.MainWindow!.AppWindow.Resize(new Windows.Graphics.SizeInt32(

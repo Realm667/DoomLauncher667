@@ -158,6 +158,8 @@ public sealed class SqliteLibraryCatalog(
         command.Parameters.AddWithValue("$screenshotFileType", ScreenshotFileType);
 
         var entries = new List<LibraryCatalogEntry>();
+        var titlePicProbes = new List<(int Index, string Path)>();
+        var mediaFiles = new CatalogMediaFiles(gameFileDirectory, bulkLoad: !gameFileId.HasValue);
         var placeholderPaths = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
         await using var reader = await command.ExecuteReaderAsync(cancellationToken);
         while (await reader.ReadAsync(cancellationToken))
@@ -178,7 +180,7 @@ public sealed class SqliteLibraryCatalog(
                 title = Path.GetFileNameWithoutExtension(fileName);
             var thumbnail = GetNullableString(reader, "ThumbnailFileName");
             var artwork = ResolveArtwork(
-                gameFileDirectory,
+                mediaFiles,
                 Path.GetDirectoryName(databasePath)!,
                 thumbnail,
                 iwad,
@@ -189,13 +191,13 @@ public sealed class SqliteLibraryCatalog(
                 GetNullableString(reader, "DetailArtworkFileName");
             var detailArtworkFileType =
                 GetNullableInt32(reader, "DetailArtworkFileType");
-            var (detailArtwork, detailArtworkIsScreenshot) = ResolveDetailArtwork(
-                gameFileDirectory,
+            var (detailArtwork, detailArtworkIsScreenshot, titlePic) = ResolveDetailArtwork(
+                mediaFiles,
                 detailArtworkFileName,
                 detailArtworkFileType,
                 artwork);
-            var usesDoomPixelAspect = detailArtworkFileType == 6 && !string.IsNullOrWhiteSpace(detailArtworkFileName)
-                && UsesDoomPixelAspect(Path.Combine(gameFileDirectory, "TitlePics", detailArtworkFileName));
+            if (titlePic is not null)
+                titlePicProbes.Add((entries.Count, titlePic));
             var storedReleaseDate = GetNullableString(reader, "ReleaseDate");
             var releaseDate = PublicationDate.ParseStored(storedReleaseDate);
             var downloadedAt = ParseNullableDate(reader, "Downloaded");
@@ -244,9 +246,9 @@ public sealed class SqliteLibraryCatalog(
                     : localization.Get("No"),
                 artwork,
                 detailArtwork,
-                usesDoomPixelAspect,
+                false,
                 ResolveScreenshots(
-                    gameFileDirectory,
+                    mediaFiles,
                     GetNullableString(reader, "ScreenshotFileNames")),
                 description.Length > 0 ? description : localization.Get("NoDescription"),
                 DatabaseTextSanitizer.SingleLine(GetNullableString(reader, "SourcePort"))
@@ -274,12 +276,30 @@ public sealed class SqliteLibraryCatalog(
                 GetNullableString(reader, "ModVersionGroupId"), GetNullableInt32(reader, "ModVersionNumber")));
         }
 
+        var resultEntries = entries.ToArray();
+        // Header reads contain little data but each can wait for a separate
+        // round trip on SMB. Limit concurrency and leave single-entry reads cheap.
+        if (titlePicProbes.Count == 1)
+            ReadTitlePicAspect(titlePicProbes[0]);
+        else if (titlePicProbes.Count > 1)
+            Parallel.ForEach(titlePicProbes, new ParallelOptions
+            {
+                CancellationToken = cancellationToken,
+                MaxDegreeOfParallelism = 8,
+            }, ReadTitlePicAspect);
+
         return new LibraryCatalogResult(
-            entries,
+            resultEntries,
             databasePath,
             pageSize,
             homeItemsPerGroup,
             collectionNames);
+
+        void ReadTitlePicAspect((int Index, string Path) probe)
+        {
+            if (UsesDoomPixelAspect(probe.Path))
+                resultEntries[probe.Index] = resultEntries[probe.Index] with { UsesDoomPixelAspect = true };
+        }
     }
 
     private static async Task<int> GetHomeItemsPerGroupAsync(
@@ -399,7 +419,7 @@ public sealed class SqliteLibraryCatalog(
     }
 
     private static string ResolveArtwork(
-        string gameFileDirectory,
+        CatalogMediaFiles mediaFiles,
         string portableRoot,
         string? thumbnailFileName,
         string iwad,
@@ -415,15 +435,9 @@ public sealed class SqliteLibraryCatalog(
                 return remoteUri.AbsoluteUri;
             }
 
-            foreach (var directory in new[] { "TitlePics", "Thumbnails" })
-            {
-                var artworkPath = Path.Combine(
-                    gameFileDirectory,
-                    directory,
-                    thumbnailFileName);
-                if (File.Exists(artworkPath))
-                    return new Uri(artworkPath).AbsoluteUri;
-            }
+            var artworkPath = mediaFiles.Find("TitlePics", thumbnailFileName) ?? mediaFiles.Find("Thumbnails", thumbnailFileName);
+            if (artworkPath is not null)
+                return new Uri(artworkPath).AbsoluteUri;
         }
 
         return ResolvePlaceholderArtwork(portableRoot, iwad, title, placeholderArtworkStyle, placeholderPaths);
@@ -466,14 +480,14 @@ public sealed class SqliteLibraryCatalog(
         return resolved;
     }
 
-    private static (string Path, bool IsScreenshot) ResolveDetailArtwork(
-        string gameFileDirectory,
+    private static (string Path, bool IsScreenshot, string? TitlePic) ResolveDetailArtwork(
+        CatalogMediaFiles mediaFiles,
         string? fileName,
         int? fileType,
         string fallbackArtwork)
     {
         if (string.IsNullOrWhiteSpace(fileName))
-            return (fallbackArtwork, false);
+            return (fallbackArtwork, false, null);
 
         var directory = fileType switch
         {
@@ -481,13 +495,10 @@ public sealed class SqliteLibraryCatalog(
             6 => "TitlePics",
             _ => null,
         };
-        if (directory is null)
-            return (fallbackArtwork, false);
-
-        var path = Path.Combine(gameFileDirectory, directory, fileName);
-        return File.Exists(path)
-            ? (new Uri(path).AbsoluteUri, fileType == 1)
-            : (fallbackArtwork, false);
+        var path = directory is null ? null : mediaFiles.Find(directory, fileName);
+        return path is not null
+            ? (new Uri(path).AbsoluteUri, fileType == 1, fileType == 6 ? path : null)
+            : (fallbackArtwork, false, null);
     }
 
     internal static bool UsesDoomPixelAspect(string path)
@@ -496,11 +507,12 @@ public sealed class SqliteLibraryCatalog(
         {
             // PNG dimensions live in the 24-byte header. Decoding every full
             // artwork during each catalog reload needlessly blocks large libraries.
-            using (var stream = File.OpenRead(path))
+            using (var stream = new FileStream(path, FileMode.Open, FileAccess.Read, FileShare.Read, bufferSize: 1))
             {
                 Span<byte> header = stackalloc byte[24];
-                if (stream.Read(header) == 24
-                    && header[..8].SequenceEqual(new byte[] { 137, 80, 78, 71, 13, 10, 26, 10 })
+                ReadOnlySpan<byte> pngSignature = [137, 80, 78, 71, 13, 10, 26, 10];
+                if (stream.ReadAtLeast(header, header.Length, false) == header.Length
+                    && header[..8].SequenceEqual(pngSignature)
                     && header.Slice(12, 4).SequenceEqual("IHDR"u8))
                     return System.Buffers.Binary.BinaryPrimitives.ReadInt32BigEndian(header[16..20]) == 320
                         && System.Buffers.Binary.BinaryPrimitives.ReadInt32BigEndian(header[20..24]) == 200;
@@ -519,7 +531,7 @@ public sealed class SqliteLibraryCatalog(
     }
 
     private static IReadOnlyList<string> ResolveScreenshots(
-        string gameFileDirectory,
+        CatalogMediaFiles mediaFiles,
         string? fileNames)
     {
         if (string.IsNullOrWhiteSpace(fileNames))
@@ -527,11 +539,45 @@ public sealed class SqliteLibraryCatalog(
 
         return fileNames
             .Split('|', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)
-            .Select(fileName => Path.Combine(gameFileDirectory, "Screenshots", fileName))
-            .Where(File.Exists)
+            .Select(fileName => mediaFiles.Find("Screenshots", fileName))
+            .OfType<string>()
             .Select(path => new Uri(path).AbsoluteUri)
             .Distinct(StringComparer.OrdinalIgnoreCase)
             .ToArray();
+    }
+
+    private sealed class CatalogMediaFiles(string gameFileDirectory, bool bulkLoad)
+    {
+        private readonly Dictionary<string, HashSet<string>?> _namesByFolder = new(StringComparer.Ordinal);
+
+        internal string? Find(string folder, string fileName)
+        {
+            var parent = Path.Combine(gameFileDirectory, folder);
+            var path = Path.Combine(parent, fileName);
+            if (bulkLoad && fileName.AsSpan().IndexOfAny('\\', '/', ':') < 0)
+            {
+                if (!_namesByFolder.TryGetValue(folder, out var names))
+                {
+                    try
+                    {
+                        names = Directory.EnumerateFiles(parent).Select(Path.GetFileName)
+                            .OfType<string>().ToHashSet(StringComparer.Ordinal);
+                    }
+                    catch (Exception exception) when (exception is IOException or UnauthorizedAccessException)
+                    {
+                        // Some shares allow opening known files without listing the directory.
+                        names = null;
+                    }
+                    _namesByFolder.Add(folder, names);
+                }
+
+                if (names?.Contains(fileName) == true)
+                    return path;
+            }
+
+            // Handle legacy paths, case differences and files created during this read.
+            return File.Exists(path) ? path : null;
+        }
     }
 
     private static string FormatRating(SqliteDataReader reader)

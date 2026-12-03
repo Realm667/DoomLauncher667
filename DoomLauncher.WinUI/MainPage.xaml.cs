@@ -181,11 +181,13 @@ public sealed partial class MainPage : Page
         SyncColumnMenu();
         SyncCollectionColumnMenu();
         StartFirstSetupAcceptance();
+        _app.MarkStartup("page-settings");
         var interactiveSetup = false;
         var schemaReady = false;
         var databaseExists = await Task.Run(_app.MigrationService.DatabaseExists, _loadCancellation.Token);
         // Setup can move legacy artwork into the same folders as the defaults.
         await tileImages;
+        _app.MarkStartup("tile-images");
         if (!databaseExists)
         {
             interactiveSetup = true;
@@ -200,6 +202,7 @@ public sealed partial class MainPage : Page
             var needsWizard = await Task.Run(async () =>
             {
                 await _app.FirstSetupService.EnsureManagedLayoutAsync(_loadCancellation.Token);
+                _app.MarkStartup("managed-layout");
                 return await _app.FirstSetupService.ShouldRunWizardAsync(_loadCancellation.Token);
             }, _loadCancellation.Token);
             schemaReady = true;
@@ -210,11 +213,15 @@ public sealed partial class MainPage : Page
                 await ShowFirstSetupWizardAsync();
             }
             _app.ReportStartupProgress(50);
+            _app.MarkStartup("maintenance-start");
             await Task.Run(async () =>
             {
                 await _app.NativeLibraryService.CleanupDerivedThumbnailsAsync(_loadCancellation.Token);
+                _app.MarkStartup("thumbnail-cleanup");
                 await _app.NativeLibraryService.RepairEarlyAlphaArtworkAsync(_loadCancellation.Token);
+                _app.MarkStartup("alpha-artwork");
                 await _app.NativeLibraryService.BackfillMapMetadataAsync(_loadCancellation.Token);
+                _app.MarkStartup("map-backfill");
             }, _loadCancellation.Token);
         }
         catch (Exception exception) when (exception is not OperationCanceledException)
@@ -223,9 +230,15 @@ public sealed partial class MainPage : Page
         }
 
         _app.ReportStartupProgress(65);
+        _app.MarkStartup("catalog-start");
         await ViewModel.LoadAsync(_loadCancellation.Token, schemaReady && !interactiveSetup ? _userState : null,
-            () => _app.ReportStartupProgress(78));
+            () =>
+            {
+                _app.MarkStartup("catalog-data");
+                _app.ReportStartupProgress(78);
+            });
         _loadCancellation.Token.ThrowIfCancellationRequested();
+        _app.MarkStartup("catalog-model");
         _app.ReportStartupProgress(90);
         ConfigureTileImageWatcher();
         UpdateCollectionsViewControls();
@@ -233,6 +246,7 @@ public sealed partial class MainPage : Page
         SyncSelection();
         UpdateSortHeaders();
         InitializeListScrollSynchronization();
+        _app.MarkStartup("page-ready");
     }
 
     internal async Task RunAfterStartupAsync()
