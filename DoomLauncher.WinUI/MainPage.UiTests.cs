@@ -107,6 +107,8 @@ public sealed partial class MainPage
             await CapturePolishAsync(Path.Combine(root, "visual-qa", "iwad-version-inline.png"), 1);
             var previousLanguage = _app.Localization.Language;
             _app.Localization.SetLanguage("de-DE");
+            DataContext = null;
+            DataContext = Strings;
             await Layout();
             const string gamesHint = "Eigenständige Basisspiele (IWAD oder IPK3)";
             Check(Equals(IwadFilterButton.Content, "Games") && Equals(ToolTipService.GetToolTip(IwadFilterButton), gamesHint)
@@ -120,6 +122,8 @@ public sealed partial class MainPage
             await CapturePolishAsync(Path.Combine(root, "visual-qa", "github-update-de-DE.png"), 1, updateDialog);
             updateDialog.Hide(); await updateShown;
             _app.Localization.SetLanguage(previousLanguage);
+            DataContext = null;
+            DataContext = Strings;
             CategoryFilter_Click(ModsFilterButton, new RoutedEventArgs()); await Layout();
             Check(versionLibraryItem.InlineVersion.Length == 0 && versionRow!.ColumnDefinitions.Count == 10,
                 "Mod filter hides the inline IWAD version without changing table columns");
