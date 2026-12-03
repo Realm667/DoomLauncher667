@@ -158,7 +158,8 @@ internal static class ModUpdateEngineTests
             info.ArgumentList.Add("+logfile");
             info.ArgumentList.Add(logName);
             info.ArgumentList.Add("+screenshot_dir");
-            info.ArgumentList.Add(directory);
+            // The console interprets sequences such as \c5 in a Windows path as text color escapes.
+            info.ArgumentList.Add(directory.Replace('\\', '/'));
             var process = Process.Start(info) ?? throw new InvalidOperationException("The test engine did not start.");
             StartMilliseconds = clock.Elapsed.TotalMilliseconds;
             return new Session(process, () => ExitMilliseconds = clock.Elapsed.TotalMilliseconds);
