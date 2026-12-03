@@ -142,6 +142,7 @@ internal static class IwadIdentityTests
                 throw new InvalidOperationException("Malformed nonempty WAD lump was accepted.");
             }
             catch (InvalidDataException) { }
+            await VerifyPackagesWithSevenZipDataAsync(root);
             foreach (var required in new[] { "heretic.wad", "doom.wad" })
             {
                 var conversion = Path.Combine(root, required + ".zip");
@@ -359,6 +360,22 @@ internal static class IwadIdentityTests
             Console.WriteLine("PASS 45 ordered UZDoom identities, exact edition/version and aliases; renamed IPK3 and IWAD identity; PWAD lookalikes excluded; unknown version remains blank");
         }
         finally { Microsoft.Data.Sqlite.SqliteConnection.ClearAllPools(); Directory.Delete(root, true); }
+    }
+
+    private static async Task VerifyPackagesWithSevenZipDataAsync(string root)
+    {
+        // Tiny 7-Zip fixtures containing one synthetic text file each.
+        const string mod = "N3q8ryccAAT6aSQ5GwAAAAAAAABiAAAAAAAAAK7BKXwBABZTeW50aGV0aWMgbW9kIHJlc291cmNlcwABBAYAAQkbAAcLAQABISEBAAwXAAgKAeKs4s0AAAUBGQwAAAAAAAAAAAAAAAARGQBNAE8ARABJAE4ARgBPAC4AdAB4AHQAAAAZAgAAFAoBAJm1uwZbg90BFQYBACAAAAAAAA==";
+        const string standalone = "N3q8ryccAATUZQTVOgAAAAAAAABaAAAAAAAAAOeNq+IBADVJV2FkIHsgTmFtZSA9ICJTeW50aGV0aWMgc3RhbmRhbG9uZSI7IEdhbWUgPSAiRG9vbSI7IH0AAQQGAAEJOgAHCwEAASEhAQAMNgAICgEpySE0AAAFARkMAAAAAAAAAAAAAAAAERMASQBXAEEARABJAE4ARgBPAAAAGQAUCgEAuwO8BluD3QEVBgEAIAAAAAAA";
+        var archive = Path.Combine(root, "sevenzip-package.zip");
+        using (var zip = ZipFile.Open(archive, ZipArchiveMode.Create))
+        {
+            using (var stream = zip.CreateEntry("mod.pk3").Open()) stream.Write(Convert.FromBase64String(mod));
+            using (var stream = zip.CreateEntry("standalone.pk3").Open()) stream.Write(Convert.FromBase64String(standalone));
+        }
+        var candidates = await IwadVersionDetector.ScanArchiveAsync(archive, default, forModScan: true);
+        Require(candidates.Count == 1 && candidates[0].SuggestedName == "Synthetic standalone" && candidates[0].InternalFileName == "standalone.pk3",
+            "7-Zip data under a PK3 extension must preserve the difference between mods and declared standalone games.");
     }
 
     private static async Task VerifyRegisteredModArchiveAsync(string root)

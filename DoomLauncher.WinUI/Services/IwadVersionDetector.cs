@@ -5,6 +5,7 @@ using System.Text;
 using System.Text.Json;
 using System.Text.RegularExpressions;
 using SharpCompress.Archives;
+using SharpCompress.Readers;
 
 namespace DoomLauncher.WinUI.Services;
 
@@ -302,9 +303,9 @@ internal static class IwadVersionDetector
                 || includedNames.Contains(Path.GetFileName(entry.Key ?? string.Empty))) continue;
             await using var source = entry.OpenEntryStream();
             await using var payload = await CopyBoundedAsync(source, entry.Size, token);
-            using var zip = new System.IO.Compression.ZipArchive(payload, System.IO.Compression.ZipArchiveMode.Read);
-            foreach (var info in zip.Entries.Where(info => IsGameInfo(info.FullName) && info.Length is > 0 and <= 65536))
-                await ReadGameInfoAsync(info.Open());
+            using var package = ArchiveFactory.OpenArchive(payload);
+            foreach (var info in package.Entries.Where(info => !info.IsDirectory && IsGameInfo(info.Key) && info.Size is > 0 and <= 65536))
+                await ReadGameInfoAsync(info.OpenEntryStream());
         }
 
         // A conversion may contain a genuine IWAD as input and still explicitly
@@ -365,14 +366,16 @@ internal static class IwadVersionDetector
         }
         else
         {
-            using var zip = new System.IO.Compression.ZipArchive(input, System.IO.Compression.ZipArchiveMode.Read, leaveOpen: true);
-            if (zip.Entries.Count > 100_000) throw new InvalidDataException("Too many IWAD package entries.");
-            foreach (var entry in zip.Entries)
-                if (entry.Name.Length > 0) names.Add(Path.GetFileNameWithoutExtension(entry.Name));
-            var metadata = zip.Entries.FirstOrDefault(entry => entry.FullName.Equals("IWADINFO", StringComparison.OrdinalIgnoreCase));
-            if (metadata is not null && metadata.Length <= 65536)
+            // PK3 is commonly ZIP, but some mods use 7-Zip data with the same extension.
+            using var package = ArchiveFactory.OpenArchive(input, new ReaderOptions { LeaveStreamOpen = true });
+            var entries = package.Entries.Take(100_001).ToArray();
+            if (entries.Length > 100_000) throw new InvalidDataException("Too many IWAD package entries.");
+            foreach (var entry in entries.Where(entry => !entry.IsDirectory && !string.IsNullOrEmpty(entry.Key)))
+                names.Add(Path.GetFileNameWithoutExtension(entry.Key!));
+            var metadata = entries.FirstOrDefault(entry => !entry.IsDirectory && string.Equals(entry.Key, "IWADINFO", StringComparison.OrdinalIgnoreCase));
+            if (metadata is not null && metadata.Size is > 0 and <= 65536)
             {
-                using var reader = new StreamReader(metadata.Open());
+                using var reader = new StreamReader(metadata.OpenEntryStream());
                 var text = (await reader.ReadToEndAsync(token));
                 // IWADINFO belongs to the package; only its name is used, never a guessed release version.
                 var block = Regex.Match(text, @"\bIWad\s*\{([^{}]*)\}", RegexOptions.IgnoreCase);
