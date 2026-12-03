@@ -4,6 +4,40 @@ using DoomLauncher.WinUI.Services;
 
 internal static class IwadIdentityTests
 {
+    internal static async Task VerifyModScanAsync(string sources, string fixture)
+    {
+        var files = Directory.GetFiles(sources, "*.zip");
+        Require(files.Length > 0 && !Directory.Exists(fixture), "The mod-scan fixture requires existing inputs and a new destination.");
+        Directory.CreateDirectory(fixture);
+        var db = Path.Combine(fixture, "DoomLauncher.sqlite");
+        File.Copy(Path.Combine(AppContext.BaseDirectory, "Assets", "DoomLauncher.Empty.sqlite"), db);
+        var locator = new Locator(db);
+        var library = new SqliteNativeLibraryService(locator);
+        var setup = new FirstSetupService(locator, library);
+        await setup.EnsureManagedLayoutAsync();
+        var mods = Path.Combine((await library.LoadSettingsAsync()).GameFileDirectory, "Mods");
+        foreach (var file in files) File.Copy(file, Path.Combine(mods, Path.GetFileName(file)));
+
+        var control = Path.Combine(mods, "known-base.zip");
+        using (var zip = ZipFile.Open(control, ZipArchiveMode.Create))
+        using (var wad = zip.CreateEntry("doom2.wad").Open())
+        {
+            var bytes = Wad("MAP01", "MAP33", "CWILV32"); bytes[0] = (byte)'I';
+            wad.Write(bytes);
+        }
+        var inspection = await setup.InspectModsForIwadsAsync(default);
+        Require(inspection.Prompts.Count == 1 && inspection.Prompts[0].FileName == "known-base.zip"
+            && inspection.UnreadableArchives.Count == 0, "Only the genuine IWAD control should show a prompt: "
+            + string.Join(", ", inspection.Prompts.Select(prompt => $"{prompt.FileName}: {string.Join(", ", prompt.DetectedIwads)}")));
+        File.Delete(control);
+        await setup.ScanModsAsync(default, null, new(new Dictionary<string, IwadInModsAction>(), inspection.UnreadableArchives));
+        var catalog = await new SqliteLibraryCatalog(locator, new UiLocalization()).LoadAsync();
+        Require(catalog.Entries.Count == files.Length && catalog.Entries.All(entry => entry.Category == "Mod")
+            && files.All(file => File.Exists(Path.Combine(mods, Path.GetFileName(file)))), "The complete scan must retain each archive as a Mod.");
+        foreach (var name in files.Select(Path.GetFileName).Order()) Console.WriteLine("PASS Mod without IWAD prompt: " + name);
+        Console.WriteLine("PASS The genuine IWAD control is detected during the same scan.");
+    }
+
     public static async Task VerifyAsync()
     {
         var root = Path.Combine(Path.GetTempPath(), "DL667-identities-" + Guid.NewGuid().ToString("N"));
@@ -65,18 +99,30 @@ internal static class IwadIdentityTests
             Require(identified.Count == 1 && identified[0].SuggestedName == "The Adventures of Square"
                 && identified[0].Version == "", "Renamed IPK3 must identify its edition from contents without inventing a version.");
             var renamed = Path.Combine(root, "doom.wad");
-            await File.WriteAllBytesAsync(renamed, Wad("E1M1", "CYCLA1", "FLMBA1", "MAPINFO"));
+            var chexIwad = Wad("E1M1", "CYCLA1", "FLMBA1", "MAPINFO");
+            chexIwad[0] = (byte)'I';
+            await File.WriteAllBytesAsync(renamed, chexIwad);
             var chex = await IwadVersionDetector.ScanArchiveAsync(renamed, default);
-            Require(chex.Count == 1 && chex[0].SuggestedName.Contains("Chex"), "A standalone PWAD must be recognized by its specific content, not its misleading filename.");
+            Require(chex.Count == 1 && chex[0].SuggestedName.Contains("Chex"), "An IWAD header and Chex signature identify a renamed base game.");
             await File.WriteAllBytesAsync(renamed, Wad("MAP01"));
             Require((await IwadVersionDetector.ScanArchiveAsync(renamed, default)).Count == 0,
                 "An ordinary MAP01 patch must not become a Doom II IWAD.");
             await File.WriteAllBytesAsync(renamed, Wad("MAP01", "MAP33", "CWILV32", "TITLEPIC"));
             Require((await IwadVersionDetector.ScanArchiveAsync(renamed, default)).Count == 0,
                 "A Lunacy-style PWAD with the Xbox bonus-map markers is not a standalone IWAD.");
-            await File.WriteAllBytesAsync(renamed, Wad("MAP01", "MAP33", "CWILV32", "PLAYPAL", "COLORMAP"));
-            Require((await IwadVersionDetector.ScanArchiveAsync(renamed, default)).Single().SuggestedName == "DOOM 2: XBox Edition",
-                "The Xbox markers still identify a standalone PWAD with the Doom II base resources.");
+            foreach (var signature in new[]
+            {
+                new[] { "MAP01", "MAP33", "CWILV32", "PLAYPAL", "COLORMAP" },
+                new[] { "MAP01", "CAMO1", "PLAYPAL", "COLORMAP" },
+                new[] { "E1M1", "TITLE", "MUS_E1M1" },
+                new[] { "TITLE", "MAP01", "WINNOWR" },
+                new[] { "E1M1", "CYCLA1", "FLMBA1", "MAPINFO" },
+            })
+            {
+                await File.WriteAllBytesAsync(renamed, Wad(signature));
+                Require((await IwadVersionDetector.ScanArchiveAsync(renamed, default)).Count == 0,
+                    "An unverified PWAD remains a patch even with base-game markers: " + string.Join(" ", signature));
+            }
             var database = Path.Combine(root, "DoomLauncher.sqlite");
             File.Copy(Path.Combine(AppContext.BaseDirectory, "Assets", "DoomLauncher.Empty.sqlite"), database);
             var locator = new Locator(database); var library = new SqliteNativeLibraryService(locator);
@@ -229,7 +275,7 @@ internal static class IwadIdentityTests
             var originalMod = await library.ImportAsync(originalWad);
             try { await library.RefreshGameFromLocalArchiveAsync(originalMod.GameFileId); throw new Exception("Original IWAD accepted for Mod metadata refresh before registration."); }
             catch (InvalidOperationException) { }
-            Console.WriteLine("PASS 45 ordered UZDoom identities, exact edition/version and aliases; renamed IPK3 and standalone PWAD identity; ordinary map patch excluded; unknown version remains blank");
+            Console.WriteLine("PASS 45 ordered UZDoom identities, exact edition/version and aliases; renamed IPK3 and IWAD identity; PWAD lookalikes excluded; unknown version remains blank");
         }
         finally { Microsoft.Data.Sqlite.SqliteConnection.ClearAllPools(); Directory.Delete(root, true); }
     }
