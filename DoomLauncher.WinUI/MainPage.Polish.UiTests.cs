@@ -314,19 +314,23 @@ public sealed partial class MainPage
                 for (var attempt = 0; attempt < 80 && (automap.Source is null || start.Source is not BitmapImage { PixelWidth: > 0 }); attempt++)
                     await Task.Delay(25);
                 check(start.Source is BitmapImage { PixelWidth: 96 }, "Maps loads the saved player start preview for the selected map");
+                await layout();
+                await CapturePolishAsync(Path.Combine(screenshots,"maps-preview-pair-"+width+".png"),1,mapDialog);
                 var photo = (Image)start.Children[0];
                 var photoCenter = photo.TransformToVisual(start).TransformPoint(default).X + photo.ActualWidth / 2;
+                var mapPixel = 1 / start.XamlRoot.RasterizationScale + 0.001;
                 check(Grid.GetColumn(automapTile) == 0 && Grid.GetColumn(startTile) == 1
-                    && Math.Abs(automapTile.ActualWidth - startTile.ActualWidth) < 1 && Math.Abs(automapTile.ActualHeight - startTile.ActualHeight) < 1
-                    && Math.Abs(startTile.ActualWidth * 9 / 16 - startTile.ActualHeight) < 1
-                    && automap.Stretch == Stretch.Uniform && photo.ActualWidth > start.ActualWidth
-                    && Math.Abs(photoCenter - start.ActualWidth / 2) < 1
+                    && Math.Abs(automapTile.ActualWidth - startTile.ActualWidth) <= mapPixel
+                    && Math.Abs(automapTile.ActualHeight - startTile.ActualHeight) <= mapPixel
+                    && Math.Abs(startTile.ActualWidth * 9 / 16 - startTile.ActualHeight) <= mapPixel,
+                    $"Maps places equal 16:9 tiles side by side at {width} ({automapTile.ActualWidth:F2}×{automapTile.ActualHeight:F2}, {startTile.ActualWidth:F2}×{startTile.ActualHeight:F2} DIP)");
+                check(automap.Stretch == Stretch.Uniform && photo.ActualWidth > start.ActualWidth
+                    && Math.Abs(photoCenter - start.ActualWidth / 2) <= mapPixel
                     && automapTile.Background is SolidColorBrush fill && fill.Color == Windows.UI.Color.FromArgb(255, 22, 24, 26),
-                    "Maps places equal 16:9 tiles side by side, fitting automap and cropping the player view at " + width);
+                    $"Maps fits the automap and centers the cropped player view at {width} (image {photo.ActualWidth:F2} DIP, center {photoCenter:F2} of {start.ActualWidth:F2} DIP)");
                 check(information.Parent is Border informationCard && Grid.GetColumn(informationCard) == 1
                     && FindDescendant<StackPanel>(mapContent, "MapGeometryMetrics")?.Children.OfType<Grid>().Single().RowDefinitions.Count == 3,
                     "Maps renders the statistics as rows and places the information in the right column at " + width);
-                await CapturePolishAsync(Path.Combine(screenshots,"maps-preview-pair-"+width+".png"),1,mapDialog);
                 check(automap.Source is Microsoft.UI.Xaml.Media.Imaging.BitmapImage { PixelWidth: > 0 } && mapTitle.Text.StartsWith("MAP01")
                     && FindDescendant<CheckBox>(mapContent) is null
                     && FindDescendant<StackPanel>(mapContent, "MapGeometryMetrics") is not null
