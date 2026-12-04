@@ -103,25 +103,5 @@ internal static class TileImageDefaults
         return IsLegacyDefaultHash(Convert.ToHexString(SHA256.HashData(stream)));
     }
 
-    private static string GetPortableRoot()
-    {
-        var database = Environment.GetEnvironmentVariable(
-            DoomLauncherDatabaseLocator.DatabaseEnvironmentVariable);
-        if (!string.IsNullOrWhiteSpace(database))
-        {
-            var databasePath = Path.GetFullPath(
-                Environment.ExpandEnvironmentVariables(
-                    database.Trim().Trim('"')));
-            return Path.GetDirectoryName(databasePath)!;
-        }
-
-        var applicationDirectory = AppContext.BaseDirectory.TrimEnd(
-            Path.DirectorySeparatorChar,
-            Path.AltDirectorySeparatorChar);
-        return Path.GetFileName(applicationDirectory).Equals(
-            "WinUI",
-            StringComparison.OrdinalIgnoreCase)
-            ? Path.GetDirectoryName(applicationDirectory)!
-            : applicationDirectory;
-    }
+    private static string GetPortableRoot() => PortableInstallation.Root;
 }

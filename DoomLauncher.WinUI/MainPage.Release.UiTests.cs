@@ -1,6 +1,7 @@
 using System.Diagnostics;
 using System.Text.Json;
 using DoomLauncher.WinUI.Models;
+using DoomLauncher.WinUI.Services;
 using DoomLauncher.WinUI.ViewModels;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Automation.Peers;
@@ -185,9 +186,20 @@ public sealed partial class MainPage
                 Check(CollectionOverviewHost.Visibility==Visibility.Visible,"Collection overview remains usable after repeated table/tile navigation");
             }
             using var process=Process.GetCurrentProcess();
-            var modules=process.Modules.Cast<ProcessModule>().Where(m=>m.ModuleName is "coreclr.dll" or "Microsoft.ui.xaml.dll").ToArray();
-            Check(modules.Any(m=>m.ModuleName=="coreclr.dll" && Path.GetFullPath(m.FileName).StartsWith(Path.Combine(root,"WinUI"),StringComparison.OrdinalIgnoreCase)),
+            string[] runtimeFiles = ["Microsoft.WindowsAppRuntime.dll", "Microsoft.UI.Xaml.dll"];
+            var modules = process.Modules.Cast<ProcessModule>()
+                .Where(m => runtimeFiles.Contains(m.ModuleName, StringComparer.OrdinalIgnoreCase)).ToArray();
+            foreach (var file in runtimeFiles)
+                Check(modules.Any(m => string.Equals(Path.GetFullPath(m.FileName),
+                        Path.Combine(AppContext.BaseDirectory, file), StringComparison.OrdinalIgnoreCase)),
+                    $"Application loads its bundled {file}");
+            var runtimeDirectory = System.Runtime.InteropServices.RuntimeEnvironment.GetRuntimeDirectory();
+            Check(Path.TrimEndingDirectorySeparator(runtimeDirectory).Equals(
+                Path.TrimEndingDirectorySeparator(AppContext.BaseDirectory), StringComparison.OrdinalIgnoreCase)
+                && File.Exists(Path.Combine(runtimeDirectory, "System.Private.CoreLib.dll")),
                 "Application loads its bundled .NET runtime");
+            Check(Path.GetFullPath(PortableInstallation.ProgramDirectory).Equals(
+                Path.Combine(root, "WinUI"), StringComparison.OrdinalIgnoreCase), "Program files resolve to the portable installation");
             await File.WriteAllTextAsync(Path.Combine(root,"runtime-evidence.json"),JsonSerializer.Serialize(new { OS=Environment.OSVersion.ToString(),PeakWorkingSet=process.PeakWorkingSet64,Modules=modules.Select(m=>new{m.ModuleName,m.FileName}) }));
         }
         catch(Exception error) { failure=error.ToString(); }

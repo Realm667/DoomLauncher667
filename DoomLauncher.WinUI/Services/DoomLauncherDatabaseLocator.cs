@@ -47,7 +47,7 @@ public sealed class DoomLauncherDatabaseLocator : IDoomLauncherDatabaseLocator
             "DoomLauncher667",
             DatabaseFileName);
 
-        yield return Path.Combine(AppContext.BaseDirectory, DatabaseFileName);
+        yield return Path.Combine(PortableInstallation.ProgramDirectory, DatabaseFileName);
         yield return Path.Combine(Environment.CurrentDirectory, DatabaseFileName);
     }
 }

@@ -15,6 +15,12 @@
    `Data/GameWads`, `Data/Sourceports/<port>`, `Data/Mods`, and optionally
    `Data/Tools/Obsidian`. Supply your own game data and source ports.
 
+On the first launch of each Windows x64 build, .NET extracts the bundled
+runtime into the current user's temporary directory. Subsequent launches
+reuse that copy, including when the launcher is on a network drive. Clearing
+the temporary cache repeats extraction on the next launch. The catalog,
+settings and game files stay in the portable installation.
+
 ## Update
 
 1. Close the launcher and any generation task. Back up the **whole portable folder**

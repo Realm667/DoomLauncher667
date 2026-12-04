@@ -16,8 +16,6 @@ public static class ThemeManager
     private const double MinimumTextContrastRatio = 4.5;
     private const string ThemeDirectoryEnvironmentVariable =
         "DOOMLAUNCHER_THEME_DIRECTORY";
-    private const string DatabaseEnvironmentVariable =
-        "DOOMLAUNCHER_DATABASE";
 
     internal static LauncherThemeAppearance Appearance =>
         (LauncherThemeAppearance)Application.Current.Resources["DoomThemeAppearance"];
@@ -106,27 +104,7 @@ public static class ThemeManager
                     configured.Trim().Trim('"')));
         }
 
-        var database = Environment.GetEnvironmentVariable(
-            DatabaseEnvironmentVariable);
-        if (!string.IsNullOrWhiteSpace(database))
-        {
-            var databasePath = Path.GetFullPath(
-                Environment.ExpandEnvironmentVariables(
-                    database.Trim().Trim('"')));
-            return Path.Combine(
-                Path.GetDirectoryName(databasePath)!,
-                "Data",
-                "Themes");
-        }
-
-        var applicationDirectory = AppContext.BaseDirectory
-            .TrimEnd(Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar);
-        var portableRoot = Path.GetFileName(applicationDirectory).Equals(
-            "WinUI",
-            StringComparison.OrdinalIgnoreCase)
-            ? Path.GetDirectoryName(applicationDirectory)!
-            : applicationDirectory;
-        return Path.Combine(portableRoot, "Data", "Themes");
+        return Path.Combine(PortableInstallation.Root, "Data", "Themes");
     }
 
     private static void EnsureDefaultThemeFiles()
@@ -134,7 +112,7 @@ public static class ThemeManager
         var destination = GetThemeDirectory();
         Directory.CreateDirectory(destination);
         var source = Path.Combine(
-            AppContext.BaseDirectory,
+            PortableInstallation.ProgramDirectory,
             "Assets",
             "Themes");
         if (!Directory.Exists(source))

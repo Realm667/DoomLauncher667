@@ -74,7 +74,7 @@ public sealed partial class MainPage
             && Cards().Where(card => card.Artwork is not null).All(card => card.UseOriginal),
             "The existing achievement views switch to the recolored pixel sprites");
         check(artwork.All(name =>
-                File.Exists(Path.Combine(AppContext.BaseDirectory, "Assets", "Achievements", "Originals", name + ".png"))
+                File.Exists(Path.Combine(PortableInstallation.ProgramDirectory, "Assets", "Achievements", "Originals", name + ".png"))
                 == (AchievementArtworkAssets.GetImage(name, useOriginal: true) is WriteableBitmap)),
             "The original style loads each local sprite and uses Hi-Res for absent sprites");
         foreach (var name in new[] { AchievementArtworkAssets.ExitSign, AchievementArtworkAssets.MapMonitor })

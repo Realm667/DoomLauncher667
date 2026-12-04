@@ -12,7 +12,8 @@
     <WindowsPackageType>None</WindowsPackageType>
     <SelfContained>true</SelfContained>
     <WindowsAppSDKSelfContained>true</WindowsAppSDKSelfContained>
-    <PublishSingleFile>false</PublishSingleFile>
+    <PublishSingleFile Condition="'$(Configuration)' == 'Release' and '$(RuntimeIdentifier)' == 'win-x64'">true</PublishSingleFile>
+    <EnableCompressionInSingleFile Condition="'$(PublishSingleFile)' == 'true'">true</EnableCompressionInSingleFile>
     <PublishTrimmed>false</PublishTrimmed>
     <UseWinUI>true</UseWinUI>
     <WinUISDKReferences>false</WinUISDKReferences>
@@ -85,6 +86,9 @@
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
       <CopyToPublishDirectory>PreserveNewest</CopyToPublishDirectory>
     </Content>
+    <!-- Keep the portable theme templates and redistributable notices accessible beside the executable. -->
+    <Content Update="Assets\Themes\**\*;Assets\Fonts\*.txt;Assets\ApplyUpdate.ps1" ExcludeFromSingleFile="true" />
+    <None Update="Assets\Themes\**\*;Assets\Fonts\*.txt;Assets\ApplyUpdate.ps1" ExcludeFromSingleFile="true" />
   </ItemGroup>
 
   <ItemGroup>

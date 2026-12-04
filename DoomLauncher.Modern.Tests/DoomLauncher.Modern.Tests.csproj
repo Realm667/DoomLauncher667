@@ -47,6 +47,7 @@
       <Link>Core\Launch\%(Filename)%(Extension)</Link>
     </Compile>
     <Compile Include="..\DoomLauncher.WinUI\Services\DoomLauncherDatabaseLocator.cs" Link="Services\DoomLauncherDatabaseLocator.cs" />
+    <Compile Include="..\DoomLauncher.WinUI\Services\PortableInstallation.cs" Link="Services\PortableInstallation.cs" />
     <Compile Include="..\DoomLauncher.WinUI\Services\DatabaseTextSanitizer.cs" Link="Services\DatabaseTextSanitizer.cs" />
     <Compile Include="..\DoomLauncher.WinUI\Services\UiLocalization.cs" Link="Services\UiLocalization.cs" />
     <Compile Include="..\DoomLauncher.WinUI\Services\AppVersion.cs" Link="Services\AppVersion.cs" />

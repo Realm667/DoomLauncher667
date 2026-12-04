@@ -61,7 +61,7 @@ internal static class AchievementArtworkAssets
     }
 
     private static string OriginalPath(string name) =>
-        Path.Combine(AppContext.BaseDirectory, "Assets", "Achievements", "Originals", name + ".png");
+        Path.Combine(PortableInstallation.ProgramDirectory, "Assets", "Achievements", "Originals", name + ".png");
 
     private static WriteableBitmap? LoadOriginal(string path)
     {

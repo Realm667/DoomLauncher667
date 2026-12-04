@@ -1896,29 +1896,7 @@ public sealed partial class MainViewModel(
         }
     }
 
-    private static string GetPortableRoot()
-    {
-        var configuredDatabase = Environment.GetEnvironmentVariable(
-            DoomLauncherDatabaseLocator.DatabaseEnvironmentVariable);
-        if (!string.IsNullOrWhiteSpace(configuredDatabase))
-        {
-            return Path.GetDirectoryName(Path.GetFullPath(
-                Environment.ExpandEnvironmentVariables(
-                    configuredDatabase.Trim().Trim('"'))))!;
-        }
-
-        var applicationDirectory = Path.GetFullPath(AppContext.BaseDirectory)
-            .TrimEnd(
-                Path.DirectorySeparatorChar,
-                Path.AltDirectorySeparatorChar);
-        return string.Equals(
-            Path.GetFileName(applicationDirectory),
-            "WinUI",
-            StringComparison.OrdinalIgnoreCase)
-            ? Directory.GetParent(applicationDirectory)?.FullName
-                ?? applicationDirectory
-            : applicationDirectory;
-    }
+    private static string GetPortableRoot() => PortableInstallation.Root;
 
     private IOrderedEnumerable<LibraryItem> Order<TKey>(
         IEnumerable<LibraryItem> source,

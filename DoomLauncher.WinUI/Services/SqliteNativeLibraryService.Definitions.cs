@@ -271,6 +271,7 @@ public sealed partial class SqliteNativeLibraryService
                 physicalDirectory,
                 Path.GetDirectoryName(databasePath)!,
                 ResolveGameFileDirectory(databasePath, configuration),
+                PortableInstallation.ProgramDirectory,
                 AppContext.BaseDirectory);
         }
 

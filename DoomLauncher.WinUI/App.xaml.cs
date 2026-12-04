@@ -79,9 +79,7 @@ public partial class App : Application
                     try { databasePath = new DoomLauncherDatabaseLocator().FindDatabase(); }
                     catch (FileNotFoundException)
                     {
-                        var baseDirectory = new DirectoryInfo(AppContext.BaseDirectory);
-                        databasePath = Path.Combine(baseDirectory.Name.Equals("WinUI", StringComparison.OrdinalIgnoreCase)
-                            ? baseDirectory.Parent!.FullName : baseDirectory.FullName, DoomLauncherDatabaseLocator.DatabaseFileName);
+                        databasePath = Path.Combine(PortableInstallation.Root, DoomLauncherDatabaseLocator.DatabaseFileName);
                     }
                 }
                 _installationLease = InstallationLease.Acquire(databasePath);
