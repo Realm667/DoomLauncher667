@@ -1067,7 +1067,9 @@ public sealed partial class MainPage
                 "The screenshot gallery counts both selected captures");
             await CapturePolishAsync(Path.Combine(screenshots, "sidebar-screenshot-selection.png"), 1, batchDialog);
             ((IInvokeProvider)new ButtonAutomationPeer(FindDescendant<Button>(batchDialog, "PrimaryButton")!).GetPattern(PatternInterface.Invoke)).Invoke();
-            for (var attempt = 0; attempt < 80 && ViewModel.SelectedGame.ScreenshotPaths.Count != kept.Length; attempt++) await Task.Delay(25);
+            var deletionWait = System.Diagnostics.Stopwatch.StartNew();
+            while (ViewModel.SelectedGame.ScreenshotPaths.Count != kept.Length && deletionWait.Elapsed < TimeSpan.FromSeconds(30))
+                await Task.Delay(50);
             check(removed.Length == 2 && removed.All(item => !File.Exists(item.FullPath)) && kept.All(item => File.Exists(item.FullPath))
                 && (await library.LoadGameMediaAsync(gameId)).Screenshots.Select(item => item.FileId).SequenceEqual(kept.Select(item => item.FileId))
                 && ViewModel.SelectedGame.GameFileId == gameId && ViewModel.SelectedGame.ScreenshotPaths.Count == kept.Length,

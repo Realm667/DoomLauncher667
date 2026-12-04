@@ -1,4 +1,5 @@
 using System.Diagnostics;
+using System.Collections.Specialized;
 using System.Text.Json;
 using DoomLauncher.WinUI.Models;
 using DoomLauncher.WinUI.Services;
@@ -15,7 +16,7 @@ public sealed partial class MainPage
     // selection bindings and native layout, rather than timing a detached LINQ query.
     private async Task RunPerformanceChecksAsync()
     {
-        if (!Environment.GetCommandLineArgs().Any(arg => arg is "--ui-performance-test" or "--ui-startup-test" or "--ui-collection-test" or "--ui-refresh-visual-test" or "--ui-version-group-performance-test")) return;
+        if (!Environment.GetCommandLineArgs().Any(arg => arg is "--ui-performance-test" or "--ui-startup-test" or "--ui-collection-test" or "--ui-refresh-visual-test" or "--ui-version-group-performance-test" or "--ui-library-source-test")) return;
         var root = Environment.GetEnvironmentVariable("DOOMLAUNCHER_UI_TEST_ROOT");
         if (root is null || !File.Exists(Path.Combine(root, ".ui-test-instance"))
             || !Path.GetFullPath(GetPortableRoot()).TrimEnd('\\').Equals(Path.GetFullPath(root).TrimEnd('\\'), StringComparison.OrdinalIgnoreCase))
@@ -60,6 +61,27 @@ public sealed partial class MainPage
                 .Single(item => item.Tag?.ToString() == section.ToString());
             await Layout();
         }
+        async Task CheckSortFocusAsync()
+        {
+            ViewModel.SelectedGame = ViewModel.Games[10]; SyncSelection();
+            GameList.ScrollIntoView(ViewModel.SelectedGame); await Layout();
+            var entered = ((Control)GameList.ContainerFromItem(ViewModel.SelectedGame)).Focus(FocusState.Keyboard);
+            // ScrollIntoView and focus may initiate a native scroll after UpdateLayout.
+            await Task.Delay(250); await Layout();
+            var focusedId = ViewModel.SelectedGame.GameFileId;
+            diagnostics["sort-viewport-before"] = FindDescendant<ScrollViewer>(GameList)?.VerticalOffset ?? 0;
+            ViewModel.SetSortOrder(LibrarySortOrder.Title, true); SyncSelection(); await Layout();
+            await Task.Delay(250); await Layout();
+            diagnostics["sort-viewport-after"] = FindDescendant<ScrollViewer>(GameList)?.VerticalOffset ?? 0;
+            var focusInList = false;
+            for (var focused = Microsoft.UI.Xaml.Input.FocusManager.GetFocusedElement(XamlRoot) as DependencyObject;
+                 focused is not null; focused = VisualTreeHelper.GetParent(focused))
+                if (ReferenceEquals(focused, GameList)) { focusInList = true; break; }
+            Check(focusInList && ViewModel.SelectedGame.GameFileId == focusedId, "Sort retains keyboard context and selected mod");
+            diagnostics["sort-focus-entered"] = entered ? 1 : 0;
+            diagnostics["sort-focus-in-list"] = focusInList ? 1 : 0;
+            diagnostics["sort-selected-mod-retained"] = ViewModel.SelectedGame.GameFileId == focusedId ? 1 : 0;
+        }
         string? error = null;
         try
         {
@@ -92,6 +114,13 @@ public sealed partial class MainPage
             Check(count >= 65 && GameList.ContainerFromIndex(0) is not null, "Library is rendered");
             var realized = Enumerable.Range(0, count).Count(i => GameList.ContainerFromIndex(i) is not null);
             Check(realized < Math.Min(100, count), $"List virtualization: {realized}/{count}");
+            if (Environment.GetCommandLineArgs().Contains("--ui-library-source-test"))
+            {
+                Check(await VerifyLibraryRowsWhileScrollingAsync(Layout), "Filtering while scrolling publishes one complete row snapshot");
+                ViewModel.Filter(""); SyncSelection(); await Layout();
+                await CheckSortFocusAsync();
+                return;
+            }
             if (Environment.GetCommandLineArgs().Contains("--ui-startup-test"))
             {
                 foreach (var (stage, milliseconds) in _app.StartupTimings)
@@ -125,6 +154,7 @@ public sealed partial class MainPage
                     Check(diagnostics["collection-realized"] < Math.Min(100, diagnostics["collection-items"]), "Collection rows are virtualized");
                 return;
             }
+            _showCollectionList = true;
             var collectionGroups = ViewModel.CollectionGroups;
             for (var run = 0; run < 3; run++)
             {
@@ -154,23 +184,7 @@ public sealed partial class MainPage
             await Measure("refresh-catalog", () => ViewModel.RefreshAsync());
             Check(ViewModel.SelectedGame.GameFileId == selectedId && ReferenceEquals(GameList.SelectedItem, ViewModel.SelectedGame), "Refresh retains native selection");
             Check(Math.Abs((FindDescendant<ScrollViewer>(GameList)?.VerticalOffset ?? 0) - refreshOffset) < 5, "Refresh retains viewport");
-            ViewModel.SelectedGame = ViewModel.Games[10]; SyncSelection();
-            GameList.ScrollIntoView(ViewModel.SelectedGame); await Layout();
-            ((Control)GameList.ContainerFromItem(ViewModel.SelectedGame)).Focus(FocusState.Keyboard);
-            // ScrollIntoView/focus can animate after UpdateLayout has returned.
-            // Start the state-retention check from a settled, visible selection.
-            await Task.Delay(250); await Layout();
-            var focusedId = ViewModel.SelectedGame.GameFileId;
-            var focusOffset = FindDescendant<ScrollViewer>(GameList)?.VerticalOffset ?? 0;
-            diagnostics["sort-viewport-before"] = focusOffset;
-            ViewModel.SetSortOrder(LibrarySortOrder.Title, true); SyncSelection(); await Layout();
-            await Task.Delay(250); await Layout();
-            diagnostics["sort-viewport-after"] = FindDescendant<ScrollViewer>(GameList)?.VerticalOffset ?? 0;
-            var focusInList = false;
-            for (var focused = Microsoft.UI.Xaml.Input.FocusManager.GetFocusedElement(XamlRoot) as DependencyObject;
-                 focused is not null; focused = VisualTreeHelper.GetParent(focused))
-                if (ReferenceEquals(focused, GameList)) { focusInList = true; break; }
-            Check(focusInList && ViewModel.SelectedGame.GameFileId == focusedId, "Sort retains keyboard context and selected mod");
+            await CheckSortFocusAsync();
             // Reordering can move the visible anchor. Selection and keyboard
             // context remain invariant; navigation and refresh have separate
             // strict viewport checks.
@@ -200,6 +214,30 @@ public sealed partial class MainPage
             File.Move(report + ".tmp", report, true);
             if (!Environment.GetCommandLineArgs().Contains("--keep-test-window")) _app.MainWindow!.Close();
         }
+    }
+
+    private async Task<bool> VerifyLibraryRowsWhileScrollingAsync(Func<Task> layout)
+    {
+        var source = (ReconciledCollection<LibraryItem>)GameList.ItemsSource;
+        var changes = 0;
+        var completed = false;
+        void RowsChanged(object? sender, NotifyCollectionChangedEventArgs args)
+        {
+            changes++;
+            completed = args.Action == NotifyCollectionChangedAction.Reset && source.SequenceEqual(ViewModel.ListRows);
+        }
+
+        source.CollectionChanged += RowsChanged;
+        try
+        {
+            var scroller = FindDescendant<ScrollViewer>(GameList)!;
+            scroller.ChangeView(null, scroller.ScrollableHeight, null, false);
+            ViewModel.Filter("Seed 010");
+            await layout();
+            return changes == 1 && completed && ReferenceEquals(source, GameList.ItemsSource)
+                && GameList.Items.Cast<LibraryItem>().SequenceEqual(ViewModel.ListRows);
+        }
+        finally { source.CollectionChanged -= RowsChanged; }
     }
 
     private async Task<double> MeasurePortableInputAsync(Func<Task> layout, Func<string, Func<Task>, Task> measure,

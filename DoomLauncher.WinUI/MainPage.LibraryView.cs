@@ -19,10 +19,12 @@ public sealed partial class MainPage
 
     private void ConfigureLibraryReconciliation(ReconciledCollection<LibraryItem> items, bool isList)
     {
-        var nativeView = isList ? (ListViewBase)GameList : GameGrid;
-        if (isList)
-            nativeView.ItemsSource = items.ToArray();
-
+        var nativeRows = isList ? new ReconciledCollection<LibraryItem>() : null;
+        if (nativeRows is not null)
+        {
+            nativeRows.ReplaceAll(items);
+            GameList.ItemsSource = nativeRows;
+        }
         double vertical = 0, horizontal = 0;
         bool restoreFocus = false;
         DependencyObject? focusBeforeUpdate = null;
@@ -37,40 +39,32 @@ public sealed partial class MainPage
         {
             if (isList) _updatingVersionRows = true;
             if (_showList != isList) return;
-            var scroll = FindDescendant<ScrollViewer>(nativeView);
+            var list = isList ? (Control)GameList : GameGrid;
+            var scroll = FindDescendant<ScrollViewer>(list);
             vertical = scroll?.VerticalOffset ?? 0;
             horizontal = scroll?.HorizontalOffset ?? 0;
             focusBeforeUpdate = FocusManager.GetFocusedElement(XamlRoot) as DependencyObject;
-            restoreFocus = IsInside(focusBeforeUpdate, nativeView);
+            restoreFocus = IsInside(focusBeforeUpdate, list);
         };
         items.Updated += () =>
         {
-            if (isList)
+            if (nativeRows is not null)
             {
                 try
                 {
-                    // Publish the completed rows once. Updating WinUI's live source during
-                    // a scroll lets recycling and collection changes compete over item indices.
-                    nativeView.ItemsSource = items.ToArray();
+                    // Report one change only after all of the visible rows are ready.
+                    // WinUI gets to keep its data source and existing keyboard context.
+                    nativeRows.ReplaceAll(items);
                 }
-                finally
-                {
-                    _updatingVersionRows = false;
-                }
+                finally { _updatingVersionRows = false; }
             }
             if (_showList != isList) return;
             var current = ++generation;
             var savedVertical = vertical; var savedHorizontal = horizontal; var savedFocus = restoreFocus;
             var savedFocusElement = focusBeforeUpdate;
-            var focusAfterPublishing = isList && savedFocus
-                ? FocusManager.GetFocusedElement(XamlRoot) as DependencyObject
-                : null;
             DispatcherQueue.TryEnqueue(Microsoft.UI.Dispatching.DispatcherQueuePriority.Low, () =>
             {
                 if (current != generation || _loadCancellation.IsCancellationRequested || _showList != isList) return;
-                var focusBeforeLayout = isList && savedFocus
-                    ? FocusManager.GetFocusedElement(XamlRoot) as DependencyObject
-                    : null;
                 // ApplyFilter has now restored the final selection. Navigation
                 // and Latest enqueue their explicit target viewport afterward.
                 SyncSelection();
@@ -80,13 +74,8 @@ public sealed partial class MainPage
                 var focusSurvived = ReferenceEquals(focused, savedFocusElement)
                     && focused is FrameworkElement { IsLoaded: true };
                 var stillInList = IsInside(focused, list);
-                // Replacing ItemsSource can move focus to another control automatically.
-                // Restore it if nothing has taken focus since the replacement.
-                var restoreAfterPublishing = isList
-                    && (ReferenceEquals(focusBeforeLayout, savedFocusElement)
-                        || ReferenceEquals(focusBeforeLayout, focusAfterPublishing));
                 if (savedFocus && !focusSurvived
-                    && (restoreAfterPublishing || focused is null or FrameworkElement { IsLoaded: false } || stillInList))
+                    && (focused is null or FrameworkElement { IsLoaded: false } || stillInList))
                 {
                     // Leave a surviving focus alone. Refocusing a ListView can
                     // initiate another scroll; a new focus outside it belongs

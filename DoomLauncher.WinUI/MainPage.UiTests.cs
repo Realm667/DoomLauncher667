@@ -207,15 +207,8 @@ public sealed partial class MainPage
                 && KeyboardAccelerators.Any(item => item.Key == Windows.System.VirtualKey.Escape), "Import/search/back keyboard navigation is registered");
             ViewModel.Filter("Seed"); SearchBox.Text = "Seed";
             await Layout();
-            var scrollSource = (IReadOnlyList<LibraryItem>)GameList.ItemsSource;
-            var originalRows = scrollSource.ToArray();
-            var libraryScroller = FindDescendant<ScrollViewer>(GameList)!;
-            libraryScroller.ChangeView(null, libraryScroller.ScrollableHeight, null, false);
-            ViewModel.Filter("Seed 010");
-            await Layout();
-            Check(scrollSource.SequenceEqual(originalRows) && !ReferenceEquals(scrollSource, GameList.ItemsSource)
-                && GameList.Items.Cast<LibraryItem>().SequenceEqual(ViewModel.ListRows),
-                "Filtering during a scroll publishes complete rows without mutating WinUI's previous source");
+            Check(await VerifyLibraryRowsWhileScrollingAsync(Layout),
+                "Filtering during a scroll publishes all rows in a single notification on the same native source");
             ViewModel.Filter("Seed");
             ViewModel.SetSortOrder(LibrarySortOrder.Title, toggleDirection: true);
             await Layout();
