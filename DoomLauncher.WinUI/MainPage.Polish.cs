@@ -50,23 +50,25 @@ public sealed partial class MainPage
             ContentLayout.Padding = new Thickness(profile.Padding, 14, profile.Padding, 16);
             ApplyHeaderLayout(profile);
             HomeScrollViewer.Margin = new Thickness(0, 0, -Math.Min(profile.Padding, HomeScrollbarGutter), 0);
-            HomeBoard.Margin = new Thickness(0, 0, HomeScrollbarGutter, 0);
             Grid.SetRow(LibraryViewTools, profile.StackedTools ? 1 : 0);
             Grid.SetColumn(LibraryViewTools, profile.StackedTools ? 0 : 1);
             Grid.SetColumnSpan(LibraryViewTools, profile.StackedTools ? 2 : 1);
             LibraryViewTools.Margin = new Thickness(0, profile.StackedTools ? 8 : 0, 0, 0);
             LibraryDetailsColumn.Width = new GridLength(profile.InlineDetails ? profile.DetailsWidth : 0);
-            CollectionGridDetailsColumn.Width = LibraryDetailsColumn.Width;
-            CollectionListDetailsColumn.Width = LibraryDetailsColumn.Width;
             LibraryDetailsPane.Visibility = profile.InlineDetails ? Visibility.Visible : Visibility.Collapsed;
             CompactDetailsButton.Visibility = profile.InlineDetails ? Visibility.Collapsed : Visibility.Visible;
             CompactDetailsButton.IsEnabled = !ViewModel.SelectedGame.IsPlaceholder;
-            CompactCollectionDetailsButton.Visibility = CompactDetailsButton.Visibility;
-            CompactCollectionDetailsButton.IsEnabled = CompactDetailsButton.IsEnabled;
-            Grid.SetRow(CollectionActionToolbar, profile.StackedHeader ? 1 : 0);
-            Grid.SetColumn(CollectionActionToolbar, profile.StackedHeader ? 0 : 2);
-            Grid.SetColumnSpan(CollectionActionToolbar, profile.StackedHeader ? 3 : 1);
-            CollectionActionToolbar.MaxWidth = Math.Max(240, ContentLayout.ActualWidth - 60);
+            if (CollectionWorkspace is not null)
+            {
+                CollectionGridDetailsColumn.Width = LibraryDetailsColumn.Width;
+                CollectionListDetailsColumn.Width = LibraryDetailsColumn.Width;
+                CompactCollectionDetailsButton.Visibility = CompactDetailsButton.Visibility;
+                CompactCollectionDetailsButton.IsEnabled = CompactDetailsButton.IsEnabled;
+                Grid.SetRow(CollectionActionToolbar, profile.StackedHeader ? 1 : 0);
+                Grid.SetColumn(CollectionActionToolbar, profile.StackedHeader ? 0 : 2);
+                Grid.SetColumnSpan(CollectionActionToolbar, profile.StackedHeader ? 3 : 1);
+                CollectionActionToolbar.MaxWidth = Math.Max(240, ContentLayout.ActualWidth - 60);
+            }
             CollectionsViewTools.MaxWidth = Math.Max(240, ContentLayout.ActualWidth - 60);
         }
         finally { _arrangingResponsiveLayout = false; }
@@ -196,23 +198,26 @@ public sealed partial class MainPage
             { e.Handled=true;CompactDetails_Click(target,new RoutedEventArgs()); }
         };
         KeyboardAccelerators.Add(details);
-        foreach(var list in new Control[] { GameList,GameGrid,CollectionDetailGameList,CollectionDetailGameGrid })
-        {
-            list.UseSystemFocusVisuals=true;
-            var menu=new KeyboardAccelerator { Key=VirtualKey.F10, Modifiers=VirtualKeyModifiers.Shift };
-            menu.Invoked += (_, e) =>
-            {
-                if (!CanUseLibraryShortcuts || CreateLibraryItemContextMenu(list) is not { } flyout) return;
-                e.Handled = true;
-                flyout.ShowAt(list);
-            };
-            list.KeyboardAccelerators.Add(menu);
-        }
+        ConfigureListContextShortcut(GameList);
+        ConfigureListContextShortcut(GameGrid);
         foreach (var nav in ShellNavigation.MenuItems.OfType<NavigationViewItem>())
         {
             nav.SetBinding(AutomationProperties.NameProperty,new Microsoft.UI.Xaml.Data.Binding { Source=nav,Path=new PropertyPath("Content") });
             nav.SetBinding(ToolTipService.ToolTipProperty,new Microsoft.UI.Xaml.Data.Binding { Source=nav,Path=new PropertyPath("Content") });
         }
+    }
+
+    private void ConfigureListContextShortcut(Control list)
+    {
+        list.UseSystemFocusVisuals = true;
+        var menu = new KeyboardAccelerator { Key = VirtualKey.F10, Modifiers = VirtualKeyModifiers.Shift };
+        menu.Invoked += (_, e) =>
+        {
+            if (!CanUseLibraryShortcuts || CreateLibraryItemContextMenu(list) is not { } flyout) return;
+            e.Handled = true;
+            flyout.ShowAt(list);
+        };
+        list.KeyboardAccelerators.Add(menu);
     }
 
     private void UpdateSortDescription()

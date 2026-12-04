@@ -453,6 +453,8 @@ public sealed partial class MainPage
 
     private void UpdateCollectionsViewControls()
     {
+        if (CollectionWorkspace is null)
+            return;
         var showingDetail = _selectedCollectionGroup is not null;
         if (showingDetail)
             FindName(_showCollectionDetailList ? nameof(CollectionListDetailsPane) : nameof(CollectionGridDetailsPane));

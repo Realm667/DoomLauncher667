@@ -100,6 +100,7 @@ public partial class App : Application
                 _window = main;
                 using var unloaded = main.Page.LoadToken.Register(cancellation.Cancel);
                 MarkStartup("window-created");
+                await main.Page.ApplyStartupPreferencesAsync();
                 await main.PrepareStartupWindowAsync();
                 MarkStartup("window-layout");
                 ReportStartupProgress(35);

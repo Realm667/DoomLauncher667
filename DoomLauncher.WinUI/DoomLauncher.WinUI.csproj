@@ -135,7 +135,14 @@
 
   <!-- Publish Properties -->
   <PropertyGroup>
-    <PublishReadyToRun>False</PublishReadyToRun>
+    <PublishReadyToRun Condition="'$(RuntimeIdentifier)' == 'win-x64'">true</PublishReadyToRun>
     <PublishTrimmed>False</PublishTrimmed>
   </PropertyGroup>
+  <!-- Precompile the launcher and its generated XAML bindings. Keep the vendor
+       assemblies at their shipped sizes for portable installations on SMB. -->
+  <Target Name="KeepPortableDependenciesUnchanged" BeforeTargets="PrepareForPublish" Condition="'$(PublishReadyToRun)' == 'true'">
+    <ItemGroup>
+      <PublishReadyToRunExclude Include="@(ReferenceCopyLocalPaths->'%(Filename)%(Extension)')" />
+    </ItemGroup>
+  </Target>
 </Project>

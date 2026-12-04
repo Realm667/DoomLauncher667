@@ -943,6 +943,11 @@
                             ScrollViewer.HorizontalScrollMode="Enabled"
                             SelectionMode="Single"
                             ItemContainerStyle="{StaticResource DataTableRowStyle}">
+                            <ListView.ItemsPanel>
+                                <ItemsPanelTemplate>
+                                    <ItemsStackPanel CacheLength="1" />
+                                </ItemsPanelTemplate>
+                            </ListView.ItemsPanel>
                             <ListView.ItemTemplate>
                                 <DataTemplate x:DataType="models:LibraryItem">
                                     <Grid
@@ -1132,7 +1137,7 @@
             <ScrollViewer x:Name="HomeScrollViewer" Grid.Row="2"
                 HorizontalContentAlignment="Stretch" HorizontalScrollBarVisibility="Disabled"
                 VerticalScrollBarVisibility="Auto" Visibility="{x:Bind ViewModel.HomeVisibility, Mode=OneWay}">
-                <StackPanel x:Name="HomeBoard" Spacing="22">
+                <StackPanel x:Name="HomeBoard" x:Load="False" Spacing="22">
                     <Grid x:Name="HomeShowcase" SizeChanged="HomeShowcase_SizeChanged"
                         Visibility="{x:Bind ViewModel.HomeFeaturedVisibility, Mode=OneWay}">
                         <Grid.RowDefinitions>
@@ -1338,6 +1343,8 @@
                 </StackPanel>
             </ScrollViewer>
             <Grid
+                x:Name="CollectionWorkspace"
+                x:Load="False"
                 Grid.Row="2"
                 Visibility="{x:Bind ViewModel.CollectionsVisibility, Mode=OneWay}">
                 <Grid x:Name="CollectionGridHost">
@@ -1988,6 +1995,7 @@
                 Visibility="{x:Bind ViewModel.MultiplayerVisibility, Mode=OneWay}" />
             <Grid
                 x:Name="DiscoverHost"
+                x:Load="False"
                 Grid.Row="2"
                 Visibility="{x:Bind ViewModel.DiscoverVisibility, Mode=OneWay}">
                 <Grid.RowDefinitions>
@@ -2101,7 +2109,7 @@
                 VerticalScrollBarVisibility="Auto"
                 x:Name="AchievementsScrollViewer"
                 Visibility="{Binding ViewModel.AchievementsVisibility, ElementName=RootPage}">
-                    <StackPanel Spacing="24">
+                    <StackPanel x:Name="AchievementBoard" x:Load="False" Spacing="24">
                     <ItemsControl ItemsSource="{Binding ViewModel.AchievementSummary, ElementName=RootPage}">
                         <ItemsControl.ItemsPanel>
                             <ItemsPanelTemplate>

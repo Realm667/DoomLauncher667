@@ -228,6 +228,20 @@ public sealed partial class MainPage
             && displayed.ActualWidth > 0 && displayed.Source is Microsoft.UI.Xaml.Media.Imaging.BitmapImage { PixelWidth: > 0 } source
             && source.UriSource == new Uri(item.CatalogEntry.DetailArtworkPath)
             && Descendants(LibraryDetailsPane).OfType<TextBlock>().Any(label => label.Text == item.Title && label.ActualWidth > 0);
+        void EnterText(string text) { input.SelectAll(); input.SelectedText = text; }
+        bool ShowsSearchResult(LibraryItem item) =>
+            ViewModel.Games.Count == 1 && ReferenceEquals(ViewModel.Games[0], item)
+            && GameList.ContainerFromItem(item) is ListViewItem { ActualWidth: > 0 } row
+            && Descendants(row).OfType<TextBlock>().Any(label => label.Tag as string == "LibraryRowTitle"
+                && label.ActualWidth > 0 && label.Inlines.OfType<Microsoft.UI.Xaml.Documents.Run>()
+                    .Any(run => run.Text == item.LibraryListTitle));
+        if (Environment.GetCommandLineArgs().Contains("--ui-first-search-test"))
+        {
+            await MeasureFrame("first-search", () => EnterText(first.Title),
+                () => ShowsSearchResult(first) && DetailsReady(first));
+            check(ShowsSearchResult(first) && DetailsReady(first), "First search displays its result, selection and preview");
+            return startup;
+        }
         await MeasureFrame("first-selection", () => GameList.SelectedItem = first, () => DetailsReady(first));
         await MeasureFrame("selection", () => GameList.SelectedItem = second, () => DetailsReady(second));
         GameList.SelectedItem = first;
@@ -236,14 +250,8 @@ public sealed partial class MainPage
         await layout();
         check(DetailsReady(second), "A rapid selection change displays the final title and preview");
 
-        void EnterText(string text) { input.SelectAll(); input.SelectedText = text; }
         var query = first.Title;
-        var expected = ViewModel.Games.Where(item => item.Title.Equals(query, StringComparison.OrdinalIgnoreCase)).ToArray();
-        await MeasureFrame("search-input", () => EnterText(query), () => ViewModel.Games.SequenceEqual(expected)
-            && GameList.ContainerFromItem(first) is ListViewItem { ActualWidth: > 0 } row
-            && Descendants(row).OfType<TextBlock>().Any(label => label.Tag as string == "LibraryRowTitle"
-                && label.ActualWidth > 0 && label.Inlines.OfType<Microsoft.UI.Xaml.Documents.Run>()
-                    .Any(run => run.Text == first.LibraryListTitle)));
+        await MeasureFrame("search-input", () => EnterText(query), () => ShowsSearchResult(first));
         EnterText("zzzz");
         await Task.Delay(15);
         EnterText(second.Title[..Math.Min(2, second.Title.Length)]);

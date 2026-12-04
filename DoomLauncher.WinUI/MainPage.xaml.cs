@@ -57,7 +57,6 @@ public sealed partial class MainPage : Page
             _app.LibraryFeatures);
         ViewModel.AchievementOverlayRequested += ViewModel_AchievementOverlayRequested;
         InitializeComponent();
-        HomeFeaturedHost.AddHandler(UIElement.PointerMovedEvent, (PointerEventHandler)HomeFeaturedHost_PointerEntered, handledEventsToo: true);
         AchievementArtworkStyle.UseOriginal = _app.InitialUserState.UseOriginalAchievementArtwork;
         if (_app.InitialUserState.TileWidth is { } tileWidth)
             TileLayout.SetWidth(tileWidth);
@@ -151,7 +150,7 @@ public sealed partial class MainPage : Page
     private AccordionDensityLayout AccordionDensity =>
         (AccordionDensityLayout)Resources[nameof(AccordionDensityLayout)];
 
-    internal async Task InitializeStartupAsync(Task<StartupLibrary> preparation)
+    internal async Task ApplyStartupPreferencesAsync()
     {
         _userState = _app.InitialUserState;
         var testedThemes = _userState.TestedThemes.ToHashSet(
@@ -182,8 +181,12 @@ public sealed partial class MainPage : Page
         RebuildCollectionFilterButtons();
         SyncColumnMenu();
         SyncCollectionColumnMenu();
-        StartFirstSetupAcceptance();
         _app.MarkStartup("page-settings");
+    }
+
+    internal async Task InitializeStartupAsync(Task<StartupLibrary> preparation)
+    {
+        StartFirstSetupAcceptance();
         var library = await preparation;
         var interactiveSetup = library.Step is StartupStep.Migration or StartupStep.Wizard;
         if (library.Step == StartupStep.Migration)
@@ -252,17 +255,40 @@ public sealed partial class MainPage : Page
         object? sender,
         PropertyChangedEventArgs args)
     {
-        if (args.PropertyName == nameof(MainViewModel.ActiveSection)
-            && ViewModel.ActiveSection == LibrarySection.Generate && GenerateScrollViewer is null)
+        if (args.PropertyName == nameof(MainViewModel.ActiveSection))
         {
-            FindName(nameof(GenerateScrollViewer));
-            ApplyGeneratorLocalization();
+            switch (ViewModel.ActiveSection)
+            {
+                case LibrarySection.Home when HomeBoard is null:
+                    var board = (StackPanel)FindName(nameof(HomeBoard));
+                    board.Margin = new Thickness(0, 0, HomeScrollbarGutter, 0);
+                    HomeFeaturedHost.AddHandler(UIElement.PointerMovedEvent, (PointerEventHandler)HomeFeaturedHost_PointerEntered, handledEventsToo: true);
+                    break;
+                case LibrarySection.Achievements when AchievementBoard is null:
+                    FindName(nameof(AchievementBoard));
+                    break;
+                case LibrarySection.Collections when CollectionWorkspace is null:
+                    FindName(nameof(CollectionWorkspace));
+                    ConfigureListContextShortcut(CollectionDetailGameList);
+                    ConfigureListContextShortcut(CollectionDetailGameGrid);
+                    UpdateCollectionsViewControls();
+                    ApplyResponsiveLayout();
+                    break;
+                case LibrarySection.Discover when DiscoverHost is null:
+                    FindName(nameof(DiscoverHost));
+                    break;
+                case LibrarySection.Generate when GenerateScrollViewer is null:
+                    FindName(nameof(GenerateScrollViewer));
+                    ApplyGeneratorLocalization();
+                    break;
+            }
         }
         if (args.PropertyName == nameof(MainViewModel.SelectedGame))
         {
             SyncSelection();
             CompactDetailsButton.IsEnabled = !ViewModel.SelectedGame.IsPlaceholder;
-            CompactCollectionDetailsButton.IsEnabled = CompactDetailsButton.IsEnabled;
+            if (CompactCollectionDetailsButton is not null)
+                CompactCollectionDetailsButton.IsEnabled = CompactDetailsButton.IsEnabled;
         }
         if (!ViewModel.IsLoading && args.PropertyName is nameof(MainViewModel.SelectedGame) or nameof(MainViewModel.IsLoading))
             _ = RefreshSidebarMapPreviewsAsync(ViewModel.SelectedGame);

@@ -123,7 +123,7 @@ public sealed partial class MainPage
 
     private void UpdateHomeBrowse()
     {
-        if (_updatingHomeBrowse)
+        if (HomeBrowseTabs is null || _updatingHomeBrowse)
             return;
 
         _updatingHomeBrowse = true;
