@@ -507,6 +507,9 @@ public sealed partial class MainViewModel(
         return LoadCatalogAsync(forceRefresh: false, preferredGameFileId: null, cancellationToken, initialState, catalogRead);
     }
 
+    internal Task LoadStartupAsync(CancellationToken token, UserLibraryState? state, Action catalogRead, LibrarySnapshot? snapshot) =>
+        LoadCatalogAsync(forceRefresh: false, preferredGameFileId: null, token, state, catalogRead, snapshot);
+
     public Task RefreshAsync(CancellationToken cancellationToken = default)
     {
         int? preferredGameFileId = SelectedGame.IsPlaceholder
@@ -1487,10 +1490,11 @@ public sealed partial class MainViewModel(
         int? preferredGameFileId,
         CancellationToken cancellationToken,
         UserLibraryState? initialState = null,
-        Action? catalogRead = null)
+        Action? catalogRead = null,
+        LibrarySnapshot? startupSnapshot = null)
     {
         if (!forceRefresh && _isInitialized && !IsLoading) return Task.FromResult(true);
-        return _refreshCoordinator.RequestAsync(() => LoadCatalogCoreAsync(forceRefresh, preferredGameFileId, cancellationToken, initialState, catalogRead));
+        return _refreshCoordinator.RequestAsync(() => LoadCatalogCoreAsync(forceRefresh, preferredGameFileId, cancellationToken, initialState, catalogRead, startupSnapshot));
     }
 
     private async Task<bool> LoadCatalogCoreAsync(
@@ -1498,7 +1502,8 @@ public sealed partial class MainViewModel(
         int? preferredGameFileId,
         CancellationToken cancellationToken,
         UserLibraryState? initialState = null,
-        Action? catalogRead = null)
+        Action? catalogRead = null,
+        LibrarySnapshot? startupSnapshot = null)
     {
         if (!forceRefresh && _isInitialized)
             return true;
@@ -1556,20 +1561,11 @@ public sealed partial class MainViewModel(
             }
 
             LibraryItem.ClearArtworkCache();
-            var catalogTask = libraryCatalog.LoadAsync(cancellationToken);
-            // Startup has already validated the schema when it supplies its state.
-            // Refreshes and other callers still let the catalog validate it first.
-            if (initialState is null)
-                await catalogTask;
-            var statisticsTask = Task.Run(() => nativeLibraryService.LoadStatisticsAsync(cancellationToken), cancellationToken);
-            var personalTask = Task.Run(() => _features.LoadAsync(cancellationToken), cancellationToken);
-            var trackingTask = Task.Run(() => MapTrackingService.LoadCompatibleGameIdsAsync(_features.DatabasePath, cancellationToken), cancellationToken);
-            await Task.WhenAll(catalogTask, statisticsTask, personalTask, trackingTask);
+            var snapshot = startupSnapshot ?? await LibrarySnapshot.ReadAsync(libraryCatalog, nativeLibraryService,
+                _features, schemaReady: initialState is not null, cancellationToken);
             catalogRead?.Invoke();
-            var result = await catalogTask;
-            var statistics = await statisticsTask;
-            var personalData = await personalTask;
-            _trackingGameIds = await trackingTask;
+            var (result, statistics, personalData, trackingGameIds) = snapshot;
+            _trackingGameIds = trackingGameIds;
             var existingItems = _catalog.ToDictionary(item => item.GameFileId);
             var sameLanguage = _catalogLanguage == localization.Language;
             _launchOptionsGameFileId = null;

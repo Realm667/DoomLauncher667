@@ -84,7 +84,6 @@ public sealed partial class MainPage : Page
         DataContext = Strings;
         ConfigurePolish();
         _achievementOverlayTimer.Tick += AchievementOverlayTimer_Tick;
-        ApplyGeneratorLocalization();
 
         Unloaded += (_, _) =>
         {
@@ -109,11 +108,14 @@ public sealed partial class MainPage : Page
     internal double TileWidth => TileLayout.CardWidth;
     internal double HomeTileWidth => HomeTileLayout.CardWidth;
     internal double CollectionTileWidth => CollectionTileLayout.CardWidth;
-    internal bool StartupCancelled => _loadCancellation.IsCancellationRequested;
+    internal CancellationToken LoadToken => _loadCancellation.Token;
+    internal bool StartupCancelled => LoadToken.IsCancellationRequested;
     private readonly Dictionary<ComboBoxItem, string> _generatorChoiceKeys = [];
 
     private void ApplyGeneratorLocalization()
     {
+        if (GenerateScrollViewer is null)
+            return;
         // ComboBoxItems do not reliably inherit DataContext from the page.
         // Keep their invariant option tags and localize only display content.
         var boxes = new[] { ObsidianLengthBox, ObsidianThemeBox,
@@ -149,7 +151,7 @@ public sealed partial class MainPage : Page
     private AccordionDensityLayout AccordionDensity =>
         (AccordionDensityLayout)Resources[nameof(AccordionDensityLayout)];
 
-    internal async Task InitializeStartupAsync(Task tileImages)
+    internal async Task InitializeStartupAsync(Task<StartupLibrary> preparation)
     {
         _userState = _app.InitialUserState;
         var testedThemes = _userState.TestedThemes.ToHashSet(
@@ -182,61 +184,37 @@ public sealed partial class MainPage : Page
         SyncCollectionColumnMenu();
         StartFirstSetupAcceptance();
         _app.MarkStartup("page-settings");
-        var interactiveSetup = false;
-        var schemaReady = false;
-        var databaseExists = await Task.Run(_app.MigrationService.DatabaseExists, _loadCancellation.Token);
-        // Setup can move legacy artwork into the same folders as the defaults.
-        await tileImages;
-        _app.MarkStartup("tile-images");
-        if (!databaseExists)
+        var library = await preparation;
+        var interactiveSetup = library.Step is StartupStep.Migration or StartupStep.Wizard;
+        if (library.Step == StartupStep.Migration)
         {
-            interactiveSetup = true;
             await _app.PresentStartupWindowAsync(interactiveSetup: true);
             await ShowMigrationDialogAsync(firstStart: true);
             if (!_app.MigrationService.DatabaseExists())
-                await _app.FirstSetupService.EnsureDatabaseAsync(_loadCancellation.Token);
+                await _app.FirstSetupService.EnsureDatabaseAsync(LoadToken);
+            library = await Task.Run(() => StartupLibrary.PrepareExistingAsync(_app, LoadToken, preloadCatalog: false), LoadToken);
         }
-
-        try
+        if (library.Step == StartupStep.Wizard)
         {
-            var needsWizard = await Task.Run(async () =>
+            try
             {
-                await _app.FirstSetupService.EnsureManagedLayoutAsync(_loadCancellation.Token);
-                _app.MarkStartup("managed-layout");
-                return await _app.FirstSetupService.ShouldRunWizardAsync(_loadCancellation.Token);
-            }, _loadCancellation.Token);
-            schemaReady = true;
-            if (needsWizard)
-            {
-                interactiveSetup = true;
                 await _app.PresentStartupWindowAsync(interactiveSetup: true);
                 await ShowFirstSetupWizardAsync();
+                await Task.Run(() => StartupLibrary.RunMaintenanceAsync(_app, LoadToken), LoadToken);
             }
-            _app.ReportStartupProgress(50);
-            _app.MarkStartup("maintenance-start");
-            await Task.Run(async () =>
+            catch (Exception ex) when (ex is not OperationCanceledException)
             {
-                await _app.NativeLibraryService.CleanupDerivedThumbnailsAsync(_loadCancellation.Token);
-                _app.MarkStartup("thumbnail-cleanup");
-                await _app.NativeLibraryService.RepairEarlyAlphaArtworkAsync(_loadCancellation.Token);
-                _app.MarkStartup("alpha-artwork");
-                await _app.NativeLibraryService.BackfillMapMetadataAsync(_loadCancellation.Token);
-                _app.MarkStartup("map-backfill");
-            }, _loadCancellation.Token);
+                Debug.WriteLine($"Startup wizard failed: {ex}");
+            }
         }
-        catch (Exception exception) when (exception is not OperationCanceledException)
-        {
-            Debug.WriteLine($"Startup library maintenance failed: {exception}");
-        }
-
         _app.ReportStartupProgress(65);
         _app.MarkStartup("catalog-start");
-        await ViewModel.LoadAsync(_loadCancellation.Token, schemaReady && !interactiveSetup ? _userState : null,
+        await ViewModel.LoadStartupAsync(LoadToken, library.Step == StartupStep.Ready && !interactiveSetup ? _userState : null,
             () =>
             {
                 _app.MarkStartup("catalog-data");
                 _app.ReportStartupProgress(78);
-            });
+            }, library.Snapshot);
         _loadCancellation.Token.ThrowIfCancellationRequested();
         _app.MarkStartup("catalog-model");
         _app.ReportStartupProgress(90);
@@ -274,6 +252,12 @@ public sealed partial class MainPage : Page
         object? sender,
         PropertyChangedEventArgs args)
     {
+        if (args.PropertyName == nameof(MainViewModel.ActiveSection)
+            && ViewModel.ActiveSection == LibrarySection.Generate && GenerateScrollViewer is null)
+        {
+            FindName(nameof(GenerateScrollViewer));
+            ApplyGeneratorLocalization();
+        }
         if (args.PropertyName == nameof(MainViewModel.SelectedGame))
         {
             SyncSelection();

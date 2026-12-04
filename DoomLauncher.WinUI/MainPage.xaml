@@ -1561,6 +1561,9 @@
                                     </GridView.ItemsPanel>
                                 </GridView>
                                 <local:GameDetailsPane
+                                    x:Name="CollectionGridDetailsPane"
+                                    x:Load="False"
+                                    Visibility="{Binding Visibility, ElementName=LibraryDetailsPane}"
                                     Grid.Column="1"
                                     ViewModel="{x:Bind ViewModel}"
                                     EditRequested="EditButton_Click"
@@ -1613,6 +1616,9 @@
                                     </StackPanel>
                                 </ScrollViewer>
                                 <local:GameDetailsPane
+                                    x:Name="CollectionListDetailsPane"
+                                    x:Load="False"
+                                    Visibility="{Binding Visibility, ElementName=LibraryDetailsPane}"
                                     Grid.Column="1"
                                     ViewModel="{x:Bind ViewModel}"
                                     EditRequested="EditButton_Click"
@@ -1738,6 +1744,7 @@
 
             <ScrollViewer
                 x:Name="GenerateScrollViewer"
+                x:Load="False"
                 Grid.Row="1"
                 Grid.RowSpan="2"
                 Padding="0,0,14,0"

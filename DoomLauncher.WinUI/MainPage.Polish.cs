@@ -58,9 +58,7 @@ public sealed partial class MainPage
             LibraryDetailsColumn.Width = new GridLength(profile.InlineDetails ? profile.DetailsWidth : 0);
             CollectionGridDetailsColumn.Width = LibraryDetailsColumn.Width;
             CollectionListDetailsColumn.Width = LibraryDetailsColumn.Width;
-            foreach (var pane in VisualDescendants<GameDetailsPane>(this))
-                if (pane.Parent is Grid grid && Grid.GetColumn(pane) == 1)
-                    pane.Visibility = profile.InlineDetails ? Visibility.Visible : Visibility.Collapsed;
+            LibraryDetailsPane.Visibility = profile.InlineDetails ? Visibility.Visible : Visibility.Collapsed;
             CompactDetailsButton.Visibility = profile.InlineDetails ? Visibility.Collapsed : Visibility.Visible;
             CompactDetailsButton.IsEnabled = !ViewModel.SelectedGame.IsPlaceholder;
             CompactCollectionDetailsButton.Visibility = CompactDetailsButton.Visibility;

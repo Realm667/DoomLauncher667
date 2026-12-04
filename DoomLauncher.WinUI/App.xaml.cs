@@ -92,14 +92,27 @@ public partial class App : Application
             InitialUserState = prepared;
             Localization.SetLanguage(InitialUserState.Language);
             ReportStartupProgress(20);
-            var tileImages = Task.Run(TileImageDefaults.EnsurePortableCopies);
-
-            var main = new MainWindow();
-            _window = main;
-            await main.PrepareStartupWindowAsync();
-            MarkStartup("window-layout");
-            ReportStartupProgress(35);
-            await main.Page.InitializeStartupAsync(tileImages);
+            using var cancellation = new CancellationTokenSource();
+            var library = Task.Run(() => StartupLibrary.PrepareAsync(this, cancellation.Token), cancellation.Token);
+            try
+            {
+                var main = new MainWindow();
+                _window = main;
+                using var unloaded = main.Page.LoadToken.Register(cancellation.Cancel);
+                MarkStartup("window-created");
+                await main.PrepareStartupWindowAsync();
+                MarkStartup("window-layout");
+                ReportStartupProgress(35);
+                await main.Page.InitializeStartupAsync(library);
+            }
+            catch
+            {
+                // Finish any outstanding file or database work before releasing the installation lease.
+                cancellation.Cancel();
+                try { await library; }
+                catch (Exception ex) { Debug.WriteLine(ex); }
+                throw;
+            }
             await PresentStartupWindowAsync();
             MarkStartup("window-visible");
         }

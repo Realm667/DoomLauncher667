@@ -87,6 +87,8 @@ public sealed partial class MainPage
                 Check(ViewModel.ListRows.Count==1,"Large search clear restores prior collapse state");
                 return;
             }
+            if (ViewModel.HasError)
+                throw new InvalidOperationException(ViewModel.ErrorMessage);
             Check(count >= 65 && GameList.ContainerFromIndex(0) is not null, "Library is rendered");
             var realized = Enumerable.Range(0, count).Count(i => GameList.ContainerFromIndex(i) is not null);
             Check(realized < Math.Min(100, count), $"List virtualization: {realized}/{count}");

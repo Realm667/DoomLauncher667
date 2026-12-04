@@ -454,6 +454,8 @@ public sealed partial class MainPage
     private void UpdateCollectionsViewControls()
     {
         var showingDetail = _selectedCollectionGroup is not null;
+        if (showingDetail)
+            FindName(_showCollectionDetailList ? nameof(CollectionListDetailsPane) : nameof(CollectionGridDetailsPane));
         CollectionListHost.Visibility = !showingDetail && _showCollectionList
             ? Visibility.Visible
             : Visibility.Collapsed;
