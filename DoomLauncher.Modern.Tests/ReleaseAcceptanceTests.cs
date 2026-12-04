@@ -87,6 +87,9 @@ internal static class ReleaseAcceptanceTests
     public static async Task VerifyHistoricalAsync(string instance)
     {
         var snapshot=JsonSerializer.Deserialize<Snapshot>(await File.ReadAllTextAsync(Path.Combine(instance,"before-upgrade.json")))!;
+        using var runtimeEvidence = JsonDocument.Parse(await File.ReadAllTextAsync(Path.Combine(instance, "runtime-evidence.json")));
+        var bundleDirectory = runtimeEvidence.RootElement.GetProperty("BundleDirectory").GetString()!;
+        var bundledArtwork = Path.Combine(bundleDirectory, "Assets", "Library");
         await using(var db=Open(Path.Combine(instance,"DoomLauncher.sqlite")))
         {
             await db.OpenAsync();await WinUiDatabaseSchema.EnsureAsync(db,default);
@@ -112,7 +115,12 @@ internal static class ReleaseAcceptanceTests
             {
                 var leaf=Path.GetRelativePath("Data\\TileImages",normalized);
                 if(!leaf.Contains('\\'))Check(!File.Exists(destination),"Known obsolete root placeholder is removed: "+relative);
-                else Check(File.Exists(destination) && Hash(destination)==Hash(Path.Combine(instance,"WinUI","Assets","Library",leaf)),"Known obsolete placeholder upgrades to the shipped high-resolution default: "+relative);
+                else
+                {
+                    var shipped = Path.Combine(bundledArtwork, leaf);
+                    Check(File.Exists(destination) && File.Exists(shipped) && Hash(destination) == Hash(shipped),
+                        "Known obsolete placeholder upgrades to the shipped high-resolution default: " + relative);
+                }
             }
             else Check(Hash(destination)==hash,"Historical update preserves personal file "+relative);
         }
