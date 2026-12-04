@@ -1,4 +1,6 @@
 using System.Diagnostics;
+using System.Runtime.InteropServices;
+using System.Text;
 using System.Text.Json;
 using DoomLauncher.WinUI.Models;
 using DoomLauncher.WinUI.Services;
@@ -8,6 +10,7 @@ using Microsoft.UI.Xaml.Automation.Peers;
 using Microsoft.UI.Xaml.Automation.Provider;
 using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Controls.Primitives;
+using Microsoft.Win32.SafeHandles;
 
 namespace DoomLauncher.WinUI;
 
@@ -189,22 +192,52 @@ public sealed partial class MainPage
             string[] runtimeFiles = ["Microsoft.WindowsAppRuntime.dll", "Microsoft.UI.Xaml.dll"];
             var modules = process.Modules.Cast<ProcessModule>()
                 .Where(m => runtimeFiles.Contains(m.ModuleName, StringComparer.OrdinalIgnoreCase)).ToArray();
+            var bundleDirectory = AppContext.BaseDirectory;
+            var runtimeDirectory = RuntimeEnvironment.GetRuntimeDirectory();
+            await File.WriteAllTextAsync(Path.Combine(root, "runtime-evidence.json"), JsonSerializer.Serialize(new
+            {
+                OS = Environment.OSVersion.ToString(),
+                ProcessPath = Environment.ProcessPath,
+                BundleDirectory = bundleDirectory,
+                RuntimeDirectory = runtimeDirectory,
+                PeakWorkingSet = process.PeakWorkingSet64,
+                Modules = modules.Select(m => new { m.ModuleName, m.FileName }),
+            }));
             foreach (var file in runtimeFiles)
-                Check(modules.Any(m => string.Equals(Path.GetFullPath(m.FileName),
-                        Path.Combine(AppContext.BaseDirectory, file), StringComparison.OrdinalIgnoreCase)),
+                Check(modules.Any(m => m.ModuleName.Equals(file, StringComparison.OrdinalIgnoreCase)
+                        && IsSameRuntimeFile(m.FileName, Path.Combine(bundleDirectory, file))),
                     $"Application loads its bundled {file}");
-            var runtimeDirectory = System.Runtime.InteropServices.RuntimeEnvironment.GetRuntimeDirectory();
-            Check(Path.TrimEndingDirectorySeparator(runtimeDirectory).Equals(
-                Path.TrimEndingDirectorySeparator(AppContext.BaseDirectory), StringComparison.OrdinalIgnoreCase)
-                && File.Exists(Path.Combine(runtimeDirectory, "System.Private.CoreLib.dll")),
+            Check(IsSameRuntimeFile(Path.Combine(runtimeDirectory, "System.Private.CoreLib.dll"),
+                    Path.Combine(bundleDirectory, "System.Private.CoreLib.dll")),
                 "Application loads its bundled .NET runtime");
             Check(Path.GetFullPath(PortableInstallation.ProgramDirectory).Equals(
                 Path.Combine(root, "WinUI"), StringComparison.OrdinalIgnoreCase), "Program files resolve to the portable installation");
-            await File.WriteAllTextAsync(Path.Combine(root,"runtime-evidence.json"),JsonSerializer.Serialize(new { OS=Environment.OSVersion.ToString(),PeakWorkingSet=process.PeakWorkingSet64,Modules=modules.Select(m=>new{m.ModuleName,m.FileName}) }));
         }
         catch(Exception error) { failure=error.ToString(); }
         var report=Path.Combine(root,"release-test-report.json");
         await File.WriteAllTextAsync(report+".tmp",JsonSerializer.Serialize(new{Passed=failure is null,Checks=checks,Error=failure}));
         File.Move(report+".tmp",report,true);_app.MainWindow!.Close();
     }
+
+    private static bool IsSameRuntimeFile(string loaded, string expected)
+    {
+        if (!File.Exists(loaded) || !File.Exists(expected)) return false;
+        if (Path.GetFullPath(loaded).Equals(Path.GetFullPath(expected), StringComparison.OrdinalIgnoreCase)) return true;
+
+        // The Windows module path and the .NET extraction path can use different aliases for the same file.
+        return ResolveRuntimeFilePath(loaded).Equals(ResolveRuntimeFilePath(expected), StringComparison.OrdinalIgnoreCase);
+    }
+
+    private static string ResolveRuntimeFilePath(string path)
+    {
+        using var handle = File.OpenHandle(path, share: FileShare.ReadWrite | FileShare.Delete);
+        var buffer = new StringBuilder(32768);
+        var length = GetFinalPathNameByHandleW(handle, buffer, (uint)buffer.Capacity, 0);
+        if (length == 0) throw new System.ComponentModel.Win32Exception(Marshal.GetLastWin32Error());
+        if (length >= buffer.Capacity) throw new PathTooLongException(path);
+        return buffer.ToString();
+    }
+
+    [DllImport("kernel32.dll", ExactSpelling = true, CharSet = CharSet.Unicode, SetLastError = true)]
+    private static extern uint GetFinalPathNameByHandleW(SafeFileHandle file, StringBuilder path, uint pathLength, uint flags);
 }
