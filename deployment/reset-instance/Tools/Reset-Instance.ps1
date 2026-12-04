@@ -16,14 +16,14 @@ if (-not (Test-Path -LiteralPath $marker -PathType Leaf)) {
     throw 'Reset marker missing. No files were changed.'
 }
 
-$launcherPath = Join-Path $resolvedRoot 'WinUI\DoomLauncher.WinUI.exe'
+$launcherPaths = @(
+    (Join-Path $resolvedRoot 'WinUI\DoomLauncher.WinUI.exe'),
+    (Join-Path $resolvedRoot 'WinUI\Runtime\DoomLauncher.WinUI.exe')
+)
 Get-Process -Name 'DoomLauncher.WinUI' -ErrorAction SilentlyContinue |
     Where-Object {
         try {
-            [string]::Equals(
-                [IO.Path]::GetFullPath($_.Path),
-                $launcherPath,
-                [StringComparison]::OrdinalIgnoreCase)
+            [IO.Path]::GetFullPath($_.Path) -in $launcherPaths
         }
         catch {
             $false

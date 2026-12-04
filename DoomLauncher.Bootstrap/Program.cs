@@ -24,10 +24,19 @@ namespace DoomLauncher.Bootstrap
                         Path.DirectorySeparatorChar,
                         Path.AltDirectorySeparatorChar);
                 }
-                string winUiDirectory = Path.Combine(root, "WinUI");
-                string launcherPath = Path.Combine(
-                    winUiDirectory,
-                    "DoomLauncher.WinUI.exe");
+                const string launcherName = "DoomLauncher.WinUI.exe";
+                bool legacyShortcut = Path.GetFileName(
+                    typeof(Program).Assembly.Location).Equals(launcherName, StringComparison.OrdinalIgnoreCase);
+                string winUiDirectory = legacyShortcut ? root : Path.Combine(root, "WinUI");
+                if (legacyShortcut)
+                {
+                    root = Path.GetDirectoryName(winUiDirectory);
+                }
+                string launcherPath = Path.Combine(winUiDirectory, "Runtime", launcherName);
+                if (!legacyShortcut && !File.Exists(launcherPath))
+                {
+                    launcherPath = Path.Combine(winUiDirectory, launcherName);
+                }
                 if (!File.Exists(launcherPath))
                 {
                     return Fail(
@@ -44,7 +53,7 @@ namespace DoomLauncher.Bootstrap
 
                 ProcessStartInfo startInfo = new ProcessStartInfo();
                 startInfo.FileName = launcherPath;
-                startInfo.WorkingDirectory = winUiDirectory;
+                startInfo.WorkingDirectory = Path.GetDirectoryName(launcherPath);
                 startInfo.UseShellExecute = false;
                 startInfo.Arguments = JoinArguments(args);
                 startInfo.EnvironmentVariables["DOOMLAUNCHER_DATABASE"] =

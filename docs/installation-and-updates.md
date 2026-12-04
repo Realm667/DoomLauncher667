@@ -21,6 +21,10 @@ reuse that copy, including when the launcher is on a network drive. Clearing
 the temporary cache repeats extraction on the next launch. The catalog,
 settings and game files stay in the portable installation.
 
+The bundled executable lives in `WinUI/Runtime`. Startup uses that directory
+even when an older installation still contains separate runtime files in
+`WinUI`. Shortcuts to the old executable path continue to work.
+
 ## Update
 
 1. Close the launcher and any generation task. Back up the **whole portable folder**

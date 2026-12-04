@@ -26,10 +26,11 @@ function Test-Command {
     finally{$env:DOOMLAUNCHER_DATABASE=$previousDatabase}
 }
 function Test-Native {
-    param([string]$Instance)
+    param([string]$Instance,[switch]$LegacyShortcut)
     $previous=$env:DOOMLAUNCHER_UI_TEST_ROOT
     $env:DOOMLAUNCHER_UI_TEST_ROOT=$Instance
-    try{Start-Process -FilePath (Join-Path $Instance 'DoomLauncher667.exe') -ArgumentList '--release-acceptance' -WorkingDirectory $Instance -WindowStyle Hidden}
+    $startFile=if($LegacyShortcut){'WinUI/DoomLauncher.WinUI.exe'}else{'DoomLauncher667.exe'}
+    try{Start-Process -FilePath (Join-Path $Instance $startFile) -ArgumentList '--release-acceptance' -WorkingDirectory $Instance -WindowStyle Hidden}
     finally{$env:DOOMLAUNCHER_UI_TEST_ROOT=$previous}
     $report=Join-Path $Instance 'release-test-report.json'
     $watch=[Diagnostics.Stopwatch]::StartNew()
@@ -37,7 +38,7 @@ function Test-Native {
     if(-not (Test-Path -LiteralPath $report)){throw "Native acceptance timed out: $Instance"}
     $data=Get-Content -LiteralPath $report -Raw|ConvertFrom-Json
     if(-not $data.Passed){throw "Native acceptance failed: $($data.Error)"}
-    $exe=Join-Path $Instance 'WinUI/DoomLauncher.WinUI.exe'
+    $exe=Join-Path $Instance 'WinUI/Runtime/DoomLauncher.WinUI.exe'
     while((Get-Process DoomLauncher.WinUI -ErrorAction SilentlyContinue|Where-Object Path -eq $exe) -and $watch.Elapsed.TotalSeconds -lt 380){Start-Sleep -Milliseconds 100}
     if(Get-Process DoomLauncher.WinUI -ErrorAction SilentlyContinue|Where-Object Path -eq $exe){throw 'Test instance did not finish its normal save/close.'}
     Write-Output "PASS Native installation acceptance: $Instance ($($data.Checks.Count) checks)"
@@ -60,7 +61,7 @@ foreach($version in $HistoricalVersions){
     Copy-Item -Path (Join-Path $old '*') -Destination $instance -Recurse
     Test-Command @('--prepare-historical-release-test',$old,$instance)
     Copy-Item -Path (Join-Path $package '*') -Destination $instance -Recurse -Force
-    Test-Native $instance
+    Test-Native $instance -LegacyShortcut
     Test-Command @('--verify-historical-release-test',$instance)
     $results+=[pscustomobject]@{Case=$version;Passed=$true;Report=(Join-Path $instance 'release-test-report.json');Source='Original published package and original compiled schema; synthetic personal data'}
     $results|ConvertTo-Json -Depth 4|Out-File -LiteralPath (Join-Path $output 'matrix.json') -Encoding utf8

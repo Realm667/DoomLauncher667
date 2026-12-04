@@ -827,7 +827,8 @@ public sealed class FirstSetupService(
                     or InvalidDataException
                     or UnauthorizedAccessException
                     or NotSupportedException
-                    or ArchiveException)
+                    or ArchiveException
+                    or ArchiveOperationException)
                 {
                     unreadableArchives[Path.GetFullPath(file)] = exception.Message;
                 }

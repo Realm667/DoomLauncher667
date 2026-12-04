@@ -4,11 +4,20 @@ internal static class PortableInstallation
 {
     // In a self-extracting publish AppContext.BaseDirectory contains the runtime,
     // while Environment.ProcessPath still points to the executable on the share.
-    internal static string ProgramDirectory =>
-        Environment.ProcessPath is { } exe &&
-        Path.GetFileName(exe).Equals("DoomLauncher.WinUI.exe", StringComparison.OrdinalIgnoreCase)
-            ? Path.GetDirectoryName(exe)!
-            : AppContext.BaseDirectory;
+    internal static string ProgramDirectory
+    {
+        get
+        {
+            if (Environment.ProcessPath is not { } exe ||
+                !Path.GetFileName(exe).Equals("DoomLauncher.WinUI.exe", StringComparison.OrdinalIgnoreCase))
+                return AppContext.BaseDirectory;
+
+            var directory = new DirectoryInfo(Path.GetDirectoryName(exe)!);
+            return directory.Name.Equals("Runtime", StringComparison.OrdinalIgnoreCase) &&
+                directory.Parent is { } winUi && winUi.Name.Equals("WinUI", StringComparison.OrdinalIgnoreCase)
+                    ? winUi.FullName : directory.FullName;
+        }
+    }
 
     internal static string Root
     {

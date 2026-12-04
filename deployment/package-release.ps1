@@ -159,14 +159,24 @@ foreach ($directory in @(
         'Data\UserState',
         'Data\Tools',
         'Data\Tools\Obsidian',
-        'WinUI')) {
+        'WinUI',
+        'WinUI\Runtime')) {
     [void](New-Item -ItemType Directory -Path (
         Join-Path $packageRoot $directory) -Force)
 }
 
 Copy-Item -Path (Join-Path $PublishDirectory '*') `
+    -Destination (Join-Path $packageRoot 'WinUI\Runtime') `
+    -Recurse `
+    -Force
+# Keep the bundle away from native DLLs left in WinUI by older installations.
+# Older shortcuts and update clients still recognize the original executable path.
+Copy-Item -LiteralPath (Join-Path $PublishDirectory 'Assets') `
     -Destination (Join-Path $packageRoot 'WinUI') `
     -Recurse `
+    -Force
+Copy-Item -LiteralPath $bootstrapExecutable `
+    -Destination (Join-Path $packageRoot 'WinUI\DoomLauncher.WinUI.exe') `
     -Force
 Copy-Item -LiteralPath $bootstrapExecutable `
     -Destination (Join-Path $packageRoot 'DoomLauncher667.exe') `

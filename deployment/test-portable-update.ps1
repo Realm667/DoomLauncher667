@@ -112,11 +112,16 @@ try {
             'DoomLauncher667.exe',
             'DoomLauncher667-debug.cmd',
             'DoomLauncher667-reset.cmd',
-            'WinUI\DoomLauncher.WinUI.exe')) {
+            'WinUI\DoomLauncher.WinUI.exe',
+            'WinUI\Runtime\DoomLauncher.WinUI.exe')) {
         if (-not (Test-Path -LiteralPath (
                 Join-Path $testRoot $requiredFile) -PathType Leaf)) {
             throw "Updated installation is missing $requiredFile."
         }
+    }
+    if ((Get-FileHash -LiteralPath (Join-Path $testRoot 'DoomLauncher667.exe')).Hash -ne
+        (Get-FileHash -LiteralPath (Join-Path $testRoot 'WinUI\DoomLauncher.WinUI.exe')).Hash) {
+        throw 'The legacy shortcut path must contain the same portable bootstrap.'
     }
 
     if (Test-Path -LiteralPath (
