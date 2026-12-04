@@ -4,6 +4,12 @@ on:
   push:
     tags:
       - "v*.*.*"
+  workflow_dispatch:
+    inputs:
+      version:
+        description: "Version to validate without publishing (for example 1.2.0)"
+        required: true
+        type: string
 
 permissions:
   contents: write
@@ -24,12 +30,15 @@ jobs:
         with:
           dotnet-version: 10.0.x
 
-      - name: Validate version tag
+      - name: Validate package version
         id: version
         shell: pwsh
+        env:
+          VALIDATION_VERSION: ${{ inputs.version }}
         run: |
-          if ($env:GITHUB_REF_NAME -notmatch '^v(\d+\.\d+\.\d+(?:-(?:rc|beta)\.[1-9]\d*)?)$') {
-            throw "Unsupported release tag: $env:GITHUB_REF_NAME"
+          $versionRef = if ($env:GITHUB_EVENT_NAME -eq 'workflow_dispatch') { "v$env:VALIDATION_VERSION" } else { $env:GITHUB_REF_NAME }
+          if ($versionRef -notmatch '^v(\d+\.\d+\.\d+(?:-(?:rc|beta)\.[1-9]\d*)?)$') {
+            throw "Unsupported release version: $versionRef"
           }
           $version = $Matches[1]
           ./deployment/test-release-version.ps1
@@ -103,6 +112,7 @@ jobs:
           retention-days: 14
 
       - name: Publish GitHub release
+        if: github.event_name == 'push' && startsWith(github.ref, 'refs/tags/')
         shell: pwsh
         env:
           GH_TOKEN: ${{ github.token }}

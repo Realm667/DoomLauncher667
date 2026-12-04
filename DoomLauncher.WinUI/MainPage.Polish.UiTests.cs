@@ -52,6 +52,7 @@ public sealed partial class MainPage
                 "The default source-port suffix is rendered as a separate inline");
 
             var footer = (Border)LibraryDetailsPane.FindName("LaunchFooter");
+            var launchRow = (Grid)LibraryDetailsPane.FindName("PrimaryLaunchRow");
             var detailsScroll = (ScrollViewer)LibraryDetailsPane.FindName("DetailsScroll");
             var play = (Button)LibraryDetailsPane.FindName("PrimaryPlayButton");
             var launchOptions = (DropDownButton)LibraryDetailsPane.FindName("FooterLaunchOptionsButton");
@@ -59,10 +60,19 @@ public sealed partial class MainPage
             await layout();
             var footerY = footer.TransformToVisual(LibraryDetailsPane).TransformPoint(new Windows.Foundation.Point()).Y;
             detailsScroll.ChangeView(null,10000,null,true); await layout();
-            check(Grid.GetRow(footer)==1 && Math.Abs(footer.TransformToVisual(LibraryDetailsPane).TransformPoint(new Windows.Foundation.Point()).Y-footerY)<1
-                && play.ActualHeight>=44 && Math.Abs(play.ActualHeight-launchOptions.ActualHeight)<1 && Math.Abs(play.ActualHeight-tools.ActualHeight)<1
-                && Math.Abs(play.ActualWidth-2*tools.ActualWidth)<2 && Math.Abs(tools.ActualWidth-launchOptions.ActualWidth)<1,
-                "Play, Launch Options and Tools share the fixed footer in a 2:1:1 split");
+            var footerPosition = footer.TransformToVisual(LibraryDetailsPane).TransformPoint(new Windows.Foundation.Point()).Y;
+            var onePixel = 1 / XamlRoot.RasterizationScale + 0.001;
+            var quarterWidth = (launchRow.ActualWidth - 2 * launchRow.ColumnSpacing) / 4;
+            check(Grid.GetRow(footer) == 1 && Math.Abs(footerPosition - footerY) <= onePixel,
+                $"The launch footer stays fixed while details scroll ({footerY:F2} → {footerPosition:F2} DIP)");
+            check(play.ActualHeight >= 44 - onePixel
+                && Math.Abs(play.ActualHeight - launchOptions.ActualHeight) <= onePixel
+                && Math.Abs(play.ActualHeight - tools.ActualHeight) <= onePixel,
+                $"The three launch actions have equal height ({play.ActualHeight:F2}, {launchOptions.ActualHeight:F2}, {tools.ActualHeight:F2} DIP)");
+            check(quarterWidth > 0 && Math.Abs(play.ActualWidth - 2 * quarterWidth) <= onePixel
+                && Math.Abs(launchOptions.ActualWidth - quarterWidth) <= onePixel
+                && Math.Abs(tools.ActualWidth - quarterWidth) <= onePixel,
+                $"Play, Launch Options and Tools use a 2:1:1 split ({play.ActualWidth:F2}, {launchOptions.ActualWidth:F2}, {tools.ActualWidth:F2} DIP, quarter {quarterWidth:F2} DIP)");
             tools.Flyout.ShowAt(tools);
             await layout();
             var toolsItems = ((MenuFlyout)tools.Flyout).Items;
