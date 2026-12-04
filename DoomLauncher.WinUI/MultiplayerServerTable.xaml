@@ -10,21 +10,26 @@
             <RowDefinition Height="Auto" />
             <RowDefinition Height="Auto" />
         </Grid.RowDefinitions>
-        <Grid ColumnSpacing="16">
+        <Grid x:Name="Filters" ColumnSpacing="14" RowSpacing="6" SizeChanged="Filters_SizeChanged">
             <Grid.ColumnDefinitions>
                 <ColumnDefinition Width="*" />
                 <ColumnDefinition Width="Auto" />
-                <ColumnDefinition Width="Auto" />
             </Grid.ColumnDefinitions>
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="Auto" />
+            </Grid.RowDefinitions>
             <TextBox x:Name="Search" PlaceholderText="{Binding ServerFilter}" AutomationProperties.Name="{Binding ServerFilter}" TextChanged="Filter_Changed" />
-            <CheckBox x:Name="PopulatedOnly" Grid.Column="1" Content="{Binding PopulatedServers}" Click="Filter_Changed" />
-            <CheckBox x:Name="HideFull" Grid.Column="2" Content="{Binding HideFullServers}" Click="Filter_Changed" />
+            <local:WrapPanel x:Name="OccupancyFilters" Grid.Column="1" Spacing="8">
+                <CheckBox x:Name="PopulatedOnly" MinWidth="0" Content="{Binding PopulatedServers}" Click="Filter_Changed" />
+                <CheckBox x:Name="HideFull" MinWidth="0" Content="{Binding HideFullServers}" Click="Filter_Changed" />
+            </local:WrapPanel>
         </Grid>
         <ScrollViewer x:Name="HorizontalViewport" Grid.Row="1" HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Disabled" SizeChanged="Viewport_SizeChanged">
             <Grid x:Name="TableContent">
                 <Grid.RowDefinitions>
                     <RowDefinition Height="Auto" />
-                    <RowDefinition Height="340" />
+                    <RowDefinition x:Name="ResultsRow" Height="340" />
                 </Grid.RowDefinitions>
                 <Grid MinHeight="38">
                     <Border Style="{StaticResource DataTableHeaderSurfaceStyle}" />
@@ -40,7 +45,7 @@
                     ItemContainerStyle="{StaticResource DataTableRowStyle}">
                     <ListView.ItemTemplate>
                         <DataTemplate>
-                            <Grid Padding="10,8,18,8" MinHeight="38" ColumnSpacing="8" local:TableRowHover.IsEnabled="True" Loaded="ServerRow_Loaded" DataContextChanged="ServerRow_DataContextChanged"
+                            <Grid Padding="10,8,18,8" MinHeight="38" ColumnSpacing="8" local:TableRowHover.IsEnabled="True" Loaded="ServerRow_Loaded" Unloaded="ServerRow_Unloaded" DataContextChanged="ServerRow_DataContextChanged"
                                 ActualThemeChanged="ServerRow_ThemeChanged" AutomationProperties.Name="{Binding Label}">
                                 <TextBlock Text="{Binding Name}" TextTrimming="CharacterEllipsis" FontWeight="SemiBold" ToolTipService.ToolTip="{Binding Name}" />
                                 <TextBlock x:Name="PlayerCountText" Grid.Column="1" Text="{Binding PlayersText}" TextAlignment="Right" />
@@ -55,7 +60,12 @@
                         </DataTemplate>
                     </ListView.ItemTemplate>
                 </ListView>
-                <TextBlock x:Name="EmptyMessage" Grid.Row="1" HorizontalAlignment="Center" VerticalAlignment="Center" TextWrapping="Wrap" MaxWidth="500" IsHitTestVisible="False" />
+                <StackPanel x:Name="EmptyState" Grid.Row="1" HorizontalAlignment="Center" VerticalAlignment="Center"
+                    Margin="18,0" Spacing="10" IsHitTestVisible="False" MaxWidth="400">
+                    <FontIcon Glyph="&#xE774;" FontSize="26" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+                    <TextBlock x:Name="EmptyMessage" TextAlignment="Center" TextWrapping="Wrap"
+                        Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+                </StackPanel>
             </Grid>
         </ScrollViewer>
         <TextBlock x:Name="Summary" Grid.Row="2" Foreground="{ThemeResource TextFillColorSecondaryBrush}" AutomationProperties.LiveSetting="Polite" />

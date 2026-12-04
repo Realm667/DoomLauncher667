@@ -11,62 +11,46 @@ namespace DoomLauncher.WinUI.ViewModels;
 
 public sealed partial class MainViewModel
 {
+    private CancellationTokenSource? _discoverRequest;
+    private IdGamesDetailProgress? _discoverProgress;
+
+    public bool IsDiscoverProgressIndeterminate => _discoverProgress is null;
+    public double DiscoverProgressValue => _discoverProgress is { Total: > 0 } progress
+        ? progress.Completed * 100d / progress.Total
+        : 0;
+    public string DiscoverProgressText => _discoverProgress switch
+    {
+        { Remaining: { } remaining } progress => localization.Format(
+            "IdGamesDetailProgressEta", progress.Completed, progress.Total, Math.Max(1, Math.Ceiling(remaining.TotalSeconds))),
+        { } progress => localization.Format("IdGamesDetailProgress", progress.Completed, progress.Total),
+        _ => localization.Get("IdGamesConnecting"),
+    };
+
+    private void SetDiscoverProgress(IdGamesDetailProgress? progress)
+    {
+        _discoverProgress = progress;
+        OnPropertyChanged(nameof(IsDiscoverProgressIndeterminate));
+        OnPropertyChanged(nameof(DiscoverProgressValue));
+        OnPropertyChanged(nameof(DiscoverProgressText));
+    }
+
     public async Task EnsureDiscoverLoadedAsync(
         CancellationToken cancellationToken = default)
     {
         if (_isDiscoverLoaded || IsDiscoverLoading)
             return;
-        await LoadDiscoverAsync(null, cancellationToken);
+        await LoadDiscoverAsync(string.Empty, DiscoverPageSize, append: false, cancellationToken);
     }
 
     public Task SearchDiscoverAsync(
         string query,
         CancellationToken cancellationToken = default) =>
-        LoadDiscoverAsync(query, cancellationToken);
+        LoadDiscoverAsync(query.Trim(), DiscoverPageSize, append: false, cancellationToken);
 
-    public async Task LoadMoreDiscoverAsync(
-        CancellationToken cancellationToken = default)
-    {
-        if (!CanLoadMoreDiscover)
-            return;
-
-        IsDiscoverLoading = true;
-        try
-        {
-            _discoverLimit = Math.Min(_discoverLimit + DiscoverPageSize, 100);
-            if (string.IsNullOrWhiteSpace(_discoverQuery))
-            {
-                _discoverResults = await idGamesService.GetLatestAsync(
-                    _discoverLimit,
-                    cancellationToken);
-                MarkDownloadedItems(_discoverResults);
-            }
-            ReplaceItems(
-                DiscoverItems,
-                _discoverResults.Take(_discoverLimit));
-            _hasMoreDiscover =
-                _discoverResults.Count >= _discoverLimit
-                && _discoverLimit < 100;
-            NotifyDiscoverPagingChanged();
-            IdGamesStatus = localization.Format(
-                "IdGamesResults",
-                DiscoverItems.Count);
-            UpdateSectionSummary();
-        }
-        catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
-        {
-        }
-        catch (Exception exception)
-        {
-            IdGamesStatus = localization.Format(
-                "IdGamesLoadFailed",
-                GetInnermostMessage(exception));
-        }
-        finally
-        {
-            IsDiscoverLoading = false;
-        }
-    }
+    public Task LoadMoreDiscoverAsync(CancellationToken cancellationToken = default) =>
+        CanLoadMoreDiscover
+            ? LoadDiscoverAsync(_discoverQuery, Math.Min(_discoverLimit + DiscoverPageSize, 100), append: true, cancellationToken)
+            : Task.CompletedTask;
 
     public async Task<int?> DownloadIdGamesItemAsync(
         IdGamesItem item,
@@ -188,48 +172,66 @@ public sealed partial class MainViewModel
     }
 
     private async Task LoadDiscoverAsync(
-        string? query,
+        string query,
+        int limit,
+        bool append,
         CancellationToken cancellationToken)
     {
+        using var request = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
+        var previous = _discoverRequest;
+        _discoverRequest = request;
+        previous?.Cancel();
+        var token = request.Token;
+        SetDiscoverProgress(null);
         IsDiscoverLoading = true;
-        _discoverQuery = query?.Trim() ?? string.Empty;
-        _discoverLimit = DiscoverPageSize;
-        IdGamesStatus = localization.Get("IdGamesConnecting");
         try
         {
-            _discoverResults = string.IsNullOrWhiteSpace(_discoverQuery)
-                ? await idGamesService.GetLatestAsync(
-                    DiscoverPageSize,
-                    cancellationToken)
-                : await idGamesService.SearchAsync(
-                    _discoverQuery,
-                    cancellationToken);
-            MarkDownloadedItems(_discoverResults);
-            ReplaceItems(
-                DiscoverItems,
-                _discoverResults.Take(DiscoverPageSize));
-            _hasMoreDiscover = _discoverResults.Count > DiscoverPageSize
-                || (string.IsNullOrWhiteSpace(_discoverQuery)
-                    && _discoverResults.Count == DiscoverPageSize);
+            var listings = query.Length == 0
+                ? await idGamesService.GetLatestAsync(limit, token)
+                : append ? _discoverResults : await idGamesService.SearchAsync(query, token);
+            token.ThrowIfCancellationRequested();
+            var current = append && query.Length > 0 ? DiscoverItems.Count : 0;
+            var page = listings.Skip(current).Take(limit - current).ToArray();
+            var progress = new Progress<IdGamesDetailProgress>(value =>
+            {
+                if (ReferenceEquals(_discoverRequest, request) && !token.IsCancellationRequested
+                    && value.Completed >= (_discoverProgress?.Completed ?? 0))
+                    SetDiscoverProgress(value);
+            });
+            var resolved = await idGamesService.EnrichDiscoverAsync(page, progress, token);
+            token.ThrowIfCancellationRequested();
+            MarkDownloadedItems(resolved);
+            if (current == 0)
+                ReplaceItems(DiscoverItems, resolved);
+            else
+                foreach (var item in resolved)
+                    DiscoverItems.Add(item);
+            _discoverResults = listings;
+            _discoverQuery = query;
+            _discoverLimit = limit;
+            _hasMoreDiscover = limit < 100 && (query.Length == 0 ? listings.Count >= limit : listings.Count > limit);
             NotifyDiscoverPagingChanged();
-            _isDiscoverLoaded = string.IsNullOrWhiteSpace(_discoverQuery);
+            _isDiscoverLoaded = query.Length == 0;
             IdGamesStatus = DiscoverItems.Count == 0
                 ? localization.Get("IdGamesNoResults")
                 : localization.Format("IdGamesResults", DiscoverItems.Count);
             UpdateSectionSummary();
         }
-        catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
+        catch (OperationCanceledException) when (token.IsCancellationRequested)
         {
         }
         catch (Exception exception)
         {
-            IdGamesStatus = localization.Format(
-                "IdGamesLoadFailed",
-                GetInnermostMessage(exception));
+            if (ReferenceEquals(_discoverRequest, request))
+                IdGamesStatus = localization.Format("IdGamesLoadFailed", GetInnermostMessage(exception));
         }
         finally
         {
-            IsDiscoverLoading = false;
+            if (ReferenceEquals(_discoverRequest, request))
+            {
+                _discoverRequest = null;
+                IsDiscoverLoading = false;
+            }
         }
     }
 

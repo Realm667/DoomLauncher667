@@ -2249,6 +2249,7 @@ public sealed partial class MainViewModel(
                 "DiscoverSummary",
                 DiscoverItems.Count),
             LibrarySection.Generate => localization.Get("GenerationReady"),
+            LibrarySection.Multiplayer => localization.Get("MultiplayerSummary"),
             LibrarySection.Favorites => localization.Format(
                 "FavoritesSummary",
                 _filteredCount),

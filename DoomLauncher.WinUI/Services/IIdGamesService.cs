@@ -2,6 +2,8 @@ using DoomLauncher.WinUI.Models;
 
 namespace DoomLauncher.WinUI.Services;
 
+public readonly record struct IdGamesDetailProgress(int Completed, int Total, TimeSpan? Remaining);
+
 public interface IIdGamesService
 {
     Task<IReadOnlyList<IdGamesItem>> GetLatestAsync(
@@ -16,6 +18,11 @@ public interface IIdGamesService
 
     Task<IReadOnlyList<IdGamesItem>> SearchAsync(
         string query,
+        CancellationToken cancellationToken = default);
+
+    Task<IReadOnlyList<IdGamesItem>> EnrichDiscoverAsync(
+        IReadOnlyList<IdGamesItem> items,
+        IProgress<IdGamesDetailProgress> progress,
         CancellationToken cancellationToken = default);
 
     Task<IReadOnlyList<IdGamesItem>> FindMatchesAsync(

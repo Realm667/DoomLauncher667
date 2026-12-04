@@ -1,4 +1,5 @@
 using System.Collections.Concurrent;
+using System.Diagnostics;
 using System.Globalization;
 using System.Net.Http.Headers;
 using System.Text.Json;
@@ -12,17 +13,20 @@ public sealed class IdGamesService : IIdGamesService, IDisposable
 {
     private const string DefaultApi =
         "https://www.doomworld.com/idgames/api/api.php";
+    private static readonly TimeSpan DiscoverDetailBudget = TimeSpan.FromSeconds(8);
     private readonly IDoomLauncherDatabaseLocator _databaseLocator;
     private readonly HttpClient _httpClient;
     private readonly ConcurrentDictionary<int, IdGamesItem> _detailCache = new();
 
-    public IdGamesService(IDoomLauncherDatabaseLocator databaseLocator)
+    public IdGamesService(IDoomLauncherDatabaseLocator databaseLocator) : this(databaseLocator, new HttpClient())
+    {
+    }
+
+    internal IdGamesService(IDoomLauncherDatabaseLocator databaseLocator, HttpClient httpClient)
     {
         _databaseLocator = databaseLocator;
-        _httpClient = new HttpClient
-        {
-            Timeout = TimeSpan.FromSeconds(30),
-        };
+        _httpClient = httpClient;
+        _httpClient.Timeout = TimeSpan.FromSeconds(30);
         _httpClient.DefaultRequestHeaders.UserAgent.Add(
             new ProductInfoHeaderValue(
                 "DoomLauncher-667",
@@ -34,7 +38,7 @@ public sealed class IdGamesService : IIdGamesService, IDisposable
     public Task<IReadOnlyList<IdGamesItem>> GetLatestAsync(
         int limit,
         CancellationToken cancellationToken = default) =>
-        QueryAsync(
+        QueryListingsAsync(
             $"action=latestfiles&limit={Math.Clamp(limit, 1, 100)}&out=json",
             cancellationToken,
             allowIncomplete: true);
@@ -102,7 +106,7 @@ public sealed class IdGamesService : IIdGamesService, IDisposable
         query = query.Trim();
         return query.Length < 3
             ? Task.FromResult<IReadOnlyList<IdGamesItem>>([])
-            : QueryAsync(
+            : QueryListingsAsync(
                 $"action=search&type=title&query={Uri.EscapeDataString(query)}&out=json",
                 cancellationToken);
     }
@@ -129,7 +133,9 @@ public sealed class IdGamesService : IIdGamesService, IDisposable
                      .Where(query => query.Length >= 3)
                      .Distinct(StringComparer.CurrentCultureIgnoreCase))
         {
-            candidates.AddRange(await SearchAsync(titleQuery, cancellationToken));
+            candidates.AddRange(await QueryAsync(
+                $"action=search&type=title&query={Uri.EscapeDataString(titleQuery)}&out=json",
+                cancellationToken));
         }
 
         return candidates
@@ -220,8 +226,22 @@ public sealed class IdGamesService : IIdGamesService, IDisposable
 
     private async Task<IReadOnlyList<IdGamesItem>> QueryAsync(
         string query,
+        CancellationToken cancellationToken)
+    {
+        var (items, apiUrl) = await GetListingsAsync(query, cancellationToken, allowIncomplete: false);
+        return await EnrichMetadataAsync(apiUrl, items, cancellationToken);
+    }
+
+    private async Task<IReadOnlyList<IdGamesItem>> QueryListingsAsync(
+        string query,
         CancellationToken cancellationToken,
-        bool allowIncomplete = false)
+        bool allowIncomplete = false) =>
+        (await GetListingsAsync(query, cancellationToken, allowIncomplete)).Items;
+
+    private async Task<(IReadOnlyList<IdGamesItem> Items, string ApiUrl)> GetListingsAsync(
+        string query,
+        CancellationToken cancellationToken,
+        bool allowIncomplete)
     {
         var settings = await LoadSettingsAsync(cancellationToken);
         var requestUri = $"{settings.ApiUrl}?{query}";
@@ -235,7 +255,7 @@ public sealed class IdGamesService : IIdGamesService, IDisposable
         if (!document.RootElement.TryGetProperty("content", out var content)
             || !content.TryGetProperty("file", out var files))
         {
-            return [];
+            return ([], settings.ApiUrl);
         }
 
         var result = new List<IdGamesItem>();
@@ -256,10 +276,57 @@ public sealed class IdGamesService : IIdGamesService, IDisposable
                 .ThenBy(item => item.Title, StringComparer.CurrentCultureIgnoreCase)
                 .Take(100)
                 .ToArray();
-        return await EnrichMetadataAsync(
-            settings.ApiUrl,
-            selected,
-            cancellationToken);
+        return (selected, settings.ApiUrl);
+    }
+
+    public async Task<IReadOnlyList<IdGamesItem>> EnrichDiscoverAsync(
+        IReadOnlyList<IdGamesItem> items,
+        IProgress<IdGamesDetailProgress> progress,
+        CancellationToken cancellationToken = default)
+    {
+        var result = items.ToArray();
+        var outstanding = new List<int>();
+        for (var index = 0; index < result.Length; index++)
+        {
+            var item = result[index];
+            if (item.Id <= 0 || (item.ReleaseDate.HasValue && item.HasRating
+                && item.FileName.Length > 0 && item.Directory.Length > 0))
+                continue;
+            if (_detailCache.TryGetValue(item.Id, out var cached))
+                result[index] = cached;
+            else
+                outstanding.Add(index);
+        }
+        if (outstanding.Count == 0)
+            return result;
+
+        var clock = Stopwatch.StartNew();
+        progress.Report(new(0, outstanding.Count, null));
+        using var budget = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
+        budget.CancelAfter(DiscoverDetailBudget);
+        var completed = 0;
+        try
+        {
+            var settings = await LoadSettingsAsync(budget.Token);
+            await Parallel.ForEachAsync(outstanding, new ParallelOptions
+            {
+                MaxDegreeOfParallelism = 4,
+                CancellationToken = budget.Token,
+            }, async (index, token) =>
+            {
+                result[index] = await ResolveDetailsAsync(settings.ApiUrl, result[index], token);
+                var done = Interlocked.Increment(ref completed);
+                var elapsed = clock.Elapsed.TotalSeconds;
+                var seconds = Math.Max(0, Math.Min(elapsed * (outstanding.Count - done) / done,
+                    DiscoverDetailBudget.TotalSeconds - elapsed));
+                progress.Report(new(done, outstanding.Count, TimeSpan.FromSeconds(seconds)));
+            });
+        }
+        catch (OperationCanceledException) when (!cancellationToken.IsCancellationRequested)
+        {
+            // The listing is usable even if one of its optional detail requests is slow.
+        }
+        return result;
     }
 
     private async Task<IReadOnlyList<IdGamesItem>> EnrichMetadataAsync(
@@ -277,28 +344,10 @@ public sealed class IdGamesService : IIdGamesService, IDisposable
             }
             if (_detailCache.TryGetValue(item.Id, out var cached))
                 return cached;
-
             await concurrency.WaitAsync(cancellationToken);
             try
             {
-                var detailed = await GetDetailedItemAsync(
-                    apiUrl,
-                    item.Id,
-                    cancellationToken);
-                if (detailed is null)
-                    return item;
-                _detailCache[item.Id] = detailed;
-                return detailed;
-            }
-            catch (OperationCanceledException)
-                when (cancellationToken.IsCancellationRequested)
-            {
-                throw;
-            }
-            catch
-            {
-                // One incomplete API record must not make the whole Discover page fail.
-                return item;
+                return await ResolveDetailsAsync(apiUrl, item, cancellationToken);
             }
             finally
             {
@@ -306,6 +355,26 @@ public sealed class IdGamesService : IIdGamesService, IDisposable
             }
         });
         return await Task.WhenAll(tasks);
+    }
+
+    private async Task<IdGamesItem> ResolveDetailsAsync(
+        string apiUrl, IdGamesItem item, CancellationToken cancellationToken)
+    {
+        if (_detailCache.TryGetValue(item.Id, out var cached))
+            return cached;
+        try
+        {
+            var detailed = await GetDetailedItemAsync(apiUrl, item.Id, cancellationToken);
+            if (detailed is null)
+                return item;
+            _detailCache[item.Id] = detailed;
+            return detailed;
+        }
+        catch (Exception exception) when (exception is HttpRequestException or IOException or JsonException or InvalidOperationException
+            || exception is OperationCanceledException && !cancellationToken.IsCancellationRequested)
+        {
+            return item;
+        }
     }
 
     private static void AddFile(
@@ -322,6 +391,8 @@ public sealed class IdGamesService : IIdGamesService, IDisposable
         }
 
         var title = DatabaseTextSanitizer.SingleLine(GetString(file, "title"));
+        var hasRating = double.TryParse(GetString(file, "rating"), NumberStyles.Float,
+            CultureInfo.InvariantCulture, out var rating) && double.IsFinite(rating) && rating >= 0;
         result.Add(new IdGamesItem
         {
             Id = GetInt32(file, "id"),
@@ -336,7 +407,8 @@ public sealed class IdGamesService : IIdGamesService, IDisposable
             FileName = fileName,
             Directory = GetString(file, "dir") ?? string.Empty,
             ReleaseDate = GetDate(file, "date"),
-            Rating = GetDouble(file, "rating"),
+            Rating = hasRating ? rating : 0,
+            HasRating = hasRating,
             SizeBytes = GetInt64(file, "size"),
         });
     }
@@ -406,10 +478,6 @@ public sealed class IdGamesService : IIdGamesService, IDisposable
 
     private static long GetInt64(JsonElement element, string property) =>
         long.TryParse(GetString(element, property), NumberStyles.Integer,
-            CultureInfo.InvariantCulture, out var value) ? value : 0;
-
-    private static double GetDouble(JsonElement element, string property) =>
-        double.TryParse(GetString(element, property), NumberStyles.Float,
             CultureInfo.InvariantCulture, out var value) ? value : 0;
 
     private static DateTime? GetDate(JsonElement element, string property) =>

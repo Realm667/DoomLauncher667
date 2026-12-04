@@ -19,11 +19,13 @@ public sealed class IdGamesItem : INotifyPropertyChanged
     public required string Directory { get; init; }
     public DateTime? ReleaseDate { get; init; }
     public double Rating { get; init; }
+    internal bool HasRating { get; init; }
     public long SizeBytes { get; init; }
     public IdGamesItem Self => this;
 
     public string ReleaseDateText => ReleaseDate is { } date ? PublicationDate.FromDateTime(date).ToDisplay() : "—";
     public string RatingText => $"{Math.Max(0, Rating):0.#}/5";
+    public bool HasCommunityRating => Rating > 0;
     public string SizeText => SizeBytes > 0
         ? $"{SizeBytes / 1024d / 1024d:0.#} MB"
         : string.Empty;

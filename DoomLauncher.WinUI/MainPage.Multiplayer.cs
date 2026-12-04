@@ -6,6 +6,8 @@ using DoomLauncher.WinUI.ViewModels;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Controls.Primitives;
+using Microsoft.UI.Xaml.Data;
+using Microsoft.UI.Xaml.Media;
 
 namespace DoomLauncher.WinUI;
 
@@ -33,11 +35,31 @@ public sealed partial class MainPage
         var settings = await ViewModel.LoadNativeSettingsAsync(_loadCancellation.Token);
         if (generation != _multiplayerGeneration) return;
 
-        var panel = new StackPanel { Spacing = 16, Padding = new Thickness(0, 4, 18, 20) };
-        TextBlock Heading(string text) => new() { Text = text, FontSize = 18, FontWeight = Microsoft.UI.Text.FontWeights.SemiBold };
-        TextBlock Note(string text) => new() { Text = text, TextWrapping = TextWrapping.Wrap };
-        Border Card(UIElement content) => new() { Child = content, Padding = new Thickness(16), CornerRadius = new CornerRadius(10),
-            Background = (Microsoft.UI.Xaml.Media.Brush)Application.Current.Resources["DoomSurfaceBrush"] };
+        var resources = Application.Current.Resources;
+        var panel = new StackPanel { Spacing = 14, Padding = new Thickness(0, 4, 18, 20) };
+        TextBlock Heading(string text) => new() { Text = text, FontSize = 19, TextWrapping = TextWrapping.Wrap,
+            FontWeight = Microsoft.UI.Text.FontWeights.SemiBold };
+        TextBlock Note(string text) => new() { Text = text, TextWrapping = TextWrapping.Wrap,
+            Foreground = (Brush)resources["TextFillColorSecondaryBrush"] };
+        Border Card(UIElement content)
+        {
+            var card = new Border { Child = content, Padding = new Thickness(16),
+                Background = (Brush)resources["DoomSurfaceBrush"],
+                BorderBrush = (Brush)resources["DoomSubtleStrokeBrush"], BorderThickness = new Thickness(1) };
+            card.SetBinding(Border.CornerRadiusProperty, new Binding
+            {
+                Source = resources["DoomThemeAppearance"], Path = new PropertyPath("SquareCorners"),
+                Converter = (IValueConverter)resources["DoomThemeCornerRadiusConverter"], ConverterParameter = "12",
+            });
+            return card;
+        }
+        StackPanel IconLabel(string glyph, string label) => new() { Orientation = Orientation.Horizontal, Spacing = 8,
+            Children = { new FontIcon { Glyph = glyph, FontSize = 14 }, new TextBlock { Text = label } } };
+        void SetButtonLabel(ButtonBase button, string glyph, string label)
+        {
+            button.Content = IconLabel(glyph, label);
+            Microsoft.UI.Xaml.Automation.AutomationProperties.SetName(button, label);
+        }
         Grid Fields(params FrameworkElement[] controls)
         {
             var grid = new Grid { ColumnSpacing = 12, RowSpacing = 10 };
@@ -53,33 +75,42 @@ public sealed partial class MainPage
             }
             Arrange(1000); grid.SizeChanged += (_, args) => Arrange(args.NewSize.Width); return grid;
         }
-        panel.Children.Add(Note(Strings["ServerBrowserIntro"]));
         var master = new TextBox { Header = Strings["MasterServer"], Text = _multiplayerMaster, MaxLength = 255 };
         var scanPort = new NumberBox { Header = Strings["LanScanPort"], Value = _multiplayerLanPort, Minimum = 1, Maximum = 65535, SmallChange = 1 };
         var discoverySettings = new StackPanel { Spacing = 12, Children = { Fields(master, scanPort), Note(Strings["MultiplayerNotice"]) } };
-        panel.Children.Add(new Expander { Header = Strings["ConnectionSettings"], Content = discoverySettings, HorizontalAlignment = HorizontalAlignment.Stretch, HorizontalContentAlignment = HorizontalAlignment.Stretch });
-        var internet = new Button { Content = Strings["BrowseInternet"] };
-        var lan = new Button { Content = Strings["BrowseLan"] };
-        var cancel = new Button { Content = Strings["Cancel"], IsEnabled = false };
-        var auto = new ToggleButton { Name = "AutoUpdateServers", Content = Strings["AutoUpdateServers"], IsChecked = _multiplayerAutoRefresh };
+        discoverySettings.MaxWidth = 390;
+        var discoveryOptions = new Button { Flyout = new Flyout { Content = discoverySettings } };
+        var internet = new Button { Style = (Style)resources["AccentButtonStyle"] };
+        var lan = new Button();
+        var cancel = new Button { Visibility = Visibility.Collapsed };
+        var auto = new ToggleButton { Name = "AutoUpdateServers", IsChecked = _multiplayerAutoRefresh };
+        SetButtonLabel(internet, "\uE774", Strings["BrowseInternet"]);
+        SetButtonLabel(lan, "\uE968", Strings["BrowseLan"]);
+        SetButtonLabel(auto, "\uE72C", Strings["AutoUpdateServers"]);
+        SetButtonLabel(cancel, "\uE711", Strings["Cancel"]);
+        SetButtonLabel(discoveryOptions, "\uE713", Strings["ConnectionSettings"]);
         ToolTipService.SetToolTip(auto, Strings["AutoUpdateServersHint"]);
         var autoTimer = new DispatcherTimer { Interval = TimeSpan.FromSeconds(60) };
         _multiplayerAutoTimer = autoTimer;
-        var status = Note(Strings["ServerBrowserEmpty"]); Microsoft.UI.Xaml.Automation.AutomationProperties.SetLiveSetting(status, Microsoft.UI.Xaml.Automation.Peers.AutomationLiveSetting.Polite);
+        var status = Note(string.Empty);
+        Microsoft.UI.Xaml.Automation.AutomationProperties.SetLiveSetting(status, Microsoft.UI.Xaml.Automation.Peers.AutomationLiveSetting.Polite);
         var errors = new InfoBar { IsOpen = false, IsClosable = true, Severity = InfoBarSeverity.Error };
         var progress = new ProgressBar { IsIndeterminate = true, Height = 3, Visibility = Visibility.Collapsed,
             Foreground = (Microsoft.UI.Xaml.Media.Brush)Application.Current.Resources["DoomControlAccentBrush"] };
-        var browseActions = new WrapPanel { Spacing = 8, Children = { internet, lan, cancel, auto } };
-        panel.Children.Add(browseActions); panel.Children.Add(status); panel.Children.Add(progress); panel.Children.Add(errors);
+        var browseActions = new WrapPanel { Spacing = 8, Children = { internet, lan, auto, discoveryOptions, cancel } };
+        var scanStatus = new StackPanel { Spacing = 5, Visibility = Visibility.Collapsed, Children = { status, progress } };
+        panel.Children.Add(Card(new StackPanel { Spacing = 10, Children = { browseActions, scanStatus } }));
+        panel.Children.Add(errors);
 
         var table = new MultiplayerServerTable(); _multiplayerTable = table; table.Configure(Strings, previous);
-        table.SetServers(_servers, previous?.SelectedAddress); panel.Children.Add(table);
+        table.SetServers(_servers, previous?.SelectedAddress);
+        var tableCard = Card(table);
         var selectedTitle = Heading(Strings["SelectServer"]);
         var selectedSummary = Note(Strings["ServerSelectionHint"]);
         var requiredNames = new TextBlock { TextWrapping = TextWrapping.Wrap, IsTextSelectionEnabled = true };
         var technicalDetails = new TextBlock { TextWrapping = TextWrapping.Wrap, IsTextSelectionEnabled = true, FontSize = 12, FontFamily = new Microsoft.UI.Xaml.Media.FontFamily("Consolas") };
         var required = new Expander { Header = Strings["RequiredMods"], Content = new ScrollViewer { Content = requiredNames, MaxHeight = 150 }, HorizontalAlignment = HorizontalAlignment.Stretch, HorizontalContentAlignment = HorizontalAlignment.Stretch };
-        var technical = new Expander { Header = Strings["TechnicalDetails"], Content = new ScrollViewer { Content = technicalDetails, MaxHeight = 180 }, HorizontalAlignment = HorizontalAlignment.Stretch, HorizontalContentAlignment = HorizontalAlignment.Stretch };
+        var technical = new Expander { Header = Strings["ServerConnectionDetails"], Content = new ScrollViewer { Content = technicalDetails, MaxHeight = 180 }, HorizontalAlignment = HorizontalAlignment.Stretch, HorizontalContentAlignment = HorizontalAlignment.Stretch };
         var ports = new ComboBox { Header = Strings["SourcePort"], ItemsSource = definitions.SourcePorts.Where(item => SaveGameService.SupportsManagedSaves(item.Executable)).ToArray(), DisplayMemberPath = "DisplayLabel", SelectedIndex = 0 };
         var iwads = new ComboBox { Header = Strings["Iwad"], ItemsSource = definitions.Iwads, DisplayMemberPath = "DisplayLabel", SelectedIndex = 0 };
         var join = new Button { Content = Strings["JoinServer"], Style = (Style)Application.Current.Resources["AccentButtonStyle"] };
@@ -87,10 +118,31 @@ public sealed partial class MainPage
         var getFiles = new Button { Content = Strings["GetRequiredMods"] };
         var definitionHint = Note(Strings["MultiplayerSetupRequired"]);
         var serverLaunch = Note(""); serverLaunch.Name = "AutomaticServerLaunchConfiguration";
-        var joinActions = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 8, Children = { join, checkFiles, getFiles } };
-        var joinPanel = new StackPanel { Spacing = 12, Children = { selectedTitle, selectedSummary, required, technical,
-            Heading(Strings["LaunchConfiguration"]), serverLaunch, definitionHint, joinActions } };
-        panel.Children.Add(Card(joinPanel));
+        SetButtonLabel(join, "\uE768", Strings["JoinServer"]);
+        join.HorizontalAlignment = HorizontalAlignment.Stretch;
+        var fileActions = new WrapPanel { Spacing = 8, Children = { checkFiles, getFiles } };
+        var serverInfo = new StackPanel { Spacing = 10, Children = { serverLaunch, definitionHint, join, fileActions, required, technical } };
+        var joinPanel = new StackPanel { Spacing = 12, Children = { selectedTitle, selectedSummary, serverInfo } };
+        var detailsCard = Card(joinPanel);
+        detailsCard.Name = "MultiplayerServerDetails";
+        detailsCard.VerticalAlignment = VerticalAlignment.Top;
+        var browser = new Grid { Name = "MultiplayerBrowserLayout", ColumnSpacing = 14, RowSpacing = 14, Children = { tableCard, detailsCard } };
+        browser.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
+        browser.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
+        browser.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
+        var sideColumn = new ColumnDefinition { Width = new GridLength(0) };
+        browser.ColumnDefinitions.Add(sideColumn);
+        void ArrangeBrowser(double width)
+        {
+            var sideBySide = width >= 980;
+            sideColumn.Width = new GridLength(sideBySide ? Math.Clamp(width * 0.26, 300, 372) : 0);
+            browser.ColumnSpacing = sideBySide ? 14 : 0;
+            Grid.SetRow(detailsCard, sideBySide ? 0 : 1);
+            Grid.SetColumn(detailsCard, sideBySide ? 1 : 0);
+        }
+        ArrangeBrowser(0);
+        browser.SizeChanged += (_, args) => ArrangeBrowser(args.NewSize.Width);
+        panel.Children.Add(browser);
         var browsing = false;
         (NativeSourcePortDefinition? Port, NativeIwadDefinition? Iwad) serverConfiguration = default;
         void UpdateActions()
@@ -98,6 +150,8 @@ public sealed partial class MainPage
             var selected = table.SelectedServer is not null;
             join.IsEnabled = selected && serverConfiguration is { Port: not null, Iwad: not null };
             checkFiles.IsEnabled = getFiles.IsEnabled = selected;
+            serverInfo.Visibility = selected ? Visibility.Visible : Visibility.Collapsed;
+            fileActions.Visibility = table.SelectedServer?.Files.Count > 0 ? Visibility.Visible : Visibility.Collapsed;
             definitionHint.Visibility = selected && !join.IsEnabled ? Visibility.Visible : Visibility.Collapsed;
         }
         void SelectServer()
@@ -111,12 +165,13 @@ public sealed partial class MainPage
                 UpdateActions(); return;
             }
             selectedTitle.Text = server.Name;
-            selectedSummary.Text = $"{server.PlayersText} {Strings["Players"]} · {server.GameMode} · {server.Map}\n{server.Iwad} · Zandronum {server.Version} · {server.PingText}"
+            selectedSummary.Text = $"{server.PlayersText} {Strings["Players"]} · {server.PingText}\n{server.GameMode} · {server.Map}"
                 + (server.PasswordRequired ? "\n" + Strings["ServerPasswordNotice"] : "");
             required.Header = $"{Strings["RequiredMods"]} ({server.Files.Count})";
             requiredNames.Text = server.Files.Count == 0 ? Strings["NoAdditionalMods"] : string.Join('\n', server.Files.Select(file => file.Name));
-            technicalDetails.Text = $"{Strings["Address"]}: {server.Endpoint}\n\n" + string.Join('\n', server.Files.Select(file => file.Name + "\nMD5: " + (file.Md5 ?? Strings["ChecksumUnavailable"])));
-            required.Visibility = technical.Visibility = Visibility.Visible;
+            technicalDetails.Text = $"{Strings["Address"]}: {server.Endpoint}\nZandronum {server.Version}\n\n" + string.Join('\n', server.Files.Select(file => file.Name + "\nMD5: " + (file.Md5 ?? Strings["ChecksumUnavailable"])));
+            required.Visibility = server.Files.Count > 0 ? Visibility.Visible : Visibility.Collapsed;
+            technical.Visibility = Visibility.Visible;
             serverConfiguration = ResolveServerConfiguration(definitions, settings.DefaultIwadId, server);
             serverLaunch.Text = $"{Strings["SourcePort"]}: {serverConfiguration.Port?.DisplayLabel ?? "Zandronum · " + Strings["NotSet"]}\n{Strings.Iwad}: {serverConfiguration.Iwad?.DisplayLabel ?? server.Iwad + " · " + Strings["NotSet"]}";
             UpdateActions();
@@ -126,7 +181,10 @@ public sealed partial class MainPage
         async Task Browse(bool local)
         {
             if (browsing || generation != _multiplayerGeneration || ViewModel.ActiveSection != LibrarySection.Multiplayer) return;
-            if (!local && DateTimeOffset.UtcNow - _lastMasterQuery < TimeSpan.FromSeconds(10)) { status.Text = Strings["ServerQueryCooldown"]; return; }
+            if (!local && DateTimeOffset.UtcNow - _lastMasterQuery < TimeSpan.FromSeconds(10))
+            {
+                scanStatus.Visibility = Visibility.Visible; status.Text = Strings["ServerQueryCooldown"]; return;
+            }
             autoTimer.Stop();
             _lastMultiplayerBrowseLan = local;
             _multiplayerMaster = master.Text.Trim();
@@ -148,7 +206,8 @@ public sealed partial class MainPage
             publication.Tick += (_, _) => PublishArrivals();
             publication.Start();
             table.SetSearching(true);
-            browsing = true; internet.IsEnabled = lan.IsEnabled = false; cancel.IsEnabled = true; progress.Visibility = Visibility.Visible; errors.IsOpen = false; UpdateActions();
+            browsing = true; internet.IsEnabled = lan.IsEnabled = false; cancel.Visibility = Visibility.Visible;
+            scanStatus.Visibility = progress.Visibility = Visibility.Visible; errors.IsOpen = false; UpdateActions();
             try
             {
                 if (!local) _lastMasterQuery = DateTimeOffset.UtcNow;
@@ -167,7 +226,7 @@ public sealed partial class MainPage
             {
                 publication.Stop();
                 if (ReferenceEquals(_multiplayerCancellation, cancellation)) _multiplayerCancellation = null;
-                browsing = false; internet.IsEnabled = lan.IsEnabled = true; cancel.IsEnabled = false; progress.Visibility = Visibility.Collapsed;
+                browsing = false; internet.IsEnabled = lan.IsEnabled = true; cancel.Visibility = progress.Visibility = Visibility.Collapsed;
                 table.SetSearching(false); UpdateActions();
                 if (_multiplayerAutoRefresh && generation == _multiplayerGeneration && ViewModel.ActiveSection == LibrarySection.Multiplayer)
                     autoTimer.Start();
@@ -273,8 +332,10 @@ public sealed partial class MainPage
             await ViewModel.LaunchFeatureRequestAsync(new GameLaunchRequest(baseGame.GameFileId, "LAN", SourcePortId: source.SourcePortId, IwadId: selectedIwad.IwadId,
                 Multiplayer: new("host", null, (int)hostPort.Value, (int)players.Value, (mode.SelectedItem as ComboBoxItem)?.Tag as string ?? "coop", chosen.Select(item => new MultiplayerModFile(item.GameFileId, "")).ToArray())), _loadCancellation.Token);
         });
-        MultiplayerHost.Content = new ScrollViewer { Content = panel, HorizontalContentAlignment = HorizontalAlignment.Stretch,
+        var pageScroll = new ScrollViewer { Content = panel, HorizontalContentAlignment = HorizontalAlignment.Stretch,
             HorizontalScrollBarVisibility = ScrollBarVisibility.Disabled, VerticalScrollBarVisibility = ScrollBarVisibility.Auto };
+        pageScroll.SizeChanged += (_, args) => table.SetListHeight(Math.Clamp(args.NewSize.Height * 0.60, 250, 560));
+        MultiplayerHost.Content = pageScroll;
         if (_multiplayerAutoRefresh && ViewModel.ActiveSection == LibrarySection.Multiplayer) autoTimer.Start();
     }
 

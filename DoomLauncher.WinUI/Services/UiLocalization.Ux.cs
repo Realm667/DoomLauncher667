@@ -6,6 +6,10 @@ public sealed partial class UiLocalization
     {
         string[][] rows =
         [
+            ["IdGamesDetailProgress", "Loading details · {0}/{1}", "Details werden geladen · {0}/{1}", "Chargement des détails · {0}/{1}", "Cargando detalles · {0}/{1}"],
+            ["IdGamesDetailProgressEta", "Loading details · {0}/{1} · about {2:0} s left", "Details werden geladen · {0}/{1} · noch ca. {2:0} s", "Chargement des détails · {0}/{1} · environ {2:0} s restantes", "Cargando detalles · {0}/{1} · quedan aprox. {2:0} s"],
+            ["MultiplayerSummary", "Zandronum server browser", "Zandronum-Serverbrowser", "Navigateur de serveurs Zandronum", "Explorador de servidores Zandronum"],
+            ["ServerConnectionDetails", "Connection details", "Verbindungsdetails", "Détails de connexion", "Detalles de conexión"],
             ["ModReferencedIwadMissing", "This mod needs a specific registered game. Its archive is missing or the checksum does not match.", "Dieser Mod benötigt ein bestimmtes registriertes Basisspiel. Das Archiv fehlt oder seine Prüfsumme stimmt nicht überein.", "Ce mod nécessite un jeu de base enregistré précis. L’archive est absente ou sa somme de contrôle ne correspond pas.", "Este mod necesita un juego base registrado concreto. Falta su archivo o su suma de comprobación no coincide."],
             ["BulkMetadataTitle", "Refresh metadata & title art…", "Metadaten und Titelbilder ergänzen …", "Compléter les métadonnées et les images de titre…", "Completar metadatos e imágenes de título…"],
             ["BulkMetadataScope", "Scope", "Auswahlbereich", "Périmètre", "Ámbito"],
@@ -171,7 +175,7 @@ public sealed partial class UiLocalization
             ["ServerBrowserEmpty", "Use Internet or LAN search to load responding servers.", "Internet- oder LAN-Suche starten, um antwortende Server anzuzeigen.", "Lancez une recherche internet ou LAN.", "Busca en internet o LAN para mostrar servidores."],
             ["NoMatchingServers", "No servers match these filters.", "Keine Server passen zu diesen Filtern.", "Aucun serveur ne correspond.", "Ningún servidor coincide."],
             ["ServerCount", "{0} shown / {1} responding servers", "{0} angezeigt / {1} antwortende Server", "{0} affichés / {1} serveurs disponibles", "{0} mostrados / {1} servidores disponibles"],
-            ["ServerSelectionHint", "Select a row above to inspect the server and required mods.", "Oben eine Zeile auswählen, um Server und benötigte Mods anzuzeigen.", "Sélectionnez une ligne pour voir le serveur et ses mods.", "Selecciona una fila para ver el servidor y sus mods."],
+            ["ServerSelectionHint", "Select a server to see how to join and which mods it needs.", "Wähle einen Server aus, um die Beitrittsoptionen und benötigten Mods zu sehen.", "Sélectionnez un serveur pour voir comment le rejoindre et quels mods sont requis.", "Selecciona un servidor para ver cómo unirte y qué mods requiere."],
             ["RequiredMods", "Required mods", "Benötigte Mods", "Mods requis", "Mods necesarios"],
             ["NoAdditionalMods", "No additional mods are required.", "Keine zusätzlichen Mods erforderlich.", "Aucun mod supplémentaire requis.", "No se requieren mods adicionales."],
             ["TechnicalDetails", "Connection details & checksums", "Verbindungsdetails und Prüfsummen", "Détails de connexion et sommes", "Detalles de conexión y sumas"],

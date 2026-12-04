@@ -2002,89 +2002,101 @@
                     <RowDefinition Height="Auto" />
                     <RowDefinition Height="*" />
                 </Grid.RowDefinitions>
-                <Grid Margin="0,0,0,12">
+                <StackPanel Margin="0,0,14,12" Spacing="6">
                     <TextBlock
-                        VerticalAlignment="Center"
                         Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                        TextWrapping="Wrap"
                         Text="{x:Bind ViewModel.IdGamesStatus, Mode=OneWay}" />
-                    <ProgressRing
-                        Width="22"
-                        Height="22"
-                        HorizontalAlignment="Right"
-                        IsActive="{x:Bind ViewModel.IsDiscoverLoading, Mode=OneWay}"
-                        Visibility="{x:Bind ViewModel.DiscoverLoadingVisibility, Mode=OneWay}" />
-                </Grid>
+                    <StackPanel x:Name="DiscoverLoadingPanel" Spacing="6"
+                        Visibility="{x:Bind ViewModel.DiscoverLoadingVisibility, Mode=OneWay}">
+                        <TextBlock x:Name="DiscoverLoadingStatus" TextWrapping="Wrap" AutomationProperties.LiveSetting="Polite"
+                            Text="{x:Bind ViewModel.DiscoverProgressText, Mode=OneWay}" />
+                        <ProgressBar x:Name="DiscoverProgressBar"
+                            Foreground="{ThemeResource DoomControlAccentBrush}"
+                            AutomationProperties.Name="{x:Bind ViewModel.DiscoverProgressText, Mode=OneWay}"
+                            IsIndeterminate="{x:Bind ViewModel.IsDiscoverProgressIndeterminate, Mode=OneWay}"
+                            Value="{x:Bind ViewModel.DiscoverProgressValue, Mode=OneWay}" />
+                    </StackPanel>
+                </StackPanel>
                 <ScrollViewer x:Name="DiscoverScrollViewer" Grid.Row="1"
                     HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto" Padding="0,0,14,0">
                     <StackPanel Spacing="10">
                     <ItemsRepeater x:Name="DiscoverCards" ItemsSource="{x:Bind ViewModel.DiscoverItems, Mode=OneWay}">
                     <ItemsRepeater.Layout>
-                        <UniformGridLayout MinItemWidth="350" MinItemHeight="238" MaximumRowsOrColumns="3"
+                        <UniformGridLayout MinItemWidth="340" MinItemHeight="248" MaximumRowsOrColumns="3"
                             MinColumnSpacing="14" MinRowSpacing="14" ItemsStretch="Fill" />
                     </ItemsRepeater.Layout>
                     <ItemsRepeater.ItemTemplate>
                         <DataTemplate x:DataType="models:IdGamesItem">
                             <Border
-                                Padding="16"
-                                Background="{StaticResource DoomSurfaceBrush}"
+                                Padding="16,14,16,12"
+                                Background="{ThemeResource DoomSurfaceBrush}"
                                 BorderBrush="{ThemeResource DoomSubtleStrokeBrush}" BorderThickness="1"
                                 CornerRadius="{Binding Source={StaticResource DoomThemeAppearance}, Path=SquareCorners, Converter={StaticResource DoomThemeCornerRadiusConverter}, ConverterParameter='12'}">
-                                <Grid RowSpacing="8">
+                                <Grid RowSpacing="10">
                                     <Grid.RowDefinitions>
+                                        <RowDefinition Height="Auto" />
                                         <RowDefinition Height="*" />
                                         <RowDefinition Height="Auto" />
                                     </Grid.RowDefinitions>
-                                    <StackPanel Spacing="6">
+                                    <StackPanel Spacing="4">
                                         <TextBlock
                                             FontFamily="{Binding Source={StaticResource DoomThemeAppearance}, Path=HeadlineFont}"
-                                            FontSize="18"
+                                            FontSize="20"
                                             FontWeight="SemiBold"
                                             Text="{x:Bind Title}" MaxLines="2" TextTrimming="WordEllipsis"
                                             ToolTipService.ToolTip="{x:Bind Title}" TextWrapping="Wrap" />
                                         <TextBlock
-                                            Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                                            Foreground="{ThemeResource TextFillColorSecondaryBrush}" FontSize="13"
                                             Text="{x:Bind Author}" TextTrimming="CharacterEllipsis"
                                             ToolTipService.ToolTip="{x:Bind Author}" />
-                                        <local:WrapPanel Spacing="10">
-                                            <StackPanel Orientation="Horizontal" Spacing="5">
-                                                <FontIcon FontSize="13" Glyph="&#xE787;" />
-                                                <TextBlock Style="{StaticResource MetaTextStyle}" FontFamily="{Binding Source={StaticResource DoomThemeAppearance}, Path=BodyFont}" Text="{Binding DataContext.Date, ElementName=RootPage}" />
+                                    </StackPanel>
+                                    <StackPanel Grid.Row="1" Spacing="9">
+                                        <local:WrapPanel Spacing="12">
+                                            <StackPanel Orientation="Horizontal" Spacing="5"
+                                                AutomationProperties.Name="{Binding DataContext.Date, ElementName=RootPage}"
+                                                ToolTipService.ToolTip="{Binding DataContext.Date, ElementName=RootPage}">
+                                                <FontIcon FontSize="12" Glyph="&#xE787;" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
                                                 <TextBlock Style="{StaticResource MetaTextStyle}" FontFamily="{Binding Source={StaticResource DoomThemeAppearance}, Path=BodyFont}" Text="{x:Bind ReleaseDateText}" />
                                             </StackPanel>
-                                            <StackPanel Orientation="Horizontal" Spacing="5">
-                                                <FontIcon FontSize="13" Glyph="&#xE734;" />
-                                                <TextBlock Style="{StaticResource MetaTextStyle}" FontFamily="{Binding Source={StaticResource DoomThemeAppearance}, Path=BodyFont}" Text="{Binding DataContext.Rating, ElementName=RootPage}" />
+                                            <StackPanel Orientation="Horizontal" Spacing="5" Visibility="{x:Bind HasCommunityRating}"
+                                                AutomationProperties.Name="{Binding DataContext.Rating, ElementName=RootPage}"
+                                                ToolTipService.ToolTip="{Binding DataContext.Rating, ElementName=RootPage}">
+                                                <FontIcon FontSize="12" Glyph="&#xE735;" Foreground="{ThemeResource DoomControlAccentBrush}" />
                                                 <TextBlock Style="{StaticResource MetaTextStyle}" FontFamily="{Binding Source={StaticResource DoomThemeAppearance}, Path=BodyFont}" Text="{x:Bind RatingText}" />
                                             </StackPanel>
-                                            <TextBlock Style="{StaticResource MetaTextStyle}" FontFamily="{Binding Source={StaticResource DoomThemeAppearance}, Path=BodyFont}" Text="{x:Bind SizeText}" />
-                                            <TextBlock Style="{StaticResource MetaTextStyle}" FontFamily="{Binding Source={StaticResource DoomThemeAppearance}, Path=BodyFont}" Text="{x:Bind FileName}"
-                                                TextTrimming="CharacterEllipsis" ToolTipService.ToolTip="{x:Bind FileName}" />
                                         </local:WrapPanel>
                                         <TextBlock
-                                            MaxLines="3"
+                                            MaxLines="3" LineHeight="19"
                                             Text="{x:Bind Description}"
                                             ToolTipService.ToolTip="{x:Bind Description}"
                                             TextTrimming="WordEllipsis"
                                             TextWrapping="Wrap" />
                                     </StackPanel>
-                                    <Button
-                                        Grid.Row="1"
-                                        MinWidth="126"
-                                        HorizontalAlignment="Right"
-                                        VerticalAlignment="Bottom"
-                                        Click="IdGamesDownloadButton_Click"
-                                        IsEnabled="{x:Bind IsActionEnabled, Mode=OneWay}"
-                                        Style="{StaticResource AccentButtonStyle}"
-                                        Tag="{x:Bind Self}">
-                                        <StackPanel Orientation="Horizontal" Spacing="8">
-                                            <FontIcon
-                                                FontSize="14"
-                                                Glyph="{x:Bind ActionGlyph, Mode=OneWay}" />
-                                            <TextBlock
-                                                VerticalAlignment="Center"
-                                                Text="{x:Bind ActionText, Mode=OneWay}" />
-                                        </StackPanel>
-                                    </Button>
+                                    <Border Grid.Row="2" Padding="0,10,0,0"
+                                        BorderBrush="{ThemeResource DoomSubtleStrokeBrush}" BorderThickness="0,1,0,0">
+                                        <Grid ColumnSpacing="10">
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="*" />
+                                                <ColumnDefinition Width="Auto" />
+                                            </Grid.ColumnDefinitions>
+                                            <StackPanel VerticalAlignment="Center" Spacing="2">
+                                                <TextBlock Style="{StaticResource MetaTextStyle}"
+                                                    Text="{x:Bind FileName}" TextTrimming="CharacterEllipsis"
+                                                    ToolTipService.ToolTip="{x:Bind FileName}" />
+                                                <TextBlock Style="{StaticResource MetaTextStyle}" Text="{x:Bind SizeText}" />
+                                            </StackPanel>
+                                            <Button x:Name="DiscoverCardAction" Grid.Column="1" VerticalAlignment="Center"
+                                                Click="IdGamesDownloadButton_Click"
+                                                IsEnabled="{x:Bind IsActionEnabled, Mode=OneWay}"
+                                                Style="{StaticResource AccentButtonStyle}" Tag="{x:Bind Self}">
+                                                <StackPanel Orientation="Horizontal" Spacing="8">
+                                                    <FontIcon FontSize="14" Glyph="{x:Bind ActionGlyph, Mode=OneWay}" />
+                                                    <TextBlock VerticalAlignment="Center" Text="{x:Bind ActionText, Mode=OneWay}" />
+                                                </StackPanel>
+                                            </Button>
+                                        </Grid>
+                                    </Border>
                                 </Grid>
                             </Border>
                         </DataTemplate>

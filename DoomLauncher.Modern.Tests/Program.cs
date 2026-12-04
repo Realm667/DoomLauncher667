@@ -535,6 +535,7 @@ try
     await ReliabilityTests.RunAsync();
     await LocalArchiveRefreshTests.RunAsync();
     await BulkMetadataTests.RunAsync();
+    await DiscoverLoadingTests.RunAsync();
     PerformanceTests.VerifyReconciliation();
     await ExpansionTests.RunAsync();
     Check(

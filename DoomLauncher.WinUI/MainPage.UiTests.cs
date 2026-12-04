@@ -429,6 +429,34 @@ public sealed partial class MainPage
                     $"Home return {index + 1} rotates Featured to another favorite");
                 previousFeatured = ViewModel.HomeHero.GameFileId;
             }
+            ViewModel.SetSection(LibrarySection.Discover);
+            ViewModel.DiscoverItems.Add(new IdGamesItem
+            {
+                Id = 1, Title = "UAC Weapons Laboratory", Author = "BeamBrain",
+                Description = "Explore an abandoned weapons laboratory and uncover what happened to its research team.",
+                FileName = "wplab.zip", Directory = "levels/doom2/", ReleaseDate = new DateTime(2026, 12, 3),
+                Rating = 4.5, SizeBytes = 314573, ActionText = Strings["Download"],
+            });
+            ViewModel.DiscoverItems.Add(new IdGamesItem
+            {
+                Id = 2, Title = "The Nameless Research Station Beyond the Outer Rim", Author = "North Observatory",
+                Description = "A research station lost contact with Earth. Find an alternative way through the maintenance tunnels.",
+                FileName = "the-nameless-research-station-beyond-the-outer-rim.zip", Directory = "levels/doom2/",
+                ReleaseDate = new DateTime(2026, 12, 1), SizeBytes = 8356280, ActionText = Strings["OpenInLibrary"], IsDownloaded = true,
+            });
+            await Layout();
+            var discoverFirst = DiscoverCards.TryGetElement(0);
+            var discoverSecond = DiscoverCards.TryGetElement(1);
+            Check(DiscoverLoadingPanel.Visibility == Visibility.Collapsed
+                && FindDescendant<Button>(discoverFirst!, "DiscoverCardAction") is { IsEnabled: true }
+                && FindDescendant<Button>(discoverSecond!, "DiscoverCardAction") is { IsEnabled: true },
+                "Discover keeps download and library actions available in the tile footer");
+            Check(Descendants(discoverFirst!).OfType<TextBlock>().Any(label => label.Text == ViewModel.DiscoverItems[0].RatingText)
+                && !Descendants(discoverSecond!).OfType<TextBlock>().Any(label => label.Text == "0/5" && label.ActualWidth > 0),
+                "Discover shows meaningful ratings and omits the unrated value");
+            await CapturePolishAsync(Path.Combine(root, "visual-qa", "discover-cards.png"), 1, DiscoverCards);
+            ViewModel.DiscoverItems.Clear();
+
             await Navigate(LibrarySection.Multiplayer);
             await InitializeMultiplayerAsync(); await Layout();
             var table = _multiplayerTable!;
@@ -465,6 +493,21 @@ public sealed partial class MainPage
             table.Configure(Strings, tableState); table.SetServers(fixtureServers, tableState.SelectedAddress); await Layout();
             Check(table.SelectedServer?.Name == "Beta" && Strings["ServerName"] != "ServerName"
                 && Strings["HostAndDirectConnect"] != "HostAndDirectConnect", "Server selection and translated table settings restore without network requests");
+            var detailsCard = FindDescendant<Border>(MultiplayerHost, "MultiplayerServerDetails")!;
+            var joinedServerText = FindDescendant<TextBlock>(detailsCard, "AutomaticServerLaunchConfiguration");
+            Check(Grid.GetColumn(detailsCard) == 1 && joinedServerText?.Text.Contains("Zandronum", StringComparison.Ordinal) == true,
+                "At a wide viewport Multiplayer shows the selected server and automatic launch settings beside the results");
+            Width = 900;
+            await Layout();
+            Check(Grid.GetRow(detailsCard) == 1 && detailsCard.TransformToVisual(MultiplayerHost)
+                    .TransformPoint(new Windows.Foundation.Point(0, 0)).Y + detailsCard.ActualHeight <= MultiplayerHost.ActualHeight
+                && table.SelectedServer?.Name == "Beta"
+                && table.HeaderButtons.Single(button => Equals(button.Tag, ServerSortColumn.Address)).Visibility == Visibility.Collapsed
+                && table.HeaderButtons.Single(button => Equals(button.Tag, ServerSortColumn.Ping)).Visibility == Visibility.Visible,
+                "At a narrow viewport Multiplayer puts details below the table and keeps players and ping visible");
+            await CapturePolishAsync(Path.Combine(root, "visual-qa", "multiplayer-compact.png"), 1, MultiplayerHost);
+            Width = 1440;
+            await Layout();
             var samplePorts = new[]
             {
                 new NativeSourcePortDefinition(1, "UZDoom", "", "uzdoom.exe", ".wad", "-file", "", "5.0.3"),
@@ -482,6 +525,7 @@ public sealed partial class MainPage
             var latencyFixtures = new long[] { 30, 65, 110, 165, 230 }.Select((ping, index) => fixtureServers[index == 0 ? 1 : 0] with
             { Name = $"Sample {index + 1}", Endpoint = new(System.Net.IPAddress.Loopback, 10670 + index), Ping = ping }).ToArray();
             await CheckServerLatencyColorsAsync(table, latencyFixtures, Check, Layout);
+            table.SelectAddress(latencyFixtures[0].AddressText);
             await CapturePolishAsync(Path.Combine(root, "visual-qa", "multiplayer-latency.png"), 1);
             await CheckExternalDefinitionSaveAsync(root, Check, Layout);
             await RunPolishUiChecksAsync(root, Check, Layout);
