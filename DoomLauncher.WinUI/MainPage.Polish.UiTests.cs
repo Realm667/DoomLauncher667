@@ -1417,12 +1417,12 @@ public sealed partial class MainPage
         var oldItems = PackageSelector.ItemsSource;
         var oldSelection = PackageSelector.SelectedItem;
         var oldExpanded = RepositoryPackagesExpander.IsExpanded;
-        var group = ViewModel.CollectionGroups.First();
-        ViewModel.SetCollectionArtworkPaths(new Dictionary<string, string> { [group.Title] = coverPath });
+        const string collectionTitle = "Cacowards 2042";
+        ViewModel.SetCollectionArtworkPaths(new Dictionary<string, string> { [collectionTitle] = coverPath });
         try
         {
             var url = new Uri("https://example.invalid/fixture.dl667pack");
-            var option = CreatePackageOption(new(group.Title.Replace(' ', '-') + ".dl667pack", url, 1, null, false, "cover"));
+            var option = CreatePackageOption(new("Cacowards-2042.dl667pack", url, 1, null, false, "cover"));
             var missing = CreatePackageOption(new("Unmatched-cover-fixture.dl667pack", url, 1, null, false, "missing"));
             option.Status = _app.Localization.Format("PackageFilesLocal", 1, 2);
             PackageSelector.ItemsSource = new[] { option, missing };

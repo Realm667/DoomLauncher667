@@ -1874,7 +1874,7 @@ public sealed partial class MainViewModel(
                 matches, game => game.Title, StringComparer.CurrentCultureIgnoreCase),
         };
 
-    private BitmapImage? LoadCollectionArtwork(string collectionName)
+    internal BitmapImage? LoadCollectionArtwork(string collectionName, int decodePixelWidth = 1200)
     {
         if (!_collectionArtworkPaths.TryGetValue(collectionName, out var reference)
             || string.IsNullOrWhiteSpace(reference))
@@ -1894,7 +1894,7 @@ public sealed partial class MainViewModel(
 
             return new BitmapImage
             {
-                DecodePixelWidth = 1200,
+                DecodePixelWidth = decodePixelWidth,
                 UriSource = new Uri(fullPath),
             };
         }

@@ -27,12 +27,10 @@ public sealed partial class MainPage
     {
         var title = Path.GetFileNameWithoutExtension(package.Name);
         var collectionTitle = title.Replace('-', ' ').Replace('_', ' ');
-        var localArtwork = ViewModel.CollectionGroups.FirstOrDefault(group =>
-            group.Title.Equals(title, StringComparison.OrdinalIgnoreCase) ||
-            group.Title.Equals(collectionTitle, StringComparison.OrdinalIgnoreCase))?.CustomArtwork;
         var artwork = package.ArtworkUrl is { } cover
             ? new BitmapImage { UriSource = cover, DecodePixelWidth = 160 }
-            : localArtwork ?? LibraryGroup.CollectionPlaceholder;
+            : ViewModel.LoadCollectionArtwork(title, 160) ?? ViewModel.LoadCollectionArtwork(collectionTitle, 160)
+                ?? LibraryGroup.CollectionPlaceholder;
         return new(package, title, artwork);
     }
 
