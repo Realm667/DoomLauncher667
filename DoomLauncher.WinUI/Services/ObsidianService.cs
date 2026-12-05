@@ -21,6 +21,8 @@ public sealed class ObsidianService(
     IDoomLauncherDatabaseLocator databaseLocator,
     INativeLibraryService libraryService) : IObsidianService
 {
+    internal const string GeneratedCollectionName = "Generated";
+
     private static readonly Regex ProgressPattern = new(
         @"(?<!\d)(?<value>\d{1,3})(?:\.\d+)?\s*%",
         RegexOptions.Compiled | RegexOptions.CultureInvariant);
@@ -412,15 +414,15 @@ public sealed class ObsidianService(
             gameFileId,
             cancellationToken);
         var generated = collections.Collections.FirstOrDefault(collection =>
-            collection.Name.Equals("Generated", StringComparison.OrdinalIgnoreCase));
+            collection.Name.Equals(GeneratedCollectionName, StringComparison.OrdinalIgnoreCase));
         if (generated is null)
         {
-            await libraryService.CreateCollectionAsync("Generated", cancellationToken);
+            await libraryService.CreateCollectionAsync(GeneratedCollectionName, cancellationToken);
             collections = await libraryService.LoadGameCollectionsAsync(
                 gameFileId,
                 cancellationToken);
             generated = collections.Collections.First(collection =>
-                collection.Name.Equals("Generated", StringComparison.OrdinalIgnoreCase));
+                collection.Name.Equals(GeneratedCollectionName, StringComparison.OrdinalIgnoreCase));
         }
         var selected = collections.SelectedTagIds.ToHashSet();
         selected.Add(generated.TagId);

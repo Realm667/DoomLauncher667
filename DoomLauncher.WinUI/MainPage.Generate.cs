@@ -209,11 +209,11 @@ public sealed partial class MainPage
     {
         var tags = _userState.LibraryFilterTags.ToHashSet(
             StringComparer.OrdinalIgnoreCase);
-        if (!tags.Add("Generated"))
+        if (!tags.Add(ObsidianService.GeneratedCollectionName))
             return;
         _userState = await _app.UserLibraryStateStore.UpdateAsync(current => current with
         {
-            LibraryFilterTags = current.LibraryFilterTags.Append("Generated")
+            LibraryFilterTags = current.LibraryFilterTags.Append(ObsidianService.GeneratedCollectionName)
                 .Distinct(StringComparer.OrdinalIgnoreCase)
                 .OrderBy(tag => tag, StringComparer.CurrentCultureIgnoreCase)
                 .ToArray(),

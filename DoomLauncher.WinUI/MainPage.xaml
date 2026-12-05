@@ -1390,7 +1390,7 @@
                                                             <Image
                                                                 HorizontalAlignment="Stretch"
                                                                 VerticalAlignment="Stretch"
-                                                                Source="Assets/Library/collection_placeholder.jpg"
+                                                                Source="{x:Bind DefaultArtwork}"
                                                                 Stretch="UniformToFill" />
                                                             <Image
                                                                 HorizontalAlignment="Stretch"

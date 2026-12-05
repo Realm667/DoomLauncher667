@@ -22,6 +22,12 @@ public sealed partial class MainViewModel(
 {
     private const int DiscoverPageSize = 20;
 
+    private static readonly Lazy<BitmapImage> GeneratedCollectionArtwork = new(() => new BitmapImage
+    {
+        DecodePixelWidth = 1024,
+        UriSource = new Uri("ms-appx:///Assets/Library/collection_generated.png"),
+    });
+
     private IReadOnlyList<LibraryItem> _catalog = [];
     private LibraryItem _selectedGame = LibraryItem.Empty;
     private LaunchOptionChoice? _selectedSourcePortOption;
@@ -1829,7 +1835,10 @@ public sealed partial class MainViewModel(
                         "CollectionProgressTooltip",
                         items.Count(item => item.IsFinished),
                         items.Length),
-                    LoadCollectionArtwork(name));
+                    LoadCollectionArtwork(name),
+                    name.Equals(ObsidianService.GeneratedCollectionName, StringComparison.OrdinalIgnoreCase)
+                        ? GeneratedCollectionArtwork.Value
+                        : null);
             })
             .ToArray();
         UpdateSectionSummary();

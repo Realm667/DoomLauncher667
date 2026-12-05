@@ -442,6 +442,38 @@ public sealed partial class MainPage
                 && GeneratedModsHeaders.ColumnDefinitions.Count == 5 && GeneratedModsList.IsItemClickEnabled,
                 "Generate shows earlier generated mods in the shared table style with Library navigation");
             await CapturePolishAsync(Path.Combine(screenshots, "generate-history.png"), 1);
+
+            var generatedName = ObsidianService.GeneratedCollectionName;
+            await _app.NativeLibraryService.CreateCollectionAsync(generatedName);
+            await _app.NativeLibraryService.AddGamesToCollectionAsync(generatedName, new HashSet<int> { generated.GameFileId });
+            await ViewModel.RefreshAsync();
+            ViewModel.SetSection(LibrarySection.Collections);
+            RestoreActiveNavigationSelection();
+            await layout();
+            var collectionGrid = FindDescendant<GridView>(CollectionOverviewHost)!;
+            var generatedGroup = ViewModel.CollectionGroups.Single(group => group.Title == generatedName);
+            collectionGrid.ScrollIntoView(generatedGroup);
+            await layout();
+            var generatedCard = (FrameworkElement)collectionGrid.ContainerFromItem(generatedGroup);
+            for (var attempt = 0; attempt < 80 && generatedGroup.DefaultArtwork.PixelWidth == 0; attempt++)
+                await Task.Delay(25);
+            check(generatedGroup.DefaultArtwork.PixelWidth > 0 && !generatedGroup.HasCustomArtwork
+                && VisualDescendants<Image>(generatedCard).Any(image => ReferenceEquals(image.Source, generatedGroup.DefaultArtwork))
+                && generatedGroup.DefaultArtwork.UriSource.AbsolutePath.EndsWith("/collection_generated.png", StringComparison.Ordinal)
+                && ViewModel.CollectionGroups.Single(group => group.Title == newCollection).DefaultArtwork.UriSource.AbsolutePath
+                    .EndsWith("/collection_placeholder.jpg", StringComparison.Ordinal),
+                "The portable Collections grid renders the bundled Generated cover and keeps the shared default for other collections");
+            await CapturePolishAsync(Path.Combine(screenshots, "generated-collection-cover.png"), 1, generatedCard);
+            await SaveCollectionArtworkAsync(generatedName, screenshot);
+            var customizedGroup = ViewModel.CollectionGroups.Single(group => group.Title == generatedName);
+            check(customizedGroup.HasCustomArtwork && ReferenceEquals(customizedGroup.Artwork, customizedGroup.CustomArtwork)
+                && ReferenceEquals(customizedGroup.DefaultArtwork, generatedGroup.DefaultArtwork),
+                "Custom Generated artwork takes precedence over its bundled cover");
+            await RemoveCollectionArtworkAsync(generatedName);
+            var restoredGroup = ViewModel.CollectionGroups.Single(group => group.Title == generatedName);
+            check(!restoredGroup.HasCustomArtwork && ReferenceEquals(restoredGroup.Artwork, generatedGroup.DefaultArtwork),
+                "Removing custom Generated artwork restores its bundled cover");
+
             ViewModel.SetSection(LibrarySection.Library);
             RestoreActiveNavigationSelection();
             await layout();
