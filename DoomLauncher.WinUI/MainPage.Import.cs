@@ -83,7 +83,7 @@ public sealed partial class MainPage
         try
         {
             var requests = new List<ModImportRequest>();
-            ImportFileConflictResolution? remainingResolution = null;
+            var conflictBatch = paths.Count > 1 ? new ImportConflictBatch() : null;
             var seen = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
             foreach (var path in paths)
             {
@@ -93,23 +93,7 @@ public sealed partial class MainPage
                 var resolution = ImportFileConflictResolution.Fail;
                 if (!importingIwads && (conflict is not null || !seen.Add(name)))
                 {
-                    if (remainingResolution.HasValue) resolution = remainingResolution.Value;
-                    else
-                    {
-                        var all = new CheckBox { Content = Strings["ApplyRemainingConflicts"] };
-                        var dialog = new ContentDialog
-                        {
-                            XamlRoot = XamlRoot, Title = Strings["ImportFileConflictTitle"],
-                            Content = new StackPanel { Spacing = 12, Children = {
-                                new TextBlock { Text = _app.Localization.Format("ImportFileConflictMessage", name), TextWrapping = TextWrapping.Wrap }, all } },
-                            PrimaryButtonText = Strings["Overwrite"], CloseButtonText = Strings["Skip"],
-                            DefaultButton = ContentDialogButton.Close,
-                        };
-                        ApplyDialogTheme(dialog);
-                        resolution = await dialog.ShowAsync() == ContentDialogResult.Primary
-                            ? ImportFileConflictResolution.Overwrite : ImportFileConflictResolution.Skip;
-                        if (all.IsChecked == true) remainingResolution = resolution;
-                    }
+                    resolution = await AskImportConflictResolutionAsync(name, conflictBatch, offerApplyToRemaining: conflictBatch is not null);
                 }
                 requests.Add(new(path, resolution));
             }

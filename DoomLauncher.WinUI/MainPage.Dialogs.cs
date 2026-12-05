@@ -244,29 +244,40 @@ public sealed partial class MainPage
         await dialog.ShowAsync();
     }
 
-    private async Task<ImportFileConflictResolution> AskImportConflictResolutionAsync(
-        string fileName)
+    private sealed class ImportConflictBatch
     {
+        public ImportFileConflictResolution? Remaining { get; set; }
+    }
+
+    private async Task<ImportFileConflictResolution> AskImportConflictResolutionAsync(
+        string fileName, ImportConflictBatch? batch = null, bool offerApplyToRemaining = false)
+    {
+        if (batch?.Remaining is { } remaining) return remaining;
+        var message = new TextBlock
+        {
+            Text = _app.Localization.Format("ImportFileConflictMessage", fileName),
+            TextWrapping = TextWrapping.Wrap,
+        };
+        var applyToRemaining = offerApplyToRemaining ? new CheckBox { Content = Strings["ApplyRemainingConflicts"] } : null;
         var dialog = new ContentDialog
         {
             XamlRoot = XamlRoot,
             RequestedTheme = EffectiveDialogTheme,
             Title = Strings["ImportFileConflictTitle"],
-            Content = new TextBlock
-            {
-                Text = _app.Localization.Format(
-                    "ImportFileConflictMessage",
-                    fileName),
-                TextWrapping = TextWrapping.Wrap,
-            },
+            Content = applyToRemaining is null ? message : new StackPanel { Spacing = 12, Children = { message, applyToRemaining } },
             PrimaryButtonText = Strings["Overwrite"],
+            SecondaryButtonText = batch is null ? "" : Strings["SkipAll"],
             CloseButtonText = Strings["Skip"],
             DefaultButton = ContentDialogButton.Close,
         };
         ApplyDialogTheme(dialog);
-        return await dialog.ShowAsync() == ContentDialogResult.Primary
+        var choice = await dialog.ShowAsync();
+        var resolution = choice == ContentDialogResult.Primary
             ? ImportFileConflictResolution.Overwrite
             : ImportFileConflictResolution.Skip;
+        if (batch is not null && (choice == ContentDialogResult.Secondary || applyToRemaining?.IsChecked == true))
+            batch.Remaining = resolution;
+        return resolution;
     }
 
 }

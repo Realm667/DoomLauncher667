@@ -36,12 +36,18 @@ public sealed partial class MainPage
         {
             System.Diagnostics.Trace.TraceWarning("Discover catalog: {0}", ex.Message);
             _usingOfflineCatalog = true;
-            if (PackageListStatus is not null) PackageListStatus.Text = Strings["OfflineCollectionCatalog"];
+            if (PackageListStatus is not null) SetPackageListStatus(Strings["OfflineCollectionCatalog"]);
         }
     }
 
     private bool _checkingPackages;
     private bool _repeatPackageCheck;
+
+    private void SetPackageListStatus(string text)
+    {
+        PackageListStatus.Text = text;
+        PackageListStatus.Visibility = text.Length == 0 ? Visibility.Collapsed : Visibility.Visible;
+    }
 
     private async void RefreshPackages_Click(object sender, RoutedEventArgs args)
     {
@@ -92,7 +98,7 @@ public sealed partial class MainPage
         var selected = (PackageSelector.SelectedItem as RepositoryPackageOption)?.Package;
         _checkingPackages = true;
         RefreshPackages.IsEnabled = false;
-        PackageListStatus.Text = Strings["CheckingPackages"];
+        SetPackageListStatus(Strings["CheckingPackages"]);
         try
         {
             var rows = _availableCollections.Select(CreatePackageOption).ToArray();
@@ -112,11 +118,11 @@ public sealed partial class MainPage
                 var count = entries.Count(entry => installed.Contains(new(entry.Reference.Size, entry.Reference.Crc32)));
                 row.Status = _app.Localization.Format("PackageFilesLocal", count, entries.Length);
             }
-            PackageListStatus.Text = _usingOfflineCatalog ? Strings["OfflineCollectionCatalog"] : "/idgames";
+            SetPackageListStatus(_usingOfflineCatalog ? Strings["OfflineCollectionCatalog"] : "");
             await covers;
         }
         catch (OperationCanceledException) when (token.IsCancellationRequested) { }
-        catch (Exception ex) { PackageListStatus.Text = ex.Message; }
+        catch (Exception ex) { SetPackageListStatus(ex.Message); }
         finally
         {
             _checkingPackages = false;

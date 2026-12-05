@@ -1993,49 +1993,82 @@
             <ContentControl x:Name="MultiplayerHost" Grid.Row="2" HorizontalContentAlignment="Stretch"
                 Visibility="{x:Bind ViewModel.MultiplayerVisibility, Mode=OneWay}" />
             <Grid
-                x:Name="DiscoverHost"
+                x:Name="DiscoverHost" ColumnSpacing="14"
                 x:Load="False"
                 Grid.Row="2"
                 Visibility="{x:Bind ViewModel.DiscoverVisibility, Mode=OneWay}">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="3*" />
+                </Grid.ColumnDefinitions>
                 <Grid.RowDefinitions>
                     <RowDefinition Height="Auto" />
                     <RowDefinition Height="*" />
                 </Grid.RowDefinitions>
-                <StackPanel Margin="0,0,14,12" Spacing="6">
-                    <Expander x:Name="RepositoryPackagesExpander" Header="{Binding RepositoryPackages}" HorizontalAlignment="Stretch"
-                              HorizontalContentAlignment="Stretch">
-                        <StackPanel Spacing="8">
-                            <TextBlock x:Name="PackageListStatus" TextWrapping="Wrap" AutomationProperties.LiveSetting="Polite" />
-                            <local:WrapPanel Spacing="8">
-                                <ComboBox x:Name="PackageSelector" MinWidth="250" MaxWidth="520"
-                                          AutomationProperties.Name="{Binding RepositoryPackages}"
-                                          SelectionChanged="PackageSelectionChanged">
-                                    <ComboBox.ItemTemplate>
-                                        <DataTemplate x:DataType="models:RepositoryPackageOption">
-                                            <Grid ColumnSpacing="10" Margin="0,3,0,3">
-                                                <Grid.ColumnDefinitions>
-                                                    <ColumnDefinition Width="Auto" />
-                                                    <ColumnDefinition Width="*" />
-                                                </Grid.ColumnDefinitions>
-                                                <Border CornerRadius="4">
-                                                    <local:ArtworkViewport Width="64" Height="48"
-                                                        Source="{x:Bind Artwork, Mode=OneWay}" ImageFailed="PackageArtwork_ImageFailed" />
-                                                </Border>
-                                                <StackPanel Grid.Column="1" Spacing="2" VerticalAlignment="Center">
-                                                    <TextBlock Text="{x:Bind Title}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" />
-                                                    <TextBlock Text="{x:Bind Status, Mode=OneWay}" FontSize="12"
-                                                        Foreground="{ThemeResource TextFillColorSecondaryBrush}" TextTrimming="CharacterEllipsis" />
-                                                </StackPanel>
-                                            </Grid>
-                                        </DataTemplate>
-                                    </ComboBox.ItemTemplate>
-                                </ComboBox>
+                <Border x:Name="DiscoverCollectionsPane" Grid.RowSpan="2"
+                    Background="{ThemeResource DoomSurfaceBrush}" BorderBrush="{ThemeResource DoomSubtleStrokeBrush}" BorderThickness="1"
+                    CornerRadius="{Binding Source={StaticResource DoomThemeAppearance}, Path=SquareCorners, Converter={StaticResource DoomThemeCornerRadiusConverter}, ConverterParameter='10'}">
+                    <Grid>
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="*" />
+                            <RowDefinition Height="Auto" />
+                        </Grid.RowDefinitions>
+                        <Grid Padding="10,8" ColumnSpacing="4" BorderBrush="{ThemeResource DoomSubtleStrokeBrush}" BorderThickness="0,0,0,1">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
+                            <TextBlock Text="{Binding Collections}" FontWeight="SemiBold" FontSize="16"
+                                FontFamily="{Binding Source={StaticResource DoomThemeAppearance}, Path=HeadlineFont}"
+                                TextWrapping="Wrap" VerticalAlignment="Center" />
+                            <Button x:Name="RefreshPackages" Grid.Column="1" Padding="6" MinWidth="28" MinHeight="28"
+                                Background="Transparent" BorderThickness="0" Click="RefreshPackages_Click"
+                                AutomationProperties.Name="{Binding RefreshPackagesText}" ToolTipService.ToolTip="{Binding RefreshPackagesText}">
+                                <FontIcon Glyph="&#xE72C;" FontSize="14" />
+                            </Button>
+                        </Grid>
+                        <ListView x:Name="PackageSelector" Grid.Row="1" Padding="2" SelectionMode="Single"
+                            AutomationProperties.Name="{Binding RepositoryPackages}" SelectionChanged="PackageSelectionChanged"
+                            ScrollViewer.HorizontalScrollMode="Disabled" ScrollViewer.HorizontalScrollBarVisibility="Disabled">
+                            <ListView.ItemContainerStyle>
+                                <Style TargetType="ListViewItem">
+                                    <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+                                    <Setter Property="Padding" Value="6,3" />
+                                    <Setter Property="MinHeight" Value="46" />
+                                </Style>
+                            </ListView.ItemContainerStyle>
+                            <ListView.ItemTemplate>
+                                <DataTemplate x:DataType="models:RepositoryPackageOption">
+                                    <Grid ColumnSpacing="7" ToolTipService.ToolTip="{x:Bind Title}">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="Auto" />
+                                            <ColumnDefinition Width="*" />
+                                        </Grid.ColumnDefinitions>
+                                        <local:ArtworkViewport Width="44" Height="33" VerticalAlignment="Center"
+                                            IsTitleArtwork="False" Source="{x:Bind Artwork, Mode=OneWay}" ImageFailed="PackageArtwork_ImageFailed" />
+                                        <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                                            <TextBlock Text="{x:Bind Title}" FontWeight="SemiBold" TextWrapping="Wrap" MaxLines="2" TextTrimming="CharacterEllipsis" />
+                                            <TextBlock Text="{x:Bind Status, Mode=OneWay}" FontSize="12" TextWrapping="Wrap"
+                                                Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+                                        </StackPanel>
+                                    </Grid>
+                                </DataTemplate>
+                            </ListView.ItemTemplate>
+                        </ListView>
+                        <Grid Grid.Row="2" Padding="8" BorderBrush="{ThemeResource DoomSubtleStrokeBrush}" BorderThickness="0,1,0,0">
+                            <StackPanel Spacing="4">
+                                <TextBlock x:Name="PackageListStatus" Visibility="Collapsed" TextWrapping="Wrap" FontSize="12"
+                                    Foreground="{ThemeResource TextFillColorSecondaryBrush}" AutomationProperties.LiveSetting="Polite" />
                                 <Button x:Name="ImportRepositoryPackage" IsEnabled="False" Click="ImportRepositoryPackage_Click"
-                                        Content="{Binding ImportAction}" />
-                                <Button x:Name="RefreshPackages" Click="RefreshPackages_Click" Content="{Binding RefreshPackagesText}" />
-                            </local:WrapPanel>
-                        </StackPanel>
-                    </Expander>
+                                    Style="{StaticResource AccentButtonStyle}" Content="{Binding ImportAction}" HorizontalAlignment="Stretch" />
+                            </StackPanel>
+                        </Grid>
+                    </Grid>
+                </Border>
+                <StackPanel Grid.Column="1" Margin="0,0,14,10" Spacing="4">
+                    <TextBlock Text="/idgames" FontSize="18" FontWeight="SemiBold"
+                        FontFamily="{Binding Source={StaticResource DoomThemeAppearance}, Path=HeadlineFont}" />
                     <TextBlock
                         Foreground="{ThemeResource TextFillColorSecondaryBrush}"
                         TextWrapping="Wrap"
@@ -2051,7 +2084,7 @@
                             Value="{x:Bind ViewModel.DiscoverProgressValue, Mode=OneWay}" />
                     </StackPanel>
                 </StackPanel>
-                <ScrollViewer x:Name="DiscoverScrollViewer" Grid.Row="1"
+                <ScrollViewer x:Name="DiscoverScrollViewer" Grid.Column="1" Grid.Row="1"
                     HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto" Padding="0,0,14,0">
                     <StackPanel Spacing="10">
                     <ItemsRepeater x:Name="DiscoverCards" ItemsSource="{x:Bind ViewModel.DiscoverItems, Mode=OneWay}">

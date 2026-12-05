@@ -311,6 +311,22 @@ public sealed partial class MainPage
                 "Checked package import options use the theme's secondary accent");
             importOptions.Hide();
             await packageImport;
+            var conflicts = new ImportConflictBatch();
+            var firstConflict = AskImportConflictResolutionAsync("first.zip", conflicts);
+            var conflictDialog = await WaitForPackageDialogAsync("ImportFileConflictTitle");
+            check(Equals(conflictDialog.CloseButtonText, Strings["Skip"]) &&
+                  Equals(conflictDialog.SecondaryButtonText, Strings["SkipAll"]),
+                "Batch file conflicts offer separate Skip and Skip all actions");
+            ((IInvokeProvider)new ButtonAutomationPeer(FindDescendant<Button>(conflictDialog, "SecondaryButton")!)
+                .GetPattern(PatternInterface.Invoke)).Invoke();
+            check(await firstConflict == ImportFileConflictResolution.Skip &&
+                  await AskImportConflictResolutionAsync("second.zip", conflicts).WaitAsync(TimeSpan.FromSeconds(2)) == ImportFileConflictResolution.Skip,
+                "Skip all skips the current conflict and subsequent conflicts in the same import");
+            var nextBatch = new ImportConflictBatch();
+            var nextConflict = AskImportConflictResolutionAsync("next-batch.zip", nextBatch);
+            (await WaitForPackageDialogAsync("ImportFileConflictTitle")).Hide();
+            check(await nextConflict == ImportFileConflictResolution.Skip && nextBatch.Remaining is null,
+                "A new import asks again and ordinary Skip only applies to one conflict");
             check(!await OfferMapPreviewsAsync([mapEntry.GameFileId], importedPreviewCounts:
                     new Dictionary<int, int> { [mapEntry.GameFileId] = gallery.MapCount }),
                 "A package with previews for every map does not offer a second capture");
@@ -906,8 +922,14 @@ public sealed partial class MainPage
                 var firstY = first.TransformToVisual(DiscoverCards).TransformPoint(default).Y;
                 var firstRow = Enumerable.Range(0, 4).Select(DiscoverCards.TryGetElement).OfType<FrameworkElement>()
                     .Count(element => Math.Abs(element.TransformToVisual(DiscoverCards).TransformPoint(default).Y - firstY) < 1);
-                check(firstRow == columns && VisualDescendants<Button>(first).Any(button => button.Tag is IdGamesItem { Id: 1 } && button.IsEnabled),
-                    $"Discover renders {columns} result columns with their native download actions at {width} DIP");
+                var paneWidth = DiscoverCollectionsPane.ActualWidth;
+                var resultsWidth = DiscoverScrollViewer.ActualWidth;
+                var gridLayout = (UniformGridLayout)DiscoverCards.Layout;
+                var resultColumns = Math.Clamp((int)((DiscoverCards.ActualWidth + gridLayout.MinColumnSpacing) /
+                    (gridLayout.MinItemWidth + gridLayout.MinColumnSpacing)), 1, 3);
+                check(Math.Abs(resultsWidth - 3 * paneWidth) <= 4 && firstRow == resultColumns
+                    && VisualDescendants<Button>(first).Any(button => button.Tag is IdGamesItem { Id: 1 } && button.IsEnabled),
+                    $"Discover gives one quarter to collections and fits {resultColumns} archive columns at {width} DIP");
                 await CapturePolishAsync(Path.Combine(screenshots, $"discover-responsive-{width}.png"), 1);
 
                 await ShowAsync(LibrarySection.Generate, width);
@@ -1417,7 +1439,6 @@ public sealed partial class MainPage
     {
         var oldItems = PackageSelector.ItemsSource;
         var oldSelection = PackageSelector.SelectedItem;
-        var oldExpanded = RepositoryPackagesExpander.IsExpanded;
         const string collectionTitle = "Cacowards 2042";
         ViewModel.SetCollectionArtworkPaths(new Dictionary<string, string> { [collectionTitle] = coverPath });
         try
@@ -1431,14 +1452,14 @@ public sealed partial class MainPage
                 $"Discover resolves the stored collection cover before rendering ({option.Artwork.UriSource})");
             check(missing.Artwork == LibraryGroup.CollectionPlaceholder,
                 "Discover resolves the shared fallback when a package cover is missing");
-            PackageSelector.ItemsSource = new[] { option, missing, catalogOption };
-            RepositoryPackagesExpander.IsExpanded = true;
+            var years = DiscoverCatalogFeed.Parse(DiscoverCatalog.BuiltInFiles).Select(CreatePackageOption).ToArray();
+            PackageSelector.ItemsSource = new[] { option, missing }.Concat(years).Append(catalogOption).ToArray();
             PackageSelector.SelectedItem = option;
             async Task<bool> WaitForLayoutAsync(Func<bool> ready)
             {
                 for (var attempt = 0; attempt < 80; attempt++)
                 {
-                    RepositoryPackagesExpander.UpdateLayout();
+                    DiscoverCollectionsPane.UpdateLayout();
                     await layout();
                     if (ready()) return true;
                     await Task.Delay(25);
@@ -1447,27 +1468,32 @@ public sealed partial class MainPage
             }
 
             bool HasSelectedArtwork(RepositoryPackageOption selected) =>
-                VisualDescendants<ArtworkViewport>(PackageSelector).Any(image => image.Source == selected.Artwork);
+                PackageSelector.ContainerFromItem(selected) is ListViewItem container &&
+                VisualDescendants<ArtworkViewport>(container).Any(image => image.Source == selected.Artwork);
 
             check(await WaitForLayoutAsync(() => HasSelectedArtwork(option)),
                 "Discover shows the selected package cover before downloading");
-            await CapturePolishAsync(Path.Combine(screenshots, "discover-package-covers.png"), 1, RepositoryPackagesExpander);
+            check(PackageSelector.ActualHeight > DiscoverCollectionsPane.ActualHeight / 2 &&
+                  PackageSelector.ContainerFromIndex(4) is ListViewItem,
+                "The collection list uses the available height and presents multiple rows without opening a picker");
             PackageSelector.SelectedItem = missing;
             check(await WaitForLayoutAsync(() => HasSelectedArtwork(missing))
                 && ImportRepositoryPackage.IsEnabled,
                 "Changing the selected package updates the displayed cover and keeps import available");
             PackageSelector.SelectedItem = catalogOption;
+            PackageSelector.ScrollIntoView(catalogOption);
             await LoadPackageCoverAsync(catalogOption, _loadCancellation.Token);
             check(await WaitForLayoutAsync(() => catalogOption.Artwork.PixelWidth > 0
                 && catalogOption.Artwork.UriSource is null && HasSelectedArtwork(catalogOption)),
                 "Discover decodes the published collection cover and updates the selected row");
+            check(ImportRepositoryPackage.ActualHeight > 0 && ImportRepositoryPackage.IsEnabled,
+                "The import action remains available at the end of the scrollable collection list");
+            await CapturePolishAsync(Path.Combine(screenshots, "discover-package-covers.png"), 1, DiscoverCollectionsPane);
         }
         finally
         {
-            PackageSelector.IsDropDownOpen = false;
             PackageSelector.ItemsSource = oldItems;
             PackageSelector.SelectedItem = oldSelection;
-            RepositoryPackagesExpander.IsExpanded = oldExpanded;
             ViewModel.SetCollectionArtworkPaths(_userState.CollectionArtworkPaths);
         }
     }

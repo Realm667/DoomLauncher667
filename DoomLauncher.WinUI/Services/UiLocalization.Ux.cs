@@ -7,6 +7,7 @@ public sealed partial class UiLocalization
         string[][] rows =
         [
             ["RepositoryPackages", "Curated collections", "Kuratierte Collections", "Collections sélectionnées", "Colecciones seleccionadas"],
+            ["SkipAll", "Skip all", "Alle überspringen", "Tout ignorer", "Omitir todos"],
             ["OfflineCollectionCatalog", "Local catalog · /idgames", "Lokaler Katalog · /idgames", "Catalogue local · /idgames", "Catálogo local · /idgames"],
             ["RefreshPackagesText", "Refresh packages", "Packages aktualisieren", "Actualiser les paquets", "Actualizar paquetes"],
             ["CheckingPackages", "Checking installed archives…", "Installierte Archive werden geprüft …", "Vérification des archives installées…", "Comprobando los archivos instalados…"],

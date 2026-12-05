@@ -1488,10 +1488,11 @@ public sealed partial class MainPage : Page
         var conflictResolutions =
             new Dictionary<string, ImportFileConflictResolution>(
                 StringComparer.OrdinalIgnoreCase);
+        var conflictBatch = new ImportConflictBatch();
         foreach (var entry in inspection.Entries.Where(item => item.Conflict is not null))
         {
             conflictResolutions[entry.FileName] =
-                await AskImportConflictResolutionAsync(entry.FileName);
+                await AskImportConflictResolutionAsync(entry.FileName, conflictBatch);
         }
         try
         {
