@@ -1397,7 +1397,8 @@ public sealed partial class MainPage
         await layout();
         try
         {
-            var cover = Path.Combine(AppContext.BaseDirectory, "Assets", "Library", "collection_generated.png");
+            var cover = Path.Combine(root, "package-cover-fixture.png");
+            WriteArtwork(cover, 320, 240);
             await VerifyPackageSelectionArtworkAsync(cover, screenshots, check, layout);
         }
         finally
@@ -1425,9 +1426,10 @@ public sealed partial class MainPage
             var option = CreatePackageOption(new("Cacowards-2042.dl667pack", url, 1, null, false, "cover"));
             var missing = CreatePackageOption(new("Unmatched-cover-fixture.dl667pack", url, 1, null, false, "missing"));
             option.Status = _app.Localization.Format("PackageFilesLocal", 1, 2);
-            check(string.Equals(option.Artwork.UriSource.LocalPath, coverPath, StringComparison.OrdinalIgnoreCase)
-                && missing.Artwork == LibraryGroup.CollectionPlaceholder,
-                "Discover resolves a stored collection cover and the shared fallback before rendering");
+            check(string.Equals(option.Artwork.UriSource.LocalPath, Path.GetFullPath(coverPath), StringComparison.OrdinalIgnoreCase),
+                $"Discover resolves the stored collection cover before rendering ({option.Artwork.UriSource})");
+            check(missing.Artwork == LibraryGroup.CollectionPlaceholder,
+                "Discover resolves the shared fallback when a package cover is missing");
             PackageSelector.ItemsSource = new[] { option, missing };
             RepositoryPackagesExpander.IsExpanded = true;
             PackageSelector.SelectedItem = option;
