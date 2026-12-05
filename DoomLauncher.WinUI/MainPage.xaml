@@ -2002,6 +2002,20 @@
                     <RowDefinition Height="*" />
                 </Grid.RowDefinitions>
                 <StackPanel Margin="0,0,14,12" Spacing="6">
+                    <Expander Header="{Binding RepositoryPackages}" HorizontalAlignment="Stretch"
+                              HorizontalContentAlignment="Stretch">
+                        <StackPanel Spacing="8">
+                            <TextBlock x:Name="PackageListStatus" TextWrapping="Wrap" AutomationProperties.LiveSetting="Polite" />
+                            <local:WrapPanel Spacing="8">
+                                <ComboBox x:Name="PackageSelector" MinWidth="250" MaxWidth="520"
+                                          AutomationProperties.Name="{Binding RepositoryPackages}"
+                                          SelectionChanged="PackageSelectionChanged" />
+                                <Button x:Name="ImportRepositoryPackage" IsEnabled="False" Click="ImportRepositoryPackage_Click"
+                                        Content="{Binding ImportAction}" />
+                                <Button x:Name="RefreshPackages" Click="RefreshPackages_Click" Content="{Binding RefreshPackagesText}" />
+                            </local:WrapPanel>
+                        </StackPanel>
+                    </Expander>
                     <TextBlock
                         Foreground="{ThemeResource TextFillColorSecondaryBrush}"
                         TextWrapping="Wrap"

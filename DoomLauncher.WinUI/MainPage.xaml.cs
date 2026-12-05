@@ -734,7 +734,7 @@ public sealed partial class MainPage : Page
             if (section != LibrarySection.Multiplayer)
                 StopMultiplayerBrowsing();
             if (section == LibrarySection.Discover)
-                await ViewModel.EnsureDiscoverLoadedAsync(_loadCancellation.Token);
+                await Task.WhenAll(RefreshPackagesAsync(), ViewModel.EnsureDiscoverLoadedAsync(_loadCancellation.Token));
             else if (section == LibrarySection.Generate)
                 await RefreshObsidianDetectionAsync();
             else if (section == LibrarySection.Multiplayer)
@@ -1423,11 +1423,16 @@ public sealed partial class MainPage : Page
         if (file is null)
             return;
 
+        await ImportBundleFromPathAsync(file.Path);
+    }
+
+    private async Task ImportBundleFromPathAsync(string path)
+    {
         PortableBundleInspection inspection;
         try
         {
             inspection = await ViewModel.InspectPortableBundleAsync(
-                file.Path,
+                path,
                 _loadCancellation.Token);
         }
         catch (Exception exception)
@@ -1517,7 +1522,7 @@ public sealed partial class MainPage : Page
         try
         {
             var result = await ViewModel.ImportPortableBundleAsync(
-                file.Path,
+                path,
                 new PortableBundleImportOptions(
                     generalMetadataCheck.IsChecked == true,
                     personalMetadataCheck.IsChecked == true,
