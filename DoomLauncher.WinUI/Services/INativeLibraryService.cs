@@ -409,7 +409,8 @@ public sealed record PortableBundleExportOptions(
     IReadOnlySet<int> FavoriteGameFileIds,
     IReadOnlyDictionary<string, string> CollectionArtworkPaths,
     IReadOnlySet<string> LibraryFilterCollections,
-    bool IncludeMapPreviews = false);
+    bool IncludeMapPreviews = false,
+    bool ReferenceIdGames = false);
 
 public sealed record PortableBundleImportOptions(
     bool IncludeGeneralMetadata,
@@ -429,7 +430,8 @@ public sealed record PortableBundleInspection(
     bool ContainsTitleArtwork,
     bool ContainsCollections,
     IReadOnlyList<PortableBundleEntryInspection> Entries,
-    bool ContainsMapPreviews = false);
+    bool ContainsMapPreviews = false,
+    int IdGamesReferenceCount = 0);
 
 public sealed record PortableBundleEntryInspection(
     string FileName,

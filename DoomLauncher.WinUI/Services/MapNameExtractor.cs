@@ -115,6 +115,28 @@ internal static partial class MapNameExtractor
     {
         if (depth > 2)
             return;
+        // PK7 and some historical PK3 distributions use a genuine 7-Zip container.
+        var signature = new byte[6];
+        var count = await source.ReadAtLeastAsync(signature, signature.Length, false, cancellationToken);
+        source.Position = 0;
+        if (count == 6 && signature.AsSpan().SequenceEqual(new byte[] { 0x37, 0x7a, 0xbc, 0xaf, 0x27, 0x1c }))
+        {
+            using var sevenZip = ArchiveFactory.OpenArchive(source);
+            foreach (var member in sevenZip.Entries.Where(item => !item.IsDirectory))
+            {
+                cancellationToken.ThrowIfCancellationRequested();
+                var name = member.Key ?? string.Empty;
+                AddMapFromPath(name, maps);
+                var extension = Path.GetExtension(name);
+                if (member.Size is <= 0 or > MaximumEmbeddedWadSize ||
+                    !extension.Equals(".wad", StringComparison.OrdinalIgnoreCase) && !IsZipExtension(extension)) continue;
+                await using var input = member.OpenEntryStream();
+                var bytes = await ReadAllBytesAsync(input, member.Size, cancellationToken);
+                if (extension.Equals(".wad", StringComparison.OrdinalIgnoreCase)) AddWadMaps(bytes, maps);
+                else await ReadZipAsync(new MemoryStream(bytes, false), maps, cancellationToken, depth + 1);
+            }
+            return;
+        }
         using var archive = new ZipArchive(source, ZipArchiveMode.Read, leaveOpen: true);
         foreach (var entry in archive.Entries)
         {

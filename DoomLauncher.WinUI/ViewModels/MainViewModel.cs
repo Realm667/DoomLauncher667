@@ -589,7 +589,8 @@ public sealed partial class MainViewModel(
         bool includeTitleArtwork,
         bool includeCollections,
         bool includeMapPreviews = false,
-        CancellationToken cancellationToken = default)
+        CancellationToken cancellationToken = default,
+        bool referenceIdGames = false)
     {
         var state = await userLibraryStateStore.LoadAsync(cancellationToken);
         await nativeLibraryService.ExportPortableBundleAsync(
@@ -606,7 +607,7 @@ public sealed partial class MainViewModel(
                 new HashSet<string>(
                     state.LibraryFilterTags,
                     StringComparer.OrdinalIgnoreCase),
-                includeMapPreviews),
+                includeMapPreviews, referenceIdGames),
             cancellationToken);
     }
 

@@ -139,6 +139,8 @@ internal sealed class GitHubPackages
                 var parts = Encoding.UTF8.GetString(header.Slice(46, nameLength)).Split('/');
                 if (parts.Length == 4 && parts[0] == "entries" && parts[2] == "game" && parts[3].Length > 0)
                     members.Add(new(BinaryPrimitives.ReadUInt32LittleEndian(header[24..]), BinaryPrimitives.ReadUInt32LittleEndian(header[16..])));
+                else if (PackageArchiveReference.TryMember(parts, out var reference))
+                    members.Add(reference);
                 offset += 46 + nameLength + BinaryPrimitives.ReadUInt16LittleEndian(header[30..]) + BinaryPrimitives.ReadUInt16LittleEndian(header[32..]);
             }
             if (offset != end || members.Count == 0) throw new InvalidDataException();

@@ -1478,7 +1478,8 @@ public sealed partial class MainPage : Page
             IsEnabled = inspection.ContainsCollections,
         };
         var optionsDialog = CreatePackageContentsDialog(
-            Strings["ImportPackageOptions"], Strings["ImportPackageOptionsDescription"], Strings["ImportAction"],
+            Strings["ImportPackageOptions"], inspection.IdGamesReferenceCount == 0 ? Strings["ImportPackageOptionsDescription"]
+                : Strings["ImportPackageOptionsDescription"] + " " + _app.Localization.Format("PackageIdGamesDownloads", inspection.IdGamesReferenceCount), Strings["ImportAction"],
             generalMetadataCheck, personalMetadataCheck, screenshotsCheck, mapPreviewsCheck, titleArtworkCheck, collectionsCheck);
         if (await optionsDialog.ShowAsync() != ContentDialogResult.Primary)
             return;
@@ -1691,9 +1692,10 @@ public sealed partial class MainPage : Page
             Content = Strings["ExportCollections"],
             IsChecked = true,
         };
+        var idGamesReferences = new CheckBox { Content = Strings["PackageIdGamesReferences"], IsChecked = true };
         var dataModeDialog = CreatePackageContentsDialog(
             Strings["ExportPackageContents"], Strings["ExportPackageOptionsDescription"], Strings["Continue"],
-            generalMetadataCheck, personalMetadataCheck, screenshotsCheck, mapPreviewsCheck, titleArtworkCheck, collectionsCheck);
+            generalMetadataCheck, personalMetadataCheck, screenshotsCheck, mapPreviewsCheck, titleArtworkCheck, collectionsCheck, idGamesReferences);
         if (await dataModeDialog.ShowAsync() != ContentDialogResult.Primary)
             return;
         var picker = new Windows.Storage.Pickers.FileSavePicker
@@ -1724,7 +1726,7 @@ public sealed partial class MainPage : Page
                 titleArtworkCheck.IsChecked == true,
                 collectionsCheck.IsChecked == true,
                 mapPreviewsCheck.IsChecked == true,
-                _loadCancellation.Token);
+                _loadCancellation.Token, referenceIdGames: idGamesReferences.IsChecked == true);
             await ShowMessageAsync(
                 Strings["BundleExportComplete"],
                 _app.Localization.Format("BundleExportSummary", selectedIds.Length));

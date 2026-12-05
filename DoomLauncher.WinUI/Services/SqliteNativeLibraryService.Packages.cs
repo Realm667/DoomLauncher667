@@ -22,11 +22,23 @@ public sealed partial class SqliteNativeLibraryService
             throw new ArgumentException("Select at least one library entry.", nameof(gameFileIds));
         destinationPath = Path.GetFullPath(destinationPath);
         Directory.CreateDirectory(Path.GetDirectoryName(destinationPath)!);
-        if (File.Exists(destinationPath))
-            File.Delete(destinationPath);
+        var staging = destinationPath + "." + Guid.NewGuid().ToString("N") + ".partial";
+        try
+        {
+            await WritePortableBundleAsync(gameFileIds, staging, options, cancellationToken);
+            File.Move(staging, destinationPath, overwrite: true);
+        }
+        finally { File.Delete(staging); }
+    }
 
+    private async Task WritePortableBundleAsync(IReadOnlyCollection<int> gameFileIds, string destinationPath,
+        PortableBundleExportOptions options, CancellationToken cancellationToken)
+    {
         var databasePath = databaseLocator.FindDatabase();
         var entries = new List<PortableEntry>();
+        using var idGames = options.ReferenceIdGames ? new IdGamesService(databaseLocator) : null;
+        var mirror = idGames is null ? null : await idGames.GetMirrorAsync(cancellationToken);
+        var hasReferences = false;
         var exportedCollectionNames =
             new HashSet<string>(StringComparer.OrdinalIgnoreCase);
         await using var archive = ZipFile.Open(destinationPath, ZipArchiveMode.Create);
@@ -46,11 +58,19 @@ public sealed partial class SqliteNativeLibraryService
             var previewDirectory = options.IncludeMapPreviews && Directory.Exists(MapPreviewCapture.GameDirectory(databasePath, gameFileId))
                 ? MapPreviewCapture.ArchiveDirectory(databasePath, gameFileId, gamePath)
                 : null;
-            await AddFileToArchiveAsync(
-                archive,
-                gamePath,
-                gameEntry,
-                cancellationToken);
+            var metadata = await LoadPortableMetadataAsync(gameFileId, cancellationToken);
+            var reference = idGames is not null && metadata.IdGamesId is int archiveId
+                ? await PackageArchiveReference.ForExportAsync(idGames, mirror!, archiveId, metadata.IdGamesDirectory, gamePath, cancellationToken)
+                : null;
+            if (reference is not null)
+            {
+                gameEntry = reference.MemberName(key, Path.GetFileName(gamePath));
+                await using var target = archive.CreateEntry(gameEntry).Open();
+                await JsonSerializer.SerializeAsync(target, reference, cancellationToken: cancellationToken);
+                hasReferences = true;
+            }
+            else
+                await AddFileToArchiveAsync(archive, gamePath, gameEntry, cancellationToken);
             string? artworkEntry = null;
             if (options.IncludeTitleArtwork && media.TitleArtwork is not null)
             {
@@ -92,9 +112,6 @@ public sealed partial class SqliteNativeLibraryService
                     .ToArray()
                 : [];
             exportedCollectionNames.UnionWith(selectedCollections);
-            var metadata = await LoadPortableMetadataAsync(
-                gameFileId,
-                cancellationToken);
             entries.Add(new PortableEntry(
                 gameEntry,
                 artworkEntry,
@@ -160,7 +177,7 @@ public sealed partial class SqliteNativeLibraryService
         }
 
         var manifest = new PortableManifest(
-            3,
+            hasReferences ? 4 : 3,
             "Doom Launcher 667",
             DateTime.UtcNow.ToString("O", CultureInfo.InvariantCulture),
             options.IncludePersonalMetadata,
@@ -197,12 +214,14 @@ public sealed partial class SqliteNativeLibraryService
                 cancellationToken: cancellationToken)
                 ?? throw new InvalidDataException("The bundle manifest is invalid.");
         }
-        if (manifest.FormatVersion is not 1 and not 2 and not 3)
+        if (manifest.FormatVersion is < 1 or > 4)
             throw new InvalidDataException(
                 $"Bundle format {manifest.FormatVersion} is not supported.");
         var entries = new List<PortableBundleEntryInspection>();
         foreach (var item in manifest.Entries ?? [])
         {
+            if (IsArchiveReference(manifest, item))
+                await PackageArchiveReference.ReadAsync(archive, item.GameArchive, item.IdGamesId, cancellationToken);
             var fileName = Path.GetFileName(item.GameArchive);
             entries.Add(new PortableBundleEntryInspection(
                 fileName,
@@ -222,7 +241,8 @@ public sealed partial class SqliteNativeLibraryService
                 && ((manifest.Collections?.Count ?? 0) > 0
                     || (manifest.Entries ?? []).Any(item => (item.Collections?.Count ?? 0) > 0)),
             entries,
-            (manifest.Entries ?? []).Any(item => item.MapPreviews is { Count: > 0 }));
+            (manifest.Entries ?? []).Any(item => item.MapPreviews is { Count: > 0 }),
+            (manifest.Entries ?? []).Count(item => IsArchiveReference(manifest, item)));
     }
 
     public async Task<PortableBundleImportResult> ImportPortableBundleAsync(
@@ -260,7 +280,7 @@ public sealed partial class SqliteNativeLibraryService
                     cancellationToken: cancellationToken)
                     ?? throw new InvalidDataException("The bundle manifest is invalid.");
             }
-            if (manifest.FormatVersion is not 1 and not 2 and not 3)
+            if (manifest.FormatVersion is < 1 or > 4)
                 throw new InvalidDataException(
                     $"Bundle format {manifest.FormatVersion} is not supported.");
             var includeGeneralMetadata = options.IncludeGeneralMetadata
@@ -274,14 +294,38 @@ public sealed partial class SqliteNativeLibraryService
             var includeCollections = options.IncludeCollections
                 && (manifest.FormatVersion < 3 || manifest.ContainsCollections);
 
+            // Resolve every remote file before making any library changes.
+            var resolved = new Dictionary<string, string?>(StringComparer.Ordinal);
+            using var idGames = new IdGamesService(databaseLocator);
+            Uri? mirror = null;
+            foreach (var entry in (manifest.Entries ?? []).Where(e => IsArchiveReference(manifest, e)))
+            {
+                var name = Path.GetFileName(entry.GameArchive);
+                var reference = await PackageArchiveReference.ReadAsync(archive, entry.GameArchive, entry.IdGamesId, cancellationToken);
+                var conflict = await FindImportConflictAsync(name, cancellationToken);
+                if (conflict is not null && options.ConflictResolutions?.GetValueOrDefault(name) == ImportFileConflictResolution.Skip)
+                {
+                    resolved.Add(entry.GameArchive, null);
+                    continue;
+                }
+                var local = conflict?.ExistingGameFileId is int id ? await ResolveManagedGameFileAsync(id, cancellationToken) : null;
+                if (await reference.MatchesAsync(local, cancellationToken))
+                    resolved.Add(entry.GameArchive, local);
+                else
+                {
+                    var folder = Directory.CreateDirectory(Path.Combine(temporaryDirectory, Guid.NewGuid().ToString("N")));
+                    var file = Path.Combine(folder.FullName, name);
+                    mirror ??= await idGames.GetMirrorAsync(cancellationToken);
+                    await reference.FetchAsync(mirror, file, cancellationToken);
+                    resolved.Add(entry.GameArchive, file);
+                }
+            }
             foreach (var entry in manifest.Entries ?? [])
             {
                 cancellationToken.ThrowIfCancellationRequested();
-                var gamePath = await ExtractBundleEntryAsync(
-                    archive,
-                    entry.GameArchive,
-                    temporaryDirectory,
-                    cancellationToken);
+                if (!resolved.TryGetValue(entry.GameArchive, out var gamePath))
+                    gamePath = await ExtractBundleEntryAsync(archive, entry.GameArchive, temporaryDirectory, cancellationToken);
+                if (gamePath is null) continue;
                 var originalFileName = Path.GetFileName(entry.GameArchive);
                 var resolution = options.ConflictResolutions is not null
                     && options.ConflictResolutions.TryGetValue(
@@ -687,6 +731,9 @@ public sealed partial class SqliteNativeLibraryService
         await source.CopyToAsync(output, cancellationToken);
         return destination;
     }
+
+    private static bool IsArchiveReference(PortableManifest manifest, PortableEntry entry) =>
+        manifest.FormatVersion == 4 && entry.GameArchive.Split('/') is ["entries", _, "idgames", ..];
 
     private sealed record PortableMetadata(
         string? ReleaseDate,
