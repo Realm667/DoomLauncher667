@@ -5,7 +5,7 @@ namespace DoomLauncher.WinUI.Models;
 
 public sealed class LibraryGroup
 {
-    private static readonly BitmapImage CollectionPlaceholder = new()
+    internal static readonly BitmapImage CollectionPlaceholder = new()
     {
         DecodePixelWidth = 1024,
         UriSource = new Uri(

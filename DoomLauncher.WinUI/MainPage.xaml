@@ -2002,14 +2002,34 @@
                     <RowDefinition Height="*" />
                 </Grid.RowDefinitions>
                 <StackPanel Margin="0,0,14,12" Spacing="6">
-                    <Expander Header="{Binding RepositoryPackages}" HorizontalAlignment="Stretch"
+                    <Expander x:Name="RepositoryPackagesExpander" Header="{Binding RepositoryPackages}" HorizontalAlignment="Stretch"
                               HorizontalContentAlignment="Stretch">
                         <StackPanel Spacing="8">
                             <TextBlock x:Name="PackageListStatus" TextWrapping="Wrap" AutomationProperties.LiveSetting="Polite" />
                             <local:WrapPanel Spacing="8">
                                 <ComboBox x:Name="PackageSelector" MinWidth="250" MaxWidth="520"
                                           AutomationProperties.Name="{Binding RepositoryPackages}"
-                                          SelectionChanged="PackageSelectionChanged" />
+                                          SelectionChanged="PackageSelectionChanged">
+                                    <ComboBox.ItemTemplate>
+                                        <DataTemplate x:DataType="models:RepositoryPackageOption">
+                                            <Grid ColumnSpacing="10" Margin="0,3,0,3">
+                                                <Grid.ColumnDefinitions>
+                                                    <ColumnDefinition Width="Auto" />
+                                                    <ColumnDefinition Width="*" />
+                                                </Grid.ColumnDefinitions>
+                                                <Border CornerRadius="4">
+                                                    <local:ArtworkViewport Width="64" Height="48"
+                                                        Source="{x:Bind Artwork}" ImageFailed="PackageArtwork_ImageFailed" />
+                                                </Border>
+                                                <StackPanel Grid.Column="1" Spacing="2" VerticalAlignment="Center">
+                                                    <TextBlock Text="{x:Bind Title}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" />
+                                                    <TextBlock Text="{x:Bind Status, Mode=OneWay}" FontSize="12"
+                                                        Foreground="{ThemeResource TextFillColorSecondaryBrush}" TextTrimming="CharacterEllipsis" />
+                                                </StackPanel>
+                                            </Grid>
+                                        </DataTemplate>
+                                    </ComboBox.ItemTemplate>
+                                </ComboBox>
                                 <Button x:Name="ImportRepositoryPackage" IsEnabled="False" Click="ImportRepositoryPackage_Click"
                                         Content="{Binding ImportAction}" />
                                 <Button x:Name="RefreshPackages" Click="RefreshPackages_Click" Content="{Binding RefreshPackagesText}" />

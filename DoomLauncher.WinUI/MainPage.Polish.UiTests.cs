@@ -921,6 +921,8 @@ public sealed partial class MainPage
                 check(firstRow == columns && VisualDescendants<Button>(first).Any(button => button.Tag is IdGamesItem { Id: 1 } && button.IsEnabled),
                     $"Discover renders {columns} result columns with their native download actions at {width} DIP");
                 await CapturePolishAsync(Path.Combine(screenshots, $"discover-responsive-{width}.png"), 1);
+                if (width == 1920)
+                    await VerifyPackageSelectionArtworkAsync(sampleScreenshots[0], screenshots, check, layout);
 
                 await ShowAsync(LibrarySection.Generate, width);
                 var formLeft = ObsidianOptionsGrid.TransformToVisual(GenerateScrollViewer).TransformPoint(default).X;
@@ -1372,6 +1374,49 @@ public sealed partial class MainPage
             && Math.Abs(fields[2]!.TransformToVisual(tile).TransformPoint(default).Y
                 - fields[3]!.TransformToVisual(tile).TransformPoint(default).Y) < 1,
             $"The {location} mod tile displays its title, smaller author and aligned year/map footer");
+    }
+
+    private async Task VerifyPackageSelectionArtworkAsync(string coverPath, string screenshots, Action<bool, string> check, Func<Task> layout)
+    {
+        var oldItems = PackageSelector.ItemsSource;
+        var oldSelection = PackageSelector.SelectedItem;
+        var oldExpanded = RepositoryPackagesExpander.IsExpanded;
+        var group = ViewModel.CollectionGroups.First(group => group.Title.Contains(' '));
+        ViewModel.SetCollectionArtworkPaths(new Dictionary<string, string> { [group.Title] = coverPath });
+        try
+        {
+            var url = new Uri("https://example.invalid/fixture.dl667pack");
+            var option = CreatePackageOption(new(group.Title.Replace(' ', '-') + ".dl667pack", url, 1, null, false, "cover"));
+            var missing = CreatePackageOption(new("Unmatched-cover-fixture.dl667pack", url, 1, null, false, "missing"));
+            option.Status = _app.Localization.Format("PackageFilesLocal", 1, 2);
+            PackageSelector.ItemsSource = new[] { option, missing };
+            RepositoryPackagesExpander.IsExpanded = true;
+            PackageSelector.SelectedItem = option;
+            await layout();
+            PackageSelector.IsDropDownOpen = true;
+            await layout();
+            check(option.Artwork.UriSource.LocalPath == coverPath
+                && PackageSelector.ContainerFromIndex(0) is ComboBoxItem row
+                && FindDescendant<ArtworkViewport>(row)?.Source == option.Artwork
+                && PackageSelector.ContainerFromIndex(1) is ComboBoxItem fallback
+                && FindDescendant<ArtworkViewport>(fallback)?.Source == LibraryGroup.CollectionPlaceholder,
+                "Discover package choices render their matching collection cover and the shared fallback in the dropdown");
+            await CapturePolishAsync(Path.Combine(screenshots, "discover-package-covers.png"), 1);
+            PackageSelector.IsDropDownOpen = false;
+            PackageSelector.SelectedItem = missing;
+            await layout();
+            check(VisualDescendants<ArtworkViewport>(PackageSelector).Any(image => image.Source == missing.Artwork)
+                && ImportRepositoryPackage.IsEnabled,
+                "Changing the selected package updates the displayed cover and keeps import available");
+        }
+        finally
+        {
+            PackageSelector.IsDropDownOpen = false;
+            PackageSelector.ItemsSource = oldItems;
+            PackageSelector.SelectedItem = oldSelection;
+            RepositoryPackagesExpander.IsExpanded = oldExpanded;
+            ViewModel.SetCollectionArtworkPaths(_userState.CollectionArtworkPaths);
+        }
     }
 
     private static Color BrushColor(string key) => ((SolidColorBrush)Application.Current.Resources[key]).Color;

@@ -1,6 +1,8 @@
+using DoomLauncher.WinUI.Models;
 using DoomLauncher.WinUI.Services;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
+using Microsoft.UI.Xaml.Media.Imaging;
 using System.Net.Http;
 
 namespace DoomLauncher.WinUI;
@@ -18,8 +20,24 @@ public sealed partial class MainPage
     private void PackageSelectionChanged(object sender, SelectionChangedEventArgs args)
     {
         if (ImportRepositoryPackage is not null)
-            ImportRepositoryPackage.IsEnabled = !_isImporting && PackageSelector.SelectedItem is ComboBoxItem;
+            ImportRepositoryPackage.IsEnabled = !_isImporting && PackageSelector.SelectedItem is RepositoryPackageOption;
     }
+
+    private RepositoryPackageOption CreatePackageOption(RepositoryPackage package)
+    {
+        var title = Path.GetFileNameWithoutExtension(package.Name);
+        var collectionTitle = title.Replace('-', ' ').Replace('_', ' ');
+        var localArtwork = ViewModel.CollectionGroups.FirstOrDefault(group =>
+            group.Title.Equals(title, StringComparison.OrdinalIgnoreCase) ||
+            group.Title.Equals(collectionTitle, StringComparison.OrdinalIgnoreCase))?.CustomArtwork;
+        var artwork = package.ArtworkUrl is { } cover
+            ? new BitmapImage { UriSource = cover, DecodePixelWidth = 160 }
+            : localArtwork ?? LibraryGroup.CollectionPlaceholder;
+        return new(package, title, artwork);
+    }
+
+    private void PackageArtwork_ImageFailed(object sender, ExceptionRoutedEventArgs args) =>
+        ((ArtworkViewport)sender).ShowFallback(LibraryGroup.CollectionPlaceholder.UriSource);
 
     private async Task RefreshPackagesAsync(bool force = false)
     {
@@ -30,7 +48,7 @@ public sealed partial class MainPage
             return;
         }
         var token = _loadCancellation.Token;
-        var selected = (PackageSelector.SelectedItem as ComboBoxItem)?.Tag as RepositoryPackage;
+        var selected = (PackageSelector.SelectedItem as RepositoryPackageOption)?.Package;
         _checkingPackages = true;
         RefreshPackages.IsEnabled = false;
         PackageListStatus.Text = Strings["CheckingPackages"];
@@ -41,17 +59,9 @@ public sealed partial class MainPage
                 _publishedPackages = await _packageRepository.ListAsync(token);
                 _packageListTime = DateTime.UtcNow;
             }
-            PackageSelector.Items.Clear();
-            var rows = new Dictionary<RepositoryPackage, ComboBoxItem>();
-            foreach (var package in _publishedPackages)
-            {
-                var name = Path.GetFileNameWithoutExtension(package.Name);
-                var row = new ComboBoxItem { Tag = package, Content = name };
-                rows.Add(package, row);
-                PackageSelector.Items.Add(row);
-                if (package.Name == selected?.Name) PackageSelector.SelectedItem = row;
-            }
-            if (PackageSelector.SelectedIndex < 0 && rows.Count > 0) PackageSelector.SelectedIndex = 0;
+            var rows = _publishedPackages.Select(CreatePackageOption).ToArray();
+            PackageSelector.ItemsSource = rows;
+            PackageSelector.SelectedItem = rows.FirstOrDefault(row => row.Package.Name == selected?.Name) ?? rows.FirstOrDefault();
             var membership = new Dictionary<RepositoryPackage, PackageMember[]>();
             foreach (var package in _publishedPackages)
             {
@@ -66,12 +76,11 @@ public sealed partial class MainPage
                 .Select(item => Path.Combine(root, item.FileName)).ToArray();
             var sizes = membership.Values.SelectMany(entries => entries).Select(entry => entry.Size).ToHashSet();
             var installed = await Task.Run(() => _packageRepository.Installed(paths, sizes, token), token);
-            foreach (var (package, row) in rows)
+            foreach (var row in rows)
             {
-                var status = membership.TryGetValue(package, out var members)
+                row.Status = membership.TryGetValue(row.Package, out var members)
                     ? _app.Localization.Format("PackageFilesLocal", members.Count(installed.Contains), members.Length)
                     : Strings["PackageStateUnknown"];
-                row.Content = $"{Path.GetFileNameWithoutExtension(package.Name)} · {status}";
             }
             PackageListStatus.Text = _publishedPackages.Count == 0 ? Strings["PackageListEmpty"] : "Realm667/DoomLauncher667-Packages";
         }
@@ -91,7 +100,7 @@ public sealed partial class MainPage
 
     private async void ImportRepositoryPackage_Click(object sender, RoutedEventArgs args)
     {
-        if (_isImporting || PackageSelector.SelectedItem is not ComboBoxItem { Tag: RepositoryPackage package }) return;
+        if (_isImporting || PackageSelector.SelectedItem is not RepositoryPackageOption { Package: var package }) return;
         _isImporting = true;
         ImportRepositoryPackage.IsEnabled = false;
         var temp = Path.Combine(Path.GetTempPath(), $"DoomLauncher667-{Guid.NewGuid():N}.dl667pack");
