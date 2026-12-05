@@ -8,14 +8,14 @@ public sealed class RepositoryPackageOption : INotifyPropertyChanged
 {
     private string _status = string.Empty;
 
-    internal RepositoryPackageOption(RepositoryPackage package, string title, BitmapImage artwork)
+    internal RepositoryPackageOption(DiscoverCollection package, string title, BitmapImage artwork)
     {
         Package = package;
         Title = title;
         Artwork = artwork;
     }
 
-    internal RepositoryPackage Package { get; }
+    internal DiscoverCollection Package { get; }
     public string Title { get; }
     public BitmapImage Artwork { get; }
 

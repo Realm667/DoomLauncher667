@@ -1,0 +1,358 @@
+{
+  "Id": "cacowards-2007",
+  "Name": "Cacowards 2007",
+  "Entries": [
+    {
+      "Title": "Cheogsh",
+      "Author": "Shadowman KoLoBoK[iddqd] (he made one location in the map - his Flat)",
+      "Reference": {
+        "Id": 15060,
+        "ArchivePath": "levels/doom2/Ports/a-c/cheogsh.zip",
+        "Sha256": "e3df260ac489223c41ba5ea57674e7ee75b860cb7d99ca83782aecce9948daaa",
+        "Size": 4586519,
+        "Crc32": 2540794518
+      }
+    },
+    {
+      "Title": "Community Chest 3",
+      "Author": "Various (see Credits)",
+      "Reference": {
+        "Id": 15156,
+        "ArchivePath": "levels/doom2/Ports/megawads/cchest3.zip",
+        "Sha256": "d23c6ad4a59e48e89b914510d783e767bc1fd92f74d85bd2b0aad0769faaedb1",
+        "Size": 12386203,
+        "Crc32": 3623620090
+      }
+    },
+    {
+      "Title": "Songs of the Damned",
+      "Author": "Trevor Primmett",
+      "Reference": {
+        "Id": 14710,
+        "ArchivePath": "levels/doom2/Ports/s-u/songs.zip",
+        "Sha256": "4619853170d6252df462500682aeb25a0ed90cd6b29616698434468589722f67",
+        "Size": 1003787,
+        "Crc32": 3971760890
+      }
+    },
+    {
+      "Title": "Sine Die",
+      "Author": "Didy",
+      "Reference": {
+        "Id": 15135,
+        "ArchivePath": "levels/doom2/Ports/s-u/sinedie.zip",
+        "Sha256": "3503cee0bb20d407d04fe365f4a2ab1b088d39a790e7e3f94e13f069f8f6a8e7",
+        "Size": 2469647,
+        "Crc32": 3230276670
+      }
+    },
+    {
+      "Title": "Demons of Problematique",
+      "Author": "Dennis \"Exl\" Meuwissen",
+      "Reference": {
+        "Id": 15048,
+        "ArchivePath": "levels/doom2/Ports/d-f/dop.zip",
+        "Sha256": "35775188922f8a2e4ef150e778e2c95d06e9a50dc36438e5427615304d98ded6",
+        "Size": 10637387,
+        "Crc32": 3514189951
+      }
+    },
+    {
+      "Title": "32 in 24 5",
+      "Author": "The 32in24 team!",
+      "Reference": {
+        "Id": 16807,
+        "ArchivePath": "levels/doom2/deathmatch/Ports/megawads/32in24-5.zip",
+        "Sha256": "79060a6da7aa67c1b798b28c3fe05f45331eb87f90f8529dbf76633c2c9c68d9",
+        "Size": 3811163,
+        "Crc32": 1871898917
+      }
+    },
+    {
+      "Title": "EPIC",
+      "Author": "Alexander \"Eternal\" S. (aka Deadall)",
+      "Reference": {
+        "Id": 15125,
+        "ArchivePath": "levels/doom2/Ports/d-f/epic.zip",
+        "Sha256": "efda6bb990befcda2a4d23fa00f9dd1f8a5aae963d4f59b1cfdc57f256df3707",
+        "Size": 3354653,
+        "Crc32": 1714164767
+      }
+    },
+    {
+      "Title": "Genesis of Descent",
+      "Author": "Hobomaster22",
+      "Reference": {
+        "Id": 14866,
+        "ArchivePath": "levels/doom/Ports/g-i/god_.zip",
+        "Sha256": "0e45ad4732ab32c58eb3e8a73d01877e454f7618056cc6e8bbcb4046c275bd9c",
+        "Size": 3107151,
+        "Crc32": 3146745871
+      }
+    },
+    {
+      "Title": "The Ultimate Torment & Torture",
+      "Author": "Daniel \"Tormentor667\" Gimmer",
+      "Reference": {
+        "Id": 15107,
+        "ArchivePath": "levels/doom2/Ports/s-u/tutnt.zip",
+        "Sha256": "5fac1f64928ceab07a829c1e0ac467b63b7812c7aeeb3718a94654309b8144d1",
+        "Size": 71159498,
+        "Crc32": 955338195
+      }
+    },
+    {
+      "Title": "Wonderful Doom, v.1.3",
+      "Author": "Wraith",
+      "Reference": {
+        "Id": 16642,
+        "ArchivePath": "levels/doom/megawads/wd13.zip",
+        "Sha256": "4e2b892f21715eb643bc0fc122a1f353b5956bcec83c4dc4b8e7f7821fd77953",
+        "Size": 1715361,
+        "Crc32": 4230704477
+      }
+    },
+    {
+      "Title": "Knee-Deep in ZDoom",
+      "Author": "KDIZD Team (See CREDITS.TXT inside the archive or visit )",
+      "Reference": {
+        "Id": 17250,
+        "ArchivePath": "levels/doom/Ports/megawads/kdizd_12.zip",
+        "Sha256": "f1163cee170500abb79f2c9f40da79ef1b854183a68c3595fb2ad7440cb67a05",
+        "Size": 24188427,
+        "Crc32": 1917741483
+      }
+    },
+    {
+      "Title": "The Dying End",
+      "Author": "Christopher Lutz",
+      "Reference": {
+        "Id": 15016,
+        "ArchivePath": "levels/doom2/Ports/s-u/tde-lutz.zip",
+        "Sha256": "83eb7a408c0c4f2f194f661d384fdf7864b59f454a93860b9ba793345c958b64",
+        "Size": 573591,
+        "Crc32": 1784288728
+      }
+    },
+    {
+      "Title": "The Outer Darkness",
+      "Author": "Varun Abhirama Krishna",
+      "Reference": {
+        "Id": 15061,
+        "ArchivePath": "levels/doom/Ports/m-o/odark.zip",
+        "Sha256": "543c99f717fa0e4c84eee67f78c2df86e5fbb30834c42b9cc03304687c28ac8d",
+        "Size": 389487,
+        "Crc32": 2581273254
+      }
+    },
+    {
+      "Title": "It Only Gets Worse",
+      "Author": "Wills",
+      "Reference": {
+        "Id": 15034,
+        "ArchivePath": "levels/doom2/Ports/g-i/iogw.zip",
+        "Sha256": "11a844f23ed3d6354b888e3a725db8bbc839042183ef8745be6bab8ee7c1b37b",
+        "Size": 3503677,
+        "Crc32": 2096619791
+      }
+    },
+    {
+      "Title": "Gamarra's story: Part I \"Gamarra sucks\"",
+      "Author": "Giulio Galassi",
+      "Reference": {
+        "Id": 14573,
+        "ArchivePath": "levels/doom/Ports/g-i/gamarra.zip",
+        "Sha256": "b94605b10c0217bf11ce94b3d93f9d49549474a31a490d0d073d5512ae4418c3",
+        "Size": 47009,
+        "Crc32": 1262978103
+      }
+    },
+    {
+      "Title": "Gamarra's story: Part II \"In the Blue\"",
+      "Author": "Giulio Galassi",
+      "Reference": {
+        "Id": 14581,
+        "ArchivePath": "levels/doom/Ports/g-i/gamarra2.zip",
+        "Sha256": "b5e5cfcce58bcb8fd7476e30a03ab708522b70d840a70e54e6aad8d103144639",
+        "Size": 29574,
+        "Crc32": 3657258506
+      }
+    },
+    {
+      "Title": "Gamarra's story: Part III \"I need a wc\"",
+      "Author": "Giulio Galassi",
+      "Reference": {
+        "Id": 14599,
+        "ArchivePath": "levels/doom/Ports/g-i/gamarra3.zip",
+        "Sha256": "54338c62979b0e8984877c40c2222445301f5713eab5650963b05c57703cea5b",
+        "Size": 89310,
+        "Crc32": 1924170331
+      }
+    },
+    {
+      "Title": "Gamarra's story: Part IV \"The nightmare\"",
+      "Author": "Giulio Galassi",
+      "Reference": {
+        "Id": 14618,
+        "ArchivePath": "levels/doom/Ports/g-i/gamarra4.zip",
+        "Sha256": "b4e6bfd3f4a90ac0067b6494f3b81d808a51c97cf58c5d3ef64c85ed6638fc42",
+        "Size": 41464,
+        "Crc32": 2167027023
+      }
+    },
+    {
+      "Title": "Gamarra's story: Part V \"In the pc\"",
+      "Author": "Giulio Galassi",
+      "Reference": {
+        "Id": 14628,
+        "ArchivePath": "levels/doom/Ports/g-i/gamarra5.zip",
+        "Sha256": "18599fdc4771dbdf456a4ccbb4d6c1e7d0c12e647908e8770051e0a0aba21aaa",
+        "Size": 57443,
+        "Crc32": 1727102251
+      }
+    },
+    {
+      "Title": "Gamarra's story: Part VI \"On Phobos\"",
+      "Author": "Giulio Galassi",
+      "Reference": {
+        "Id": 14657,
+        "ArchivePath": "levels/doom/Ports/g-i/gamarra6.zip",
+        "Sha256": "f972a4cc34d7fcbd580700202c06329e8f51e072ac601a0616592dd0385d6aa3",
+        "Size": 47282,
+        "Crc32": 2655387160
+      }
+    },
+    {
+      "Title": "Gamarra's story: Part VII \"Gamarra for president\"",
+      "Author": "Giulio Galassi",
+      "Reference": {
+        "Id": 14665,
+        "ArchivePath": "levels/doom/Ports/g-i/gamarra7.zip",
+        "Sha256": "aede2e4422cc03d79164d7ea590db64aa6cbbca2067c484f926faae0fab87b3a",
+        "Size": 68037,
+        "Crc32": 1977561159
+      }
+    },
+    {
+      "Title": "Gamarra's story: Part VIII \"Questions in front of a mirror\"",
+      "Author": "Giulio Galassi",
+      "Reference": {
+        "Id": 14687,
+        "ArchivePath": "levels/doom/Ports/g-i/gamarra8.zip",
+        "Sha256": "42063c3a00bb55927de38b1f0eef905ca66006dd463bfafc28e0e5c48b52c7c4",
+        "Size": 59065,
+        "Crc32": 26158618
+      }
+    },
+    {
+      "Title": "Gamarra's story: Part IX \"Pyramid of problems\"",
+      "Author": "Giulio Galassi",
+      "Reference": {
+        "Id": 14712,
+        "ArchivePath": "levels/doom/Ports/g-i/gamarra9.zip",
+        "Sha256": "3e02bde436bb61fd3418f78df4c64f479b6c4c816aa448c04510c5aa86257645",
+        "Size": 90229,
+        "Crc32": 2780664773
+      }
+    },
+    {
+      "Title": "Gamarra's story: Part X \"Final show\"",
+      "Author": "Giulio Galassi",
+      "Reference": {
+        "Id": 14791,
+        "ArchivePath": "levels/doom/Ports/g-i/gamara10.zip",
+        "Sha256": "67c1f5e827f7a50146c5f5c729b701cd24d61798928a22d37493bb49e5ef4cd5",
+        "Size": 1200718,
+        "Crc32": 110902514
+      }
+    },
+    {
+      "Title": "Kill Gamarra",
+      "Author": "Giulio Galassi",
+      "Reference": {
+        "Id": 14811,
+        "ArchivePath": "levels/doom/Ports/j-l/killgama.zip",
+        "Sha256": "b2ed096f364e4986548829324eb7f3a2f62e019995a4e99b410b76e4bab7f533",
+        "Size": 89465,
+        "Crc32": 338775815
+      }
+    },
+    {
+      "Title": "Gamarra's soul story: Prologue \"Training camp\"",
+      "Author": "Giulio Galassi aka Glassyman",
+      "Reference": {
+        "Id": 14842,
+        "ArchivePath": "levels/doom/Ports/s-u/soulgama.zip",
+        "Sha256": "4cae8eb787529e82df83e3f867aeaf2defe252155a612ea162887b5f7a184967",
+        "Size": 448987,
+        "Crc32": 3611352996
+      }
+    },
+    {
+      "Title": "Gamarra's soul story: Mission 1 \"Wills must die!\"",
+      "Author": "Giulio Galassi aka Glassyman",
+      "Reference": {
+        "Id": 14853,
+        "ArchivePath": "levels/doom/Ports/s-u/soulgam1.zip",
+        "Sha256": "df277869dce87abc205028b905209a646f07966b44d0eeb13c162a0d2fd2ee00",
+        "Size": 520711,
+        "Crc32": 2666009471
+      }
+    },
+    {
+      "Title": "Gamarra's soul story: Mission 2 \"The Spammer\"",
+      "Author": "Giulio Galassi aka Glassyman",
+      "Reference": {
+        "Id": 14966,
+        "ArchivePath": "levels/doom/Ports/s-u/soulgam2.zip",
+        "Sha256": "40781d35f65dead18506f5f63dbf914266ee12684031ebf126b611117d957c8d",
+        "Size": 347612,
+        "Crc32": 857135957
+      }
+    },
+    {
+      "Title": "Gamarra's soul story: Mission 3 \"The Drawer\"",
+      "Author": "Giulio Galassi aka Glassyman",
+      "Reference": {
+        "Id": 14997,
+        "ArchivePath": "levels/doom/Ports/s-u/soulgam3.zip",
+        "Sha256": "e484a386cf20c297a10da4035cf69331a439d39b5cc2934fba1c43a7213f18ff",
+        "Size": 285161,
+        "Crc32": 2080246980
+      }
+    },
+    {
+      "Title": "Gamarra's soul story: Mission 4 \"The Trolls\"",
+      "Author": "Giulio Galassi aka Glassyman",
+      "Reference": {
+        "Id": 15093,
+        "ArchivePath": "levels/doom/Ports/s-u/soulgam4.zip",
+        "Sha256": "f8ee4d956328d4a7805358ec82c355f6838e00060c64363ad1d3336ddbc0ea24",
+        "Size": 1174616,
+        "Crc32": 3012413326
+      }
+    },
+    {
+      "Title": "Gamarra's soul story: Mission 5 \"Hack into ZDoom.org!\"",
+      "Author": "Giulio Galassi aka Glassyman",
+      "Reference": {
+        "Id": 15121,
+        "ArchivePath": "levels/doom/Ports/s-u/soulgam5.zip",
+        "Sha256": "bb070d0d0a36afc94a7e85040cc46c5b0e9d368d2f003eff6a8c10ef3407ddec",
+        "Size": 617760,
+        "Crc32": 3836665263
+      }
+    },
+    {
+      "Title": "Gamarra's soul story: Mission 6 \"My killers\"",
+      "Author": "Giulio Galassi aka Glassyman",
+      "Reference": {
+        "Id": 15152,
+        "ArchivePath": "levels/doom/Ports/s-u/soulgam6.zip",
+        "Sha256": "7245291f9b0ce625f7cd97dfd2610d44b172d6666fc927817da0661c4d9e634a",
+        "Size": 612963,
+        "Crc32": 3184376590
+      }
+    }
+  ]
+}

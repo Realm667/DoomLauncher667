@@ -1,0 +1,149 @@
+{
+  "Id": "cacowards-2018",
+  "Name": "Cacowards 2018",
+  "Entries": [
+    {
+      "Title": "REKKR",
+      "Author": "Revae",
+      "Reference": {
+        "Id": 19185,
+        "ArchivePath": "levels/doom/megawads/rekkr.zip",
+        "Sha256": "c28a32699a58c976c135f8d5bcc270f2801a88019fc8a1d7b4805a54cb0b8429",
+        "Size": 14152590,
+        "Crc32": 4028109310
+      }
+    },
+    {
+      "Title": "UAC Invasion: The Supply Depot",
+      "Author": "DooMknight",
+      "Reference": {
+        "Id": 19188,
+        "ArchivePath": "levels/doom2/Ports/s-u/supplydp.zip",
+        "Sha256": "0cf15bc151434788caa9b0e54a43a931d73e40a66ed4a3f963597bbbef6b6c04",
+        "Size": 9318838,
+        "Crc32": 4020088851
+      }
+    },
+    {
+      "Title": "DARK UNIVERSE-part 1",
+      "Author": "Paul Dechene (PAYLOAD4367)",
+      "Reference": {
+        "Id": 19060,
+        "ArchivePath": "levels/doom2/Ports/d-f/dupart1.zip",
+        "Sha256": "b0357dc87eb685c473a46ad7e4ddc2b7e4ea435478bf2d3802401f43442735d8",
+        "Size": 24583494,
+        "Crc32": 2150966971
+      }
+    },
+    {
+      "Title": "Preacher",
+      "Author": "Darch",
+      "Reference": {
+        "Id": 19249,
+        "ArchivePath": "levels/doom2/Ports/p-r/preacher.zip",
+        "Sha256": "1d4e34b077d0f4c36af0b7345803277b3be5cbe27eab08d53154ac9ecb9d0938",
+        "Size": 15743862,
+        "Crc32": 3032588918
+      }
+    },
+    {
+      "Title": "Maskim Xul",
+      "Author": "Obsidian",
+      "Reference": {
+        "Id": 19061,
+        "ArchivePath": "levels/doom2/Ports/m-o/maskimxul.zip",
+        "Sha256": "e7a88350a59dc56bc5a21a51291bfe896734457748a49633afb046f39b82be67",
+        "Size": 11021103,
+        "Crc32": 967586280
+      }
+    },
+    {
+      "Title": "Struggle - Antaresian Legacy",
+      "Author": "antares031",
+      "Reference": {
+        "Id": 19179,
+        "ArchivePath": "levels/doom2/Ports/megawads/strg.zip",
+        "Sha256": "a742467fbd6ed4b274acd5902597469ab8c5e4723cfb3e86aa2c8e5fbfe8603a",
+        "Size": 20710259,
+        "Crc32": 2697745105
+      }
+    },
+    {
+      "Title": "Exomoon Megawad",
+      "Author": "Deadwing",
+      "Reference": {
+        "Id": 19234,
+        "ArchivePath": "levels/doom2/Ports/megawads/exomoon.zip",
+        "Sha256": "6ea4d282d170c13a7da49d6a71386d1d1b5eda8cdeae35147a539e2c4e9dc4f2",
+        "Size": 9779562,
+        "Crc32": 2919448591
+      }
+    },
+    {
+      "Title": "Man on the Moon - 2021 edition",
+      "Author": "Yugiboy85",
+      "Reference": {
+        "Id": 19238,
+        "ArchivePath": "levels/doom2/Ports/m-o/motm.zip",
+        "Sha256": "ca44dfa3c93e7740af824eca94484f669ff30ab4b5c086c8b1837c1d7027fa16",
+        "Size": 6360544,
+        "Crc32": 2867048571
+      }
+    },
+    {
+      "Title": "Umbra of Fate",
+      "Author": "Alexa \"YukiRaven\" Jones-Gonzales",
+      "Reference": {
+        "Id": 19083,
+        "ArchivePath": "levels/doom2/Ports/s-u/uof.zip",
+        "Sha256": "1c526f624d3f27bbf6b175848a4a8a993e6ae361645805cd207867f36dc75a1f",
+        "Size": 41141122,
+        "Crc32": 2618264009
+      }
+    },
+    {
+      "Title": "Port Glacia",
+      "Author": "James Collins",
+      "Reference": {
+        "Id": 19070,
+        "ArchivePath": "levels/doom2/Ports/p-r/portglacia.zip",
+        "Sha256": "7fc8140cee7bd3d9fdea8e8f9442c712ceb20c8acd9e054bc9ee499f5f41a3c7",
+        "Size": 5149863,
+        "Crc32": 1952501390
+      }
+    },
+    {
+      "Title": "Demonastery",
+      "Author": "Nootrac4571",
+      "Reference": {
+        "Id": 19212,
+        "ArchivePath": "levels/doom2/Ports/d-f/demonastery.zip",
+        "Sha256": "307ba01a522f0c659ecb339254c7155f6e398d98507727a34763fe32232041bf",
+        "Size": 2458233,
+        "Crc32": 2360962509
+      }
+    },
+    {
+      "Title": "Doom 404",
+      "Author": "Adam Windsor / Capellan",
+      "Reference": {
+        "Id": 19248,
+        "ArchivePath": "levels/doom2/megawads/doom404.zip",
+        "Sha256": "a06be54cb8c0885e85f793f3c91a63a37f842369414e3c2898b3ae8935e82ba6",
+        "Size": 1097423,
+        "Crc32": 2184591738
+      }
+    },
+    {
+      "Title": "Cryogenics",
+      "Author": "Bemused",
+      "Reference": {
+        "Id": 18938,
+        "ArchivePath": "levels/doom2/Ports/a-c/cryogenics.zip",
+        "Sha256": "07c20074779362e1784394f34fdf108d63f5509f69ab19fa988f1805be31a797",
+        "Size": 6315888,
+        "Crc32": 2991063619
+      }
+    }
+  ]
+}

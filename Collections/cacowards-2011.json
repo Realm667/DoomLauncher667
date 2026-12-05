@@ -1,0 +1,138 @@
+{
+  "Id": "cacowards-2011",
+  "Name": "Cacowards 2011",
+  "Entries": [
+    {
+      "Title": "32in24-11: Occupy Doomworld",
+      "Author": "The 32in24 Team!",
+      "Reference": {
+        "Id": 16620,
+        "ArchivePath": "levels/doom2/deathmatch/Ports/megawads/32in2411.zip",
+        "Sha256": "5ff2cdbe83f6547a09899b3cc3e5fdf85e8d905863e51be18447798695393581",
+        "Size": 8225222,
+        "Crc32": 2177662283
+      }
+    },
+    {
+      "Title": "1994 Tune-up Community Project",
+      "Author": "Snarboo",
+      "Reference": {
+        "Id": 16561,
+        "ArchivePath": "levels/doom2/Ports/megawads/1994tu.zip",
+        "Sha256": "dc824d202ed424fa9f07d9cfa490a1ce8eae0a01a0ba9eb1a985eff522bc814e",
+        "Size": 10939902,
+        "Crc32": 1980719351
+      }
+    },
+    {
+      "Title": "Lunatic",
+      "Author": "Paul DeBruyne (skillsaw)",
+      "Reference": {
+        "Id": 16551,
+        "ArchivePath": "levels/doom2/Ports/j-l/lunatic.zip",
+        "Sha256": "01e393282b23af6e854d8925f958ad7fb769f004cdfaa97b815bb0d9b999e616",
+        "Size": 4058779,
+        "Crc32": 2847996437
+      }
+    },
+    {
+      "Title": "Vanguard",
+      "Author": "Paul DeBruyne (skillsaw)",
+      "Reference": {
+        "Id": 16463,
+        "ArchivePath": "levels/doom2/Ports/v-z/vanguard.zip",
+        "Sha256": "d37b5bd01b7c9902be97f1d42c1c1f68cf4aaeb9ac97ab8cce88fcd1b459dbef",
+        "Size": 9910540,
+        "Crc32": 2907237203
+      }
+    },
+    {
+      "Title": "Plutonia: Revisited Community Project",
+      "Author": "Various",
+      "Reference": {
+        "Id": 16429,
+        "ArchivePath": "levels/doom2/Ports/megawads/prcp.zip",
+        "Sha256": "f4c836d17edf5842ae22bb52a92649b31cd102b92b0640845150d2dd528bce6f",
+        "Size": 5180022,
+        "Crc32": 1913902083
+      }
+    },
+    {
+      "Title": "Double Impact",
+      "Author": "RottKing & Ralphis",
+      "Reference": {
+        "Id": 16419,
+        "ArchivePath": "levels/doom/Ports/d-f/dbimpact.zip",
+        "Sha256": "d89ba6838a467d8b46129da6fa668a5165b7aa7c17fdc5760241814842c22e67",
+        "Size": 1374152,
+        "Crc32": 1096080486
+      }
+    },
+    {
+      "Title": "JENESIS",
+      "Author": "James \"Jimmy\" Paddock",
+      "Reference": {
+        "Id": 16640,
+        "ArchivePath": "levels/doom2/Ports/megawads/jenesis.zip",
+        "Sha256": "8ab8f60fc3a92bdd7d819932abfe9eacb8e3bdbe0cf2dfc38ce70fe6fa0a26c0",
+        "Size": 6665129,
+        "Crc32": 3849082815
+      }
+    },
+    {
+      "Title": "Mandrill Ass Project",
+      "Author": "Aluqah",
+      "Reference": {
+        "Id": 16462,
+        "ArchivePath": "levels/doom2/Ports/m-o/mandrill.zip",
+        "Sha256": "692d949936635c289f4ad70bb93d7ed5c6270003a53d07b07fe145906e50ac31",
+        "Size": 3510192,
+        "Crc32": 2577931810
+      }
+    },
+    {
+      "Title": "Reverie",
+      "Author": "Michael Jan Krizik",
+      "Reference": {
+        "Id": 16630,
+        "ArchivePath": "levels/doom2/megawads/reverie.zip",
+        "Sha256": "0e81809597c9119121ecb67fffb3eff8acd8fdae327ae3867e4d2df6de5eb009",
+        "Size": 4249440,
+        "Crc32": 736620509
+      }
+    },
+    {
+      "Title": "Icebound",
+      "Author": "Christopher Lutz",
+      "Reference": {
+        "Id": 16357,
+        "ArchivePath": "levels/heretic/Ports/ice-lutz.zip",
+        "Sha256": "ac6201d2eb67437d6fdb70eb5ff1e07812f7e4a2de49f4f12a468f07f6fe8fa7",
+        "Size": 1067772,
+        "Crc32": 3163829512
+      }
+    },
+    {
+      "Title": "Khorus' Speedy Shit",
+      "Author": "Adam \"Khorus\" Woodmansey",
+      "Reference": {
+        "Id": 16639,
+        "ArchivePath": "levels/doom2/megawads/kssht.zip",
+        "Sha256": "a3795fe0a01a1d144becc87c6459543559b32d954ce769673467cd0c94af126c",
+        "Size": 1161987,
+        "Crc32": 519129692
+      }
+    },
+    {
+      "Title": "Suitcase of Gor (Formerly D2Redux)",
+      "Author": "The Tarnsman of Christmas Past",
+      "Reference": {
+        "Id": 18738,
+        "ArchivePath": "levels/doom2/Ports/megawads/suitcgor.zip",
+        "Sha256": "8b3c98d16be02a751262e2fb88087c13d6cbc95c6be8710eb78700f7b5ddeae5",
+        "Size": 10352978,
+        "Crc32": 2448921732
+      }
+    }
+  ]
+}

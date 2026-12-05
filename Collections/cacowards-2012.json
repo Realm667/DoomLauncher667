@@ -1,0 +1,171 @@
+{
+  "Id": "cacowards-2012",
+  "Name": "Cacowards 2012",
+  "Entries": [
+    {
+      "Title": "5till L1 Complex",
+      "Author": "Lainos",
+      "Reference": {
+        "Id": 16861,
+        "ArchivePath": "levels/doom2/Ports/0-9/5l1c.zip",
+        "Sha256": "864f9e7a60ed94eb86db169879d8a30b971b7778e2c499485c51bf0f4f2e7984",
+        "Size": 4232838,
+        "Crc32": 3467692520
+      }
+    },
+    {
+      "Title": "Base Ganymede: Complete",
+      "Author": "Adam \"Khorus\" Woodmansey",
+      "Reference": {
+        "Id": 16694,
+        "ArchivePath": "levels/doom/megawads/bgcomp.zip",
+        "Sha256": "d1c6259cfadb2f26016f14dec868f5a8391a4adcdf300bf218c2ce6c515fbbbc",
+        "Size": 2157227,
+        "Crc32": 1230589536
+      }
+    },
+    {
+      "Title": "Community Chest 4",
+      "Author": "Various (see Credits)",
+      "Reference": {
+        "Id": 16911,
+        "ArchivePath": "levels/doom2/Ports/megawads/cchest4.zip",
+        "Sha256": "a696d7ce189ea612dfc50c29c499f3924c0bc22b2f5c7510f4db64105ad09f13",
+        "Size": 23538160,
+        "Crc32": 251886806
+      }
+    },
+    {
+      "Title": "Doom the Way id Did",
+      "Author": "Various",
+      "Reference": {
+        "Id": 16721,
+        "ArchivePath": "levels/doom/megawads/dtwid.zip",
+        "Sha256": "122b50713026a05423776e5c1330770f74a371d4236c63497f0f7f64bc9a62cb",
+        "Size": 2005606,
+        "Crc32": 1837544306
+      }
+    },
+    {
+      "Title": "Frozen Time",
+      "Author": "Alexander \"Eternal\" S.",
+      "Reference": {
+        "Id": 17030,
+        "ArchivePath": "levels/doom2/Ports/d-f/frozent.zip",
+        "Sha256": "41091e3c1e67cd57e9af51fcc34e8bc6a360523bba5b4be4a18c15c4e03466bd",
+        "Size": 5305990,
+        "Crc32": 2568393077
+      }
+    },
+    {
+      "Title": "Planisphere 2",
+      "Author": "Perro Seco",
+      "Reference": {
+        "Id": 18746,
+        "ArchivePath": "levels/doom2/Ports/p-r/planisf2.zip",
+        "Sha256": "2bbbd79eb9688f4d6edbc2c22c1a40e45d9ead56d95804847080c5869ba81a7c",
+        "Size": 759446,
+        "Crc32": 1033880326
+      }
+    },
+    {
+      "Title": "Putrefier",
+      "Author": "Ed Cripps",
+      "Reference": {
+        "Id": 16965,
+        "ArchivePath": "levels/doom2/Ports/m-o/ma_put.zip",
+        "Sha256": "127d13c1d1472a09098597edd337bda5e2ea0c4ed7901d40af524307b908b4be",
+        "Size": 21074692,
+        "Crc32": 752161897
+      }
+    },
+    {
+      "Title": "The Eye",
+      "Author": "mouldy",
+      "Reference": {
+        "Id": 17053,
+        "ArchivePath": "levels/doom2/Ports/d-f/eye.zip",
+        "Sha256": "1d7db43c64c97e19b47cdbc24256aa4af6d3b15be60ed8f31255ce3dd750a235",
+        "Size": 946261,
+        "Crc32": 2828200207
+      }
+    },
+    {
+      "Title": "Masters of Chaos v 1.1 for Heretic",
+      "Author": "Caleb & Doom_Warrior",
+      "Reference": {
+        "Id": 16817,
+        "ArchivePath": "levels/heretic/Ports/moc11.zip",
+        "Sha256": "91fb8f9b873922be817a82705f2eaa1231e15b2f35cbfc7231a3efb79f7741ce",
+        "Size": 13341638,
+        "Crc32": 614026998
+      }
+    },
+    {
+      "Title": "WhoDunIt: The Art of Deception",
+      "Author": "Conflagrated, Theshooter7, TheMisterCat, Peanut, Zeberpal, et al.",
+      "Reference": {
+        "Id": 17028,
+        "ArchivePath": "levels/doom2/Ports/v-z/whodunit.zip",
+        "Sha256": "323339402f6381f3fbb5576911b61d421783579c3734ed704f6d25d4fc8e87be",
+        "Size": 86866320,
+        "Crc32": 3981924239
+      }
+    },
+    {
+      "Title": "Strife: Absolute Order",
+      "Author": "Adam \"Khorus\" Woodmansey",
+      "Reference": {
+        "Id": 17009,
+        "ArchivePath": "levels/strife/sabord.zip",
+        "Sha256": "155b0e2b36e3101bf43aedb36fcc591fa22785b69d66d5bd4b7fa5fc5e7285bc",
+        "Size": 24623028,
+        "Crc32": 743291043
+      }
+    },
+    {
+      "Title": "Combat Shock 2",
+      "Author": "Daniel \"dannebubinga\" Jakobsson",
+      "Reference": {
+        "Id": 16966,
+        "ArchivePath": "levels/doom2/Ports/a-c/c-shock2.zip",
+        "Sha256": "877820938ad10399aac9f30c6635c75d1974621baf0e111af14b24f77f2177c1",
+        "Size": 8686347,
+        "Crc32": 996148556
+      }
+    },
+    {
+      "Title": "Maps by my 6 Year Old Son",
+      "Author": "Dylan Ellis Bourke",
+      "Reference": {
+        "Id": 17060,
+        "ArchivePath": "levels/doom2/m-o/mbm6yos.zip",
+        "Sha256": "7adf7bf4528e97764f426b2c3e27db6f897a8e4ddf5b6ebf2ccb610823c3be2c",
+        "Size": 16554,
+        "Crc32": 2672143523
+      }
+    },
+    {
+      "Title": "Beyond Reality",
+      "Author": "Jack101",
+      "Reference": {
+        "Id": 16974,
+        "ArchivePath": "levels/doom2/Ports/a-c/brfinal.zip",
+        "Sha256": "17488a3ee61b907f2b4367dc032a580539c4c42a5de5aad45fd6de7a9f89a048",
+        "Size": 21854253,
+        "Crc32": 4185694963
+      }
+    },
+    {
+      "Title": "Coffee Break Episode 1",
+      "Author": "Matt Tropiano",
+      "Reference": {
+        "Id": 16862,
+        "ArchivePath": "levels/doom2/Ports/a-c/cafebrk1.zip",
+        "Sha256": "77f94bc30fc2ccbfaeb422dffd3ce2f427c07b327b8af6abc4969c62919bfa1a",
+        "Size": 1479661,
+        "Crc32": 4040488663
+      }
+    }
+  ]
+}

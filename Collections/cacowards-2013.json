@@ -1,0 +1,204 @@
+{
+  "Id": "cacowards-2013",
+  "Name": "Cacowards 2013",
+  "Entries": [
+    {
+      "Title": "Back to Saturn X E1: Get Out Of My Stations",
+      "Author": "Esselfortium and a lot of wonderful people",
+      "Reference": {
+        "Id": 18748,
+        "ArchivePath": "levels/doom2/megawads/btsx_e1.zip",
+        "Sha256": "9f6d2fba63e20e2fddd5a1012813da1087b751f9311d3d8bf4757f69373c2c9a",
+        "Size": 18652774,
+        "Crc32": 3261313579
+      }
+    },
+    {
+      "Title": "ZDoom Community Map Project II",
+      "Author": "Various authors",
+      "Reference": {
+        "Id": 17682,
+        "ArchivePath": "levels/doom2/Ports/megawads/zdcmp2.zip",
+        "Sha256": "90f0c41da832b50297deb32c9131590356ac0c8bb244c99b2ea922f9709508e5",
+        "Size": 53885520,
+        "Crc32": 1907488851
+      }
+    },
+    {
+      "Title": "Doom 2 the Way id Did",
+      "Author": "Various",
+      "Reference": {
+        "Id": 17424,
+        "ArchivePath": "levels/doom2/megawads/d2twid.zip",
+        "Sha256": "e5ef240143640e537ab5b47239967ec9e70ba84a314ee40d3a2acb66757aed32",
+        "Size": 1964344,
+        "Crc32": 4195835085
+      }
+    },
+    {
+      "Title": "Stardate 20X6",
+      "Author": "Ribbiks",
+      "Reference": {
+        "Id": 17221,
+        "ArchivePath": "levels/doom2/Ports/s-u/stardate.zip",
+        "Sha256": "4e2a73c60b1eab37bbb35a78706cb557020346f6532c293f45e1ec9c9ac3a0d4",
+        "Size": 4995637,
+        "Crc32": 3127761798
+      }
+    },
+    {
+      "Title": "Fuel Devourer",
+      "Author": "C4tnt and Archi",
+      "Reference": {
+        "Id": 17347,
+        "ArchivePath": "levels/doom2/Ports/d-f/fueldevr.zip",
+        "Sha256": "a29383bfec1e4247a8fb4de6a4a103dd0e708db998a0b95d657e40aaf8f347cf",
+        "Size": 2304259,
+        "Crc32": 1072544294
+      }
+    },
+    {
+      "Title": "Hellbound",
+      "Author": "Zoltán Sófalvi (Z86)",
+      "Reference": {
+        "Id": 17259,
+        "ArchivePath": "levels/doom2/Ports/megawads/hellbnd.zip",
+        "Sha256": "04484acefb12ee496f662b085660c9f3fad92b519a29bc4a6814de3433d695fd",
+        "Size": 17469632,
+        "Crc32": 3985393231
+      }
+    },
+    {
+      "Title": "Pirate Doom",
+      "Author": "Arch",
+      "Reference": {
+        "Id": 17722,
+        "ArchivePath": "levels/doom2/Ports/p-r/pirates.zip",
+        "Sha256": "71df069d040d8dce06584e9bc3a2037fb23f49cfcfe1fa31726b386a3e6f36be",
+        "Size": 26862774,
+        "Crc32": 1339413122
+      }
+    },
+    {
+      "Title": "Soulcrusher",
+      "Author": "Alter-zero",
+      "Reference": {
+        "Id": 17141,
+        "ArchivePath": "levels/doom2/Ports/s-u/scmain.zip",
+        "Sha256": "d5f96240ca56783e38473141d93355497e66ebbf887357646140a8367e54258a",
+        "Size": 105881297,
+        "Crc32": 1801195475
+      }
+    },
+    {
+      "Title": "Swim With The Whales",
+      "Author": "Ribbiks",
+      "Reference": {
+        "Id": 17426,
+        "ArchivePath": "levels/doom2/Ports/s-u/swtw.zip",
+        "Sha256": "ebd2317a3006614ce4afbd1f8c8294f34949e872860cbc2a17ed8de59d73aef7",
+        "Size": 2719261,
+        "Crc32": 1356387717
+      }
+    },
+    {
+      "Title": "Unholy Realms",
+      "Author": "Brian Knox",
+      "Reference": {
+        "Id": 17415,
+        "ArchivePath": "levels/doom2/megawads/ur.zip",
+        "Sha256": "44db4e81a785031cbad4b32531debf9e51847515ff8a1103592dc6f87b93b117",
+        "Size": 9292587,
+        "Crc32": 1741574255
+      }
+    },
+    {
+      "Title": "kuchitsu",
+      "Author": "Memfis",
+      "Reference": {
+        "Id": 17055,
+        "ArchivePath": "levels/doom2/Ports/j-l/kuchitsu.zip",
+        "Sha256": "c2a883a84b837b59d157c52d1d523cba97803a6615b80a2af3a78d24529fb3fd",
+        "Size": 619597,
+        "Crc32": 3862470823
+      }
+    },
+    {
+      "Title": "Forsaken Overlook",
+      "Author": "Matt Tropiano",
+      "Reference": {
+        "Id": 17199,
+        "ArchivePath": "levels/doom2/Ports/d-f/fsknovlk.zip",
+        "Sha256": "ac1e2687c506bd35d83927e46400058c7f28ec3f1a42a0645b645d0a45f78ecd",
+        "Size": 761722,
+        "Crc32": 3004467960
+      }
+    },
+    {
+      "Title": "Eyedea",
+      "Author": "AlexMax",
+      "Reference": {
+        "Id": 17305,
+        "ArchivePath": "levels/doom2/deathmatch/Ports/d-f/eyedea.zip",
+        "Sha256": "9156766888e387dd48f3298a1f988190d55f7d1ac6ab88dce6d198f9d025684e",
+        "Size": 59748,
+        "Crc32": 771075587
+      }
+    },
+    {
+      "Title": "Extreme Weapon Pack",
+      "Author": "Doggo120",
+      "Reference": {
+        "Id": 17351,
+        "ArchivePath": "combos/ewpack.zip",
+        "Sha256": "4b2b82c7bc5a25f555f965b4792db572a11b423e914f9ba83976a8f45c3d1854",
+        "Size": 2925347,
+        "Crc32": 1437266194
+      }
+    },
+    {
+      "Title": "WOOO",
+      "Author": "mrthejoshmon, cannonball, Scypek2, Memfis, Vaporizer, KiiiYiiiKiiiA, Flamen0d, j4rio, obake, walter",
+      "Reference": {
+        "Id": 17390,
+        "ArchivePath": "levels/doom2/Ports/megawads/wooo.zip",
+        "Sha256": "6dcd82249f17088a55319af9ddfa268ba1af3a396793c854f9de7cfd97702830",
+        "Size": 6914535,
+        "Crc32": 2778536089
+      }
+    },
+    {
+      "Title": "Interception",
+      "Author": "The Interceptors",
+      "Reference": {
+        "Id": 17082,
+        "ArchivePath": "levels/doom2/megawads/intercep.zip",
+        "Sha256": "07b6a762bec739378fb56b12283e5e3f00d1e14d9aa4d6da1beddc603cb8a35d",
+        "Size": 3900355,
+        "Crc32": 2637973701
+      }
+    },
+    {
+      "Title": "Hadephobia",
+      "Author": "Team Progfic (Various)",
+      "Reference": {
+        "Id": 17105,
+        "ArchivePath": "levels/doom2/Ports/megawads/h_phobia.zip",
+        "Sha256": "76a7a1c88e3ef2b784e3e3685ee114a0c200da5e53336931e8f2ee05a2425801",
+        "Size": 7304646,
+        "Crc32": 2695375462
+      }
+    },
+    {
+      "Title": "High/Low 5",
+      "Author": "Chris Hansen",
+      "Reference": {
+        "Id": 17281,
+        "ArchivePath": "levels/doom2/g-i/highlow5.zip",
+        "Sha256": "851b60e1f16e9c48405a15bf4320ff418e9dd206c74c424464dcf09744de5e90",
+        "Size": 461396,
+        "Crc32": 1992826107
+      }
+    }
+  ]
+}

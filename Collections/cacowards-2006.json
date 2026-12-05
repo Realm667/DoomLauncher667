@@ -1,0 +1,171 @@
+{
+  "Id": "cacowards-2006",
+  "Name": "Cacowards 2006",
+  "Entries": [
+    {
+      "Title": "Phocas Island 2",
+      "Author": "Chopkinsca",
+      "Reference": {
+        "Id": 14661,
+        "ArchivePath": "levels/doom2/Ports/p-r/phocas2.zip",
+        "Sha256": "dbcd7925649a4bf37df042a3e67831d005b947a31d693fd0f1d377a4238b4aeb",
+        "Size": 7197152,
+        "Crc32": 2833896741
+      }
+    },
+    {
+      "Title": "Newdoom Community Project",
+      "Author": "various Doom Community members",
+      "Reference": {
+        "Id": 14102,
+        "ArchivePath": "levels/doom2/Ports/megawads/ndcp.zip",
+        "Sha256": "b23f81545ce3d291681aa113ecdff4855cac227b86d673f381e2a3dde5eaefca",
+        "Size": 7307946,
+        "Crc32": 885355387
+      }
+    },
+    {
+      "Title": "Crucified Dreams",
+      "Author": "various authors",
+      "Reference": {
+        "Id": 14485,
+        "ArchivePath": "levels/doom2/deathmatch/Ports/megawads/crudream.zip",
+        "Sha256": "cadfb1542c56d49592f711561a0cf24efabcdb14725992f2612d45e3f5af2766",
+        "Size": 9534763,
+        "Crc32": 1202150414
+      }
+    },
+    {
+      "Title": "Dynamite Deathmatch 1.1",
+      "Author": "RottKing",
+      "Reference": {
+        "Id": 14568,
+        "ArchivePath": "deathmatch/skulltag/dynamite.zip",
+        "Sha256": "fc81a3e5fa986cf850f12d63f9cc95af55dc71d69ce643f1f903807dd0a93fbd",
+        "Size": 3887141,
+        "Crc32": 3264349183
+      }
+    },
+    {
+      "Title": "Zen Dynamics",
+      "Author": "Xaser \"The Conqueror\"",
+      "Reference": {
+        "Id": 14669,
+        "ArchivePath": "levels/doom2/Ports/v-z/zendyn_x.zip",
+        "Sha256": "b135496ddc138ad582c04aef2c8baab8928205d477304dc27dd11d9923a115ee",
+        "Size": 21021984,
+        "Crc32": 934597140
+      }
+    },
+    {
+      "Title": "The Singularity Complex I",
+      "Author": "Jan Van der Veken",
+      "Reference": {
+        "Id": 14090,
+        "ArchivePath": "levels/doom/Ports/a-c/class_e2.zip",
+        "Sha256": "d16e346739bf0f02f22b751c42f7b78605d7e3d6224ab72b29de78076372b998",
+        "Size": 1001315,
+        "Crc32": 1622081401
+      }
+    },
+    {
+      "Title": "Phobia - The Age",
+      "Author": "Kristian \"Kristus\" Käll",
+      "Reference": {
+        "Id": 14248,
+        "ArchivePath": "levels/doom2/Ports/p-r/phobiata.zip",
+        "Sha256": "db3b3e1f69ed1ab1b20d327c5a949ea37a1b7d860fe6a980aa1dbfac386fae04",
+        "Size": 35975431,
+        "Crc32": 731501592
+      }
+    },
+    {
+      "Title": "Vae Victus 2",
+      "Author": "Derek Braun (Dittohead)",
+      "Reference": {
+        "Id": 14582,
+        "ArchivePath": "levels/doom2/Ports/v-z/vv2.zip",
+        "Sha256": "e193c64030c3ad6ef48fd9bcedf60bade885ffc9567f5ad1d281146d3dcd4b47",
+        "Size": 1783274,
+        "Crc32": 3145042046
+      }
+    },
+    {
+      "Title": "Hellcore 2.0",
+      "Author": "Devon \"Darkfyre\" West & Robert \"Fusion\" Babor",
+      "Reference": {
+        "Id": 14651,
+        "ArchivePath": "levels/doom2/Ports/g-i/hc20.zip",
+        "Sha256": "0042fe6f79c7e399db43b06aba18e1d50779a9afe57560262841f2f1de688af3",
+        "Size": 11522189,
+        "Crc32": 745734823
+      }
+    },
+    {
+      "Title": "ic2005",
+      "Author": "Ian Cunnings",
+      "Reference": {
+        "Id": 14025,
+        "ArchivePath": "levels/doom2/Ports/g-i/ic2005.zip",
+        "Sha256": "14065aa24e7252bdadf8023e89470ac5a410381f8dbd9de04cb6d805bf69e526",
+        "Size": 1557019,
+        "Crc32": 1645611010
+      }
+    },
+    {
+      "Title": "Operation Overlord",
+      "Author": "Enjay",
+      "Reference": {
+        "Id": 14095,
+        "ArchivePath": "levels/doom2/Ports/m-o/njol.zip",
+        "Sha256": "61836256b00937906f98b93cfb9c0c5245b7955f3caf860b4732d1ba42b6d507",
+        "Size": 5554059,
+        "Crc32": 2232222425
+      }
+    },
+    {
+      "Title": "How Not To Be Seen!",
+      "Author": "Wills",
+      "Reference": {
+        "Id": 14111,
+        "ArchivePath": "levels/doom2/Ports/g-i/hntbs.zip",
+        "Sha256": "74370c4f5eeb9eb0fb2321c56997c93d50f86fe785b18d6820de9eed24d15787",
+        "Size": 24976,
+        "Crc32": 1986799925
+      }
+    },
+    {
+      "Title": "TurboCharged ARCADE! (Demo Release)",
+      "Author": "Xaser \"The Conqueror\"",
+      "Reference": {
+        "Id": 14671,
+        "ArchivePath": "levels/doom2/Ports/s-u/turbodem.zip",
+        "Sha256": "c8830b4cc6e49c4bb0b29afb8260c4ef39e98cdc5657c7855ad3bfdba17ab5a3",
+        "Size": 1201529,
+        "Crc32": 3559734091
+      }
+    },
+    {
+      "Title": "Impossible: A New Reality",
+      "Author": "JK",
+      "Reference": {
+        "Id": 14650,
+        "ArchivePath": "levels/doom2/Ports/g-i/imposs.zip",
+        "Sha256": "891521d2cfc9ff8b8956ea98ba1611fa17900ff789882ea76537882df0290542",
+        "Size": 1436601,
+        "Crc32": 2774764416
+      }
+    },
+    {
+      "Title": "Oniria",
+      "Author": "Aluqah",
+      "Reference": {
+        "Id": 14521,
+        "ArchivePath": "levels/doom2/Ports/m-o/oniria.zip",
+        "Sha256": "3f8e254a5a9c0e7c47ad58576da6d2b6f5f2dc67ef18bac402bc767567e308c7",
+        "Size": 296132,
+        "Crc32": 2088705844
+      }
+    }
+  ]
+}

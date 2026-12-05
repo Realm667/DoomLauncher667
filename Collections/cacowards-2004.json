@@ -1,0 +1,193 @@
+{
+  "Id": "cacowards-2004",
+  "Name": "Cacowards 2004",
+  "Entries": [
+    {
+      "Title": "Scuba Steve's: Action DooM",
+      "Author": "\"Scuba\" Stephen Browning",
+      "Reference": {
+        "Id": 12671,
+        "ArchivePath": "levels/doom2/Ports/a-c/action.zip",
+        "Sha256": "37ff983d840a6b01314d5977158b860d77aa67f1a0dcfbd25837e1c771b3f310",
+        "Size": 15051314,
+        "Crc32": 2327727899
+      }
+    },
+    {
+      "Title": "Community Chest 2",
+      "Author": "Various Authors (See below)",
+      "Reference": {
+        "Id": 13024,
+        "ArchivePath": "levels/doom2/Ports/megawads/cchest2.zip",
+        "Sha256": "db6bbb7f25ae6cc9ea420c60745dc11c6d408029f11ed84d06182f17ce434b54",
+        "Size": 8915095,
+        "Crc32": 2125338692
+      }
+    },
+    {
+      "Title": "The [ZDoom Community Map] Project \"Take 1\"",
+      "Author": "& Contributors BioHazard (mapping & credits) (in no special order) Giest118 (mapping & end boss) Xas",
+      "Reference": {
+        "Id": 12815,
+        "ArchivePath": "levels/doom2/Ports/v-z/zdmcmp1.zip",
+        "Sha256": "2ebfb8f322a0e54fccd7b2ab528bad39f0045d220928d6476d824ac36196ffe0",
+        "Size": 6345825,
+        "Crc32": 3321435021
+      }
+    },
+    {
+      "Title": "RTC-3057: Blue",
+      "Author": "—",
+      "Reference": {
+        "Id": 12747,
+        "ArchivePath": "levels/doom2/Ports/0-9/3057hub1.zip",
+        "Sha256": "78402f26f09ae687e1d16445099a3c19e26d1513860d8f7a76fd8beadec48b63",
+        "Size": 55309613,
+        "Crc32": 1106948541
+      }
+    },
+    {
+      "Title": "Deus Vult",
+      "Author": "Huy Pham, AKA Converted Doomer",
+      "Reference": {
+        "Id": 12597,
+        "ArchivePath": "levels/doom2/Ports/d-f/dv.zip",
+        "Sha256": "754c07bd4193c3ddaa2615e5ec61962b00fe4e18dfbc8d356b3d7c773cce590d",
+        "Size": 6346017,
+        "Crc32": 2380574435
+      }
+    },
+    {
+      "Title": "Chosen 1.33",
+      "Author": "Mouse",
+      "Reference": {
+        "Id": 12363,
+        "ArchivePath": "levels/doom2/Ports/a-c/ch133.zip",
+        "Sha256": "1e9c7bc16108638bac3fb8282c809e87848b2c7feedbc4b73c359558867462f2",
+        "Size": 9354488,
+        "Crc32": 1585709491
+      }
+    },
+    {
+      "Title": "Daedalus: Alien Defense",
+      "Author": "TeamTNT",
+      "Reference": {
+        "Id": 12291,
+        "ArchivePath": "themes/TeamTNT/daedalus/daedalus.zip",
+        "Sha256": "09648313672150e71d2e295d6249e9e508b2cc5b981e309fd02463b833aec334",
+        "Size": 19776228,
+        "Crc32": 1144955096
+      }
+    },
+    {
+      "Title": "Tremor: Part I - Genesis",
+      "Author": "Ross \"zarkyb\" Mathieson",
+      "Reference": {
+        "Id": 12782,
+        "ArchivePath": "levels/doom2/Ports/s-u/tremor.zip",
+        "Sha256": "f24a49ffbc5c4d7b4e8735b51ae6f3ff55b029407dbb88be11a4244400dca8a3",
+        "Size": 872191,
+        "Crc32": 3141353554
+      }
+    },
+    {
+      "Title": "GROVE",
+      "Author": "B.P.R.D",
+      "Reference": {
+        "Id": 12430,
+        "ArchivePath": "levels/doom2/Ports/g-i/grove.zip",
+        "Sha256": "dbc471fdef481a1b352d90dbdf5c600252e5d456a2b37976e66b94ae6162d9c4",
+        "Size": 588319,
+        "Crc32": 1354383442
+      }
+    },
+    {
+      "Title": "Hell Revealed II",
+      "Author": "Mattias Berggren (Levels) Ola Bjorling (Sky Graphics) Pedro A. Gomez Blanco (Levels) Jonas Feragen",
+      "Reference": {
+        "Id": 12349,
+        "ArchivePath": "themes/hr/hr2final.zip",
+        "Sha256": "df1ae9f86f339403c6b472b767e02610312727632c02de273cf722e2e62022d2",
+        "Size": 2552449,
+        "Crc32": 1437971648
+      }
+    },
+    {
+      "Title": "Hellcore",
+      "Author": "Robert Babor (Ship by Devon West)",
+      "Reference": {
+        "Id": 12870,
+        "ArchivePath": "levels/doom2/Ports/megawads/hellcore.zip",
+        "Sha256": "2d06098a85b73270ac1734379fef06fccae1d46b2e87967cd58cb3992d45be7b",
+        "Size": 23637427,
+        "Crc32": 3859856751
+      }
+    },
+    {
+      "Title": "Massmouthmas",
+      "Author": "Cyb (mostly)",
+      "Reference": {
+        "Id": 13055,
+        "ArchivePath": "levels/doom2/Ports/m-o/massmas.zip",
+        "Sha256": "b805a4636bd777f42e033b4c025ca88c0813ac6b53b40a76e097809502170ec9",
+        "Size": 3752748,
+        "Crc32": 80249381
+      }
+    },
+    {
+      "Title": "Phobos Revisited",
+      "Author": "ReX Claussen",
+      "Reference": {
+        "Id": 12835,
+        "ArchivePath": "levels/doom/p-r/phobos-v.zip",
+        "Sha256": "0bb8d66a07843117e895e4cc314a78416967ede49e9ab783ad33d6b330dcf6a8",
+        "Size": 846216,
+        "Crc32": 77583378
+      }
+    },
+    {
+      "Title": "Super Sonic DooM",
+      "Author": "Stephen Clark (The Ultimate DooMer)",
+      "Reference": {
+        "Id": 13056,
+        "ArchivePath": "levels/doom2/Ports/megawads/sonic.zip",
+        "Sha256": "32a4ddb0a4490626df730f60bead74c65235e84bd75e553e611bc1044acf24b6",
+        "Size": 17961155,
+        "Crc32": 2792429105
+      }
+    },
+    {
+      "Title": "Decade",
+      "Author": "Russell Pearson",
+      "Reference": {
+        "Id": 12849,
+        "ArchivePath": "levels/doom2/Ports/d-f/decade.zip",
+        "Sha256": "b7fe8265337d5b785df30d6026b9fad09d58d9dbfe22153ec2afea8569acd7ad",
+        "Size": 660468,
+        "Crc32": 2947918553
+      }
+    },
+    {
+      "Title": "8 Bits Deathmatch",
+      "Author": "G0dCells",
+      "Reference": {
+        "Id": 12451,
+        "ArchivePath": "levels/doom2/deathmatch/Ports/0-9/8bitdm.zip",
+        "Sha256": "f9eaa89f474e78dc92d60e434a0ca09ef743410aa44fabe9589efa4fdd39eb10",
+        "Size": 653238,
+        "Crc32": 1758554251
+      }
+    },
+    {
+      "Title": "Doomworld Forums 3",
+      "Author": "Anonymous",
+      "Reference": {
+        "Id": 12371,
+        "ArchivePath": "levels/doom2/Ports/d-f/dwforums3.zip",
+        "Sha256": "cf5347e2313c2a58b4feac0fa89811c4b2b252f934a518eecad9ed7a46494cbe",
+        "Size": 1632462,
+        "Crc32": 3219205532
+      }
+    }
+  ]
+}

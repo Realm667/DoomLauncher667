@@ -1,0 +1,204 @@
+{
+  "Id": "cacowards-2017",
+  "Name": "Cacowards 2017",
+  "Entries": [
+    {
+      "Title": "Legacy of Heroes",
+      "Author": "Gaspe",
+      "Reference": {
+        "Id": 18615,
+        "ArchivePath": "levels/doom2/Ports/j-l/legher.zip",
+        "Sha256": "6e485aabd244c9e0f1b6b204e0f455de4ddd0027bc8c5d8ecd740112156bdc58",
+        "Size": 7157117,
+        "Crc32": 176611214
+      }
+    },
+    {
+      "Title": "No End in Sight",
+      "Author": "Emil \"NaturalTvventy\" Brundage Xaser Acheron Chris Lutz",
+      "Reference": {
+        "Id": 18645,
+        "ArchivePath": "levels/doom/Ports/megawads/neis.zip",
+        "Sha256": "2cbc625a7bb5f0796046fc42b478f5b375060899366d652432375f26f50da66a",
+        "Size": 6431036,
+        "Crc32": 3989750233
+      }
+    },
+    {
+      "Title": "Brigandine",
+      "Author": "Viggles",
+      "Reference": {
+        "Id": 21431,
+        "ArchivePath": "levels/doom2/Ports/a-c/brigandine.zip",
+        "Sha256": "05a1c9ce1ea7e744d37d0d22166cd3d8e903417853603f7c1e93b3338ed4a01b",
+        "Size": 8221350,
+        "Crc32": 2355008305
+      }
+    },
+    {
+      "Title": "Hexen - Curse of the lost gods",
+      "Author": "Kristian 'Kristus' Käll",
+      "Reference": {
+        "Id": 18816,
+        "ArchivePath": "levels/hexen/a-c/curse2.zip",
+        "Sha256": "d99e4f39ff92828d0f132b51f40b9fc62491de4b248bc1040249612992fe12e5",
+        "Size": 4796696,
+        "Crc32": 3668305003
+      }
+    },
+    {
+      "Title": "DOOM II: Hellscape",
+      "Author": "Chris Lutz of The Chaos Crew",
+      "Reference": {
+        "Id": 18728,
+        "ArchivePath": "levels/doom2/Ports/d-f/dhs-lutz.zip",
+        "Sha256": "fcac19f07d92a2e0a33e10426160f4c6c6f53456df63c5409562d63a2e4d0bae",
+        "Size": 11240319,
+        "Crc32": 2597295032
+      }
+    },
+    {
+      "Title": "Dark Tide",
+      "Author": "Chris Lutz of The Chaos Crew",
+      "Reference": {
+        "Id": 18927,
+        "ArchivePath": "levels/doom2/Ports/d-f/dt-lutz.zip",
+        "Sha256": "4ab851b8c124f559f3d6da33efdfc21435a0754589d0d16b2885db59177ff4bb",
+        "Size": 1946052,
+        "Crc32": 2036193290
+      }
+    },
+    {
+      "Title": "Counterattack",
+      "Author": "Brett \"Mechadon\" Harrell",
+      "Reference": {
+        "Id": 18726,
+        "ArchivePath": "levels/doom2/Ports/m-o/mek-catk.zip",
+        "Sha256": "96ceaa083e86b6d2cbe38782971fe90162e868f659ec03d709204bbf72bb8ac3",
+        "Size": 8424134,
+        "Crc32": 3649824023
+      }
+    },
+    {
+      "Title": "Saturnine Chapel (MNENMA 0)",
+      "Author": "dobu gabu maru",
+      "Reference": {
+        "Id": 18697,
+        "ArchivePath": "levels/doom2/Ports/s-u/satchap.zip",
+        "Sha256": "123ba2b74c5e07e7c16e7210a540018f8034946613de0663a417a80b462466ee",
+        "Size": 1873131,
+        "Crc32": 1012037819
+      }
+    },
+    {
+      "Title": "Stardate 20x7",
+      "Author": "Ribbiks",
+      "Reference": {
+        "Id": 18807,
+        "ArchivePath": "levels/doom2/Ports/s-u/sd20x7.zip",
+        "Sha256": "d3c4e31327348feace4d3acda2dc44310ec93421816aeca80a71f8b641858cf5",
+        "Size": 7900619,
+        "Crc32": 3548834570
+      }
+    },
+    {
+      "Title": "Shadows of The Nightmare Realm",
+      "Author": "Alexa \"YukiRaven\" Jones-Gonzales",
+      "Reference": {
+        "Id": 18808,
+        "ArchivePath": "levels/doom2/Ports/s-u/sotnr.zip",
+        "Sha256": "0ff5be1b9204f00af3251d69a61a2cbe85dd699cbf7fd8d498e7d717a422374a",
+        "Size": 36322986,
+        "Crc32": 2417696935
+      }
+    },
+    {
+      "Title": "TNT: Revilution",
+      "Author": "Various, see below.",
+      "Reference": {
+        "Id": 18810,
+        "ArchivePath": "levels/doom2/megawads/tntr.zip",
+        "Sha256": "aa64d4f3e713e4c7349c86d02731428c19e1f403f87e7d589d22e663a446cba8",
+        "Size": 8619240,
+        "Crc32": 3356701738
+      }
+    },
+    {
+      "Title": "Water Spirit",
+      "Author": "Manbou(burabojunior)",
+      "Reference": {
+        "Id": 18724,
+        "ArchivePath": "levels/doom2/Ports/v-z/watrsp.zip",
+        "Sha256": "99bcfadc9bbc8a87708f19aa21e1ac8e275e9482ed4e74074b718bd28bf903bb",
+        "Size": 7398134,
+        "Crc32": 2477521207
+      }
+    },
+    {
+      "Title": "Return to Hadron Episode 2 - The Collider's new clothes",
+      "Author": "Matt \"cannonball\" Powell",
+      "Reference": {
+        "Id": 18652,
+        "ArchivePath": "levels/doom/Ports/g-i/hadrone2.zip",
+        "Sha256": "0088d86b9563b37c2e9138c8217b52349b37a2a8cdb615ba09426d3dc0207ee4",
+        "Size": 1095210,
+        "Crc32": 4258643839
+      }
+    },
+    {
+      "Title": "lilith.pk3",
+      "Author": "anotak",
+      "Reference": {
+        "Id": 18866,
+        "ArchivePath": "levels/doom2/Ports/j-l/lilith.zip",
+        "Sha256": "3a888662e3eef7eb35abd193de210a458f3ad7bb2df9d608d6e7371fcc902d2d",
+        "Size": 41452572,
+        "Crc32": 1674151402
+      }
+    },
+    {
+      "Title": "Pyrrhic",
+      "Author": "hobomaster22",
+      "Reference": {
+        "Id": 18929,
+        "ArchivePath": "levels/doom2/deathmatch/Ports/p-r/pyrrhic.zip",
+        "Sha256": "f9551af5cb649719481bbc78e99b934053e9578da2093a9eb5779474e3c9cd0d",
+        "Size": 731797,
+        "Crc32": 955672110
+      }
+    },
+    {
+      "Title": "Progressive Duel 2",
+      "Author": "Decay, Dranzer, Ivan(Avernus), Razgriz(Strangle), Ru5tK1ng",
+      "Reference": {
+        "Id": 19023,
+        "ArchivePath": "levels/doom2/deathmatch/Ports/megawads/progduel2.zip",
+        "Sha256": "db7144c1a46ac1ec0857128261bffcb88bf0957417d66cb75e8d2a4e48c62e3e",
+        "Size": 38438590,
+        "Crc32": 3749910933
+      }
+    },
+    {
+      "Title": "The Given",
+      "Author": "dobu gabu maru",
+      "Reference": {
+        "Id": 19013,
+        "ArchivePath": "levels/doom2/Ports/s-u/thegiven.zip",
+        "Sha256": "d64b5cdff40af2281c8cc6f15f4e4dce32f50702105c22bb440fdd9c4e152af9",
+        "Size": 4501931,
+        "Crc32": 1374793034
+      }
+    },
+    {
+      "Title": "Disjunction",
+      "Author": "floatRand",
+      "Reference": {
+        "Id": 18729,
+        "ArchivePath": "levels/doom2/Ports/d-f/disjunct.zip",
+        "Sha256": "5d1bb17f6df76877f935b4dd13681640107f1adcfcaf486031364daba7f91ebb",
+        "Size": 11194507,
+        "Crc32": 3128127522
+      }
+    }
+  ]
+}

@@ -1,0 +1,215 @@
+{
+  "Id": "cacowards-2020",
+  "Name": "Cacowards 2020",
+  "Entries": [
+    {
+      "Title": "Doom II: 25 Years on Earth (One Year Late Edition)",
+      "Author": "James \"Phobus\" Cresswell",
+      "Reference": {
+        "Id": 19710,
+        "ArchivePath": "levels/doom2/Ports/megawads/ph_25yoe.zip",
+        "Sha256": "353412beabad4095a6e91587ddcbc4c32aa4dd0ed8aeb2e6230bb6fe9873b6a2",
+        "Size": 3437480,
+        "Crc32": 838510973
+      }
+    },
+    {
+      "Title": "Antaresian Reliquary",
+      "Author": "antares031",
+      "Reference": {
+        "Id": 19641,
+        "ArchivePath": "levels/doom2/Ports/a-c/anta_req.zip",
+        "Sha256": "f81e4a3e818b308438d322a1a716c53c43327ffa8e1ed04ab880a5221ea37f2e",
+        "Size": 12793564,
+        "Crc32": 115785295
+      }
+    },
+    {
+      "Title": "180 Minutes Pour Vivre",
+      "Author": "The French Doom Community & friends",
+      "Reference": {
+        "Id": 19736,
+        "ArchivePath": "levels/doom2/Ports/megawads/180mpv.zip",
+        "Sha256": "6dab268edd19bb78bea3634ceba57616a7993178ac37d876f43dbd947b67c263",
+        "Size": 10032263,
+        "Crc32": 1161609593
+      }
+    },
+    {
+      "Title": "Intergalactic Xenology v1.1",
+      "Author": "Dreadopp and Lord_Z",
+      "Reference": {
+        "Id": 19603,
+        "ArchivePath": "levels/doom2/Ports/d-f/dzintxen.zip",
+        "Sha256": "5e6af2b4d2ff02b2d7a03fd442fc5b3b21921af3c6eaabd84b7bd2917087b68f",
+        "Size": 19489510,
+        "Crc32": 2928551079
+      }
+    },
+    {
+      "Title": "Return to Hadron E3 - Slayers Swansong",
+      "Author": "Matthew (Cannonball) Powell",
+      "Reference": {
+        "Id": 19695,
+        "ArchivePath": "levels/doom/Ports/g-i/hadrone3.zip",
+        "Sha256": "dac509a77d11d72130d848b1977a3d6b09b853ab53e32059624880756bd9b9e3",
+        "Size": 2065041,
+        "Crc32": 1487409706
+      }
+    },
+    {
+      "Title": "Three's A Crowd (v1.2.2)",
+      "Author": "Scypek2",
+      "Reference": {
+        "Id": 19711,
+        "ArchivePath": "levels/doom2/megawads/3iac.zip",
+        "Sha256": "5845c4cf82c91bbe16288b5433730b8b4ef0d44c950b6f84b82c675d46b65a24",
+        "Size": 3563813,
+        "Crc32": 1764091073
+      }
+    },
+    {
+      "Title": "Mutabor",
+      "Author": "Thomas \"tourniquet\" Seifert",
+      "Reference": {
+        "Id": 19582,
+        "ArchivePath": "levels/doom2/m-o/mutabor.zip",
+        "Sha256": "ab78b4e2cac9de4e6af4b3d3d54e5311dd74c6691be79efdd5bf9c80f32dd61b",
+        "Size": 1542042,
+        "Crc32": 3378140367
+      }
+    },
+    {
+      "Title": "Running Late 2",
+      "Author": "A2Rob",
+      "Reference": {
+        "Id": 19559,
+        "ArchivePath": "levels/doom2/Ports/megawads/rl2.zip",
+        "Sha256": "f2dad0284e24ee08c776de0b60cf0c0d5874866dbc95b28bec59e982ba8a8301",
+        "Size": 12737259,
+        "Crc32": 2440589723
+      }
+    },
+    {
+      "Title": "Tartarus",
+      "Author": "RonnieJamesDiner",
+      "Reference": {
+        "Id": 19544,
+        "ArchivePath": "levels/doom2/Ports/s-u/tartarus.zip",
+        "Sha256": "53e8076c9d6ddcbee4f27a65907349a60d2d9965f15a6c7a58f7b994884ab2ed",
+        "Size": 2541830,
+        "Crc32": 51394510
+      }
+    },
+    {
+      "Title": "Technicolor Antichrist Box",
+      "Author": "Major Arlene",
+      "Reference": {
+        "Id": 19637,
+        "ArchivePath": "levels/doom2/Ports/s-u/technicolor.zip",
+        "Sha256": "25d896052b1753bdf078be3c29eaa21eff6490b8aadd8c70ee1322ff3f7e9f4e",
+        "Size": 47478542,
+        "Crc32": 1966407870
+      }
+    },
+    {
+      "Title": "Rowdy Rudy II: POWERTRIP! 20 Vanilla Maps",
+      "Author": "Doomkid & Co",
+      "Reference": {
+        "Id": 19737,
+        "ArchivePath": "levels/doom2/megawads/rudy2.zip",
+        "Sha256": "e52eb5ea6247845c6591a27020b408a1bcf4664e11b755bec71240acaf0745aa",
+        "Size": 6579416,
+        "Crc32": 2685927617
+      }
+    },
+    {
+      "Title": "Criticality",
+      "Author": "Alex Scott",
+      "Reference": {
+        "Id": 19973,
+        "ArchivePath": "levels/doom2/Ports/a-c/criticality.zip",
+        "Sha256": "b3b8c180bab16da8026b0c8171dec0da2ced3ddf8b9202a8589917a0b6145768",
+        "Size": 2823986,
+        "Crc32": 2261800253
+      }
+    },
+    {
+      "Title": "Syringe",
+      "Author": "Pavera, Tarnsman, Marcaek, & Xaser (...PTMX?)",
+      "Reference": {
+        "Id": 20020,
+        "ArchivePath": "levels/doom2/Ports/s-u/syringe.zip",
+        "Sha256": "ae252010622f3e907e38466f1ea3c5744819c7993bf7d343ebef7f5bd0761b5d",
+        "Size": 2007382,
+        "Crc32": 3908455785
+      }
+    },
+    {
+      "Title": "Abandon",
+      "Author": "Bemused Benjogami Scotty",
+      "Reference": {
+        "Id": 20701,
+        "ArchivePath": "levels/doom2/Ports/megawads/abandon.zip",
+        "Sha256": "9ef49a28f7852b074470abf21b02de895f2cf9a2a6eb8300c65b12c833dfbd27",
+        "Size": 46212925,
+        "Crc32": 141225014
+      }
+    },
+    {
+      "Title": "DoomWare V1.00",
+      "Author": "Buu342",
+      "Reference": {
+        "Id": 19994,
+        "ArchivePath": "levels/doom2/deathmatch/Ports/d-f/doomware_100.zip",
+        "Sha256": "326eb3f9d5bc786b10fe7c4220927da78ad9f47db1bee8747cf91ae8178b711a",
+        "Size": 56933743,
+        "Crc32": 1511923966
+      }
+    },
+    {
+      "Title": "Gateway to Shangri-La",
+      "Author": "Willy W.",
+      "Reference": {
+        "Id": 19703,
+        "ArchivePath": "levels/doom2/Ports/s-u/shangril.zip",
+        "Sha256": "00199b7d49e2df45ec4370f30ebbe0640483047e259cf4254f504c15d56765d3",
+        "Size": 3231847,
+        "Crc32": 3583856849
+      }
+    },
+    {
+      "Title": "NEGATIVE ONE: Beyond The Experiment",
+      "Author": "The Doomworld Forums (See CREDITS.TXT)",
+      "Reference": {
+        "Id": 20247,
+        "ArchivePath": "levels/doom2/Ports/megawads/negativeone.zip",
+        "Sha256": "5b685ed3da4b543c206d732344bfe3a38030796c6c849304085e6c6739d8b883",
+        "Size": 19789292,
+        "Crc32": 3334518596
+      }
+    },
+    {
+      "Title": "Akeldama",
+      "Author": "Various",
+      "Reference": {
+        "Id": 19627,
+        "ArchivePath": "levels/doom2/megawads/akeldama.zip",
+        "Sha256": "ddfd46af46b1126da8bdd7403754d407ea447a572872c828c854618cb8b29e96",
+        "Size": 7637985,
+        "Crc32": 372940155
+      }
+    },
+    {
+      "Title": "NOVA III",
+      "Author": "Nova 3 Team",
+      "Reference": {
+        "Id": 19567,
+        "ArchivePath": "levels/doom2/Ports/megawads/nova3.zip",
+        "Sha256": "234df07d3c13fb97ec43a3abf129114b2169af597ef1db02521cb4dd9bf0814b",
+        "Size": 23827362,
+        "Crc32": 2076288486
+      }
+    }
+  ]
+}

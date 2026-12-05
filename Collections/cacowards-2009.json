@@ -1,0 +1,149 @@
+{
+  "Id": "cacowards-2009",
+  "Name": "Cacowards 2009",
+  "Entries": [
+    {
+      "Title": "Cheogsh 2",
+      "Author": "Shadowman, Guest",
+      "Reference": {
+        "Id": 15933,
+        "ArchivePath": "levels/doom2/Ports/a-c/cheogsh2.zip",
+        "Sha256": "d819542b33f0ec1cd31d3eb944da320f87cd4abef81c6c9be3c22d5fea55993e",
+        "Size": 26715920,
+        "Crc32": 2343791634
+      }
+    },
+    {
+      "Title": "NewDoom Community Project II",
+      "Author": "Various Authors",
+      "Reference": {
+        "Id": 15652,
+        "ArchivePath": "levels/doom2/Ports/megawads/ndcp2.zip",
+        "Sha256": "ec50dc929dba67cc1990f620bda357f12bedde9d867b1c8b11941186a1e85bff",
+        "Size": 19888334,
+        "Crc32": 1131398362
+      }
+    },
+    {
+      "Title": "Demons of Problematique 2",
+      "Author": "Dennis \"Exl\" Meuwissen",
+      "Reference": {
+        "Id": 15862,
+        "ArchivePath": "levels/doom2/Ports/d-f/dop2.zip",
+        "Sha256": "209723da11b4690a08720651a2501acdeef6250ec016e5a3991629c9e62b5a73",
+        "Size": 9711262,
+        "Crc32": 1599525088
+      }
+    },
+    {
+      "Title": "Unidoom Deathmatch X",
+      "Author": "Clan Unidoom",
+      "Reference": {
+        "Id": 15549,
+        "ArchivePath": "levels/doom2/deathmatch/Ports/megawads/udmx.zip",
+        "Sha256": "27bb88f2427520b511bd601256cd51aa0b4a7a0daaea82b0a460d4020f218c4e",
+        "Size": 6797219,
+        "Crc32": 4212050883
+      }
+    },
+    {
+      "Title": "Legacy Of Suffering - v1.01",
+      "Author": "Logan MTM",
+      "Reference": {
+        "Id": 15942,
+        "ArchivePath": "levels/doom2/Ports/j-l/los.zip",
+        "Sha256": "329b8060669100a641d113fe7947ab6e13455e02051cd5fc2d03d1a3e6d27924",
+        "Size": 92081854,
+        "Crc32": 476860200
+      }
+    },
+    {
+      "Title": "Whispers of Satan",
+      "Author": "Paul Corfiatis and Kristian Aro",
+      "Reference": {
+        "Id": 15950,
+        "ArchivePath": "levels/doom2/Ports/megawads/wos.zip",
+        "Sha256": "b9caf90c6cb0a7e16d4834042a0b374765a1cc9015acc7a849553020ba19bd21",
+        "Size": 11434706,
+        "Crc32": 553960619
+      }
+    },
+    {
+      "Title": "Happy Time Circus ][",
+      "Author": "Shitbag, aka Ray",
+      "Reference": {
+        "Id": 15855,
+        "ArchivePath": "levels/doom2/Ports/a-c/circus2.zip",
+        "Sha256": "98c2ffdb8f12c1625a53815da7dc2092741021e940319df9100b9c5574f31d1d",
+        "Size": 25538028,
+        "Crc32": 347782749
+      }
+    },
+    {
+      "Title": "Plutonia 2",
+      "Author": "Plutonia 2 team",
+      "Reference": {
+        "Id": 15550,
+        "ArchivePath": "levels/doom2/megawads/pl2.zip",
+        "Sha256": "bb925d13119e6d5dfea69a5ffe17d8954cdc3f2da0a6128a58f6ff6a366a0c66",
+        "Size": 5375859,
+        "Crc32": 151220827
+      }
+    },
+    {
+      "Title": "Tribute - This is not the best wad in the world.",
+      "Author": "Zalewa",
+      "Reference": {
+        "Id": 15603,
+        "ArchivePath": "levels/doom2/Ports/s-u/tribute.zip",
+        "Sha256": "94403da260df027c3e3110e47215cc4c62292ec9d2fa6b60c5e1e40e480e3e5c",
+        "Size": 10855733,
+        "Crc32": 1787754165
+      }
+    },
+    {
+      "Title": "Hell Ground",
+      "Author": "Alexander \"Eternal\" S. (aka Deadall)",
+      "Reference": {
+        "Id": 15919,
+        "ArchivePath": "levels/doom2/Ports/g-i/hg.zip",
+        "Sha256": "315c7971f738c1f16f24e41337edf4b61d23f826e5e85da1bc9ebb9e0f4eb759",
+        "Size": 49755903,
+        "Crc32": 747342564
+      }
+    },
+    {
+      "Title": "Mapgame",
+      "Author": "rf",
+      "Reference": {
+        "Id": 15671,
+        "ArchivePath": "levels/doom/Ports/m-o/mapgame.zip",
+        "Sha256": "8d4b4ecfca2bc936a299d5384a5ffbe6b82ccf8358fe022424f93a921bdbadd6",
+        "Size": 1812136,
+        "Crc32": 3788875647
+      }
+    },
+    {
+      "Title": "Ghouls vs Humans",
+      "Author": "Cutmanmike",
+      "Reference": {
+        "Id": 15553,
+        "ArchivePath": "deathmatch/skulltag/gvh.zip",
+        "Sha256": "328eda18e38a6efeb58b2b1c1e436ba1f23c9c6db376928c1b6331b78fd110c7",
+        "Size": 25833487,
+        "Crc32": 3944251894
+      }
+    },
+    {
+      "Title": "Killing Adventure",
+      "Author": "Ruba",
+      "Reference": {
+        "Id": 15846,
+        "ArchivePath": "levels/doom2/Ports/megawads/killadve.zip",
+        "Sha256": "c36c59bc9d240eadd4081e21b9c88ec605390303e0ceb78ac13ab27770749e6f",
+        "Size": 1284077,
+        "Crc32": 2303299924
+      }
+    }
+  ]
+}

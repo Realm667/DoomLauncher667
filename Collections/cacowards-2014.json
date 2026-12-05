@@ -1,0 +1,237 @@
+{
+  "Id": "cacowards-2014",
+  "Name": "Cacowards 2014",
+  "Entries": [
+    {
+      "Title": "Back to Saturn X E2: Tower in the Fountain of Sparks",
+      "Author": "Esselfortium and the Back to Saturn X team",
+      "Reference": {
+        "Id": 19681,
+        "ArchivePath": "levels/doom2/megawads/btsx_e2.zip",
+        "Sha256": "2365b9ff5884027523553519830884cc85106c483fdf19c0f2bbe75155b60331",
+        "Size": 27988469,
+        "Crc32": 1311639690
+      }
+    },
+    {
+      "Title": "Monster Hunter Ltd (Part I)",
+      "Author": "Didy",
+      "Reference": {
+        "Id": 17601,
+        "ArchivePath": "levels/doom2/Ports/m-o/mohu1.zip",
+        "Sha256": "9bc4a19d6dcdbada00c42b89cbf739cead78dcaff02bdd5cc72c4cd1e9a0f615",
+        "Size": 2643964,
+        "Crc32": 2685519815
+      }
+    },
+    {
+      "Title": "Monster Hunter Ltd (Part II)",
+      "Author": "Didy",
+      "Reference": {
+        "Id": 17625,
+        "ArchivePath": "levels/doom2/Ports/m-o/mohu2.zip",
+        "Sha256": "2484e121fe7967ebcdadaea4165d8ad72e75c5e565dc92846b7ae8f89e2ee7df",
+        "Size": 1853849,
+        "Crc32": 4143646961
+      }
+    },
+    {
+      "Title": "32in24-13: A Thanksgiving without Burgers",
+      "Author": "The 32in24 Team!",
+      "Reference": {
+        "Id": 17412,
+        "ArchivePath": "levels/doom2/deathmatch/Ports/megawads/32in2413.zip",
+        "Sha256": "4b89b591b68c07bd058ec54a9537f9a8c2536ffea322685b118cd7226908af71",
+        "Size": 5083124,
+        "Crc32": 338623732
+      }
+    },
+    {
+      "Title": "Rage CTF",
+      "Author": "Mechanix Union",
+      "Reference": {
+        "Id": 17914,
+        "ArchivePath": "levels/doom2/deathmatch/Ports/p-r/ragectf.zip",
+        "Sha256": "e1f080de7f43db9e4cbc75a3eb29f9b5943380c3608ef156cbb5a5fb6f2d2269",
+        "Size": 8231628,
+        "Crc32": 2306268164
+      }
+    },
+    {
+      "Title": "Bloody steel",
+      "Author": "Big Memka",
+      "Reference": {
+        "Id": 17849,
+        "ArchivePath": "levels/doom2/Ports/a-c/bldstlp.zip",
+        "Sha256": "a9334d553ce6b870062a19dce726e3c33941f5281a4fc76ae70b4ab1da0b3e07",
+        "Size": 42126796,
+        "Crc32": 1918157124
+      }
+    },
+    {
+      "Title": "Doom 2 In Name Only",
+      "Author": "Various, see below",
+      "Reference": {
+        "Id": 17714,
+        "ArchivePath": "levels/doom2/megawads/d2ino.zip",
+        "Sha256": "cf584f4617395fc649fd3dd7c8c7d32a3c0246883aef06d1cc63c57b6ba84d64",
+        "Size": 6666460,
+        "Crc32": 711707936
+      }
+    },
+    {
+      "Title": "Mayan Mishap",
+      "Author": "Tango",
+      "Reference": {
+        "Id": 19225,
+        "ArchivePath": "levels/doom2/Ports/s-u/t-maya.zip",
+        "Sha256": "899872ed9a22dcad232874d26f96497b76b63fe06739116e0d5862464ad2e81d",
+        "Size": 6519099,
+        "Crc32": 203358525
+      }
+    },
+    {
+      "Title": "Going Down",
+      "Author": "mouldy",
+      "Reference": {
+        "Id": 17917,
+        "ArchivePath": "levels/doom2/Ports/megawads/gd.zip",
+        "Sha256": "48accac85af296534565e4c6cbc4cb7312e70756012c327b3d7c1c14c9872dc9",
+        "Size": 8832905,
+        "Crc32": 1972924133
+      }
+    },
+    {
+      "Title": "Resurgence (final version)",
+      "Author": "Josh Sealy with Guest Mapper Darkwave0000",
+      "Reference": {
+        "Id": 17868,
+        "ArchivePath": "levels/doom2/Ports/megawads/resurge.zip",
+        "Sha256": "4d3e4bfed4a1b6c21a764379fbc394fd660cab602e276102f2feaceb35259aaa",
+        "Size": 13860290,
+        "Crc32": 1211130483
+      }
+    },
+    {
+      "Title": "Thy Flesh - Turned into a draft-excluder",
+      "Author": "Matt \"cannonball\" Powell",
+      "Reference": {
+        "Id": 17915,
+        "ArchivePath": "levels/doom/Ports/d-f/draftex.zip",
+        "Sha256": "b776fcf267e56e6cfa2243edc13abe8b09f26456d02f4f3bd744acd4397902e0",
+        "Size": 1800609,
+        "Crc32": 3787112569
+      }
+    },
+    {
+      "Title": "Reconstruction/Decomposition",
+      "Author": "Da Werecat",
+      "Reference": {
+        "Id": 18079,
+        "ArchivePath": "levels/doom2/Ports/p-r/rc-dc.zip",
+        "Sha256": "79abf275409dc66fc4bdf5f060af18e572ca831c55374fe79fb8c1083e796661",
+        "Size": 5887037,
+        "Crc32": 3924625769
+      }
+    },
+    {
+      "Title": "Plasmaplant",
+      "Author": "Sverre Kvernmo (aka Soundblock, aka Cranium)",
+      "Reference": {
+        "Id": 18174,
+        "ArchivePath": "levels/doom2/Ports/p-r/plasmap.zip",
+        "Sha256": "af45008bca63299a76ad060efdd60f705977ebe5a40d49bf0e9389e00e229af0",
+        "Size": 2668452,
+        "Crc32": 1367003003
+      }
+    },
+    {
+      "Title": "Shadows of Chronos",
+      "Author": "Samuel Villarreal",
+      "Reference": {
+        "Id": 17717,
+        "ArchivePath": "levels/hexen/j-l/kaiser_28.zip",
+        "Sha256": "ba1e0dd55adf4f6f3e0b585233d196520f1c2fb0e5050201734b681678125efc",
+        "Size": 1298117,
+        "Crc32": 1958371368
+      }
+    },
+    {
+      "Title": "Brutalist Doom",
+      "Author": "1337 Doomer",
+      "Reference": {
+        "Id": 17826,
+        "ArchivePath": "combos/brutalst.zip",
+        "Sha256": "1c02b37a9ecc5b878683cea632026909dac5a07f616b48e93b997055e59569ff",
+        "Size": 40079,
+        "Crc32": 4137717160
+      }
+    },
+    {
+      "Title": "B/\\|_||-|/\\|_|S",
+      "Author": "Didy",
+      "Reference": {
+        "Id": 17954,
+        "ArchivePath": "levels/doom2/Ports/a-c/bauhaus.zip",
+        "Sha256": "4e98608d0c9e88033f0c89c25b58fc9340f8ceb0d7ccc47a1f7c1fe03fe452e6",
+        "Size": 2970454,
+        "Crc32": 657865189
+      }
+    },
+    {
+      "Title": "MAYhem 2048 AKA MAYhem2014",
+      "Author": "A buncha schmucks",
+      "Reference": {
+        "Id": 17943,
+        "ArchivePath": "levels/doom2/Ports/megawads/mayhem14.zip",
+        "Sha256": "ce8d722d62d49d62b7a1c00f21ab505e949ced3c2445d3c002e1e037ba162377",
+        "Size": 7311629,
+        "Crc32": 2188268904
+      }
+    },
+    {
+      "Title": "Whitemare 2",
+      "Author": "Russian Doom Community (see below)",
+      "Reference": {
+        "Id": 17531,
+        "ArchivePath": "levels/doom2/Ports/megawads/white2.zip",
+        "Sha256": "cb42223ddfa3fbe8099e049dfdf41da18522a2083361f2aeabece6aca3cd55ac",
+        "Size": 43518449,
+        "Crc32": 2415109974
+      }
+    },
+    {
+      "Title": "You Dig v1.7",
+      "Author": "Tuxlar",
+      "Reference": {
+        "Id": 17768,
+        "ArchivePath": "levels/doom2/Ports/v-z/youdig.zip",
+        "Sha256": "04612e9bf3a6c8aeff39ebb737f0e4ec7d58296fb7e14ed7f7ba77b9a094db45",
+        "Size": 871259,
+        "Crc32": 3235568119
+      }
+    },
+    {
+      "Title": "The Wailing Horde",
+      "Author": "Chris Hansen",
+      "Reference": {
+        "Id": 17631,
+        "ArchivePath": "levels/doom/Ports/v-z/wailhord.zip",
+        "Sha256": "f8d1fcd8162d719d4a30a4b41085d3601f25b5fc42874108142f27372db18445",
+        "Size": 361901,
+        "Crc32": 3177475651
+      }
+    },
+    {
+      "Title": "WOOO 2",
+      "Author": "Various",
+      "Reference": {
+        "Id": 17852,
+        "ArchivePath": "levels/doom2/Ports/megawads/wooo2.zip",
+        "Sha256": "360277887cc90d30bccaec2f7353d6662ab817893e892e41571d329563369ede",
+        "Size": 13402768,
+        "Crc32": 1519537529
+      }
+    }
+  ]
+}

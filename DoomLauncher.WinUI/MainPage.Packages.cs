@@ -1,21 +1,52 @@
 using DoomLauncher.WinUI.Models;
 using DoomLauncher.WinUI.Services;
+using DoomLauncher.WinUI.ViewModels;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
-using Microsoft.UI.Xaml.Media.Imaging;
-using System.Net.Http;
 
 namespace DoomLauncher.WinUI;
 
 public sealed partial class MainPage
 {
-    private readonly GitHubPackages _packageRepository = new();
-    private List<RepositoryPackage>? _publishedPackages;
-    private DateTime _packageListTime;
+    private readonly InstalledPackageFiles _installedPackageFiles = new();
+    private IReadOnlyList<DiscoverCollection> _availableCollections = DiscoverCatalogFeed.Parse(DiscoverCatalog.BuiltInFiles);
+    private Task? _collectionFeedTask;
+    private bool _usingOfflineCatalog;
+
+    private string CollectionCachePath => Path.Combine(Path.GetDirectoryName(_app.LibraryFeatures.DatabasePath)!,
+        "Data", "Cache", "discover-collections.json");
+
+    private async Task UpdateCollectionFeedAsync()
+    {
+        var token = _loadCancellation.Token;
+        try
+        {
+            var files = await DiscoverCatalogFeed.LoadCacheAsync(CollectionCachePath, token);
+            _availableCollections = DiscoverCatalogFeed.Parse(files);
+            if (ViewModel.ActiveSection == LibrarySection.Discover) await RefreshPackagesAsync();
+            var updated = await DiscoverCatalogFeed.RefreshAsync(files, CollectionCachePath, token);
+            _usingOfflineCatalog = false;
+            _availableCollections = DiscoverCatalogFeed.Parse(updated);
+            if (ViewModel.ActiveSection == LibrarySection.Discover) await RefreshPackagesAsync();
+        }
+        catch (OperationCanceledException) when (token.IsCancellationRequested) { }
+        catch (Exception ex)
+        {
+            System.Diagnostics.Trace.TraceWarning("Discover catalog: {0}", ex.Message);
+            _usingOfflineCatalog = true;
+            if (PackageListStatus is not null) PackageListStatus.Text = Strings["OfflineCollectionCatalog"];
+        }
+    }
+
     private bool _checkingPackages;
     private bool _repeatPackageCheck;
 
-    private async void RefreshPackages_Click(object sender, RoutedEventArgs args) => await RefreshPackagesAsync(force: true);
+    private async void RefreshPackages_Click(object sender, RoutedEventArgs args)
+    {
+        if (_collectionFeedTask is null || _collectionFeedTask.IsCompleted)
+            _collectionFeedTask = UpdateCollectionFeedAsync();
+        await _collectionFeedTask;
+    }
 
     private void PackageSelectionChanged(object sender, SelectionChangedEventArgs args)
     {
@@ -23,21 +54,16 @@ public sealed partial class MainPage
             ImportRepositoryPackage.IsEnabled = !_isImporting && PackageSelector.SelectedItem is RepositoryPackageOption;
     }
 
-    private RepositoryPackageOption CreatePackageOption(RepositoryPackage package)
+    private RepositoryPackageOption CreatePackageOption(DiscoverCollection package)
     {
-        var title = Path.GetFileNameWithoutExtension(package.Name);
-        var collectionTitle = title.Replace('-', ' ').Replace('_', ' ');
-        var artwork = package.ArtworkUrl is { } cover
-            ? new BitmapImage { UriSource = cover, DecodePixelWidth = 160 }
-            : ViewModel.LoadCollectionArtwork(title, 160) ?? ViewModel.LoadCollectionArtwork(collectionTitle, 160)
-                ?? LibraryGroup.CollectionPlaceholder;
-        return new(package, title, artwork);
+        var artwork = ViewModel.LoadCollectionArtwork(package.Name, 160) ?? LibraryGroup.CollectionPlaceholder;
+        return new(package, package.Name, artwork);
     }
 
     private void PackageArtwork_ImageFailed(object sender, ExceptionRoutedEventArgs args) =>
         ((ArtworkViewport)sender).ShowFallback(LibraryGroup.CollectionPlaceholder.UriSource);
 
-    private async Task RefreshPackagesAsync(bool force = false)
+    private async Task RefreshPackagesAsync()
     {
         if (PackageSelector is null) return;
         if (_checkingPackages)
@@ -52,35 +78,23 @@ public sealed partial class MainPage
         PackageListStatus.Text = Strings["CheckingPackages"];
         try
         {
-            if (force || _publishedPackages is null || DateTime.UtcNow - _packageListTime > TimeSpan.FromMinutes(10))
-            {
-                _publishedPackages = await _packageRepository.ListAsync(token);
-                _packageListTime = DateTime.UtcNow;
-            }
-            var rows = _publishedPackages.Select(CreatePackageOption).ToArray();
+            var rows = _availableCollections.Select(CreatePackageOption).ToArray();
             PackageSelector.ItemsSource = rows;
-            PackageSelector.SelectedItem = rows.FirstOrDefault(row => row.Package.Name == selected?.Name) ?? rows.FirstOrDefault();
-            var membership = new Dictionary<RepositoryPackage, PackageMember[]>();
-            foreach (var package in _publishedPackages)
-            {
-                try { membership[package] = await _packageRepository.MembersAsync(package, token); }
-                catch (Exception ex) when (ex is HttpRequestException or IOException or InvalidDataException || ex is TaskCanceledException && !token.IsCancellationRequested)
-                { System.Diagnostics.Trace.TraceWarning("Package inspection: {0}", ex.Message); }
-            }
+            PackageSelector.SelectedItem = rows.FirstOrDefault(row => row.Package.Id == selected?.Id) ?? rows.FirstOrDefault();
             var settings = await ViewModel.LoadNativeSettingsAsync(token);
             var root = Path.GetFullPath(Environment.ExpandEnvironmentVariables(settings.GameFileDirectory),
                 Path.GetDirectoryName(_app.LibraryFeatures.DatabasePath)!);
             var paths = ViewModel.CatalogItems.Where(item => !item.IsPlaceholder)
                 .Select(item => Path.Combine(root, item.FileName)).ToArray();
-            var sizes = membership.Values.SelectMany(entries => entries).Select(entry => entry.Size).ToHashSet();
-            var installed = await Task.Run(() => _packageRepository.Installed(paths, sizes, token), token);
+            var sizes = _availableCollections.SelectMany(year => year.Entries).Select(entry => entry.Reference.Size).ToHashSet();
+            var installed = await Task.Run(() => _installedPackageFiles.Installed(paths, sizes, token), token);
             foreach (var row in rows)
             {
-                row.Status = membership.TryGetValue(row.Package, out var members)
-                    ? _app.Localization.Format("PackageFilesLocal", members.Count(installed.Contains), members.Length)
-                    : Strings["PackageStateUnknown"];
+                var entries = row.Package.Entries;
+                var count = entries.Count(entry => installed.Contains(new(entry.Reference.Size, entry.Reference.Crc32)));
+                row.Status = _app.Localization.Format("PackageFilesLocal", count, entries.Length);
             }
-            PackageListStatus.Text = _publishedPackages.Count == 0 ? Strings["PackageListEmpty"] : "Realm667/DoomLauncher667-Packages";
+            PackageListStatus.Text = _usingOfflineCatalog ? Strings["OfflineCollectionCatalog"] : "/idgames";
         }
         catch (OperationCanceledException) when (token.IsCancellationRequested) { }
         catch (Exception ex) { PackageListStatus.Text = ex.Message; }
@@ -105,8 +119,7 @@ public sealed partial class MainPage
         using var cancellation = CancellationTokenSource.CreateLinkedTokenSource(_loadCancellation.Token);
         try
         {
-            await RunProgressDialogAsync(Path.GetFileName(package.Name), Strings["DownloadingArchive"],
-                progress => GitHubPackages.DownloadAsync(package, temp, progress, cancellation.Token), cancellation: cancellation);
+            await DiscoverCatalog.WritePackageAsync(package, temp, cancellation.Token);
             await ImportBundleFromPathAsync(temp);
             await RefreshPackagesAsync();
         }

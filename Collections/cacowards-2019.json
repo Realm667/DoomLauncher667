@@ -1,0 +1,171 @@
+{
+  "Id": "cacowards-2019",
+  "Name": "Cacowards 2019",
+  "Entries": [
+    {
+      "Title": "Lunar Catastrophe",
+      "Author": "Sam McNallen/Miss Bubbles & Derek Pierson/Count651",
+      "Reference": {
+        "Id": 19386,
+        "ArchivePath": "levels/doom/Ports/megawads/lunar.zip",
+        "Sha256": "8bafb9869ed61f3f9ced019b3acc9b91810d86cb6649617c7479ba925355172c",
+        "Size": 1764463,
+        "Crc32": 4054520090
+      }
+    },
+    {
+      "Title": "Eviternity (Final version)",
+      "Author": "Dragonfly et al",
+      "Reference": {
+        "Id": 19304,
+        "ArchivePath": "levels/doom2/Ports/megawads/eviternity.zip",
+        "Sha256": "ad2f8b73108df7e4d3843d46a9e903238ac7e321ae9281f8c61f67fb92983656",
+        "Size": 49938319,
+        "Crc32": 351361465
+      }
+    },
+    {
+      "Title": "The Wayfarer",
+      "Author": "Not Jabba",
+      "Reference": {
+        "Id": 19382,
+        "ArchivePath": "levels/heretic/Ports/wayfarer.zip",
+        "Sha256": "3119dfa24dcfff05da37d7fe946dea3214b13e28021a70c24c82280f6fa97e53",
+        "Size": 18370516,
+        "Crc32": 3381631821
+      }
+    },
+    {
+      "Title": "Verdant Citadel",
+      "Author": "Dennis \"Exl\" Meuwissen",
+      "Reference": {
+        "Id": 19364,
+        "ArchivePath": "levels/doom2/Ports/v-z/vercit.zip",
+        "Sha256": "0e3945a003b426cd1f2741a7a41ba0c1dc16f30e9d30d453072d8621ea41e8b3",
+        "Size": 12244537,
+        "Crc32": 3004810657
+      }
+    },
+    {
+      "Title": "SIGIL",
+      "Author": "John Romero",
+      "Reference": {
+        "Id": 19369,
+        "ArchivePath": "levels/doom/Ports/s-u/sigil_v1_23.zip",
+        "Sha256": "4e3fef70a8a20abbf91c48562334f69d631c7b483a020642044dd4da9df7cf76",
+        "Size": 3270168,
+        "Crc32": 1079371293
+      }
+    },
+    {
+      "Title": "Lost civilization",
+      "Author": "Jaakko \"Jaska\" Impola [JOI in maps]",
+      "Reference": {
+        "Id": 19517,
+        "ArchivePath": "levels/doom2/Ports/megawads/joi_lstcv15.zip",
+        "Sha256": "76e100fc4d29d73f357474347d58388442be355749bcf77a58ce438ac105c01a",
+        "Size": 39900946,
+        "Crc32": 2964659797
+      }
+    },
+    {
+      "Title": "Hell-Forged",
+      "Author": "Eric Ou (Amuscaria)",
+      "Reference": {
+        "Id": 19453,
+        "ArchivePath": "levels/doom2/Ports/g-i/hf-v100b.zip",
+        "Sha256": "0ab8a557c642b6b018b159e0ea68a94e462977f28c9aa7822b90626507bf7d6f",
+        "Size": 23985037,
+        "Crc32": 655802103
+      }
+    },
+    {
+      "Title": "HocusDoom",
+      "Author": "Ravage",
+      "Reference": {
+        "Id": 19493,
+        "ArchivePath": "levels/doom2/Ports/megawads/hocus.zip",
+        "Sha256": "d4fa3e652c98ed93026e9f3609a0135ac1b19b783a44d203a39f7c707381473f",
+        "Size": 36237700,
+        "Crc32": 402060107
+      }
+    },
+    {
+      "Title": "Shotgun Symphony",
+      "Author": "Steve Duff aka Steve D",
+      "Reference": {
+        "Id": 19278,
+        "ArchivePath": "levels/doom/Ports/s-u/sgnsym.zip",
+        "Sha256": "e22b5f70852bdec19ed57ba7c467b7da0ea95dfaa6a4457379d16ee6888073b3",
+        "Size": 2249176,
+        "Crc32": 537473872
+      }
+    },
+    {
+      "Title": "Remnant",
+      "Author": "Aurelius",
+      "Reference": {
+        "Id": 19459,
+        "ArchivePath": "levels/doom2/Ports/p-r/remnant.zip",
+        "Sha256": "9db6bcc08ce51ea95640725948c15d154b65689738ec2b19a3e26a36d7b28a18",
+        "Size": 6085656,
+        "Crc32": 3485919770
+      }
+    },
+    {
+      "Title": "32in24-17: 3 Flags 3 Furious",
+      "Author": "The 32in24 Team!",
+      "Reference": {
+        "Id": 19334,
+        "ArchivePath": "levels/doom2/deathmatch/Ports/megawads/32in24-17.zip",
+        "Sha256": "62951a705f8f9724857b2723a49eaad5466e86f6296081324e9dd8b53da4e180",
+        "Size": 11818410,
+        "Crc32": 3693746834
+      }
+    },
+    {
+      "Title": "Infraworld - The Hatehammer",
+      "Author": "StormCatcher.77",
+      "Reference": {
+        "Id": 19580,
+        "ArchivePath": "levels/doom2/Ports/g-i/infra01.zip",
+        "Sha256": "3959c264a983ece8c1ee4df37df88687e098a308f9758e84df4ee1dd8699cddc",
+        "Size": 2864753,
+        "Crc32": 3895600641
+      }
+    },
+    {
+      "Title": "Darkest Room",
+      "Author": "Paolo M. aka Paul977",
+      "Reference": {
+        "Id": 19409,
+        "ArchivePath": "levels/doom2/Ports/d-f/droom.zip",
+        "Sha256": "e0d59b88dc69179eaa905b14eeb16ae7eb4902ff989216c7994ccfaab7cd536a",
+        "Size": 922613,
+        "Crc32": 2122911755
+      }
+    },
+    {
+      "Title": "Alienated",
+      "Author": "Michal ''Lorenzo'' Kurowski",
+      "Reference": {
+        "Id": 19487,
+        "ArchivePath": "levels/doom2/Ports/a-c/alienated.zip",
+        "Sha256": "61ac8a544ac2c1946ff7d173f33d3729e317c229bd87740cd6a96f6e48fc4270",
+        "Size": 27302415,
+        "Crc32": 2538957026
+      }
+    },
+    {
+      "Title": "Entropy",
+      "Author": "Nirvana",
+      "Reference": {
+        "Id": 19353,
+        "ArchivePath": "levels/doom2/Ports/d-f/entropy.zip",
+        "Sha256": "c9a03ea68f512bfe4ebb578793bbe034c2b8ffc2f38ae5e014ab2c03c7bdb5d0",
+        "Size": 6060774,
+        "Crc32": 38997920
+      }
+    }
+  ]
+}

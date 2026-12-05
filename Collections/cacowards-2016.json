@@ -1,0 +1,193 @@
+{
+  "Id": "cacowards-2016",
+  "Name": "Cacowards 2016",
+  "Entries": [
+    {
+      "Title": "Doom the Way id Did - The Lost Episodes",
+      "Author": "Various",
+      "Reference": {
+        "Id": 18385,
+        "ArchivePath": "levels/doom/Ports/megawads/dtwid-le.zip",
+        "Sha256": "e2c8076a6a1b20f23df011025bec149df98149c154772e67f22792b95099c394",
+        "Size": 3840489,
+        "Crc32": 1236676019
+      }
+    },
+    {
+      "Title": "Tech Gone Bad",
+      "Author": "John Romero",
+      "Reference": {
+        "Id": 18328,
+        "ArchivePath": "levels/doom/Ports/d-f/e1m8b.zip",
+        "Sha256": "ac2f59b0f7218bad8a3958b87f829191f74f0a1dc327a1c5a9e9ae6fc47bba70",
+        "Size": 220162,
+        "Crc32": 1463666850
+      }
+    },
+    {
+      "Title": "Ancient Aliens",
+      "Author": "Paul \"skillsaw\" DeBruyne",
+      "Reference": {
+        "Id": 18505,
+        "ArchivePath": "levels/doom2/Ports/megawads/aaliens.zip",
+        "Sha256": "1c9d1e256a44bab531c8017e5a590cdcc51ac4411f154446c694589054ec2884",
+        "Size": 39885868,
+        "Crc32": 1555373544
+      }
+    },
+    {
+      "Title": "Japanese Community Project",
+      "Author": "Various",
+      "Reference": {
+        "Id": 18503,
+        "ArchivePath": "levels/doom2/Ports/megawads/jpcp.zip",
+        "Sha256": "2d9d54a4092252031cc038197d6bddc25cd692f4071eec76726cdca4bb70ce63",
+        "Size": 13575267,
+        "Crc32": 3745127628
+      }
+    },
+    {
+      "Title": "Comatose",
+      "Author": "Lainos",
+      "Reference": {
+        "Id": 18331,
+        "ArchivePath": "levels/doom2/Ports/a-c/comatose.zip",
+        "Sha256": "f223ffcfb50b338a9943ce916fe4cfc89e1fecfcbea10b547eb0ef0688a78428",
+        "Size": 7226464,
+        "Crc32": 857986716
+      }
+    },
+    {
+      "Title": "THT: Threnody",
+      "Author": "Various (see credits below)",
+      "Reference": {
+        "Id": 18515,
+        "ArchivePath": "levels/doom2/Ports/megawads/thtthren.zip",
+        "Sha256": "52f91943748504855a68ede761e86c228931ed898ca2b1ee577909f1d3928650",
+        "Size": 13639403,
+        "Crc32": 377520838
+      }
+    },
+    {
+      "Title": "Alpha Accident: Terra Nova",
+      "Author": "Wraith777",
+      "Reference": {
+        "Id": 18547,
+        "ArchivePath": "levels/doom/Ports/a-c/aa_e1.zip",
+        "Sha256": "c262eabc985ae79c5b6af5145329f401c0c28d8e5b5b4bd987547c871b43d7b3",
+        "Size": 3137565,
+        "Crc32": 2827801218
+      }
+    },
+    {
+      "Title": "Mutiny (A Doomworld Community Project)",
+      "Author": "Various (maplist below)",
+      "Reference": {
+        "Id": 18564,
+        "ArchivePath": "levels/doom2/Ports/megawads/mutiny.zip",
+        "Sha256": "40d20af83cbbb5ff0dd0c9ffae29b47bc6176042a26fa0cd9f6ef090652a03ca",
+        "Size": 5553765,
+        "Crc32": 1011740996
+      }
+    },
+    {
+      "Title": "Absolutely Killed",
+      "Author": "Ryath/scwiba",
+      "Reference": {
+        "Id": 18491,
+        "ArchivePath": "levels/doom/Ports/j-l/killed.zip",
+        "Sha256": "a1f0ffd6e05f8efaf693dee461e2f579ecc94e6447defb43f107c4894181c84e",
+        "Size": 714062,
+        "Crc32": 3132658073
+      }
+    },
+    {
+      "Title": "Elf Gets Pissed 1.1",
+      "Author": "RottKing",
+      "Reference": {
+        "Id": 18363,
+        "ArchivePath": "levels/heretic/Ports/elfgp.zip",
+        "Sha256": "db706b598edfe2e366cd0ff2fac4deaaa22fa877b24e471730ddd2c3cd187649",
+        "Size": 3776722,
+        "Crc32": 278770104
+      }
+    },
+    {
+      "Title": "Miasma",
+      "Author": "Thomas \"tourniquet\" Seifert",
+      "Reference": {
+        "Id": 18665,
+        "ArchivePath": "levels/doom2/Ports/m-o/miasma.zip",
+        "Sha256": "75568a9fe44eccd0f7ceb0fba46a2de5deb223da9de8e7a122700580853bcfbd",
+        "Size": 2535793,
+        "Crc32": 909242234
+      }
+    },
+    {
+      "Title": "Aeon Deathmatch",
+      "Author": "Argentum, Combinebobnt, Decay, Dranzer, Dynamo, Grymmoire, HeavenWraith, IvanDobrovski, Jdagenet, Ra",
+      "Reference": {
+        "Id": 18656,
+        "ArchivePath": "levels/doom2/deathmatch/Ports/megawads/aeondm.zip",
+        "Sha256": "6c7f20aeb47b779b7ad3dc538fa8abf085e9f48ba7fbe11a00dbac0239b3664d",
+        "Size": 88678964,
+        "Crc32": 230671734
+      }
+    },
+    {
+      "Title": "32in24-16: DOOT CTF",
+      "Author": "The 32in24 Team!",
+      "Reference": {
+        "Id": 18910,
+        "ArchivePath": "levels/doom2/deathmatch/Ports/megawads/32in2416.zip",
+        "Sha256": "2cbb0c5ba3e10fb3ddb73082a0f497b9caa6c8d215e90b94f06c397d4817b79a",
+        "Size": 11136954,
+        "Crc32": 2745088642
+      }
+    },
+    {
+      "Title": "Luducrium",
+      "Author": "antares031",
+      "Reference": {
+        "Id": 18294,
+        "ArchivePath": "levels/doom2/Ports/j-l/ludicrm.zip",
+        "Sha256": "9a640c2bac5cfc62e13d3a138da8e2af9b2aaa3abf39cab5e3a4f440085ce816",
+        "Size": 974824,
+        "Crc32": 1374302063
+      }
+    },
+    {
+      "Title": "Warphouse",
+      "Author": "Ed C.",
+      "Reference": {
+        "Id": 18622,
+        "ArchivePath": "levels/doom2/Ports/m-o/ma_wrp.zip",
+        "Sha256": "0495d18b6af75fcda3ad5bc7bb34019de2d4cb51b2e90e0a23e9a63adfaa9055",
+        "Size": 11531183,
+        "Crc32": 1421567510
+      }
+    },
+    {
+      "Title": "Bloodstain",
+      "Author": "Pavel 'Pipicz' Tvrzník",
+      "Reference": {
+        "Id": 18315,
+        "ArchivePath": "levels/doom2/Ports/megawads/bstain.zip",
+        "Sha256": "ba5f3d0fcb34ac23f0a6addccb67a246583fe69f10edc663f7c960724e66de8a",
+        "Size": 11661669,
+        "Crc32": 3263827090
+      }
+    },
+    {
+      "Title": "ECHELON",
+      "Author": "Sverre Andre Kvernmo",
+      "Reference": {
+        "Id": 18589,
+        "ArchivePath": "levels/doom2/Ports/megawads/echelon.zip",
+        "Sha256": "53273178bf3a47acb5a499dece6bff2ebd0cdb6672bfbd6777e437f46b8a98f1",
+        "Size": 7699472,
+        "Crc32": 1956827705
+      }
+    }
+  ]
+}

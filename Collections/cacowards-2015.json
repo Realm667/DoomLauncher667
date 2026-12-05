@@ -1,0 +1,215 @@
+{
+  "Id": "cacowards-2015",
+  "Name": "Cacowards 2015",
+  "Entries": [
+    {
+      "Title": "The Gateway Experiments Episode 5: Prime Directive",
+      "Author": "Ethan Watson aka GooberMan",
+      "Reference": {
+        "Id": 18126,
+        "ArchivePath": "levels/doom2/Ports/g-i/ge5-pd.zip",
+        "Sha256": "949ec43892308b39c80441a871a9dc9be04d5f5698cb7393954da9a8202ddcdd",
+        "Size": 36743795,
+        "Crc32": 2576785956
+      }
+    },
+    {
+      "Title": "Valiant",
+      "Author": "Paul \"skillsaw\" DeBruyne",
+      "Reference": {
+        "Id": 18049,
+        "ArchivePath": "levels/doom2/Ports/megawads/valiant.zip",
+        "Sha256": "067d649f2a845386ea20ad20b458125143ead3e6f1dbfb4e161ca0eb8f159121",
+        "Size": 25605504,
+        "Crc32": 3161551614
+      }
+    },
+    {
+      "Title": "Doomed Space Wars",
+      "Author": "Paul Corfiatis",
+      "Reference": {
+        "Id": 18197,
+        "ArchivePath": "levels/doom2/Ports/s-u/spacwars.zip",
+        "Sha256": "e3dde3a6723538b7fd1d23d4da6c0d53d15346c5571985c6a325b734146070ca",
+        "Size": 57859435,
+        "Crc32": 466567209
+      }
+    },
+    {
+      "Title": "Sunlust",
+      "Author": "Ribbiks & Dannebubinga",
+      "Reference": {
+        "Id": 18168,
+        "ArchivePath": "levels/doom2/Ports/megawads/sunlust.zip",
+        "Sha256": "46bc1fe72abec5ad06739b91657f3ed2fed1fda967cd38e6faa4a1701999d64a",
+        "Size": 24388254,
+        "Crc32": 4133116689
+      }
+    },
+    {
+      "Title": "Skulldash (Version 1.0)",
+      "Author": "Joshua 'Dragonfly' O'Sullivan",
+      "Reference": {
+        "Id": 18249,
+        "ArchivePath": "levels/doom2/Ports/megawads/skuldash.zip",
+        "Sha256": "5e2950a68eae30dd5300ea526277ffcbd1643526abfe56c004b55337f3b77b94",
+        "Size": 19038255,
+        "Crc32": 646997068
+      }
+    },
+    {
+      "Title": "HocusDoom",
+      "Author": "Ravage",
+      "Reference": {
+        "Id": 19493,
+        "ArchivePath": "levels/doom2/Ports/megawads/hocus.zip",
+        "Sha256": "d4fa3e652c98ed93026e9f3609a0135ac1b19b783a44d203a39f7c707381473f",
+        "Size": 36237700,
+        "Crc32": 402060107
+      }
+    },
+    {
+      "Title": "Return to Hadron",
+      "Author": "Matt \"cannonball\" Powell",
+      "Reference": {
+        "Id": 18117,
+        "ArchivePath": "levels/doom/Ports/g-i/hadron.zip",
+        "Sha256": "cb1186dd06735c223abc52a12a4edadbe80b610c5258514be26c0a7ab4d47c6c",
+        "Size": 1013020,
+        "Crc32": 783607026
+      }
+    },
+    {
+      "Title": "Erkattäññe: 11 maps, 2 flavors.",
+      "Author": "Nicolas Monti",
+      "Reference": {
+        "Id": 18192,
+        "ArchivePath": "levels/doom2/d-f/erkatane.zip",
+        "Sha256": "276da5fc69ba5ba6808e9a9d686e252a292cb5402d25be41786a976fe4ff8ae2",
+        "Size": 1271126,
+        "Crc32": 2805046687
+      }
+    },
+    {
+      "Title": "Swift Death",
+      "Author": "franckFRAG (guest mappers JCD & Memfis)",
+      "Reference": {
+        "Id": 18265,
+        "ArchivePath": "levels/doom2/Ports/megawads/swideath.zip",
+        "Sha256": "54f52b19891ed0541c3d26bf1148cf747ab38c24ae38bbe65686058f94429125",
+        "Size": 1586524,
+        "Crc32": 1329949229
+      }
+    },
+    {
+      "Title": "Breach",
+      "Author": "Viggles",
+      "Reference": {
+        "Id": 18968,
+        "ArchivePath": "levels/doom2/Ports/a-c/breach.zip",
+        "Sha256": "b25397294f3804055e24dd5bb70993a43decefe391b67b1da9b1021a2418c932",
+        "Size": 10297510,
+        "Crc32": 2924161823
+      }
+    },
+    {
+      "Title": "50 Shades of Graytall",
+      "Author": "Various",
+      "Reference": {
+        "Id": 18205,
+        "ArchivePath": "levels/doom2/Ports/megawads/50shades.zip",
+        "Sha256": "e599ab0498bf8edb86eca2933ca7c400c121201e55848bd931cc09778e2b36d5",
+        "Size": 5464818,
+        "Crc32": 125788502
+      }
+    },
+    {
+      "Title": "Sheer Poison",
+      "Author": "Zan-zan-zawa-veia",
+      "Reference": {
+        "Id": 18301,
+        "ArchivePath": "levels/doom/s-u/shpo1.zip",
+        "Sha256": "ab7228ef1041f14ef02f71db942fc0f12ea8a3ce27719b2ba93615c71643cd4b",
+        "Size": 454333,
+        "Crc32": 2716780460
+      }
+    },
+    {
+      "Title": "dead.wire",
+      "Author": "Xaser Acheron",
+      "Reference": {
+        "Id": 19266,
+        "ArchivePath": "levels/doom2/Ports/d-f/dead-wire.zip",
+        "Sha256": "c851408020cb2f9a2c3be38b70b67d60aaeae2ad5d779147d9e9a79f320977b5",
+        "Size": 11119108,
+        "Crc32": 462057173
+      }
+    },
+    {
+      "Title": "Don't Be A Bitch Remastered",
+      "Author": "Argentum, Combinebobnt, Decay, Dusk, Grymmoire, HeavenWraith, Ivan, Jdagenet, Keo, Mobius, Razgriz",
+      "Reference": {
+        "Id": 18189,
+        "ArchivePath": "levels/doom2/deathmatch/Ports/d-f/dbabrm.zip",
+        "Sha256": "0c89fb9a8e19b02a4d30c8619c9eeb03d7191da2c649fb394f91dc6205b3cb66",
+        "Size": 37180948,
+        "Crc32": 3758148119
+      }
+    },
+    {
+      "Title": "InstaDoom WAD Of The Year Edition",
+      "Author": "Linguica",
+      "Reference": {
+        "Id": 18292,
+        "ArchivePath": "combos/instadm.zip",
+        "Sha256": "bd17782ef50e57f5478bf2be5613d89f6243cdb264f75b1717bf52b0e15f93de",
+        "Size": 1034454,
+        "Crc32": 655212134
+      }
+    },
+    {
+      "Title": "Crumpets",
+      "Author": "Ribbiks",
+      "Reference": {
+        "Id": 18069,
+        "ArchivePath": "levels/doom2/Ports/a-c/crumpets.zip",
+        "Sha256": "0b147d5bd7e893cf93ef26b07393228657811ca33821245bc579fc6312d98ce8",
+        "Size": 1447751,
+        "Crc32": 3630608008
+      }
+    },
+    {
+      "Title": "Pinnacle of Darkness",
+      "Author": "Hobomaster22",
+      "Reference": {
+        "Id": 18080,
+        "ArchivePath": "levels/doom2/Ports/p-r/pinnacle.zip",
+        "Sha256": "5266ff4a24dff9540a45b7ed8afabcfa56eb3c556d38a9e2904962c54442ce3e",
+        "Size": 10265936,
+        "Crc32": 3109801339
+      }
+    },
+    {
+      "Title": "Ol' No Name",
+      "Author": "Octavarium",
+      "Reference": {
+        "Id": 18805,
+        "ArchivePath": "levels/doom2/Ports/m-o/olnoname.zip",
+        "Sha256": "abbfbc3977480f5f80251f9a7305c2cfb1f1a32dd8643520ff61790e6f8ffc1f",
+        "Size": 5333464,
+        "Crc32": 3742524955
+      }
+    },
+    {
+      "Title": "32in24-14: How the Hamburglar Stole Christmas",
+      "Author": "The 32in24 Team!",
+      "Reference": {
+        "Id": 17969,
+        "ArchivePath": "levels/doom2/Ports/megawads/32in2414.zip",
+        "Sha256": "5be5d47e87048a751c976a55be1ce68400ff8a9de9e4a9ad071e3d361cf8c962",
+        "Size": 14169778,
+        "Crc32": 720895258
+      }
+    }
+  ]
+}

@@ -24,7 +24,7 @@ internal static class PackageArchiveReferenceTests
                 using var stream = zip.CreateEntry(key).Open();
                 await JsonSerializer.SerializeAsync(stream, reference);
             }
-            if (GitHubPackages.ReadDirectory(memory.ToArray(), 0)!.Single() != new PackageMember(data.Length, reference.Crc32))
+            if (!PackageArchiveReference.TryMember(key.Split('/'), out var member) || member != new PackageMember(data.Length, reference.Crc32))
                 throw new Exception("Discover must count a reference using the original archive fingerprint.");
             memory.Position = 0;
             using var read = new ZipArchive(memory, ZipArchiveMode.Read);

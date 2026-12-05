@@ -354,9 +354,9 @@ public sealed partial class SqliteNativeLibraryService
                         {
                             Title = entry.Title,
                             Author = entry.Author,
-                            Description = entry.Description,
-                            SourcePortId = sourcePortId,
-                            IwadId = iwadId,
+                            Description = entry.CatalogMetadataOnly ? importedGame.Description : entry.Description,
+                            SourcePortId = entry.CatalogMetadataOnly ? importedGame.SourcePortId : sourcePortId,
+                            IwadId = entry.CatalogMetadataOnly ? importedGame.IwadId : iwadId,
                         },
                         cancellationToken);
                 }
@@ -556,10 +556,12 @@ public sealed partial class SqliteNativeLibraryService
         await using var connection = await OpenConnectionAsync(cancellationToken);
         await using var transaction =
             (SqliteTransaction)await connection.BeginTransactionAsync(cancellationToken);
-        await using (var command = connection.CreateCommand())
+        var applyFullMetadata = includeGeneralMetadata && !entry.CatalogMetadataOnly;
+        if (applyFullMetadata || includePersonalMetadata)
         {
+            await using var command = connection.CreateCommand();
             command.Transaction = transaction;
-            command.CommandText = (includeGeneralMetadata, includePersonalMetadata) switch
+            command.CommandText = (applyFullMetadata, includePersonalMetadata) switch
             {
                 (true, true) => """
                   UPDATE GameFiles
@@ -582,7 +584,7 @@ public sealed partial class SqliteNativeLibraryService
                   """,
                 _ => throw new InvalidOperationException(),
             };
-            if (includeGeneralMetadata)
+            if (applyFullMetadata)
             {
                 command.Parameters.AddWithValue("$releaseDate", DbValue(entry.ReleaseDate));
                 command.Parameters.AddWithValue("$map", DbValue(entry.Map));
@@ -779,7 +781,9 @@ public sealed partial class SqliteNativeLibraryService
         IReadOnlyList<string>? Collections,
         bool IsFavorite = false,
         [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
-        IReadOnlyList<string>? MapPreviews = null);
+        IReadOnlyList<string>? MapPreviews = null,
+        [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
+        bool CatalogMetadataOnly = false);
 
     private sealed record PortableCollection(
         string Name,

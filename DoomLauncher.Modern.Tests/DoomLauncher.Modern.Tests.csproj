@@ -9,7 +9,10 @@
   </PropertyGroup>
   <ItemGroup>
     <Compile Include="..\DoomLauncher.WinUI\Services\LauncherUpdateService.cs" Link="Services\LauncherUpdateService.cs" />
-    <Compile Include="..\DoomLauncher.WinUI\Services\GitHubPackages.cs" Link="Services\GitHubPackages.cs" />
+    <Compile Include="..\DoomLauncher.WinUI\Services\InstalledPackageFiles.cs" Link="Services\InstalledPackageFiles.cs" />
+    <Compile Include="..\DoomLauncher.WinUI\Services\DiscoverCatalogFeed.cs" Link="Services\DiscoverCatalogFeed.cs" />
+    <Compile Include="..\DoomLauncher.WinUI\Services\DiscoverCatalog.cs" Link="Services\DiscoverCatalog.cs" />
+    <EmbeddedResource Include="..\Collections\*.json" LogicalName="DoomLauncher667.Collections.%(Filename).json" />
     <EmbeddedResource Include="..\DoomLauncher.WinUI\Assets\ApplyUpdate.ps1" LogicalName="DoomLauncher667.ApplyUpdate.ps1" />
     <EmbeddedResource Include="..\DoomLauncher.WinUI\Assets\Tracking\MapTracker.zs" LogicalName="DoomLauncher667.MapTracker.zs" />
     <Compile Include="..\DoomLauncher.WinUI\Services\MapTrackingService.cs" Link="Services\MapTrackingService.cs" />

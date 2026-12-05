@@ -1,4 +1,3 @@
-using System.IO.Compression;
 using System.Text;
 using System.Text.RegularExpressions;
 using SharpCompress.Archives;
@@ -53,6 +52,7 @@ internal static partial class MapNameExtractor
             {
                 cancellationToken.ThrowIfCancellationRequested();
                 var key = entry.Key ?? string.Empty;
+                if (IsMacMetadata(key)) continue;
                 AddMapFromPath(key, maps);
                 if (entry.Size <= 0
                     || entry.Size > MaximumEmbeddedWadSize)
@@ -115,57 +115,27 @@ internal static partial class MapNameExtractor
     {
         if (depth > 2)
             return;
-        // PK7 and some historical PK3 distributions use a genuine 7-Zip container.
-        var signature = new byte[6];
-        var count = await source.ReadAtLeastAsync(signature, signature.Length, false, cancellationToken);
-        source.Position = 0;
-        if (count == 6 && signature.AsSpan().SequenceEqual(new byte[] { 0x37, 0x7a, 0xbc, 0xaf, 0x27, 0x1c }))
-        {
-            using var sevenZip = ArchiveFactory.OpenArchive(source);
-            foreach (var member in sevenZip.Entries.Where(item => !item.IsDirectory))
-            {
-                cancellationToken.ThrowIfCancellationRequested();
-                var name = member.Key ?? string.Empty;
-                AddMapFromPath(name, maps);
-                var extension = Path.GetExtension(name);
-                if (member.Size is <= 0 or > MaximumEmbeddedWadSize ||
-                    !extension.Equals(".wad", StringComparison.OrdinalIgnoreCase) && !IsZipExtension(extension)) continue;
-                await using var input = member.OpenEntryStream();
-                var bytes = await ReadAllBytesAsync(input, member.Size, cancellationToken);
-                if (extension.Equals(".wad", StringComparison.OrdinalIgnoreCase)) AddWadMaps(bytes, maps);
-                else await ReadZipAsync(new MemoryStream(bytes, false), maps, cancellationToken, depth + 1);
-            }
-            return;
-        }
-        using var archive = new ZipArchive(source, ZipArchiveMode.Read, leaveOpen: true);
-        foreach (var entry in archive.Entries)
+        // Some historical ZIPs contain Implode-compressed WADs, and PK7 can be a real 7-Zip container.
+        using var archive = ArchiveFactory.OpenArchive(source);
+        foreach (var member in archive.Entries.Where(item => !item.IsDirectory))
         {
             cancellationToken.ThrowIfCancellationRequested();
-            AddMapFromPath(entry.FullName, maps);
-            if (entry.Length <= 0 || entry.Length > MaximumEmbeddedWadSize)
-                continue;
-
-            var extension = Path.GetExtension(entry.FullName);
-            if (!extension.Equals(".wad", StringComparison.OrdinalIgnoreCase)
-                && !IsZipExtension(extension))
-            {
-                continue;
-            }
-            await using var entryStream = entry.Open();
-            var bytes = await ReadAllBytesAsync(
-                entryStream,
-                entry.Length,
-                cancellationToken);
-            if (extension.Equals(".wad", StringComparison.OrdinalIgnoreCase))
-                AddWadMaps(bytes, maps);
-            else
-                await ReadZipAsync(
-                    new MemoryStream(bytes, writable: false),
-                    maps,
-                    cancellationToken,
-                    depth + 1);
+            var name = member.Key ?? string.Empty;
+            if (IsMacMetadata(name)) continue;
+            AddMapFromPath(name, maps);
+            var extension = Path.GetExtension(name);
+            if (member.Size is <= 0 or > MaximumEmbeddedWadSize ||
+                !extension.Equals(".wad", StringComparison.OrdinalIgnoreCase) && !IsZipExtension(extension)) continue;
+            await using var input = member.OpenEntryStream();
+            var bytes = await ReadAllBytesAsync(input, member.Size, cancellationToken);
+            if (extension.Equals(".wad", StringComparison.OrdinalIgnoreCase)) AddWadMaps(bytes, maps);
+            else await ReadZipAsync(new MemoryStream(bytes, false), maps, cancellationToken, depth + 1);
         }
     }
+
+    private static bool IsMacMetadata(string name) =>
+        Path.GetFileName(name).StartsWith("._", StringComparison.Ordinal) ||
+        name.Replace('\\', '/').Split('/').Contains("__MACOSX", StringComparer.OrdinalIgnoreCase);
 
     private static bool IsZipExtension(string extension) =>
         extension.Equals(".zip", StringComparison.OrdinalIgnoreCase)

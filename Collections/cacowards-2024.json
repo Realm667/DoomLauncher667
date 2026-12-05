@@ -1,0 +1,512 @@
+{
+  "Id": "cacowards-2024",
+  "Name": "Cacowards 2024",
+  "Entries": [
+    {
+      "Title": "Doom 2 In City Only",
+      "Author": "myolden et al.",
+      "Reference": {
+        "Id": 21176,
+        "ArchivePath": "levels/doom2/Ports/megawads/d2ico.zip",
+        "Sha256": "2e1caf5dc420d7cc0cd119c971cf0339dabfb2567ef1b29fef4e7fe4e3b43509",
+        "Size": 51153148,
+        "Crc32": 741871399
+      }
+    },
+    {
+      "Title": "Sleepwalking",
+      "Author": "Ravendesk",
+      "Reference": {
+        "Id": 21437,
+        "ArchivePath": "levels/doom2/Ports/s-u/sleepwalking.zip",
+        "Sha256": "91513f016b2404d89d4f8815fa7ef8587b57ce06a6fc783d994e54335192db0f",
+        "Size": 8830186,
+        "Crc32": 3951849439
+      }
+    },
+    {
+      "Title": "Pirate Doom II",
+      "Author": "Darch",
+      "Reference": {
+        "Id": 21459,
+        "ArchivePath": "levels/doom2/Ports/megawads/pd2.zip",
+        "Sha256": "36fb6c768452fb10ba49d855003b04e5ad63098e0ad3fa1954c3a7105d58af5e",
+        "Size": 34255435,
+        "Crc32": 2057978432
+      }
+    },
+    {
+      "Title": "Simulacrum",
+      "Author": "muumi and myolden",
+      "Reference": {
+        "Id": 21230,
+        "ArchivePath": "levels/doom2/Ports/megawads/simulacrum.zip",
+        "Sha256": "f08373e4e18330985c78048e76d112bae8ac1cbab7e20dda34beefb6f36aafe0",
+        "Size": 40979073,
+        "Crc32": 4213944267
+      }
+    },
+    {
+      "Title": "Squenched Avacausage",
+      "Author": "nova++ (or just nova)",
+      "Reference": {
+        "Id": 21714,
+        "ArchivePath": "levels/doom2/Ports/megawads/squench.zip",
+        "Sha256": "e13982f4ccf98294f7a43c2a61f085e66013828dc32bbe5678e97e5c507e89af",
+        "Size": 7224093,
+        "Crc32": 70283161
+      }
+    },
+    {
+      "Title": "House of Dead Skin",
+      "Author": "ivymagnapinna",
+      "Reference": {
+        "Id": 21429,
+        "ArchivePath": "levels/doom2/Ports/d-f/deadskin.zip",
+        "Sha256": "e37ee71698c62885d19ad66070cb0b3d983a1f21d86bd31730e6d95eaa00ffa7",
+        "Size": 2127451,
+        "Crc32": 716529635
+      }
+    },
+    {
+      "Title": "Nostalgic Entropy",
+      "Author": "AshtralFiend",
+      "Reference": {
+        "Id": 21511,
+        "ArchivePath": "levels/doom2/Ports/m-o/ne2.zip",
+        "Sha256": "d00d97ca6a1a9b3f240da10d5d162ed16d1df962feb0413f788c30c388f3cda4",
+        "Size": 4956473,
+        "Crc32": 1623944506
+      }
+    },
+    {
+      "Title": "Necromantic Thirst",
+      "Author": "The French Doom Community & friends",
+      "Reference": {
+        "Id": 21828,
+        "ArchivePath": "levels/doom2/Ports/megawads/nt.zip",
+        "Sha256": "248fd175d5f1916145fd51384d09be3a151bf01948d2539ba8b62ed2000f208f",
+        "Size": 49021001,
+        "Crc32": 1815479558
+      }
+    },
+    {
+      "Title": "Liminal Doom 2",
+      "Author": "dashlet",
+      "Reference": {
+        "Id": 21233,
+        "ArchivePath": "levels/doom2/Ports/j-l/ld2.zip",
+        "Sha256": "634e8b28c8ebbe461deef0a05ec1829b699480fb29c74ead140f301bfada9118",
+        "Size": 8838962,
+        "Crc32": 3626441782
+      }
+    },
+    {
+      "Title": "Portraits of Doom by Peccatum Mihzamiz",
+      "Author": "Peccatum Mihzamiz",
+      "Reference": {
+        "Id": 21583,
+        "ArchivePath": "levels/doom2/Ports/megawads/pod.zip",
+        "Sha256": "19cf4d9f25e00904aaff5ecd317a41fbbc5c30fa8d75deb20a968ee5a86f229d",
+        "Size": 38799585,
+        "Crc32": 3841989557
+      }
+    },
+    {
+      "Title": "The Brotherhood of Ruin 2024: Element Temple Complex",
+      "Author": "Kristian Aro",
+      "Reference": {
+        "Id": 22175,
+        "ArchivePath": "levels/doom2/Ports/j-l/ka_bor2024.zip",
+        "Sha256": "a8f4405bc51c3c275ad7518062c5bd72661520237008da3719020fbda9c2ab4a",
+        "Size": 70322939,
+        "Crc32": 637855970
+      }
+    },
+    {
+      "Title": "BITTER DREAM",
+      "Author": "LVENdead",
+      "Reference": {
+        "Id": 21517,
+        "ArchivePath": "levels/doom2/Ports/a-c/bitter.zip",
+        "Sha256": "f78fd7bccc4681f850a6d717bd07daafcd312c0ea79816ec01b622d3df9af6e1",
+        "Size": 8057164,
+        "Crc32": 2777891151
+      }
+    },
+    {
+      "Title": "OSTERITY",
+      "Author": "Big Ol' Billy",
+      "Reference": {
+        "Id": 21702,
+        "ArchivePath": "levels/doom2/m-o/osterity.zip",
+        "Sha256": "26879bddfb554d7e9b506f716b48ea96ce2511137ef48d4ce4fb94e367f0baac",
+        "Size": 8228207,
+        "Crc32": 3134091202
+      }
+    },
+    {
+      "Title": "Eviternity II",
+      "Author": "Dragonfly et al",
+      "Reference": {
+        "Id": 21436,
+        "ArchivePath": "levels/doom2/Ports/megawads/eviternityii.zip",
+        "Sha256": "0fb738712c9007e8c238b6a88fb57842148ef3d6036a17f9a82c9949f131e9c9",
+        "Size": 121166110,
+        "Crc32": 1408574887
+      }
+    },
+    {
+      "Title": "Formless Mother",
+      "Author": "Treehouseminis",
+      "Reference": {
+        "Id": 21407,
+        "ArchivePath": "levels/doom2/Ports/d-f/formless.zip",
+        "Sha256": "d55e5b8390f8d742654493626a73de05b8ed805c3d2b15cbecc3ac653726e950",
+        "Size": 36465833,
+        "Crc32": 261784270
+      }
+    },
+    {
+      "Title": "Forsaken Compound",
+      "Author": "Ivymagnapinna",
+      "Reference": {
+        "Id": 21162,
+        "ArchivePath": "levels/doom/Ports/a-c/compound.zip",
+        "Sha256": "0ec48e4f9025df633aed5c20e497a9deb30cae7a93c151bdc2dc2e53f0090b9c",
+        "Size": 1924214,
+        "Crc32": 1453863280
+      }
+    },
+    {
+      "Title": "Curse of Blood",
+      "Author": "Mattias Johansson (waverider) and Michael Jan Krizik (valkiriforce). See cobinfo.txt for author info",
+      "Reference": {
+        "Id": 22180,
+        "ArchivePath": "levels/doom2/Ports/megawads/cob.zip",
+        "Sha256": "c96b4682692a2faf0050c20ce3b2938ab349ccd2aeb20196324518cd0008d73c",
+        "Size": 19862283,
+        "Crc32": 4294368966
+      }
+    },
+    {
+      "Title": "Grand Canyon",
+      "Author": "Roofi",
+      "Reference": {
+        "Id": 21088,
+        "ArchivePath": "levels/doom/Ports/g-i/gcanyon.zip",
+        "Sha256": "236d340c3ecb64717ce1a4f0f3301a0a9b7d7de305d17f8d859f901f1aa76c4c",
+        "Size": 2111937,
+        "Crc32": 2088645115
+      }
+    },
+    {
+      "Title": "Firefly",
+      "Author": "eater29",
+      "Reference": {
+        "Id": 21426,
+        "ArchivePath": "levels/doom2/Ports/d-f/firefly.zip",
+        "Sha256": "b8061bb552461f97afe9078d658707007c85bce55daccfdbb994b75140aabf3e",
+        "Size": 10690116,
+        "Crc32": 4153440722
+      }
+    },
+    {
+      "Title": "Oops... All-Ghosts!",
+      "Author": "grapes",
+      "Reference": {
+        "Id": 21409,
+        "ArchivePath": "levels/doom2/Ports/m-o/oops.zip",
+        "Sha256": "74f13508ddf7cb94a891b26596962d9584572920714842de2de787c2702c25eb",
+        "Size": 17911954,
+        "Crc32": 4294826442
+      }
+    },
+    {
+      "Title": "Vogel im Käfig",
+      "Author": "Shiroi Akuma aka Slavius [B0S]",
+      "Reference": {
+        "Id": 21356,
+        "ArchivePath": "levels/doom2/Ports/v-z/vik.zip",
+        "Sha256": "ff362fd7a9e146be35059bf6219fe2f4ac94ba900bf63baa7ec3cae329d92348",
+        "Size": 10099152,
+        "Crc32": 2946762630
+      }
+    },
+    {
+      "Title": "TNT:Overcharged (1.2.666)",
+      "Author": "Veemon",
+      "Reference": {
+        "Id": 19951,
+        "ArchivePath": "levels/doom2/Ports/megawads/tnto.zip",
+        "Sha256": "1cc0e834f74de19d4f28d2e141f6098f9fc0b59c8d52a1a3c3894e6603dc09b3",
+        "Size": 35975603,
+        "Crc32": 921988742
+      }
+    },
+    {
+      "Title": "You Do Voodoo",
+      "Author": "Alex \"Grimosaur\" Howe",
+      "Reference": {
+        "Id": 20959,
+        "ArchivePath": "levels/doom2/Ports/s-u/uduvudu.zip",
+        "Sha256": "69d8e6c887cd491c6242ba3fef642fb12f4c0601622008a35204bd2ca815e7f8",
+        "Size": 1087428,
+        "Crc32": 972354857
+      }
+    },
+    {
+      "Title": "Extra Beany Canned Doom",
+      "Author": "Stupid Bunny",
+      "Reference": {
+        "Id": 21192,
+        "ArchivePath": "levels/doom2/Ports/megawads/canned.zip",
+        "Sha256": "3abcca886e8424c742f0f6ea5da572ad3f6909151d4303a237a7cf1f30e4717e",
+        "Size": 5612281,
+        "Crc32": 2071729468
+      }
+    },
+    {
+      "Title": "Spectrum Descent",
+      "Author": "The Afternoon Crew",
+      "Reference": {
+        "Id": 21254,
+        "ArchivePath": "levels/doom2/Ports/megawads/specdesc.zip",
+        "Sha256": "d80b7fcb488820fea2dd5116175a63b4ceadb35cff9d95901af89a8d87095690",
+        "Size": 14387899,
+        "Crc32": 1559466087
+      }
+    },
+    {
+      "Title": "Road To Hades",
+      "Author": "Rose Holmes",
+      "Reference": {
+        "Id": 21235,
+        "ArchivePath": "levels/doom2/Ports/megawads/rth.zip",
+        "Sha256": "d38cf63c713c05a1cb2cd8964b1690685a766e1159fcef79dac2d009daa9549f",
+        "Size": 6352235,
+        "Crc32": 219645484
+      }
+    },
+    {
+      "Title": "Paint It Doom",
+      "Author": "Various",
+      "Reference": {
+        "Id": 21443,
+        "ArchivePath": "levels/doom2/Ports/megawads/paintitdoom.zip",
+        "Sha256": "d680ac5439656d85d28d58f855ab926fef90a92e6ce013ccca43964ed74ad3f6",
+        "Size": 16627721,
+        "Crc32": 3291151334
+      }
+    },
+    {
+      "Title": "Doomed Urbex",
+      "Author": "Various - All credited in EXTRAINFO.txt",
+      "Reference": {
+        "Id": 21481,
+        "ArchivePath": "levels/doom2/Ports/megawads/durbxr1.zip",
+        "Sha256": "4c12c4b09fe928c79f2cfc16ea8e50823bd7e041cfb474ee68f2e119d1691289",
+        "Size": 16213790,
+        "Crc32": 271356933
+      }
+    },
+    {
+      "Title": "DeNapsed",
+      "Author": "Napsalm et al. (See below)",
+      "Reference": {
+        "Id": 21974,
+        "ArchivePath": "levels/doom2/Ports/megawads/denapsed.zip",
+        "Sha256": "f566594715c14a100c5198f405dcf7018d5d87f9baadde8d1e7d37150604f0fc",
+        "Size": 50745847,
+        "Crc32": 2619669898
+      }
+    },
+    {
+      "Title": "I Can't Sleep",
+      "Author": "OverflowingMocha",
+      "Reference": {
+        "Id": 21106,
+        "ArchivePath": "levels/doom2/Ports/g-i/ics.zip",
+        "Sha256": "1013c00b77803205a968603d325575656c37c335bcc61be00fe191d2996a3236",
+        "Size": 5336149,
+        "Crc32": 4014779847
+      }
+    },
+    {
+      "Title": "Freudian Slipgate 2",
+      "Author": "Alter Obsidian Liberation General Rainbow Bacon Fletcher` Surreily...kinda",
+      "Reference": {
+        "Id": 21222,
+        "ArchivePath": "levels/doom2/Ports/megawads/freudslp2.zip",
+        "Sha256": "17f905643f4429024065844b744707b576e10a21cc27eae20b2dc069c1ce48aa",
+        "Size": 11378627,
+        "Crc32": 1757379799
+      }
+    },
+    {
+      "Title": "Hell Frontier",
+      "Author": "ViolentBeetle",
+      "Reference": {
+        "Id": 21420,
+        "ArchivePath": "levels/doom2/Ports/megawads/hfront.zip",
+        "Sha256": "e2f405923c2803cea41c155131d0dbebd00cc37cdef795c43ea1a37e896aeac5",
+        "Size": 4452550,
+        "Crc32": 3388699228
+      }
+    },
+    {
+      "Title": "Plerbtonia",
+      "Author": "Plerb",
+      "Reference": {
+        "Id": 21430,
+        "ArchivePath": "levels/doom2/megawads/plerbtonia.zip",
+        "Sha256": "eb6bb034b8c3aa5ec532e7536f719270404be989f177868f026a6af6fb6a68fe",
+        "Size": 1227882,
+        "Crc32": 1802710695
+      }
+    },
+    {
+      "Title": "Dominus Diabolicus",
+      "Author": "Bofu",
+      "Reference": {
+        "Id": 21115,
+        "ArchivePath": "levels/doom2/Ports/megawads/dominusd.zip",
+        "Sha256": "0a067e80aa596615e05423e98aa5f3ff7c18934f03066b846c74654ca94a9e72",
+        "Size": 16963834,
+        "Crc32": 1877222253
+      }
+    },
+    {
+      "Title": "The Quinary Conundrum",
+      "Author": "Vortale",
+      "Reference": {
+        "Id": 21099,
+        "ArchivePath": "levels/doom2/Ports/megawads/tqc.zip",
+        "Sha256": "db9596a6895acbc85696e9d0328fe4ce0d2dfb7bbb2f06c523f21d5b095016f0",
+        "Size": 13284836,
+        "Crc32": 3736142967
+      }
+    },
+    {
+      "Title": "Duality",
+      "Author": "AshtralFiend",
+      "Reference": {
+        "Id": 21234,
+        "ArchivePath": "levels/doom2/Ports/d-f/duality.zip",
+        "Sha256": "b1b9a8ca1f6fd682b1b8d02f49d0caeb65a80eb1e6f1347184b0e4712977cc28",
+        "Size": 8758221,
+        "Crc32": 3687151741
+      }
+    },
+    {
+      "Title": "Headless Chicken",
+      "Author": "Luca 'Chookum' Pavone",
+      "Reference": {
+        "Id": 21040,
+        "ArchivePath": "levels/doom2/Ports/megawads/hdlschkn.zip",
+        "Sha256": "de8926c8d3c22dc739718eb06c18da994f3a9fcd12c0f404cbc4c342ec5c4659",
+        "Size": 38085270,
+        "Crc32": 1823491789
+      }
+    },
+    {
+      "Title": "Reconditus",
+      "Author": "Yugiboy85",
+      "Reference": {
+        "Id": 21466,
+        "ArchivePath": "levels/doom2/Ports/p-r/rcnditus.zip",
+        "Sha256": "c923252a09424da3a62ba1093cfccc47e0738efa4c942e3baa399d2af8a216de",
+        "Size": 6392721,
+        "Crc32": 897152915
+      }
+    },
+    {
+      "Title": "Not Even Remotely Fair",
+      "Author": "Peter \"MegaSphere\" Lawrence",
+      "Reference": {
+        "Id": 21015,
+        "ArchivePath": "levels/doom2/Ports/megawads/nerf.zip",
+        "Sha256": "ea35c0050f2db325ad6092fcb1d3167c58dcb1c8437bef8f79046492d42a7c43",
+        "Size": 24114636,
+        "Crc32": 3876911614
+      }
+    },
+    {
+      "Title": "Imp Dreams",
+      "Author": "locust.leaves",
+      "Reference": {
+        "Id": 21116,
+        "ArchivePath": "levels/doom2/Ports/g-i/imp_dreams.zip",
+        "Sha256": "8680b355b71c7a152c3120013b1f2accdba9cdb29b1f0a60d33ee9829c82c1b8",
+        "Size": 4943314,
+        "Crc32": 2700689435
+      }
+    },
+    {
+      "Title": "Constriction: 1024",
+      "Author": "The Constriction Team (Diego Villarroel et Al.)",
+      "Reference": {
+        "Id": 21362,
+        "ArchivePath": "levels/doom2/Ports/megawads/cnst1024.zip",
+        "Sha256": "d317e12651b6a1a925b95d9791e8ff6868ae664414d74dc4f654c3413a649f19",
+        "Size": 20035114,
+        "Crc32": 2042308529
+      }
+    },
+    {
+      "Title": "Realm of Chaos",
+      "Author": "The MacIntosh Team (TMT)",
+      "Reference": {
+        "Id": 10513,
+        "ArchivePath": "levels/doom2/megawads/rlmchaos.zip",
+        "Sha256": "02c4cb840ace42037e698199f4409c21c33e1c640ef01e1937c66f284b9fed3c",
+        "Size": 1647371,
+        "Crc32": 110645945
+      }
+    },
+    {
+      "Title": "City of DooM (Part I) BETA 1-11",
+      "Author": "Paul Maurone (a.k.a. `Nowotny'; & back in DWANGO days: `Hustler')",
+      "Reference": {
+        "Id": 10874,
+        "ArchivePath": "levels/doom2/a-c/cod1-11.zip",
+        "Sha256": "774911ffe679480328006a694f1cf8743d426b53e65698c6517faf39213f6345",
+        "Size": 3122301,
+        "Crc32": 2819280199
+      }
+    },
+    {
+      "Title": "Le Gars Qui A Fait Doom - Level Collection",
+      "Author": "The French Doom Community",
+      "Reference": {
+        "Id": 21156,
+        "ArchivePath": "levels/doom/Ports/j-l/lgqafd_lc.zip",
+        "Sha256": "41dcdf8b2938df340f55a06d7cba834bb7bfa5813845964d70456b301ed916f6",
+        "Size": 15237578,
+        "Crc32": 1964864949
+      }
+    },
+    {
+      "Title": "Thirty years with Doom",
+      "Author": "Russian Doom Community (see below)",
+      "Reference": {
+        "Id": 21024,
+        "ArchivePath": "levels/doom2/Ports/megawads/30years.zip",
+        "Sha256": "5fe5253aac66103c9508f607e849885a73dba24afb443d3793ad0f2af2e0c470",
+        "Size": 37608885,
+        "Crc32": 739910119
+      }
+    },
+    {
+      "Title": "Polish Community Project",
+      "Author": "Polish Doom Community (see CREDITS)",
+      "Reference": {
+        "Id": 21189,
+        "ArchivePath": "levels/doom2/Ports/p-r/polishcp.zip",
+        "Sha256": "fff4e4b0db44c36469a2c54863eaf765e4b9baca26f49b699fad1a0bb0e9fd03",
+        "Size": 17424189,
+        "Crc32": 1032194491
+      }
+    }
+  ]
+}

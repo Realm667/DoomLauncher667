@@ -1,0 +1,435 @@
+{
+  "Id": "cacowards-2021",
+  "Name": "Cacowards 2021",
+  "Entries": [
+    {
+      "Title": "Arceon",
+      "Author": "DMPhobos",
+      "Reference": {
+        "Id": 20053,
+        "ArchivePath": "levels/doom2/Ports/a-c/arceon.zip",
+        "Sha256": "69eeaf5bdfe5475ee4f2689859c9c5a42d215423e5a102003c8eba1a70d8a62a",
+        "Size": 7223885,
+        "Crc32": 185419218
+      }
+    },
+    {
+      "Title": "Boaty McBoatwad",
+      "Author": "A buncha drunken sailors",
+      "Reference": {
+        "Id": 19778,
+        "ArchivePath": "levels/doom2/Ports/megawads/boatyboat.zip",
+        "Sha256": "2233a4d5fa4fa18a9d3ec5e61a7ce164e489a39ab7c00ddb0aec4ef78ddf63e1",
+        "Size": 14482865,
+        "Crc32": 3385938945
+      }
+    },
+    {
+      "Title": "Bourgeois Megawad",
+      "Author": "Decay, Doomkid, Razgriz",
+      "Reference": {
+        "Id": 19852,
+        "ArchivePath": "levels/doom2/deathmatch/megawads/bourgfix.zip",
+        "Sha256": "9d874ec62d3a2ee20c9a17a32cd4a4099c35a3596ebd8b8333cf8cfce9a633b5",
+        "Size": 26997595,
+        "Crc32": 864116431
+      }
+    },
+    {
+      "Title": "Cydonia",
+      "Author": "Scotty & AD_79",
+      "Reference": {
+        "Id": 20142,
+        "ArchivePath": "levels/doom2/Ports/megawads/cydonia.zip",
+        "Sha256": "12c521f4fcb1c5bae6453e2b27dbc8f71144a809cb8c5c97fe43489abeb71ff1",
+        "Size": 1409566,
+        "Crc32": 1616047199
+      }
+    },
+    {
+      "Title": "Doom 2 In Spain Only",
+      "Author": "AD-79, Alfonzo, Breezeep, Esselfortium, Jimmy, Tarnsman",
+      "Reference": {
+        "Id": 20031,
+        "ArchivePath": "levels/doom2/megawads/d2isov2.zip",
+        "Sha256": "6ca6d5a76d4c7a44848b0328d7eae60e2d5e4cb859230e3f4fcc63302484f95b",
+        "Size": 3941436,
+        "Crc32": 1531745033
+      }
+    },
+    {
+      "Title": "AUGER;ZENITH",
+      "Author": "Doomer Boards Community",
+      "Reference": {
+        "Id": 19987,
+        "ArchivePath": "levels/doom2/Ports/megawads/dbp37_augzen.zip",
+        "Sha256": "7dfb36408a9cd33a6ef429ada3aa68b4745be6abba03b0a3236dacb03872aeb9",
+        "Size": 12771737,
+        "Crc32": 4272150335
+      }
+    },
+    {
+      "Title": "Down the Drain",
+      "Author": "Benjogami",
+      "Reference": {
+        "Id": 20102,
+        "ArchivePath": "levels/doom2/megawads/drn.zip",
+        "Sha256": "a9685de7e4e04c260073bcb653c9b1be5b4671e7f9f3c57c136084f64d2c89b3",
+        "Size": 1246183,
+        "Crc32": 896718539
+      }
+    },
+    {
+      "Title": "Intergalactic Xenology 2",
+      "Author": "Dreadopp and Lord_Z",
+      "Reference": {
+        "Id": 19932,
+        "ArchivePath": "levels/doom2/Ports/d-f/dzintxn2.zip",
+        "Sha256": "6fb9138d30fb614202b5204f2c50eb982eeaab042fe3ab2f73c63cce5e589380",
+        "Size": 21038131,
+        "Crc32": 2293256022
+      }
+    },
+    {
+      "Title": "The Event Horizon",
+      "Author": "Killer5",
+      "Reference": {
+        "Id": 19920,
+        "ArchivePath": "levels/doom2/Ports/d-f/ehorizon.zip",
+        "Sha256": "747d4c04cda86e0f9a515f37a94d538cf6f5da490acc22d6286904451ed4a9d7",
+        "Size": 3064601,
+        "Crc32": 758220923
+      }
+    },
+    {
+      "Title": "Fractured Worlds",
+      "Author": "Nirvana",
+      "Reference": {
+        "Id": 20097,
+        "ArchivePath": "levels/doom2/Ports/d-f/fw.zip",
+        "Sha256": "18db2647518c8bac62a29249d320ae4120ccc4ea6055251c9a865037aa1799bc",
+        "Size": 14298788,
+        "Crc32": 374637560
+      }
+    },
+    {
+      "Title": "Heartland",
+      "Author": "Paul \"skillsaw\" DeBruyne",
+      "Reference": {
+        "Id": 19867,
+        "ArchivePath": "levels/doom2/Ports/g-i/heartland.zip",
+        "Sha256": "55743d3ca71f9d72aad70ed454f61765d9d0a1eeb87121acb38939f823dec728",
+        "Size": 47443751,
+        "Crc32": 1965393547
+      }
+    },
+    {
+      "Title": "Infraworld - Coma Moonlight",
+      "Author": "StormCatcher.77",
+      "Reference": {
+        "Id": 19909,
+        "ArchivePath": "levels/doom2/Ports/g-i/infra02.zip",
+        "Sha256": "1d1312ed6b4225e06b751a0cc739637b49a8430e0128419655dc1ab1447a5a1c",
+        "Size": 4824549,
+        "Crc32": 4238893987
+      }
+    },
+    {
+      "Title": "Judgment",
+      "Author": "Rayziik",
+      "Reference": {
+        "Id": 20134,
+        "ArchivePath": "levels/doom2/Ports/megawads/judgment.zip",
+        "Sha256": "ebaf7e63ad3f0554a3b201e7135a4e9c2da7cd98a4ac187c2ddfd72210ae5bb8",
+        "Size": 28708028,
+        "Crc32": 3373811533
+      }
+    },
+    {
+      "Title": "Literalism",
+      "Author": "Various",
+      "Reference": {
+        "Id": 20722,
+        "ArchivePath": "levels/doom2/Ports/megawads/literalism.zip",
+        "Sha256": "4917d4b850d4413b92c240c836bc4d97c9ee81961b8f2c0682c7926bf093ec27",
+        "Size": 12344569,
+        "Crc32": 1976601806
+      }
+    },
+    {
+      "Title": "RAY MOHAWK 2: Ray Wreaks Havoc! 20 Vanilla Maps (v1.4 OMEGA FIX)",
+      "Author": "Doomkid & Co.",
+      "Reference": {
+        "Id": 20113,
+        "ArchivePath": "levels/doom2/megawads/mohawks2.zip",
+        "Sha256": "0cd6f2a7125f0b4dfc18ac23df1eff8541affeec6a4e3d73776819452e2f19f9",
+        "Size": 6999823,
+        "Crc32": 4212761779
+      }
+    },
+    {
+      "Title": "Micro-Slaughter Community Project",
+      "Author": "Bauul",
+      "Reference": {
+        "Id": 19892,
+        "ArchivePath": "levels/doom2/Ports/megawads/mscp_v1b.zip",
+        "Sha256": "0e708e0e871a583d522b09c45ba2f00466a66c957f408aad5f710e19fb1a09cc",
+        "Size": 25051502,
+        "Crc32": 468070924
+      }
+    },
+    {
+      "Title": "Nameless",
+      "Author": "Jimmy",
+      "Reference": {
+        "Id": 20237,
+        "ArchivePath": "levels/doom2/Ports/m-o/nameless.zip",
+        "Sha256": "633a5b96c5edd955dbad74bf71809df5a073f2894ff9be78ff687488408d0000",
+        "Size": 3288870,
+        "Crc32": 1936291043
+      }
+    },
+    {
+      "Title": "NoReason's Speedmaps 3",
+      "Author": "NoReason",
+      "Reference": {
+        "Id": 20076,
+        "ArchivePath": "levels/doom2/Ports/megawads/nosp3.zip",
+        "Sha256": "573681bc5b40973112c50c4c80085bfba15ef5ffba99d83c27d0953adcf86f18",
+        "Size": 21424997,
+        "Crc32": 3327938633
+      }
+    },
+    {
+      "Title": "Perpetual Powers",
+      "Author": "Michal ''Lorenzo'' Kurowski",
+      "Reference": {
+        "Id": 20034,
+        "ArchivePath": "levels/doom2/Ports/megawads/perpet.zip",
+        "Sha256": "e8efa239e3bc2289aab8027cf303ef06895770349e49b23abd62d0d15c6a5b19",
+        "Size": 39027610,
+        "Crc32": 3207840219
+      }
+    },
+    {
+      "Title": "Sucker Punch 2",
+      "Author": "Andy \"Rook\" Johnson",
+      "Reference": {
+        "Id": 19995,
+        "ArchivePath": "levels/doom2/Ports/s-u/sckrpnch2.zip",
+        "Sha256": "d56414dcabd4f24eeb852618a14e67c65b24d041debe86542421b7a1836fcd04",
+        "Size": 6410203,
+        "Crc32": 4278763574
+      }
+    },
+    {
+      "Title": "Skulltiverse (version 1.2.3)",
+      "Author": "ViolentBeetle et al",
+      "Reference": {
+        "Id": 20001,
+        "ArchivePath": "levels/doom2/Ports/megawads/skulltiverse.zip",
+        "Sha256": "2fefe442a717af4e1772a7a70eae051db417224a1e898349f5a85d16863daf21",
+        "Size": 12492080,
+        "Crc32": 942834246
+      }
+    },
+    {
+      "Title": "Sold Soul",
+      "Author": "Fryuko",
+      "Reference": {
+        "Id": 20041,
+        "ArchivePath": "levels/heretic/Ports/soldsoul.zip",
+        "Sha256": "ea210ef630b4734ba7e041a0df0e5310e58652424811104f7543c2f2921e6368",
+        "Size": 25466715,
+        "Crc32": 3577285540
+      }
+    },
+    {
+      "Title": "Deadly Standards 3",
+      "Author": "Various: See the text at the bottom for more info.",
+      "Reference": {
+        "Id": 19996,
+        "ArchivePath": "levels/doom/Ports/s-u/standrd3.zip",
+        "Sha256": "77fe9dc6cb8fb887f4f091854c5613ce83e7f1e7e056bc1e84a2435a10d8391c",
+        "Size": 3150879,
+        "Crc32": 2516285361
+      }
+    },
+    {
+      "Title": "Tetraptykon",
+      "Author": "Demonologist",
+      "Reference": {
+        "Id": 19918,
+        "ArchivePath": "levels/doom2/Ports/s-u/tetraptykon.zip",
+        "Sha256": "c86aed7a5bab89b1134f6bd78ef23790614f044d14bc24c492f83f0e5ee399f9",
+        "Size": 8664741,
+        "Crc32": 1150563742
+      }
+    },
+    {
+      "Title": "Unhallowed",
+      "Author": "Cyano Blugron",
+      "Reference": {
+        "Id": 21978,
+        "ArchivePath": "levels/doom2/Ports/s-u/unhallowed.zip",
+        "Sha256": "468f1a47fe43ebd2437aaec55563ccdffa267818074596273593f4837050dba0",
+        "Size": 3769999,
+        "Crc32": 2040681248
+      }
+    },
+    {
+      "Title": "Uprising",
+      "Author": "Cheesewheel",
+      "Reference": {
+        "Id": 20219,
+        "ArchivePath": "levels/doom2/Ports/megawads/uprising.zip",
+        "Sha256": "b80b0f431c0cb3b930b63636de7e2bd0711cf1a0bfe5f27f067dae6ed45c67d4",
+        "Size": 9462523,
+        "Crc32": 2791874823
+      }
+    },
+    {
+      "Title": "Atmospheric Extinction",
+      "Author": "Kevin \"Velvetic\" Martins",
+      "Reference": {
+        "Id": 20042,
+        "ArchivePath": "levels/doom2/Ports/v-z/vel_aex.zip",
+        "Sha256": "4fe95e48a283214528ac7fabf478f334f47e6c9e167131f044baa0c6a8c5ffb3",
+        "Size": 22600546,
+        "Crc32": 3343759218
+      }
+    },
+    {
+      "Title": "Zone 400",
+      "Author": "Paul Corfiatis (Pcorf)",
+      "Reference": {
+        "Id": 19981,
+        "ArchivePath": "levels/doom2/megawads/zone400.zip",
+        "Sha256": "aa24a0c6fa1f266fd37a88a02197899471d37cefd35f601d168e151fc9e40ca6",
+        "Size": 1775102,
+        "Crc32": 2187772417
+      }
+    },
+    {
+      "Title": "Architek",
+      "Author": "Romsu89",
+      "Reference": {
+        "Id": 19868,
+        "ArchivePath": "levels/doom2/Ports/a-c/at.zip",
+        "Sha256": "dae5b79b19df37d476580bb4ea5d2b1037fa3deff2f55fa66f6df40550c86091",
+        "Size": 26472466,
+        "Crc32": 1555636415
+      }
+    },
+    {
+      "Title": "TPH 12.3: Part 1A - The Prequel to Part B Galaxy's Brink!! The Super Incredible Bulgarian Necromance",
+      "Author": "Tarnsman and Johnathan Grigsbane V of Antigua",
+      "Reference": {
+        "Id": 20204,
+        "ArchivePath": "levels/doom2/Ports/megawads/tphwin98.zip",
+        "Sha256": "4d2578d4a9f6bffed1e774b466e90fc17d608a02fdb67e1c4285024dff98a725",
+        "Size": 37702524,
+        "Crc32": 71092199
+      }
+    },
+    {
+      "Title": "Haste",
+      "Author": "Insane_Gazebo Scotty",
+      "Reference": {
+        "Id": 20141,
+        "ArchivePath": "levels/doom2/Ports/megawads/haste.zip",
+        "Sha256": "f71eb1623da6c5fc02c998499dc123b45db5c8f56ad3d8a5f92bbc800f033f12",
+        "Size": 5519763,
+        "Crc32": 1915811637
+      }
+    },
+    {
+      "Title": "1000 Lines 3 - Community Project Version 1a",
+      "Author": "Liberation and others",
+      "Reference": {
+        "Id": 21319,
+        "ArchivePath": "levels/doom2/megawads/1k3v1a.zip",
+        "Sha256": "f037653e4e97656163759b46ae7606e19d1dbc1f407bff103f0f509cade6dff7",
+        "Size": 14156631,
+        "Crc32": 3982979419
+      }
+    },
+    {
+      "Title": "The UnMaking",
+      "Author": "scwiba",
+      "Reference": {
+        "Id": 20337,
+        "ArchivePath": "levels/doom64/the_unmaking.zip",
+        "Sha256": "923b2ba7701ea2556d8934a71b109f0597b62c74d4cea4657086a3db38afeb77",
+        "Size": 16700014,
+        "Crc32": 80245771
+      }
+    },
+    {
+      "Title": "Arrival",
+      "Author": "Walker \"Pavera\" Wright & Brayden \"AD_79\" Hart",
+      "Reference": {
+        "Id": 20460,
+        "ArchivePath": "levels/doom2/Ports/a-c/arrival.zip",
+        "Sha256": "3907dbe4dfb39129ef2ff3b957640ddea7a7cad4e7d00e4a7b04adaa431992aa",
+        "Size": 2552025,
+        "Crc32": 2353084462
+      }
+    },
+    {
+      "Title": "URE2020: Unexpected Retro Experience",
+      "Author": "Zylinderkatze",
+      "Reference": {
+        "Id": 19884,
+        "ArchivePath": "levels/doom/s-u/ure2020.zip",
+        "Sha256": "af527ab06cf1eccaef2e3846aa13917c9ddc44e86c5a27e582624004068b234d",
+        "Size": 3273385,
+        "Crc32": 2185611101
+      }
+    },
+    {
+      "Title": "The Long Trek Back Home v. 1.1",
+      "Author": "hervoheebo",
+      "Reference": {
+        "Id": 20048,
+        "ArchivePath": "levels/doom2/megawads/longtrek.zip",
+        "Sha256": "cf6634318d1b6f474f32dd2658e425ea25b286311fb3fd109e242df52b8c0c52",
+        "Size": 3730915,
+        "Crc32": 2395753442
+      }
+    },
+    {
+      "Title": "Dungeon Synths",
+      "Author": "The DBK",
+      "Reference": {
+        "Id": 21064,
+        "ArchivePath": "levels/doom2/Ports/d-f/dbk01-ds.zip",
+        "Sha256": "c3ae895144f447873a5755d4e127878dd418d920ab8d574cb7000cdecb84846d",
+        "Size": 27487599,
+        "Crc32": 1220115817
+      }
+    },
+    {
+      "Title": "Dereliction Derby",
+      "Author": "PinkKittyRose",
+      "Reference": {
+        "Id": 20366,
+        "ArchivePath": "levels/doom2/Ports/d-f/dereliction.zip",
+        "Sha256": "077822436617485ef13a189ac7157aa5e7006315efb1d2bdd2a6260c116a882d",
+        "Size": 1875638,
+        "Crc32": 2717336960
+      }
+    },
+    {
+      "Title": "Testing Pool",
+      "Author": "Zan-zan-zawa-veia",
+      "Reference": {
+        "Id": 19901,
+        "ArchivePath": "levels/doom2/Ports/s-u/testy_p.zip",
+        "Sha256": "765394c246a55ff630da697f49bb4ce618941cba6ab17fcdd0a75fb705340934",
+        "Size": 1033078,
+        "Crc32": 2082684771
+      }
+    }
+  ]
+}

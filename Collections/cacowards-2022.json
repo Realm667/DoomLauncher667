@@ -1,0 +1,413 @@
+{
+  "Id": "cacowards-2022",
+  "Name": "Cacowards 2022",
+  "Entries": [
+    {
+      "Title": "Knee-Deep in KDiZD",
+      "Author": "Esselfortium & KDiKDiZD team",
+      "Reference": {
+        "Id": 20675,
+        "ArchivePath": "levels/doom2/megawads/kdikdizd.zip",
+        "Sha256": "5e9cd3d12dcfdb9545f59b43082faebec098b747dff85bb905bfb38f985dfdd3",
+        "Size": 14395971,
+        "Crc32": 3189429091
+      }
+    },
+    {
+      "Title": "PUSSIX Mapping at Warpspeed",
+      "Author": "Various, compiled by BluePineapple72",
+      "Reference": {
+        "Id": 20661,
+        "ArchivePath": "levels/doom2/Ports/megawads/pussix-warp.zip",
+        "Sha256": "512645ae176aadd18550386f6084265ef60200076be54537eea11174fcb1134f",
+        "Size": 40921394,
+        "Crc32": 4203794145
+      }
+    },
+    {
+      "Title": "The Magenta Spire",
+      "Author": "Cole Bryden \"thelamp\"",
+      "Reference": {
+        "Id": 20518,
+        "ArchivePath": "levels/doom2/Ports/megawads/magspire.zip",
+        "Sha256": "702704030e1760a02a92c676248dabc57783585fd9dedd5c2b5549cca24c9892",
+        "Size": 9497718,
+        "Crc32": 690636844
+      }
+    },
+    {
+      "Title": "Ozonia",
+      "Author": "Deadwing",
+      "Reference": {
+        "Id": 20495,
+        "ArchivePath": "levels/doom2/Ports/megawads/ozonia.zip",
+        "Sha256": "f5bbc36ecf8d79652275a98a91672ee6ed6062132ac727069471a28c8f007228",
+        "Size": 17180670,
+        "Crc32": 188265000
+      }
+    },
+    {
+      "Title": "Dust Devil",
+      "Author": "Captain Toenail",
+      "Reference": {
+        "Id": 20211,
+        "ArchivePath": "levels/doom2/Ports/d-f/dustdevil.zip",
+        "Sha256": "342c08c08e536c53dabfcc49b599e4239e9d4d12c8394ed02ca078a4800360cb",
+        "Size": 4650782,
+        "Crc32": 2719250598
+      }
+    },
+    {
+      "Title": "Don't Turn Your Back On The City",
+      "Author": "Suzanne Will ('Trashbang')",
+      "Reference": {
+        "Id": 20114,
+        "ArchivePath": "levels/doom2/Ports/d-f/dtybotc.zip",
+        "Sha256": "d9d7ef621a347f1503769372d477cd68e959963199676d810bc916184b96d02d",
+        "Size": 1738806,
+        "Crc32": 2863244493
+      }
+    },
+    {
+      "Title": "The 10x10 Project",
+      "Author": "lunchlunch",
+      "Reference": {
+        "Id": 20322,
+        "ArchivePath": "levels/doom2/Ports/0-9/10x10.zip",
+        "Sha256": "1435ee1d7cea48eb048ccf47545c780c0165cc98c588692d63bf7d7914925fad",
+        "Size": 6399619,
+        "Crc32": 2268104010
+      }
+    },
+    {
+      "Title": "Overboard",
+      "Author": "mouldy",
+      "Reference": {
+        "Id": 20431,
+        "ArchivePath": "levels/doom2/Ports/megawads/overboard.zip",
+        "Sha256": "9dddda5bb754192c97507646c65f214a378206015d5fa1995bf75269bb02356a",
+        "Size": 7728312,
+        "Crc32": 1371351487
+      }
+    },
+    {
+      "Title": "The Hordes of Odamex",
+      "Author": "Xenaero and others",
+      "Reference": {
+        "Id": 20516,
+        "ArchivePath": "levels/doom2/Ports/megawads/hordamex.zip",
+        "Sha256": "f193b9166d1f133c747f2f980da6588b46edb477af3cf4269fc08001ea69b713",
+        "Size": 53029379,
+        "Crc32": 3371868132
+      }
+    },
+    {
+      "Title": "Bellatrix Tales of Orionis",
+      "Author": "franckFRAG",
+      "Reference": {
+        "Id": 20489,
+        "ArchivePath": "levels/doom2/a-c/bx_e1.zip",
+        "Sha256": "b2f41421f1877009a0737f847891121b33f4132dc97daf92438b884051d9815e",
+        "Size": 1757229,
+        "Crc32": 3329061135
+      }
+    },
+    {
+      "Title": "Solar Struggle",
+      "Author": "Community project, led by ViolentBeetle",
+      "Reference": {
+        "Id": 20344,
+        "ArchivePath": "levels/doom/Ports/megawads/sstruggle.zip",
+        "Sha256": "58dc0d2dd4b27cc646704eeb1b3f26f1e8d1065799b31fe2651a8dd47e352d2f",
+        "Size": 10930592,
+        "Crc32": 1104089258
+      }
+    },
+    {
+      "Title": "Altars of Madness",
+      "Author": "myolden",
+      "Reference": {
+        "Id": 20345,
+        "ArchivePath": "levels/doom2/Ports/a-c/aom.zip",
+        "Sha256": "0d5ed85db0e97341e4cf91babbb3e67d27e1cc8713f4a6299d703d9edb49b68b",
+        "Size": 8895790,
+        "Crc32": 3367687825
+      }
+    },
+    {
+      "Title": "Capybara",
+      "Author": "Various (See in capybara_info.txt)",
+      "Reference": {
+        "Id": 20430,
+        "ArchivePath": "levels/doom2/Ports/megawads/capybara.zip",
+        "Sha256": "cf0afbaef16408fff42f28bd4f7aa0ac531cc31619cde01307c88a22e11889ba",
+        "Size": 12550478,
+        "Crc32": 2568127102
+      }
+    },
+    {
+      "Title": "Pagodia",
+      "Author": "Aurelius, Bobby, Egg Boy, Juza, Skronkidonk, T.WILL, ZeMystic",
+      "Reference": {
+        "Id": 20293,
+        "ArchivePath": "levels/doom2/p-r/pagodia.zip",
+        "Sha256": "7be3b98cb9f5982a3ecb61e42841b3c46a692dd35dc4a0ea90242f239be4a3e9",
+        "Size": 4654693,
+        "Crc32": 1499223899
+      }
+    },
+    {
+      "Title": "Anomaly Report",
+      "Author": "Michael Jan Krizik (valkiriforce)",
+      "Reference": {
+        "Id": 20276,
+        "ArchivePath": "levels/doom2/megawads/ar.zip",
+        "Sha256": "68457b16951e460c8f73f3c6da1ce00e8211b71bbbe2ebc00b38f88e3e3736f3",
+        "Size": 3815033,
+        "Crc32": 4057180377
+      }
+    },
+    {
+      "Title": "2022 A Doom Odyssey",
+      "Author": "2002ado team",
+      "Reference": {
+        "Id": 20486,
+        "ArchivePath": "levels/doom/Ports/megawads/2022ado.zip",
+        "Sha256": "51dc7b099279fe58716bcac4f18f7565a2a8e2bbe68e3c9c860a040c3113919a",
+        "Size": 14156946,
+        "Crc32": 1299203069
+      }
+    },
+    {
+      "Title": "Shallow World E1",
+      "Author": "Peter \"Shawny\" Blacha",
+      "Reference": {
+        "Id": 20269,
+        "ArchivePath": "levels/doom2/Ports/s-u/shallowwe1.zip",
+        "Sha256": "2d273e94792d50bf0e87d4eb1a769daa80205470a818dc83a1fd107e13218656",
+        "Size": 8797578,
+        "Crc32": 1877008678
+      }
+    },
+    {
+      "Title": "Declaring New Apocalypse",
+      "Author": "Kan3",
+      "Reference": {
+        "Id": 20314,
+        "ArchivePath": "levels/doom2/Ports/d-f/dna.zip",
+        "Sha256": "b581fa9f37326242487305e9229140460675f9d53cd673072dc7facf4d15435c",
+        "Size": 33283497,
+        "Crc32": 69537093
+      }
+    },
+    {
+      "Title": "Dance on the Water",
+      "Author": "El Inferno",
+      "Reference": {
+        "Id": 20327,
+        "ArchivePath": "levels/doom2/Ports/d-f/dotw.zip",
+        "Sha256": "6244b66f3b038df9f90c971438a436a63fad7dd08c0f313f8413c9cbca511d47",
+        "Size": 14304260,
+        "Crc32": 734373232
+      }
+    },
+    {
+      "Title": "Occula",
+      "Author": "bemused & tourniquet",
+      "Reference": {
+        "Id": 21662,
+        "ArchivePath": "levels/doom2/Ports/m-o/occula.zip",
+        "Sha256": "7030828a29c82511dc636263dde8296fe6330c7276c221d0b593e72b91ec0bbf",
+        "Size": 8288093,
+        "Crc32": 3981428771
+      }
+    },
+    {
+      "Title": "Atonement",
+      "Author": "Moustachio",
+      "Reference": {
+        "Id": 20527,
+        "ArchivePath": "levels/doom2/megawads/atone.zip",
+        "Sha256": "36afd6b783385f12eaedd0d3a18f0f95a6ace8071c0290c4d67fc6e358e36fa1",
+        "Size": 5913817,
+        "Crc32": 3585512755
+      }
+    },
+    {
+      "Title": "Infection",
+      "Author": "Exl",
+      "Reference": {
+        "Id": 20244,
+        "ArchivePath": "levels/doom2/Ports/g-i/infectio.zip",
+        "Sha256": "617f2334d3b27ca7dfaf6e7edc2b84d68b7c452733bfbfa6b89f5a9a3292e4d0",
+        "Size": 4885227,
+        "Crc32": 3795351077
+      }
+    },
+    {
+      "Title": "POOGERS",
+      "Author": "Colossus, deathz0r, Meowgi, 4shockblast, AdamTheSlave, akolai, arto91, Astro X, Cassis, decino, Doom",
+      "Reference": {
+        "Id": 20303,
+        "ArchivePath": "levels/doom2/Ports/megawads/poogers.zip",
+        "Sha256": "00ded4c26ceadb652442a57312906a2789303b445cec0574e99f49bcd6f22e3e",
+        "Size": 30847916,
+        "Crc32": 3270224815
+      }
+    },
+    {
+      "Title": "Pocket Slaughter",
+      "Author": "SCF",
+      "Reference": {
+        "Id": 20567,
+        "ArchivePath": "levels/doom2/Ports/megawads/pckslgt-v2.zip",
+        "Sha256": "f914275b16c738fbb4dd8e59aaf1f0ac3ba2784bbdd4540f861fd16b266e3eed",
+        "Size": 1413695,
+        "Crc32": 1001121032
+      }
+    },
+    {
+      "Title": "Nostalgia",
+      "Author": "myolden",
+      "Reference": {
+        "Id": 20406,
+        "ArchivePath": "levels/doom2/Ports/megawads/nostalgia.zip",
+        "Sha256": "01c8b6911f906267c92bdb4fdfb049389deb2f1fc0bf8f42c42e2ba3e6902da5",
+        "Size": 3608526,
+        "Crc32": 3069055837
+      }
+    },
+    {
+      "Title": "Nensha",
+      "Author": "RonnieJamesDiner",
+      "Reference": {
+        "Id": 20363,
+        "ArchivePath": "levels/doom2/Ports/m-o/nensha.zip",
+        "Sha256": "47c93e491859aa93f98da6cc83736d3e683d0e36c6643e90c1bd8039088f58b9",
+        "Size": 1154206,
+        "Crc32": 2203379894
+      }
+    },
+    {
+      "Title": "Sign of Torment",
+      "Author": "Kain D.",
+      "Reference": {
+        "Id": 20118,
+        "ArchivePath": "levels/doom2/Ports/megawads/sot.zip",
+        "Sha256": "305b77e114cc19dc14dba0d8add5767f7e0973b94ed7a4a714e30915660c249f",
+        "Size": 47258724,
+        "Crc32": 3716356758
+      }
+    },
+    {
+      "Title": "Wretched Flesh",
+      "Author": "HALFCOOL",
+      "Reference": {
+        "Id": 20353,
+        "ArchivePath": "levels/doom2/Ports/v-z/wretchedflsh.zip",
+        "Sha256": "d6fefb470c463de54baddd4c85de83d541feb846208bc06d305370e16f58e629",
+        "Size": 2342487,
+        "Crc32": 2765434360
+      }
+    },
+    {
+      "Title": "Plutonia Revisited Community Project 2",
+      "Author": "\"Joshy\" Sealy et al.",
+      "Reference": {
+        "Id": 20404,
+        "ArchivePath": "levels/doom2/Ports/megawads/prcp2.zip",
+        "Sha256": "d955d3496e7fd3cacc4e4aa3da723eb7db3ea9c43ce6dd43209f6dd33af379de",
+        "Size": 14479834,
+        "Crc32": 2561836445
+      }
+    },
+    {
+      "Title": "Hydrosphere",
+      "Author": "Brian \"Bri\" Irving",
+      "Reference": {
+        "Id": 20281,
+        "ArchivePath": "levels/doom2/Ports/g-i/hydrosphere.zip",
+        "Sha256": "4a06584e790bc61ab5e2c75d61485af78d31185b227d8622cbd324ae928b8562",
+        "Size": 6205108,
+        "Crc32": 2020589119
+      }
+    },
+    {
+      "Title": "Caffeine Injection!",
+      "Author": "Misty",
+      "Reference": {
+        "Id": 20416,
+        "ArchivePath": "levels/doom2/Ports/a-c/caf_inj.zip",
+        "Sha256": "67adefdec84e031a510c5f70b5864821f62a38a60ad8c509c8cbb72c89ccc3a0",
+        "Size": 2390658,
+        "Crc32": 871816108
+      }
+    },
+    {
+      "Title": "Corrupted Cistern",
+      "Author": "Chris Lutz of The Chaos Crew",
+      "Reference": {
+        "Id": 20236,
+        "ArchivePath": "levels/doom2/Ports/a-c/cis-lutz.zip",
+        "Sha256": "f1e77ee904b53ed7ad067c1b5debe0e3b8968a6c9594136d9e2f5c6664f7524a",
+        "Size": 4934687,
+        "Crc32": 2894315737
+      }
+    },
+    {
+      "Title": "Azazel's Second Descent Beta",
+      "Author": "Bloodbath Giraffe",
+      "Reference": {
+        "Id": 20425,
+        "ArchivePath": "levels/doom2/Ports/megawads/azazeldescen.zip",
+        "Sha256": "1056277ad3e4e92311030b054ab032f36870b12348a3896d4d2ad849ea851aa3",
+        "Size": 31376184,
+        "Crc32": 2203857701
+      }
+    },
+    {
+      "Title": "100 Line Massacre",
+      "Author": "NinjaDelphox and Arsinikk",
+      "Reference": {
+        "Id": 20253,
+        "ArchivePath": "levels/doom2/megawads/100lnm.zip",
+        "Sha256": "3e5202e4f85a24bd046bcb94eec82c70eafe1eaa7b9554536b6c855cb29ec5d0",
+        "Size": 969307,
+        "Crc32": 2486267397
+      }
+    },
+    {
+      "Title": "The Box of a Thousand Demons",
+      "Author": "Thelokk",
+      "Reference": {
+        "Id": 20863,
+        "ArchivePath": "levels/doom2/Ports/megawads/boa2kd.zip",
+        "Sha256": "54240a05ab71bb930be87958a93c203a42c282c2ed8c2d3e572fe3bd47181a67",
+        "Size": 33520698,
+        "Crc32": 3461153951
+      }
+    },
+    {
+      "Title": "Irkalla",
+      "Author": "Stormwalker, Peerdolius, Phobus, SuperCupcakeTactics",
+      "Reference": {
+        "Id": 20277,
+        "ArchivePath": "levels/doom2/Ports/g-i/irkalla.zip",
+        "Sha256": "3c955b41369939eed20358b9a5d38eace92c678ebf12f24c805343aeee57a3f8",
+        "Size": 10141681,
+        "Crc32": 2308603548
+      }
+    },
+    {
+      "Title": "Jamal Jones Trilogy",
+      "Author": "Doomkid & Co, finalized by Mark Bloom & Cammy",
+      "Reference": {
+        "Id": 21670,
+        "ArchivePath": "levels/doom2/megawads/jj.zip",
+        "Sha256": "81ce5acedbdd325e93b478466b086b9ef5fb1d69afb42740fd96577fc99a6508",
+        "Size": 24193246,
+        "Crc32": 1770098677
+      }
+    }
+  ]
+}

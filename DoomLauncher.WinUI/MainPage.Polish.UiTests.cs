@@ -1422,9 +1422,8 @@ public sealed partial class MainPage
         ViewModel.SetCollectionArtworkPaths(new Dictionary<string, string> { [collectionTitle] = coverPath });
         try
         {
-            var url = new Uri("https://example.invalid/fixture.dl667pack");
-            var option = CreatePackageOption(new("Cacowards-2042.dl667pack", url, 1, null, false, "cover"));
-            var missing = CreatePackageOption(new("Unmatched-cover-fixture.dl667pack", url, 1, null, false, "missing"));
+            var option = CreatePackageOption(new("fixture", collectionTitle, []));
+            var missing = CreatePackageOption(new("missing", "Missing", []));
             option.Status = _app.Localization.Format("PackageFilesLocal", 1, 2);
             check(string.Equals(option.Artwork.UriSource.LocalPath, Path.GetFullPath(coverPath), StringComparison.OrdinalIgnoreCase),
                 $"Discover resolves the stored collection cover before rendering ({option.Artwork.UriSource})");

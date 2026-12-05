@@ -1,0 +1,468 @@
+{
+  "Id": "cacowards-2023",
+  "Name": "Cacowards 2023",
+  "Entries": [
+    {
+      "Title": "Heretic: Quest for the Crystal Skulls",
+      "Author": "Captain Toenail",
+      "Reference": {
+        "Id": 19590,
+        "ArchivePath": "levels/heretic/Ports/her_qfcs.zip",
+        "Sha256": "174985c598fc5f864132c3d881b8c00ec61ab2763ca71c3d45becbebcb96b642",
+        "Size": 2883316,
+        "Crc32": 2251541036
+      }
+    },
+    {
+      "Title": "1x1",
+      "Author": "brendondle, raddicted, SoulRunner, msx2plus, besus, Ravendesk, Rayziik, MasterMedi, Maribo, RedBoule",
+      "Reference": {
+        "Id": 20879,
+        "ArchivePath": "levels/doom2/Ports/megawads/1x1.zip",
+        "Sha256": "2c26583c8de1d0e699dbc2764f381456c2abd0d74a1bc138ad67c38d3616ff0f",
+        "Size": 45414309,
+        "Crc32": 1342339778
+      }
+    },
+    {
+      "Title": "BOOMER: Beyond Vanilla (v0.08.03)",
+      "Author": "Fernito",
+      "Reference": {
+        "Id": 20662,
+        "ArchivePath": "levels/doom2/Ports/a-c/boomer.zip",
+        "Sha256": "901c2dfff6ad225864ec0b69c37ab4cb94ca451041d33566e42d0a1b977966d3",
+        "Size": 11140732,
+        "Crc32": 3240239233
+      }
+    },
+    {
+      "Title": "Corruption",
+      "Author": "NinjaDelphox, EvilNeck, Arsinikk",
+      "Reference": {
+        "Id": 20790,
+        "ArchivePath": "levels/doom2/Ports/megawads/corruption.zip",
+        "Sha256": "b5bcc9e376d82bb913eb8a5807e144230262d9a998366c581abce64b7f087807",
+        "Size": 24090944,
+        "Crc32": 3659361799
+      }
+    },
+    {
+      "Title": "Glaive 3",
+      "Author": "EANB",
+      "Reference": {
+        "Id": 20717,
+        "ArchivePath": "levels/doom2/Ports/g-i/glaive3.zip",
+        "Sha256": "751ea6872c6b186901deecb1aae739659be69ae4ffaa98f2e831a7d3e5989b06",
+        "Size": 1615937,
+        "Crc32": 1253115201
+      }
+    },
+    {
+      "Title": "Jaded",
+      "Author": "lunchlunch",
+      "Reference": {
+        "Id": 20931,
+        "ArchivePath": "levels/doom2/Ports/j-l/jaded.zip",
+        "Sha256": "fa4fa0ee150a9db6c181930834ce3b2a0e4f6e2b6e8cd9ea5cc2ae4dee14abd6",
+        "Size": 4215677,
+        "Crc32": 1288771488
+      }
+    },
+    {
+      "Title": "Hexen: Veil of Darkness",
+      "Author": "Captain Toenail",
+      "Reference": {
+        "Id": 20928,
+        "ArchivePath": "levels/hexen/g-i/hexenvod.zip",
+        "Sha256": "80bc055ae7144c59d810a0170ebac01ee90f0e4b944de74d15794dfba7ce8193",
+        "Size": 15767755,
+        "Crc32": 612219566
+      }
+    },
+    {
+      "Title": "Tetanus",
+      "Author": "AD_79, Bobby (lolmcswagger), Egg Boy, myolden, Skronkidonk, T.Will, uber, Yugiboy85, ZeMystic",
+      "Reference": {
+        "Id": 20836,
+        "ArchivePath": "levels/doom2/s-u/ttns.zip",
+        "Sha256": "43b46b175ef1bc80ff58e434c10b6604c095fee78859a290aab75a50c236f59f",
+        "Size": 5199017,
+        "Crc32": 3333353526
+      }
+    },
+    {
+      "Title": "El Viaje de Diciembre",
+      "Author": "Cacodemon187 and Eye del Cul",
+      "Reference": {
+        "Id": 20809,
+        "ArchivePath": "levels/doom2/v-z/viaje.zip",
+        "Sha256": "f166d5f7dd2de7d9093b571a8bc97f62b7ef05f808cc95afe381f87497a2c2aa",
+        "Size": 1413053,
+        "Crc32": 3602252204
+      }
+    },
+    {
+      "Title": "The Ultimate Doom \"In Name Only\"",
+      "Author": "Cannonball, dobu gabu maru, and the UDINO team",
+      "Reference": {
+        "Id": 20953,
+        "ArchivePath": "levels/doom/Ports/megawads/udino.zip",
+        "Sha256": "8f234c836e332d9ca6114cdef5b99267097d5750f7f59eb2d0cd8e5759d387fb",
+        "Size": 14864518,
+        "Crc32": 892261327
+      }
+    },
+    {
+      "Title": "Head Trauma",
+      "Author": "AshtralFiend",
+      "Reference": {
+        "Id": 20938,
+        "ArchivePath": "levels/doom2/Ports/g-i/ht.zip",
+        "Sha256": "1426e8a4dbc475a8b0816fafdbc210d099636d09fac40d489db73783846bb745",
+        "Size": 7112256,
+        "Crc32": 3625316856
+      }
+    },
+    {
+      "Title": "Pina Colada",
+      "Author": "myolden, Weird Sandwich, Death Bear, Shawny, ViolentBeetle, Peccatum Mihzamiz, LordEntr0py, Steve88",
+      "Reference": {
+        "Id": 20917,
+        "ArchivePath": "levels/doom2/Ports/megawads/pinacola.zip",
+        "Sha256": "eb6c53f87bf7c799e92c2ae69f032f8571660632bc633d14f38d5aed281a387a",
+        "Size": 29946482,
+        "Crc32": 335597444
+      }
+    },
+    {
+      "Title": "Quoth the Raven",
+      "Author": "Various, Led by Death Bear and Egregor",
+      "Reference": {
+        "Id": 20936,
+        "ArchivePath": "levels/heretic/Ports/puss28_qtr.zip",
+        "Sha256": "e56ea6833f90ebe6846d763b2f831d088191c7ec5be6d8c7cc002eafe75267ff",
+        "Size": 28457589,
+        "Crc32": 2526937435
+      }
+    },
+    {
+      "Title": "The Settlements",
+      "Author": "dashlet",
+      "Reference": {
+        "Id": 20807,
+        "ArchivePath": "levels/doom2/Ports/s-u/settlements.zip",
+        "Sha256": "21c1b17fccc5189ed2a57b1597890abf3501d68bab6c7a1ce5e05dad8cc9f90e",
+        "Size": 2761181,
+        "Crc32": 3349785787
+      }
+    },
+    {
+      "Title": "What Lies Beneath",
+      "Author": "ViolentBeetle, Muumi, LordEntr0py, Pegleg, DFF, WeirdSandwich, Dac, myolden and Shawny",
+      "Reference": {
+        "Id": 20787,
+        "ArchivePath": "levels/doom2/Ports/v-z/whatlies.zip",
+        "Sha256": "71c95738f1f70fb2324fcc8815c023c453ae03460292ed62f02dade38d511814",
+        "Size": 9725572,
+        "Crc32": 3813247379
+      }
+    },
+    {
+      "Title": "Solve Et Coagula",
+      "Author": "Nicolas Monti",
+      "Reference": {
+        "Id": 20865,
+        "ArchivePath": "levels/doom/Ports/s-u/solvetco.zip",
+        "Sha256": "15bc906fa9c7f3bcad7c94bc7d5617eebf79144f4313eb5c068d924d1a1fdd21",
+        "Size": 1361867,
+        "Crc32": 2755875059
+      }
+    },
+    {
+      "Title": "Sepia",
+      "Author": "Petyan",
+      "Reference": {
+        "Id": 20690,
+        "ArchivePath": "levels/doom2/Ports/megawads/sepia.zip",
+        "Sha256": "07c4d7b722104d70f40286d66c34a08c870f60848d02fcbe0bc85965206abb5d",
+        "Size": 17843395,
+        "Crc32": 2386944757
+      }
+    },
+    {
+      "Title": "Machete",
+      "Author": "A2Rob",
+      "Reference": {
+        "Id": 20612,
+        "ArchivePath": "levels/doom2/Ports/megawads/machetefinal.zip",
+        "Sha256": "d7dba584a9f773e0759e6ca815ea5c1fe41548cab85c58c221d8d3cd6dc2147f",
+        "Size": 7143009,
+        "Crc32": 96213325
+      }
+    },
+    {
+      "Title": "The Diseases, and Casualties this year being 1632",
+      "Author": "Various, compiled by Dieting Hippo",
+      "Reference": {
+        "Id": 20587,
+        "ArchivePath": "levels/doom2/Ports/s-u/tdac1632.zip",
+        "Sha256": "a5f12a0cb6a39f9d6ab7fbcac49d52564cf43c2863547f255951ef925042b622",
+        "Size": 5848778,
+        "Crc32": 860375507
+      }
+    },
+    {
+      "Title": "Abscission",
+      "Author": "Snaxalotl \"Kyra\"",
+      "Reference": {
+        "Id": 20754,
+        "ArchivePath": "levels/doom2/megawads/abscission.zip",
+        "Sha256": "7b6ec663d0da9edb82224f07c00841810acc070ec1aa9aca7174cf156ad5919c",
+        "Size": 4299370,
+        "Crc32": 4040928377
+      }
+    },
+    {
+      "Title": "Austrian Avian Association",
+      "Author": "MundyC",
+      "Reference": {
+        "Id": 21128,
+        "ArchivePath": "levels/doom2/Ports/megawads/auavian.zip",
+        "Sha256": "1fb00ad0b32f27e042300a4b82eb3e1131ee7e7a225ce4c3e35e2569906a6062",
+        "Size": 37430419,
+        "Crc32": 833052829
+      }
+    },
+    {
+      "Title": "Shrine of the Silver Cyberprimate",
+      "Author": "The DBK",
+      "Reference": {
+        "Id": 21263,
+        "ArchivePath": "levels/doom2/Ports/d-f/dbk03-sotscp.zip",
+        "Sha256": "fb1e4321e1f8bad29edaf34a74b2633b5ac6faa4a851116a0ccbe6b93ade2dc5",
+        "Size": 10107683,
+        "Crc32": 1280544925
+      }
+    },
+    {
+      "Title": "Vesper Community Deathmatch",
+      "Author": "Doom Central Community.",
+      "Reference": {
+        "Id": 20835,
+        "ArchivePath": "levels/doom2/deathmatch/Ports/megawads/vesperdm.zip",
+        "Sha256": "82b82ba61e90b23e6d1f9878fe81293d4f0843acf3bf0c60051b0395741419d7",
+        "Size": 10421430,
+        "Crc32": 3190862189
+      }
+    },
+    {
+      "Title": "GOODWAD",
+      "Author": "msx2plus",
+      "Reference": {
+        "Id": 20699,
+        "ArchivePath": "levels/doom2/Ports/megawads/goodwad.zip",
+        "Sha256": "2e5aaa5f2794b8174b88716d754b23b598d00ba50a2b39165d2fc7dae487aead",
+        "Size": 6291631,
+        "Crc32": 2225840293
+      }
+    },
+    {
+      "Title": "Hardfest 2",
+      "Author": "Various",
+      "Reference": {
+        "Id": 21092,
+        "ArchivePath": "levels/doom2/Ports/megawads/hardfest2.zip",
+        "Sha256": "795e64adc0d26c8aa5b377c8311e9b4888dd84d725b29cd1df92156ea2632919",
+        "Size": 39377906,
+        "Crc32": 2712529149
+      }
+    },
+    {
+      "Title": "TNT 2: Devilution",
+      "Author": "Many. See the Credits section below",
+      "Reference": {
+        "Id": 21842,
+        "ArchivePath": "levels/doom2/megawads/tnt2.zip",
+        "Sha256": "63d538fc6b531c05374af4ea09edc7c8f4409a72874de600384bbda3b593dba2",
+        "Size": 18477038,
+        "Crc32": 893935884
+      }
+    },
+    {
+      "Title": "FLESHARMONIC",
+      "Author": "Jambon, Datacore, Nixx, Roofi, Duskolos, Alephany",
+      "Reference": {
+        "Id": 21006,
+        "ArchivePath": "levels/doom2/Ports/megawads/fhc.zip",
+        "Sha256": "6726a1ed1fcbe3b57a86ebd734128aa7a87dcceb03ffaa122e8c9955ec36499b",
+        "Size": 13659818,
+        "Crc32": 2138314915
+      }
+    },
+    {
+      "Title": "Doomed: By the Hour",
+      "Author": "finnks13 & Yumheart",
+      "Reference": {
+        "Id": 20817,
+        "ArchivePath": "levels/doom2/Ports/megawads/bythehour.zip",
+        "Sha256": "b1717b95670ac44566358299441fd03a1c936bb84017fb2296db34824b57ea95",
+        "Size": 2356794,
+        "Crc32": 2509057216
+      }
+    },
+    {
+      "Title": "Fallen Leaves",
+      "Author": "Brian \"Bri\" Irving",
+      "Reference": {
+        "Id": 20561,
+        "ArchivePath": "levels/doom2/Ports/d-f/fallenleaves.zip",
+        "Sha256": "57bb48bdc18c818a7fcee55b3aa1ebc40f7626f4981988f2442479f87f05665a",
+        "Size": 2955743,
+        "Crc32": 2389708312
+      }
+    },
+    {
+      "Title": "Nostalgia 2",
+      "Author": "myolden",
+      "Reference": {
+        "Id": 20901,
+        "ArchivePath": "levels/doom2/Ports/megawads/nost2.zip",
+        "Sha256": "4246f8441b52c85867967357a19bedd49dc0f571b5755cf0a88e03fc2e0415c8",
+        "Size": 6675191,
+        "Crc32": 2903244027
+      }
+    },
+    {
+      "Title": "Junkfood",
+      "Author": "Meowgi (Lead) 4shockblast, A1s, Arbys550, Billa, BiZ, brendondle, cassis, Colossus, Dan, dashiefrick",
+      "Reference": {
+        "Id": 20577,
+        "ArchivePath": "levels/doom2/Ports/megawads/junkfood.zip",
+        "Sha256": "4327167be14f6f3283d114333e1857b6e5fcd8aa6a4cf5b90837b8886a475ac6",
+        "Size": 12119046,
+        "Crc32": 274597166
+      }
+    },
+    {
+      "Title": "Junkfood 2: Summertime Slotter",
+      "Author": "Meowgi (Lead) 4shockblast, AltimaMantoid, Amnesia Silence, Arbys550, Argent Agent, Besus, Billa, Bre",
+      "Reference": {
+        "Id": 20834,
+        "ArchivePath": "levels/doom2/Ports/megawads/junkfood2.zip",
+        "Sha256": "7ee2a69a15ef9fa48705e18ee81e1bfac789fdc1cdea2feb1d9ccdbb69c59c6d",
+        "Size": 29923839,
+        "Crc32": 1485472111
+      }
+    },
+    {
+      "Title": "Alcazar",
+      "Author": "General Roasterock, Ravendesk, Jizzwardo",
+      "Reference": {
+        "Id": 20985,
+        "ArchivePath": "levels/doom2/Ports/a-c/alcazar.zip",
+        "Sha256": "cb1f7486ecb84cdbb70d6fcb0cb672de36456fab192e40c96fb429ab7220bacc",
+        "Size": 8770410,
+        "Crc32": 851854193
+      }
+    },
+    {
+      "Title": "Deep Breath",
+      "Author": "EduardoAndFriends",
+      "Reference": {
+        "Id": 20816,
+        "ArchivePath": "levels/doom2/Ports/d-f/dbreth.zip",
+        "Sha256": "51db3a1d98e0be431b4e119ea65af6ed9974b1569dfa17c6d5382c53db264a1f",
+        "Size": 2420502,
+        "Crc32": 1160158001
+      }
+    },
+    {
+      "Title": "Mudman",
+      "Author": "Eater29",
+      "Reference": {
+        "Id": 20852,
+        "ArchivePath": "levels/doom2/Ports/m-o/mudman.zip",
+        "Sha256": "6c24f064f76b61a7f367032c3a88f36e116addcbead96b4304736863633d42c3",
+        "Size": 4964972,
+        "Crc32": 907321065
+      }
+    },
+    {
+      "Title": "Deadliest Dem(o(li)ti)on",
+      "Author": "Scypek2",
+      "Reference": {
+        "Id": 20663,
+        "ArchivePath": "levels/doom2/d-f/demolit.zip",
+        "Sha256": "87472a0f4a873c6fe70c08a12d57ec3b14b4ac8e7fc083af716041584a016ec6",
+        "Size": 2683234,
+        "Crc32": 380361829
+      }
+    },
+    {
+      "Title": "Break//Point//",
+      "Author": "Major Arlene (lead), Jazzmaster, Guardsoul, Remmirath, Velvetic",
+      "Reference": {
+        "Id": 20591,
+        "ArchivePath": "levels/doom2/Ports/a-c/breakpoint.zip",
+        "Sha256": "22b159935de32c1e7d131e08d8e1fa6f5b6ac7917fc5ffc1ec054b3593b39167",
+        "Size": 72683852,
+        "Crc32": 713831659
+      }
+    },
+    {
+      "Title": "The Lost Magic",
+      "Author": "Vortale",
+      "Reference": {
+        "Id": 20553,
+        "ArchivePath": "levels/doom2/Ports/megawads/tlm.zip",
+        "Sha256": "8f28c40074fbbf20a82424bf36cea680b44094f38f4995550e1b0565328a9caf",
+        "Size": 8402221,
+        "Crc32": 4186677248
+      }
+    },
+    {
+      "Title": "I CANT GIVE YOU ANY THING",
+      "Author": "Maribo and friends",
+      "Reference": {
+        "Id": 20860,
+        "ArchivePath": "levels/doom2/Ports/megawads/icgya.zip",
+        "Sha256": "fbc3e8ff38665336265f1912f42ec3692385e7ec9e79f58906bb8838f2355e6e",
+        "Size": 20159727,
+        "Crc32": 2899723714
+      }
+    },
+    {
+      "Title": "Uroboros",
+      "Author": "Ravendesk",
+      "Reference": {
+        "Id": 20586,
+        "ArchivePath": "levels/doom2/Ports/s-u/uroboros.zip",
+        "Sha256": "fb374068a884a4edee37e1dce6072fc78652e285c5d80c08159bbf45117eef8c",
+        "Size": 9737895,
+        "Crc32": 528842129
+      }
+    },
+    {
+      "Title": "DIY",
+      "Author": "Community Project",
+      "Reference": {
+        "Id": 20468,
+        "ArchivePath": "levels/doom2/Ports/megawads/diy.zip",
+        "Sha256": "9e7b80f37e55c1703b444f91eee96db1a8b28831ef9f646ed04a7c50a14848f8",
+        "Size": 14934016,
+        "Crc32": 1497430466
+      }
+    },
+    {
+      "Title": "Vignettes of Deathmatch",
+      "Author": "EmZee712",
+      "Reference": {
+        "Id": 20614,
+        "ArchivePath": "levels/doom2/deathmatch/Ports/megawads/vodm.zip",
+        "Sha256": "8a9733c9bfa0d55d53035f2eeb453ee7101391f9be3cbc67ba0e231dfd9917d9",
+        "Size": 2337770,
+        "Crc32": 3561644882
+      }
+    }
+  ]
+}

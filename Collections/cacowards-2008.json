@@ -1,0 +1,171 @@
+{
+  "Id": "cacowards-2008",
+  "Name": "Cacowards 2008",
+  "Entries": [
+    {
+      "Title": "Back to Basics",
+      "Author": "Espi",
+      "Reference": {
+        "Id": 15174,
+        "ArchivePath": "levels/doom/a-c/b2b.zip",
+        "Sha256": "96eaafa704eca18d868fa498bcb93eb5e2375a36fc9e41ae743c4d9118ccca45",
+        "Size": 1456512,
+        "Crc32": 2039809738
+      }
+    },
+    {
+      "Title": "Community Is Falling 3",
+      "Author": "Samuel Villarreal",
+      "Reference": {
+        "Id": 15252,
+        "ArchivePath": "levels/doom2/Ports/megawads/cif3.zip",
+        "Sha256": "fa702c157ac53c9c31f57c90af9578d9c62effe65a6548b93eea177979b4654a",
+        "Size": 47726719,
+        "Crc32": 60212382
+      }
+    },
+    {
+      "Title": "32in24 7: Return of the Night of Capture the Flag",
+      "Author": "The 32in24 team!",
+      "Reference": {
+        "Id": 15397,
+        "ArchivePath": "levels/doom2/deathmatch/Ports/megawads/32in24-7.zip",
+        "Sha256": "ca03a04160348489eb060611fb7c751e509fc0e5a44481cf09216e4ea550f741",
+        "Size": 11784320,
+        "Crc32": 3740514934
+      }
+    },
+    {
+      "Title": "BGPA Missions Liberation",
+      "Author": "Nigel \"Enjay\" Rowand",
+      "Reference": {
+        "Id": 15457,
+        "ArchivePath": "levels/doom2/Ports/m-o/njbgpabh.zip",
+        "Sha256": "9842f3b451d54071d2dd071a5995f52623a623e5a636dd4f68296a5db6e6797d",
+        "Size": 42441234,
+        "Crc32": 2682549857
+      }
+    },
+    {
+      "Title": "Cold as Hell: Special Edition",
+      "Author": "Jon \"JonnyFive\" Washburn",
+      "Reference": {
+        "Id": 15496,
+        "ArchivePath": "levels/doom2/Ports/a-c/cah_se.zip",
+        "Sha256": "d13798a7082b350d55e5045eaa34a06d77c18ffdebec5c91b692a7204d38a198",
+        "Size": 50416926,
+        "Crc32": 392846848
+      }
+    },
+    {
+      "Title": "Deus Vult II",
+      "Author": "Huy Pham",
+      "Reference": {
+        "Id": 15238,
+        "ArchivePath": "levels/doom2/Ports/d-f/dvii-1i.zip",
+        "Sha256": "616863b4b9fac45cfa0992a1192ec4e17abab6c121c79de96825099738407209",
+        "Size": 79416381,
+        "Crc32": 2724049432
+      }
+    },
+    {
+      "Title": "Gravity",
+      "Author": "Alexander \"Eternal\" S. (aka Deadall):",
+      "Reference": {
+        "Id": 15467,
+        "ArchivePath": "levels/doom2/Ports/g-i/gravity.zip",
+        "Sha256": "70a541065b35692a12d8068ce1369e11590214a128fdd6cc1293caf48ff54f80",
+        "Size": 1341496,
+        "Crc32": 3903440175
+      }
+    },
+    {
+      "Title": "Thunderpeak",
+      "Author": "Björn \"Vader\" Ostmann",
+      "Reference": {
+        "Id": 15409,
+        "ArchivePath": "levels/doom2/Ports/s-u/thunpeak.zip",
+        "Sha256": "14eb5056115fdc67941268f6450c86320593fd7c78be6d95f5f3f2eda39be9f4",
+        "Size": 9255945,
+        "Crc32": 1780045661
+      }
+    },
+    {
+      "Title": "Escape from Castle Chezcrea",
+      "Author": "Paul Hiebert aka Creaphis",
+      "Reference": {
+        "Id": 15220,
+        "ArchivePath": "levels/doom2/Ports/a-c/crea_one.zip",
+        "Sha256": "1def31e89d108ed058ab26e95c2054d13b89f57bb5e924795e6863d6d0d952ee",
+        "Size": 692059,
+        "Crc32": 642808168
+      }
+    },
+    {
+      "Title": "Eternal DOOM IV: Return from Oblivion",
+      "Author": "TeamTNT",
+      "Reference": {
+        "Id": 15193,
+        "ArchivePath": "themes/TeamTNT/ed4_rfo/ed4_rfo1.zip",
+        "Sha256": "c1d2195c75e44c311955b4b423a5c5971f77f5dd14f44455481caa1861f66053",
+        "Size": 16182818,
+        "Crc32": 2556215824
+      }
+    },
+    {
+      "Title": "UAC Military Nightmare (updated version)",
+      "Author": "Terry (Re-uploaded by the Neo-HC clan)",
+      "Reference": {
+        "Id": 17641,
+        "ArchivePath": "themes/terrywads/uacmnnew.zip",
+        "Sha256": "c439594c92fd6ee7acaecb2305c2d48fbc5f0ffeb0f93521746deb90a9a9daba",
+        "Size": 4118440,
+        "Crc32": 3335010146
+      }
+    },
+    {
+      "Title": "Diaz: Last Hours of Purity (WW Hits Collection)",
+      "Author": "wildweasel",
+      "Reference": {
+        "Id": 15465,
+        "ArchivePath": "combos/wwhcdiaz.zip",
+        "Sha256": "4153d1bb6ae977b3f96924304fa4fc5aee81f31719146bcb82749feded045f76",
+        "Size": 11565019,
+        "Crc32": 2884050282
+      }
+    },
+    {
+      "Title": "Action Doom 2: Urban Brawl Reloaded",
+      "Author": "Stephen Browning (Scuba Steve); Action Doom team",
+      "Reference": {
+        "Id": 15430,
+        "ArchivePath": "levels/doom2/Ports/a-c/action2.zip",
+        "Sha256": "69414878483ed05b0ed39fc15f3b0affb2e7de9b154d9a9064eacb884f28c45c",
+        "Size": 104770855,
+        "Crc32": 3585348905
+      }
+    },
+    {
+      "Title": "Remain 3",
+      "Author": "Alexander \"Eternal\" S. (aka Deadall)",
+      "Reference": {
+        "Id": 15426,
+        "ArchivePath": "levels/doom2/Ports/p-r/riii.zip",
+        "Sha256": "c84275353305f18a597fc9640e4a90e0593f917a0dce4f1368df559e8af3949e",
+        "Size": 9054853,
+        "Crc32": 178586817
+      }
+    },
+    {
+      "Title": "XXXI CyberSky",
+      "Author": "Alexander \"Eternal\" S. (aka Deadall)",
+      "Reference": {
+        "Id": 15434,
+        "ArchivePath": "levels/doom2/Ports/a-c/cybersky.zip",
+        "Sha256": "5e1b7e4681fb0551ab8cfefc2e7a4ae8cebe402a4ded4c8060dc0f6b822d0d58",
+        "Size": 1527829,
+        "Crc32": 821113270
+      }
+    }
+  ]
+}

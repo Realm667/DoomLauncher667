@@ -6,9 +6,10 @@ public sealed partial class UiLocalization
     {
         string[][] rows =
         [
-            ["RepositoryPackages", "Community packages", "Community-Packages", "Paquets communautaires", "Paquetes de la comunidad"],
+            ["RepositoryPackages", "Curated collections", "Kuratierte Collections", "Collections sélectionnées", "Colecciones seleccionadas"],
+            ["OfflineCollectionCatalog", "Local catalog · /idgames", "Lokaler Katalog · /idgames", "Catalogue local · /idgames", "Catálogo local · /idgames"],
             ["RefreshPackagesText", "Refresh packages", "Packages aktualisieren", "Actualiser les paquets", "Actualizar paquetes"],
-            ["CheckingPackages", "Checking GitHub packages and your library…", "GitHub-Packages und Bibliothek werden geprüft …", "Vérification des paquets GitHub et de la bibliothèque…", "Comprobando los paquetes de GitHub y la biblioteca…"],
+            ["CheckingPackages", "Checking installed archives…", "Installierte Archive werden geprüft …", "Vérification des archives installées…", "Comprobando los archivos instalados…"],
             ["PackageFilesLocal", "{0} of {1} mods installed", "{0} von {1} Mods installiert", "{0} mods sur {1} installés", "{0} de {1} mods instalados"],
             ["PackageListEmpty", "No packages published yet.", "Bisher wurden keine Packages veröffentlicht.", "Aucun paquet publié pour le moment.", "Aún no se han publicado paquetes."],
             ["PackageStateUnknown", "Installation status unavailable", "Installationsstatus unbekannt", "État d’installation inconnu", "Estado de instalación desconocido"],

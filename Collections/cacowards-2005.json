@@ -1,0 +1,171 @@
+{
+  "Id": "cacowards-2005",
+  "Name": "Cacowards 2005",
+  "Entries": [
+    {
+      "Title": "Altar of Evil",
+      "Author": "Dutch Devil",
+      "Reference": {
+        "Id": 13700,
+        "ArchivePath": "levels/doom2/Ports/a-c/altar666.zip",
+        "Sha256": "a586e83319625284991f89f53216254d3f81a826e3b009ef7a1e5d2e91c132d8",
+        "Size": 3042304,
+        "Crc32": 3918150927
+      }
+    },
+    {
+      "Title": "Ultimate Simplicity",
+      "Author": "Agent Spork",
+      "Reference": {
+        "Id": 15043,
+        "ArchivePath": "levels/doom2/Ports/megawads/sp_usimp.zip",
+        "Sha256": "97b50d30a895111b6ccf2d3fbc26f332bfc70d258ac3831cf2b801a817e3a532",
+        "Size": 15970041,
+        "Crc32": 3311749057
+      }
+    },
+    {
+      "Title": "Scythe 2. Version 2",
+      "Author": "Erik Alm",
+      "Reference": {
+        "Id": 13600,
+        "ArchivePath": "levels/doom2/Ports/megawads/scythe2.zip",
+        "Sha256": "0d5c1ab9d0152f5f1cf7a0d4ca2f41f5a6ac2986fa6ee850504d1d49e020cd8d",
+        "Size": 10584383,
+        "Crc32": 2399546962
+      }
+    },
+    {
+      "Title": "Ni'mRoD - Project Doom",
+      "Author": "Team Future",
+      "Reference": {
+        "Id": 14015,
+        "ArchivePath": "deathmatch/skulltag/nimrodpd.zip",
+        "Sha256": "b2863ea9e51c3c1d5618f8686a7e43b77c1c938e42d64350fc60aa074cf07d31",
+        "Size": 16184942,
+        "Crc32": 1059891279
+      }
+    },
+    {
+      "Title": "Congestion 1024",
+      "Author": "Various mappers",
+      "Reference": {
+        "Id": 13958,
+        "ArchivePath": "levels/doom2/Ports/megawads/1024.zip",
+        "Sha256": "20a96780cf6162036170aa82a3c3513e13e0747516d5bb5b320b7b821d856765",
+        "Size": 3757369,
+        "Crc32": 1000506505
+      }
+    },
+    {
+      "Title": "Crimson Canyon",
+      "Author": "J S Graham",
+      "Reference": {
+        "Id": 13317,
+        "ArchivePath": "levels/doom2/Ports/a-c/crmsn37.zip",
+        "Sha256": "5f0734d527de920e06a616d2f057c8a8d75ce9cf30ee1475a3a59d63c3294ef9",
+        "Size": 1586941,
+        "Crc32": 1467748530
+      }
+    },
+    {
+      "Title": "Kama Sutra",
+      "Author": "Adolf \"Gusta\" Vojta, Jakub \"_Method_\" Razak",
+      "Reference": {
+        "Id": 13290,
+        "ArchivePath": "levels/doom2/megawads/ksutra.zip",
+        "Sha256": "d4dd21e41633f497bdb1cf4ec6ed8c96d1065ce30430b96a57f7914f1506ee65",
+        "Size": 5033142,
+        "Crc32": 246251986
+      }
+    },
+    {
+      "Title": "Suspended in Dusk",
+      "Author": "Espi",
+      "Reference": {
+        "Id": 13851,
+        "ArchivePath": "levels/doom2/s-u/sid.zip",
+        "Sha256": "a6784083ed1bb418918a0ae7f0d4bb59a71935257cdf46712960b817fc2c34f1",
+        "Size": 1924885,
+        "Crc32": 3345210152
+      }
+    },
+    {
+      "Title": "Temple of Chaos 2 - Warped Reality",
+      "Author": "Agent Spork",
+      "Reference": {
+        "Id": 13402,
+        "ArchivePath": "levels/doom2/s-u/sp_chao2.zip",
+        "Sha256": "f773fe5fe6ede07abcf5956c79f53da7b7da53f667bb2cf11851a69358e33e96",
+        "Size": 1733113,
+        "Crc32": 1823357166
+      }
+    },
+    {
+      "Title": "HeDRoX",
+      "Author": "Rodrigo Acevedo",
+      "Reference": {
+        "Id": 13458,
+        "ArchivePath": "levels/doom2/Ports/g-i/hedrox.zip",
+        "Sha256": "fa4edbda1ad31a5acdd61f124c921518d17a8dd30c37a9b066252a6c91133ad1",
+        "Size": 514622,
+        "Crc32": 3673069227
+      }
+    },
+    {
+      "Title": "Hi-Tech Hell 2 - Alien Tech",
+      "Author": "Simo Malinen",
+      "Reference": {
+        "Id": 13603,
+        "ArchivePath": "levels/doom2/Ports/g-i/hth2.zip",
+        "Sha256": "95436f773fc6bfb03d7b85f967746ed9c666a8cb463055f3e8c2c2c6cdbcd3c4",
+        "Size": 3220719,
+        "Crc32": 1261875239
+      }
+    },
+    {
+      "Title": "Total Control",
+      "Author": "Dutch Devil",
+      "Reference": {
+        "Id": 13845,
+        "ArchivePath": "levels/doom2/Ports/s-u/total666.zip",
+        "Sha256": "7b55735aabaaed297bd7ed6373806ec9aeec68c1d1cd23da29c86f2f34f448a7",
+        "Size": 2275844,
+        "Crc32": 3761410746
+      }
+    },
+    {
+      "Title": "Jägermörder 02 Terra Nova",
+      "Author": "Derek MacDonald aka Afterglow",
+      "Reference": {
+        "Id": 13722,
+        "ArchivePath": "levels/doom2/Ports/d-f/dmdjm02.zip",
+        "Sha256": "0aa720b8422e65bfa6bc26a845cf3af8944f8245261dec0dbf50ab79220139f5",
+        "Size": 907261,
+        "Crc32": 1275566582
+      }
+    },
+    {
+      "Title": "Happy Time Circus",
+      "Author": "Shitbag",
+      "Reference": {
+        "Id": 13488,
+        "ArchivePath": "levels/doom2/Ports/a-c/circus666.zip",
+        "Sha256": "a504dbf8204a782d509fdbbefae03b25312763aeddb16e39900d204d2e477a53",
+        "Size": 2614455,
+        "Crc32": 461314122
+      }
+    },
+    {
+      "Title": "For Whom The Bell Tolls",
+      "Author": "didy",
+      "Reference": {
+        "Id": 13934,
+        "ArchivePath": "levels/doom2/Ports/a-c/belltoll.zip",
+        "Sha256": "a5a800c686a63c848535c21c84ed3e1365c117cc2f6686f54bacae441a92d93b",
+        "Size": 1670699,
+        "Crc32": 2021095812
+      }
+    }
+  ]
+}

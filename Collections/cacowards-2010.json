@@ -1,0 +1,193 @@
+{
+  "Id": "cacowards-2010",
+  "Name": "Cacowards 2010",
+  "Entries": [
+    {
+      "Title": "Arcadia Demade",
+      "Author": "JP LeBreton",
+      "Reference": {
+        "Id": 16179,
+        "ArchivePath": "levels/doom2/Ports/a-c/arcadia.zip",
+        "Sha256": "9587cc3d00d4a79e9cdca980e1b027147307e0fe9e3adad1dd763daf33aed962",
+        "Size": 641726,
+        "Crc32": 843229274
+      }
+    },
+    {
+      "Title": "Valhalla",
+      "Author": "Ed Cripps",
+      "Reference": {
+        "Id": 16255,
+        "ArchivePath": "levels/doom2/Ports/m-o/ma_val.zip",
+        "Sha256": "fb6902c41c3c3709f4b787502bf1d4109c3e13cd80c3dbc47f5291239c844dcd",
+        "Size": 9263434,
+        "Crc32": 751313369
+      }
+    },
+    {
+      "Title": "Heretic - Curse of D'sparil",
+      "Author": "Kristian 'Kristus' Käll Featuring my brother Karl Käll, who made the secret map.",
+      "Reference": {
+        "Id": 15999,
+        "ArchivePath": "levels/heretic/Ports/curse.zip",
+        "Sha256": "ba05d0f8616b6d9526adcf7b0ee602706cf7cec8e1d0a12766c35ade5ec2396a",
+        "Size": 4772021,
+        "Crc32": 3146921398
+      }
+    },
+    {
+      "Title": "Serpent: Resurrection",
+      "Author": "Stephen Clark (The Ultimate DooMer)",
+      "Reference": {
+        "Id": 16211,
+        "ArchivePath": "levels/hexen/s-u/serpent.zip",
+        "Sha256": "f0811cff6d19d7b928afa5f1f10688e909fdfa65d897e066ee0e55defd934443",
+        "Size": 66400934,
+        "Crc32": 2884561098
+      }
+    },
+    {
+      "Title": "Speed of Doom",
+      "Author": "Joshy and Darkwave0000",
+      "Reference": {
+        "Id": 16040,
+        "ArchivePath": "levels/doom2/Ports/megawads/sodfinal.zip",
+        "Sha256": "005288821f88e25977a40d817c23dbd5784caf5fe255376d7c6f04ad16b341e0",
+        "Size": 9261369,
+        "Crc32": 1148503374
+      }
+    },
+    {
+      "Title": "EPIC 2",
+      "Author": "Alexander \"Eternal\" S.",
+      "Reference": {
+        "Id": 16262,
+        "ArchivePath": "levels/doom2/megawads/epic2.zip",
+        "Sha256": "678c6dc804687f1bd68f82b739ed75ae3fde0c867be4abbf3311908ee945de4c",
+        "Size": 17293561,
+        "Crc32": 1162624277
+      }
+    },
+    {
+      "Title": "Realm of Cheogsh",
+      "Author": "Shadowman",
+      "Reference": {
+        "Id": 16174,
+        "ArchivePath": "levels/doom2/Ports/p-r/roch.zip",
+        "Sha256": "1c3fb1a3c7a399560a704c6a327d648dde44b2ef22edff5b6d0a1e5d7343fe2e",
+        "Size": 36211070,
+        "Crc32": 1267786309
+      }
+    },
+    {
+      "Title": "Unloved",
+      "Author": "Paul Schneider",
+      "Reference": {
+        "Id": 16060,
+        "ArchivePath": "levels/doom2/Ports/s-u/unloved.zip",
+        "Sha256": "51888638202d7e6063173c01c3177dec33feacbf00c5e82a7db057e50c78a52a",
+        "Size": 42916273,
+        "Crc32": 2467196504
+      }
+    },
+    {
+      "Title": "Temple of the Lizard Men 2",
+      "Author": "Alando1 (Alan)",
+      "Reference": {
+        "Id": 16274,
+        "ArchivePath": "levels/doom2/Ports/j-l/lmtmpl2.zip",
+        "Sha256": "ff09db5aaeff12767fc34e9222e847e0ad813bb733a38a51be0d103b9f5c883c",
+        "Size": 23557548,
+        "Crc32": 3269234614
+      }
+    },
+    {
+      "Title": "Paranoid",
+      "Author": "The Persecution Complex",
+      "Reference": {
+        "Id": 16290,
+        "ArchivePath": "levels/doom2/Ports/p-r/paranoid.zip",
+        "Sha256": "06a99a3e67b106e1a2223f75bb43c254bfe95b1453e0d7251c532f0c82152252",
+        "Size": 77976728,
+        "Crc32": 4011570477
+      }
+    },
+    {
+      "Title": "Stronghold",
+      "Author": "Various (see below for a more detailed listing)",
+      "Reference": {
+        "Id": 16248,
+        "ArchivePath": "levels/doom2/Ports/megawads/strhedge.zip",
+        "Sha256": "da05ae695568cdeca3b6e16d10ac5582e354e247a387394a7cca96be870632de",
+        "Size": 154717831,
+        "Crc32": 690271767
+      }
+    },
+    {
+      "Title": "TurboCharged ARCADE! - The Sequel Episode!",
+      "Author": "Xaser & Jimmy",
+      "Reference": {
+        "Id": 16299,
+        "ArchivePath": "levels/doom2/Ports/s-u/turbotwo.zip",
+        "Sha256": "1230f86034198de08e798d5e7a4006d7cd145341849846a36fa04fe6bbe32a3e",
+        "Size": 1646822,
+        "Crc32": 2471955993
+      }
+    },
+    {
+      "Title": "UAC Ultra (v1.2)",
+      "Author": "40oz & Super Jamie",
+      "Reference": {
+        "Id": 16038,
+        "ArchivePath": "levels/doom2/Ports/s-u/uacultra.zip",
+        "Sha256": "58ebd0fa2fc0ef26fbcd4908a5cb08dbccacc637613db7cb73cec682a863a5a5",
+        "Size": 2309100,
+        "Crc32": 3699150687
+      }
+    },
+    {
+      "Title": "Drip Feed",
+      "Author": "IORI",
+      "Reference": {
+        "Id": 16084,
+        "ArchivePath": "levels/doom2/Ports/d-f/dripfeed.zip",
+        "Sha256": "54d3c860e1ade36f556dd58b17138efc110ed602be00b998d116b9cb222504fa",
+        "Size": 675805,
+        "Crc32": 2173054840
+      }
+    },
+    {
+      "Title": "Beyond Revivial",
+      "Author": "Fiend",
+      "Reference": {
+        "Id": 16273,
+        "ArchivePath": "levels/doom2/Ports/p-r/revival.zip",
+        "Sha256": "6efa5db10b5d44ddf5b000c675d6170b339795135cb82d1ea438d922000c3752",
+        "Size": 4191710,
+        "Crc32": 2236058215
+      }
+    },
+    {
+      "Title": "Base Ganymede: Episode 2",
+      "Author": "Adam \"Khorus\" Woodmansey",
+      "Reference": {
+        "Id": 16256,
+        "ArchivePath": "levels/doom/a-c/bge2.zip",
+        "Sha256": "d94f3af51a0c81ac955b074826ee560d0eaa1fa75c813b46c5005a362bc2a7e2",
+        "Size": 753306,
+        "Crc32": 1003365740
+      }
+    },
+    {
+      "Title": "DOOM: Threshold Of Pain",
+      "Author": "John Gourley AKA scalliano",
+      "Reference": {
+        "Id": 16196,
+        "ArchivePath": "levels/doom2/Ports/s-u/scl_top.zip",
+        "Sha256": "87947d7326db7b5e326cac27de2eccb4569f221cb5c284d447396998637dd64a",
+        "Size": 42838364,
+        "Crc32": 3602477092
+      }
+    }
+  ]
+}

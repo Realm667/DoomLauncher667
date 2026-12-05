@@ -16,12 +16,15 @@ remains its inspiration and the source of the migration compatibility work.
 
 == Download
 
-The current stable release is *1.1.0*.
-Download its Windows x64 ZIP from the
-https://github.com/Realm667/DoomLauncher667/releases/tag/v1.1.0[Download Doom Launcher 667 1.1]
+Download the Windows x64 ZIP from the
+https://github.com/Realm667/DoomLauncher667/releases/latest[latest stable release]
 or browse https://github.com/Realm667/DoomLauncher667/releases[all releases].
 Extract the complete archive into a writable folder and launch
 `DoomLauncher667.exe`.
+
+Discover checks the link:Collections/[Collections directory] at startup for new
+collections and revisions, including the Cacowards years from 2004 through 2025.
+Importing a collection downloads verified original archives from `/idgames`.
 
 The **download** is self-contained; a separate .NET installation is not required.
 On first start, a guided setup can scan portable IWAD, source-port and mod

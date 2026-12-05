@@ -77,6 +77,7 @@ public sealed partial class MainPage : Page
                 game.RefreshNewBadge();
         };
         Loaded += (_, _) => _newBadgeTimer.Start();
+        Loaded += (_, _) => { _collectionFeedTask ??= UpdateCollectionFeedAsync(); };
         DebugNavigationItem.Visibility = _app.IsDebugMode
             ? Visibility.Visible
             : Visibility.Collapsed;

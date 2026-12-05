@@ -3,7 +3,7 @@ using DoomLauncher.WinUI.Services;
 
 internal static class RepositoryPackageTests
 {
-    internal static void Run()
+    internal static async Task RunAsync()
     {
         var root = Directory.CreateTempSubdirectory("dl667-package-test");
         try
@@ -12,17 +12,10 @@ internal static class RepositoryPackageTests
             var bytes = new byte[32768];
             new Random(73).NextBytes(bytes);
             File.WriteAllBytes(mod, bytes);
-            using var stream = new MemoryStream();
-            using (var zip = new ZipArchive(stream, ZipArchiveMode.Create, leaveOpen: true))
-            {
-                zip.CreateEntryFromFile(mod, "entries/0001/game/original.wad", CompressionLevel.NoCompression);
-                zip.CreateEntry("entries/0001/artwork/cover.png");
-                zip.CreateEntry("manifest.json");
-            }
-            var file = stream.ToArray();
-            var start = file.Length - 512;
-            var member = GitHubPackages.ReadDirectory(file[start..], start)!.Single();
-            var repository = new GitHubPackages();
+            var crc = new SharpCompress.Compressors.Deflate.CRC32();
+            crc.SlurpBlock(bytes, 0, bytes.Length);
+            var member = new PackageMember(bytes.Length, unchecked((uint)crc.Crc32Result));
+            var repository = new InstalledPackageFiles();
             var sizes = new HashSet<long> { member.Size };
             if (!repository.Installed([mod], sizes, default).SetEquals([member]))
                 throw new InvalidOperationException("Renamed package member missing.");
@@ -34,7 +27,32 @@ internal static class RepositoryPackageTests
             File.Delete(mod);
             if (repository.Installed([mod], sizes, default).Count != 0)
                 throw new InvalidOperationException("Deleted package member counted as installed.");
-            Console.WriteLine("PASS Discover package ZIP directory, renamed archives, same-size replacements and missing files");
+            var years = DiscoverCatalogFeed.Parse(DiscoverCatalog.BuiltInFiles);
+            var identities = new Dictionary<int, PackageArchiveReference>();
+            foreach (var year in years)
+            {
+                var package = Path.Combine(root.FullName, year.Id + ".dl667pack");
+                await DiscoverCatalog.WritePackageAsync(year, package, default);
+                using var zip = ZipFile.OpenRead(package);
+                using var manifest = System.Text.Json.JsonDocument.Parse(zip.GetEntry("manifest.json")!.Open());
+                var entries = manifest.RootElement.GetProperty("Entries").EnumerateArray().ToArray();
+                var names = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+                if (entries.Length != year.Entries.Length || zip.Entries.Count != entries.Length + 1)
+                    throw new Exception("Unexpected embedded content.");
+                foreach (var entry in entries)
+                {
+                    var path = entry.GetProperty("GameArchive").GetString()!;
+                    var id = entry.GetProperty("IdGamesId").GetInt32();
+                    var reference = await PackageArchiveReference.ReadAsync(zip, path, id, default);
+                    if (!names.Add(Path.GetFileName(path)) || identities.TryGetValue(id, out var previous) && previous != reference ||
+                        !entry.GetProperty("CatalogMetadataOnly").GetBoolean() ||
+                        entry.GetProperty("Collections")[0].GetString() != year.Name)
+                        throw new Exception("Inconsistent built-in collection.");
+                    identities[id] = reference;
+                }
+            }
+            await DiscoverCatalogFeedTests.RunAsync(root.FullName);
+            Console.WriteLine($"PASS {years.Count} built-in collections, {years.Sum(year => year.Entries.Length)} references, {identities.Count} distinct archives, renamed, replaced and missing archives");
         }
         finally { root.Delete(recursive: true); }
     }
