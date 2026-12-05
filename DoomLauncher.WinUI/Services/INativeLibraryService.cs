@@ -408,7 +408,8 @@ public sealed record PortableBundleExportOptions(
     bool IncludeCollections,
     IReadOnlySet<int> FavoriteGameFileIds,
     IReadOnlyDictionary<string, string> CollectionArtworkPaths,
-    IReadOnlySet<string> LibraryFilterCollections);
+    IReadOnlySet<string> LibraryFilterCollections,
+    bool IncludeMapPreviews = false);
 
 public sealed record PortableBundleImportOptions(
     bool IncludeGeneralMetadata,
@@ -416,7 +417,8 @@ public sealed record PortableBundleImportOptions(
     bool IncludeScreenshots,
     bool IncludeTitleArtwork,
     bool IncludeCollections,
-    IReadOnlyDictionary<string, ImportFileConflictResolution>? ConflictResolutions = null);
+    IReadOnlyDictionary<string, ImportFileConflictResolution>? ConflictResolutions = null,
+    bool IncludeMapPreviews = false);
 
 public sealed record PortableBundleInspection(
     int FormatVersion,
@@ -426,7 +428,8 @@ public sealed record PortableBundleInspection(
     bool ContainsScreenshots,
     bool ContainsTitleArtwork,
     bool ContainsCollections,
-    IReadOnlyList<PortableBundleEntryInspection> Entries);
+    IReadOnlyList<PortableBundleEntryInspection> Entries,
+    bool ContainsMapPreviews = false);
 
 public sealed record PortableBundleEntryInspection(
     string FileName,
@@ -440,7 +443,8 @@ public sealed record PortableBundleImportResult(
     IReadOnlySet<int> FavoriteGameFileIds,
     IReadOnlyDictionary<string, string> CollectionArtworkPaths,
     IReadOnlySet<string> LibraryFilterCollections,
-    IReadOnlyList<int> NewModIds);
+    IReadOnlyList<int> NewModIds,
+    IReadOnlyDictionary<int, int> ImportedMapPreviewCounts);
 
 public interface IFirstSetupService
 {

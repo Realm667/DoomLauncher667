@@ -537,6 +537,7 @@ try
     await BulkMetadataTests.RunAsync();
     await DiscoverLoadingTests.RunAsync();
     RepositoryPackageTests.Run();
+    await PortableMapPreviewTests.RunAsync();
     PerformanceTests.VerifyReconciliation();
     await ExpansionTests.RunAsync();
     Check(

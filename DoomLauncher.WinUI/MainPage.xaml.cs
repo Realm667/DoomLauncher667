@@ -1458,6 +1458,13 @@ public sealed partial class MainPage : Page
             IsChecked = inspection.ContainsScreenshots,
             IsEnabled = inspection.ContainsScreenshots,
         };
+        var mapPreviewsCheck = new CheckBox
+        {
+            Name = "ImportMapPreviews",
+            Content = Strings["PackageMapPreviews"],
+            IsChecked = inspection.ContainsMapPreviews,
+            IsEnabled = inspection.ContainsMapPreviews,
+        };
         var titleArtworkCheck = new CheckBox
         {
             Content = Strings["ImportTitleArtwork"],
@@ -1470,44 +1477,9 @@ public sealed partial class MainPage : Page
             IsChecked = inspection.ContainsCollections,
             IsEnabled = inspection.ContainsCollections,
         };
-        foreach (var checkBox in new[]
-                 {
-                     generalMetadataCheck,
-                     personalMetadataCheck,
-                     screenshotsCheck,
-                     titleArtworkCheck,
-                     collectionsCheck,
-                 })
-        {
-            ApplyGreenCheckBox(checkBox);
-        }
-        var optionsDialog = new ContentDialog
-        {
-            XamlRoot = XamlRoot,
-            Title = Strings["ImportPackageOptions"],
-            Content = new StackPanel
-            {
-                Width = 560,
-                Spacing = 12,
-                Children =
-                {
-                    new TextBlock
-                    {
-                        Text = Strings["ImportPackageOptionsDescription"],
-                        TextWrapping = TextWrapping.Wrap,
-                    },
-                    generalMetadataCheck,
-                    personalMetadataCheck,
-                    screenshotsCheck,
-                    titleArtworkCheck,
-                    collectionsCheck,
-                },
-            },
-            PrimaryButtonText = Strings["ImportAction"],
-            CloseButtonText = Strings["Cancel"],
-            DefaultButton = ContentDialogButton.Primary,
-        };
-        ApplyDialogTheme(optionsDialog);
+        var optionsDialog = CreatePackageContentsDialog(
+            Strings["ImportPackageOptions"], Strings["ImportPackageOptionsDescription"], Strings["ImportAction"],
+            generalMetadataCheck, personalMetadataCheck, screenshotsCheck, mapPreviewsCheck, titleArtworkCheck, collectionsCheck);
         if (await optionsDialog.ShowAsync() != ContentDialogResult.Primary)
             return;
 
@@ -1529,12 +1501,13 @@ public sealed partial class MainPage : Page
                     screenshotsCheck.IsChecked == true,
                     titleArtworkCheck.IsChecked == true,
                     collectionsCheck.IsChecked == true,
-                    conflictResolutions),
+                    conflictResolutions,
+                    IncludeMapPreviews: mapPreviewsCheck.IsChecked == true),
                 _loadCancellation.Token);
             SyncSelection();
             var message = _app.Localization.Format("BundleImportSummary",
                 result.ImportedEntries, result.ImportedMediaFiles, result.Collections.Count);
-            if (!await OfferMapPreviewsAsync(result.NewModIds, message))
+            if (!await OfferMapPreviewsAsync(result.NewModIds, message, result.ImportedMapPreviewCounts))
                 await ShowMessageAsync(Strings["BundleImportComplete"], message);
         }
         catch (Exception exception)
@@ -1702,6 +1675,12 @@ public sealed partial class MainPage : Page
             Content = Strings["ExportScreenshots"],
             IsChecked = true,
         };
+        var mapPreviewsCheck = new CheckBox
+        {
+            Name = "ExportMapPreviews",
+            Content = Strings["PackageMapPreviews"],
+            IsChecked = true,
+        };
         var titleArtworkCheck = new CheckBox
         {
             Content = Strings["ExportTitleArtwork"],
@@ -1712,44 +1691,9 @@ public sealed partial class MainPage : Page
             Content = Strings["ExportCollections"],
             IsChecked = true,
         };
-        foreach (var checkBox in new[]
-                 {
-                     generalMetadataCheck,
-                     personalMetadataCheck,
-                     screenshotsCheck,
-                     titleArtworkCheck,
-                     collectionsCheck,
-                 })
-        {
-            ApplyGreenCheckBox(checkBox);
-        }
-        var dataModeDialog = new ContentDialog
-        {
-            XamlRoot = XamlRoot,
-            Title = Strings["ExportPackageContents"],
-            Content = new StackPanel
-            {
-                Width = 560,
-                Spacing = 12,
-                Children =
-                {
-                    new TextBlock
-                    {
-                        Text = Strings["ExportPackageOptionsDescription"],
-                        TextWrapping = TextWrapping.Wrap,
-                    },
-                    generalMetadataCheck,
-                    personalMetadataCheck,
-                    screenshotsCheck,
-                    titleArtworkCheck,
-                    collectionsCheck,
-                },
-            },
-            PrimaryButtonText = Strings["Continue"],
-            CloseButtonText = Strings["Cancel"],
-            DefaultButton = ContentDialogButton.Primary,
-        };
-        ApplyDialogTheme(dataModeDialog);
+        var dataModeDialog = CreatePackageContentsDialog(
+            Strings["ExportPackageContents"], Strings["ExportPackageOptionsDescription"], Strings["Continue"],
+            generalMetadataCheck, personalMetadataCheck, screenshotsCheck, mapPreviewsCheck, titleArtworkCheck, collectionsCheck);
         if (await dataModeDialog.ShowAsync() != ContentDialogResult.Primary)
             return;
         var picker = new Windows.Storage.Pickers.FileSavePicker
@@ -1779,6 +1723,7 @@ public sealed partial class MainPage : Page
                 screenshotsCheck.IsChecked == true,
                 titleArtworkCheck.IsChecked == true,
                 collectionsCheck.IsChecked == true,
+                mapPreviewsCheck.IsChecked == true,
                 _loadCancellation.Token);
             await ShowMessageAsync(
                 Strings["BundleExportComplete"],
@@ -1788,6 +1733,34 @@ public sealed partial class MainPage : Page
         {
             await ShowErrorAsync(Strings["BundleExportFailed"], exception.Message);
         }
+    }
+
+    private ContentDialog CreatePackageContentsDialog(string title, string description, string primaryButton, params CheckBox[] options)
+    {
+        var content = new StackPanel { Spacing = 12 };
+        content.Children.Add(new TextBlock { Text = description, TextWrapping = TextWrapping.Wrap });
+        foreach (var checkBox in options)
+        {
+            ApplyGreenCheckBox(checkBox);
+            content.Children.Add(checkBox);
+        }
+        var dialog = new ContentDialog
+        {
+            XamlRoot = XamlRoot,
+            Title = title,
+            Content = new ScrollViewer
+            {
+                Width = UiLayoutPolicy.DialogWidth(XamlRoot.Size.Width, 560),
+                MaxHeight = UiLayoutPolicy.DialogHeight(XamlRoot.Size.Height),
+                HorizontalScrollMode = ScrollMode.Disabled,
+                Content = content,
+            },
+            PrimaryButtonText = primaryButton,
+            CloseButtonText = Strings["Cancel"],
+            DefaultButton = ContentDialogButton.Primary,
+        };
+        ApplyDialogTheme(dialog);
+        return dialog;
     }
 
     private void RestoreActiveNavigationSelection()

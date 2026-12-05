@@ -365,14 +365,11 @@ public sealed class NativeGameLaunchService(
         return null;
     }
 
-    internal string GetMapPreviewGameDirectory(int gameFileId) => Path.Combine(
-        Path.GetDirectoryName(databaseLocator.FindDatabase())!, "Data", "MapPreviews", gameFileId.ToString(CultureInfo.InvariantCulture));
+    internal string GetMapPreviewGameDirectory(int gameFileId) =>
+        MapPreviewCapture.GameDirectory(databaseLocator.FindDatabase(), gameFileId);
 
-    internal string GetMapPreviewDirectory(int gameFileId, string archivePath)
-    {
-        var archive = new FileInfo(archivePath);
-        return Path.Combine(GetMapPreviewGameDirectory(gameFileId), $"{archive.Length:x}-{archive.LastWriteTimeUtc.Ticks:x}");
-    }
+    internal string GetMapPreviewDirectory(int gameFileId, string archivePath) =>
+        MapPreviewCapture.ArchiveDirectory(databaseLocator.FindDatabase(), gameFileId, archivePath);
 
     internal async Task<MapPreviewCaptureResult> CaptureMapPreviewsAsync(GameLaunchRequest request, string archivePath,
         IReadOnlyList<string> maps, IProgress<MapPreviewCaptureProgress> progress, CancellationToken token)

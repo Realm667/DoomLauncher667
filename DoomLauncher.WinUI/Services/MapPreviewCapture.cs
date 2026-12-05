@@ -1,6 +1,7 @@
 using System.ComponentModel;
 using System.Drawing;
 using System.Drawing.Imaging;
+using System.Globalization;
 using System.Runtime.InteropServices;
 using System.Text;
 
@@ -13,15 +14,27 @@ internal static class MapPreviewCapture
 {
     private const string CaptureMarker = "DL667_CAPTURE_";
 
+    internal static string GameDirectory(string databasePath, int gameFileId) => Path.Combine(
+        Path.GetDirectoryName(databasePath)!, "Data", "MapPreviews", gameFileId.ToString(CultureInfo.InvariantCulture));
+
+    internal static string ArchiveDirectory(string databasePath, int gameFileId, string archivePath)
+    {
+        var archive = new FileInfo(archivePath);
+        return Path.Combine(GameDirectory(databasePath, gameFileId), $"{archive.Length:x}-{archive.LastWriteTimeUtc.Ticks:x}");
+    }
+
     internal static string? ImagePath(string directory, string map) =>
         IsMapName(map) ? Path.Combine(directory, map.ToUpperInvariant() + ".jpg") : null;
 
-    internal static IReadOnlyList<string> ImagePaths(string directory) => Directory.Exists(directory)
+    internal static IReadOnlyList<string> ImageFiles(string directory) => Directory.Exists(directory)
         ? Directory.EnumerateFiles(directory, "*.jpg")
             .Where(path => IsMapName(Path.GetFileNameWithoutExtension(path)))
             .OrderBy(Path.GetFileName, StringComparer.OrdinalIgnoreCase)
-            .Select(path => new Uri(path).AbsoluteUri).ToArray()
+            .ToArray()
         : [];
+
+    internal static IReadOnlyList<string> ImagePaths(string directory) =>
+        ImageFiles(directory).Select(path => new Uri(path).AbsoluteUri).ToArray();
 
     private static bool IsMapName(string map) => map.Length is > 0 and <= 8
         && map.All(character => char.IsAsciiLetterOrDigit(character) || character == '_');

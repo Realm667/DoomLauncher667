@@ -4,6 +4,7 @@ using System.IO.Compression;
 using System.Security.Cryptography;
 using System.Text;
 using System.Text.Json;
+using System.Text.Json.Serialization;
 using DoomLauncher.WinUI.Models;
 using Microsoft.Data.Sqlite;
 
@@ -42,6 +43,9 @@ public sealed partial class SqliteNativeLibraryService
 
             var key = $"entries/{++ordinal:D4}";
             var gameEntry = $"{key}/game/{Path.GetFileName(gamePath)}";
+            var previewDirectory = options.IncludeMapPreviews && Directory.Exists(MapPreviewCapture.GameDirectory(databasePath, gameFileId))
+                ? MapPreviewCapture.ArchiveDirectory(databasePath, gameFileId, gamePath)
+                : null;
             await AddFileToArchiveAsync(
                 archive,
                 gamePath,
@@ -69,6 +73,17 @@ public sealed partial class SqliteNativeLibraryService
                     path,
                     cancellationToken);
                 screenshotEntries.Add(path);
+            }
+            var mapPreviewEntries = new List<string>();
+            if (previewDirectory is not null && File.Exists(gamePath)
+                && previewDirectory == MapPreviewCapture.ArchiveDirectory(databasePath, gameFileId, gamePath))
+            {
+                foreach (var preview in MapPreviewCapture.ImageFiles(previewDirectory))
+                {
+                    var path = $"{key}/map-previews/{Path.GetFileName(preview)}";
+                    await AddFileToArchiveAsync(archive, preview, path, cancellationToken);
+                    mapPreviewEntries.Add(path);
+                }
             }
             var selectedCollections = options.IncludeCollections
                 ? collections.Collections
@@ -106,7 +121,8 @@ public sealed partial class SqliteNativeLibraryService
                 options.IncludeGeneralMetadata ? metadata.IdGamesDirectory : null,
                 selectedCollections,
                 options.IncludePersonalMetadata
-                && options.FavoriteGameFileIds.Contains(gameFileId)));
+                && options.FavoriteGameFileIds.Contains(gameFileId),
+                mapPreviewEntries.Count == 0 ? null : mapPreviewEntries));
         }
         if (entries.Count == 0)
             throw new InvalidOperationException("None of the selected entries has a managed mod file.");
@@ -205,7 +221,8 @@ public sealed partial class SqliteNativeLibraryService
             (manifest.FormatVersion < 3 || manifest.ContainsCollections)
                 && ((manifest.Collections?.Count ?? 0) > 0
                     || (manifest.Entries ?? []).Any(item => (item.Collections?.Count ?? 0) > 0)),
-            entries);
+            entries,
+            (manifest.Entries ?? []).Any(item => item.MapPreviews is { Count: > 0 }));
     }
 
     public async Task<PortableBundleImportResult> ImportPortableBundleAsync(
@@ -225,6 +242,7 @@ public sealed partial class SqliteNativeLibraryService
         var importedCollections = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
         var importedFavorites = new HashSet<int>();
         var newMods = new List<int>();
+        var importedMapPreviewCounts = new Dictionary<int, int>();
         var importedCollectionArtwork =
             new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
         var importedLibraryFilters =
@@ -390,6 +408,17 @@ public sealed partial class SqliteNativeLibraryService
                         cancellationToken);
                     importedMedia += screenshotPaths.Count;
                 }
+                if (options.IncludeMapPreviews && entry.MapPreviews is { Count: > 0 } mapPreviews)
+                {
+                    var previewDirectory = MapPreviewCapture.ArchiveDirectory(
+                        databaseLocator.FindDatabase(), imported.GameFileId, imported.DestinationPath);
+                    var added = 0;
+                    foreach (var preview in mapPreviews)
+                        if (await ImportMapPreviewAsync(archive, preview, previewDirectory, cancellationToken))
+                            added++;
+                    importedMedia += added;
+                    importedMapPreviewCounts[imported.GameFileId] = added;
+                }
                 importedEntries++;
             }
 
@@ -432,7 +461,8 @@ public sealed partial class SqliteNativeLibraryService
             importedFavorites,
             importedCollectionArtwork,
             importedLibraryFilters,
-            newMods);
+            newMods,
+            importedMapPreviewCounts);
     }
 
     private async Task<PortableMetadata> LoadPortableMetadataAsync(
@@ -566,6 +596,41 @@ public sealed partial class SqliteNativeLibraryService
         await source.CopyToAsync(destination, cancellationToken);
     }
 
+    private static async Task<bool> ImportMapPreviewAsync(
+        ZipArchive archive,
+        string entryName,
+        string directory,
+        CancellationToken cancellationToken)
+    {
+        var entry = archive.GetEntry(entryName.Replace('\\', '/'))
+            ?? throw new InvalidDataException($"Bundle entry '{entryName}' is missing.");
+        var destination = MapPreviewCapture.ImagePath(directory, Path.GetFileNameWithoutExtension(entry.Name));
+        if (destination is null || !Path.GetExtension(entry.Name).Equals(".jpg", StringComparison.OrdinalIgnoreCase))
+            throw new InvalidDataException($"Invalid map preview '{entryName}'.");
+        if (File.Exists(destination))
+            return false;
+
+        Directory.CreateDirectory(directory);
+        var temporary = Path.Combine(directory, $".{Guid.NewGuid():N}.tmp");
+        try
+        {
+            await using (var source = entry.Open())
+            await using (var output = File.Open(temporary, FileMode.CreateNew, FileAccess.Write, FileShare.None))
+                await source.CopyToAsync(output, cancellationToken);
+            cancellationToken.ThrowIfCancellationRequested();
+            File.Move(temporary, destination);
+            return true;
+        }
+        catch (IOException) when (File.Exists(destination))
+        {
+            return false;
+        }
+        finally
+        {
+            File.Delete(temporary);
+        }
+    }
+
     private static string StoreImportedCollectionArtwork(
         string databasePath,
         string collectionName,
@@ -665,7 +730,9 @@ public sealed partial class SqliteNativeLibraryService
         int? IdGamesId,
         string? IdGamesDirectory,
         IReadOnlyList<string>? Collections,
-        bool IsFavorite = false);
+        bool IsFavorite = false,
+        [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+        IReadOnlyList<string>? MapPreviews = null);
 
     private sealed record PortableCollection(
         string Name,

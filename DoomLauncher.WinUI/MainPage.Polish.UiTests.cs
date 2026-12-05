@@ -267,6 +267,52 @@ public sealed partial class MainPage
             gallery.ShowNextImage();
             check(gallery.CurrentImageIsTitle && gallery.ImageCounter == "1 / 3", "The gallery returns to the title without showing the automap");
 
+            async Task<ContentDialog> WaitForPackageDialogAsync(string titleKey)
+            {
+                for (var attempt = 0; attempt < 80; attempt++)
+                {
+                    if (_activeThemedDialog is { Title: Grid header } dialog
+                        && header.Children.OfType<Border>().Any(border => border.Child is TextBlock text && text.Text == Strings[titleKey]))
+                    {
+                        await layout();
+                        return dialog;
+                    }
+                    await Task.Delay(25);
+                }
+                throw new InvalidOperationException("Package dialog did not open: " + titleKey);
+            }
+
+            ExportBundleButton_Click(this, new RoutedEventArgs());
+            var exportSelection = await WaitForPackageDialogAsync("ExportPackageSelection");
+            ((IInvokeProvider)new ButtonAutomationPeer(FindDescendant<Button>(exportSelection, "PrimaryButton")!).GetPattern(PatternInterface.Invoke)).Invoke();
+            var exportOptions = await WaitForPackageDialogAsync("ExportPackageContents");
+            var exportPreviews = FindDescendant<CheckBox>(exportOptions, "ExportMapPreviews");
+            var exportScreenshots = VisualDescendants<CheckBox>(exportOptions).Single(box => Equals(box.Content, Strings["ExportScreenshots"]));
+            check(exportPreviews is { IsChecked: true, IsEnabled: true }
+                && Equals(exportPreviews.Content, Strings["PackageMapPreviews"]),
+                "Package export shows a separate, localized checkbox for generated map previews");
+            await CapturePolishAsync(Path.Combine(screenshots, "package-map-preview-export.png"), 1, exportOptions);
+            exportPreviews!.IsChecked = false;
+            check(exportScreenshots.IsChecked == true, "Turning off generated previews keeps regular screenshot export selected");
+            exportOptions.Hide();
+            await layout();
+
+            var previewPackage = Path.Combine(root, "map-previews.dl667pack");
+            await ViewModel.ExportPortableBundleAsync([mapEntry.GameFileId], previewPackage,
+                includeGeneralMetadata: false, includePersonalMetadata: false, includeScreenshots: false,
+                includeTitleArtwork: false, includeCollections: false, includeMapPreviews: true);
+            var packageImport = ImportBundleFromPathAsync(previewPackage);
+            var importOptions = await WaitForPackageDialogAsync("ImportPackageOptions");
+            var importPreviews = FindDescendant<CheckBox>(importOptions, "ImportMapPreviews");
+            var importScreenshots = VisualDescendants<CheckBox>(importOptions).Single(box => Equals(box.Content, Strings["ImportScreenshots"]));
+            check(importPreviews is { IsChecked: true, IsEnabled: true } && !importScreenshots.IsEnabled,
+                "Package import offers the previews in the package independently of regular screenshots");
+            importOptions.Hide();
+            await packageImport;
+            check(!await OfferMapPreviewsAsync([mapEntry.GameFileId], importedPreviewCounts:
+                    new Dictionary<int, int> { [mapEntry.GameFileId] = gallery.MapCount }),
+                "A package with previews for every map does not offer a second capture");
+
             var uzdoomDirectory = Path.Combine(root, "fixture-uzdoom");
             await _app.NativeLibraryService.SaveSourcePortAsync(new(null, "Map preview fixture", uzdoomDirectory, "uzdoom.exe", ".wad,.pk3", "-file", ""));
             var missing = OfferMapPreviewsAsync([mapEntry.GameFileId]);

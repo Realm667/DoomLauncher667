@@ -12,6 +12,7 @@ public sealed partial class UiLocalization
             ["PackageFilesLocal", "{0} of {1} mods installed", "{0} von {1} Mods installiert", "{0} mods sur {1} installés", "{0} de {1} mods instalados"],
             ["PackageListEmpty", "No packages published yet.", "Bisher wurden keine Packages veröffentlicht.", "Aucun paquet publié pour le moment.", "Aún no se han publicado paquetes."],
             ["PackageStateUnknown", "Installation status unavailable", "Installationsstatus unbekannt", "État d’installation inconnu", "Estado de instalación desconocido"],
+            ["PackageMapPreviews", "Automatically generated map previews", "Automatisch erzeugte Map-Vorschauen", "Aperçus de niveaux générés automatiquement", "Vistas previas de niveles generadas automáticamente"],
             ["IdGamesDetailProgress", "Loading details · {0}/{1}", "Details werden geladen · {0}/{1}", "Chargement des détails · {0}/{1}", "Cargando detalles · {0}/{1}"],
             ["IdGamesDetailProgressEta", "Loading details · {0}/{1} · about {2:0} s left", "Details werden geladen · {0}/{1} · noch ca. {2:0} s", "Chargement des détails · {0}/{1} · environ {2:0} s restantes", "Cargando detalles · {0}/{1} · quedan aprox. {2:0} s"],
             ["MultiplayerSummary", "Zandronum server browser", "Zandronum-Serverbrowser", "Navigateur de serveurs Zandronum", "Explorador de servidores Zandronum"],

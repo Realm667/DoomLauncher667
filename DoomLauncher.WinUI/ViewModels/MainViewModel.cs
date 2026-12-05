@@ -588,6 +588,7 @@ public sealed partial class MainViewModel(
         bool includeScreenshots,
         bool includeTitleArtwork,
         bool includeCollections,
+        bool includeMapPreviews = false,
         CancellationToken cancellationToken = default)
     {
         var state = await userLibraryStateStore.LoadAsync(cancellationToken);
@@ -604,7 +605,8 @@ public sealed partial class MainViewModel(
                 state.CollectionArtworkPaths,
                 new HashSet<string>(
                     state.LibraryFilterTags,
-                    StringComparer.OrdinalIgnoreCase)),
+                    StringComparer.OrdinalIgnoreCase),
+                includeMapPreviews),
             cancellationToken);
     }
 

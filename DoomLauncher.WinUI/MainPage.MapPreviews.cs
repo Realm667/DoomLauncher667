@@ -64,11 +64,13 @@ public sealed partial class MainPage
             if (!game.IsPlaceholder) await CaptureMapPreviewsAsync([game]);
         });
 
-    private async Task<bool> OfferMapPreviewsAsync(IReadOnlyList<int> gameIds, string? importSummary = null)
+    private async Task<bool> OfferMapPreviewsAsync(IReadOnlyList<int> gameIds, string? importSummary = null,
+        IReadOnlyDictionary<int, int>? importedPreviewCounts = null)
     {
         if (gameIds.Count == 0 || ViewModel.IsGameRunning || _loadCancellation.IsCancellationRequested) return false;
         var ids = gameIds.ToHashSet();
-        var games = ViewModel.CatalogItems.Where(game => ids.Contains(game.GameFileId) && game.Category != "IWAD" && game.MapCount > 0).ToArray();
+        var games = ViewModel.CatalogItems.Where(game => ids.Contains(game.GameFileId) && game.Category != "IWAD" && game.MapCount > 0
+            && (importedPreviewCounts is null || importedPreviewCounts.GetValueOrDefault(game.GameFileId) < game.MapCount)).ToArray();
         if (games.Length == 0) return false;
         if (!await _app.LaunchService.IsMapPreviewSourcePortAvailableAsync(_loadCancellation.Token))
         {
