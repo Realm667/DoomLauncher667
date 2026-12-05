@@ -48,12 +48,14 @@ internal sealed class GitHubPackages
             var sha = item.GetProperty("sha").GetString()!;
             packages[path] = new(path, url, size, sha, true, sha);
         }
+        var releaseVersions = new Dictionary<string, (DateTimeOffset Published, long Id)>(StringComparer.OrdinalIgnoreCase);
         for (var page = 1; ; page++)
         {
             using var releases = JsonDocument.Parse(await Client.GetByteArrayAsync($"{Api}/releases?per_page=100&page={page}", token));
             foreach (var release in releases.RootElement.EnumerateArray())
             {
                 if (release.GetProperty("draft").GetBoolean() || release.GetProperty("prerelease").GetBoolean()) continue;
+                var version = (release.GetProperty("published_at").GetDateTimeOffset(), release.GetProperty("id").GetInt64());
                 var releasePackages = new Dictionary<string, RepositoryPackage>(StringComparer.OrdinalIgnoreCase);
                 var releaseArtwork = new Dictionary<string, Uri>(StringComparer.OrdinalIgnoreCase);
                 foreach (var asset in release.GetProperty("assets").EnumerateArray())
@@ -76,8 +78,11 @@ internal sealed class GitHubPackages
                 }
                 foreach (var (name, package) in releasePackages)
                 {
+                    if (packages.TryGetValue(name, out var tracked) && tracked.GitBlob ||
+                        releaseVersions.TryGetValue(name, out var previous) && previous.CompareTo(version) >= 0) continue;
                     var cover = releaseArtwork.GetValueOrDefault(Path.ChangeExtension(name, null));
-                    packages.TryAdd(name, package with { ArtworkUrl = cover });
+                    packages[name] = package with { ArtworkUrl = cover };
+                    releaseVersions[name] = version;
                 }
             }
             if (releases.RootElement.GetArrayLength() < 100) break;
