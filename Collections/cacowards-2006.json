@@ -1,6 +1,10 @@
 {
   "Id": "cacowards-2006",
   "Name": "Cacowards 2006",
+  "Cover": {
+    "Path": "covers/cacowards-2006.jpg",
+    "Sha256": "0a29d76780e408254873c6bad13435a39411e12200896232ebfd24601f36a118"
+  },
   "Entries": [
     {
       "Title": "Phocas Island 2",

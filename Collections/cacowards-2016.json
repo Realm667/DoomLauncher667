@@ -1,6 +1,10 @@
 {
   "Id": "cacowards-2016",
   "Name": "Cacowards 2016",
+  "Cover": {
+    "Path": "covers/cacowards-2016.jpg",
+    "Sha256": "83422401aede210f55786bfda9b4b197479bd6565407fc6d05ad7ecfd36c66b1"
+  },
   "Entries": [
     {
       "Title": "Doom the Way id Did - The Lost Episodes",

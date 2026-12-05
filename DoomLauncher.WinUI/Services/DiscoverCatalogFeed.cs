@@ -28,6 +28,7 @@ internal static class DiscoverCatalogFeed
             if (bytes.Length > FileLimit) throw new InvalidDataException("Collection is too large.");
             var collection = JsonSerializer.Deserialize<DiscoverCollection>(bytes);
             if (collection?.Id is not { } id || !ValidId(id) || file != id + ".json" ||
+                collection.Cover is { } cover && !ValidCover(id, cover) ||
                 string.IsNullOrWhiteSpace(collection.Name) || collection.Name.Length > 120 || collection.Name.Any(char.IsControl) ||
                 !names.Add(collection.Name) || collection.Entries is not { Length: > 0 and <= 4096 })
                 throw new InvalidDataException($"Invalid collection: {file}");
@@ -76,11 +77,50 @@ internal static class DiscoverCatalogFeed
         return Convert.ToHexStringLower(hash.GetHashAndReset());
     }
 
-    private static async Task<byte[]> ReadAsync(HttpClient client, string url, CancellationToken token)
+    private static bool ValidCover(string id, DiscoverCover cover) =>
+        (cover.Path == $"covers/{id}.jpg" || cover.Path == $"covers/{id}.png") &&
+        cover.Sha256 is { Length: 64 } && cover.Sha256.All(char.IsAsciiHexDigit);
+
+    internal static async Task<byte[]?> ReadCoverAsync(DiscoverCollection collection, string cacheDirectory,
+        CancellationToken token, HttpClient? client = null)
+    {
+        if (collection.Cover is not { } cover) return null;
+        if (!ValidId(collection.Id) || !ValidCover(collection.Id, cover)) throw new InvalidDataException("Invalid collection cover.");
+        const int limit = 8 * 1024 * 1024;
+        bool Matches(byte[] bytes) => Convert.ToHexString(SHA256.HashData(bytes)).Equals(cover.Sha256, StringComparison.OrdinalIgnoreCase);
+        var name = Path.GetFileName(cover.Path);
+        using var embedded = typeof(DiscoverCatalog).Assembly.GetManifestResourceStream("DoomLauncher667.DiscoverCovers." + name);
+        if (embedded is not null)
+        {
+            using var buffer = new MemoryStream();
+            await embedded.CopyToAsync(buffer, token);
+            var original = buffer.ToArray();
+            if (Matches(original)) return original;
+        }
+        var path = Path.Combine(cacheDirectory, cover.Sha256.ToLowerInvariant() + Path.GetExtension(name));
+        if (File.Exists(path) && new FileInfo(path).Length <= limit)
+        {
+            var cached = await File.ReadAllBytesAsync(path, token);
+            if (Matches(cached)) return cached;
+        }
+        var bytes = await ReadAsync(client ?? Client, RawUrl + cover.Path, token, limit);
+        if (!Matches(bytes)) throw new InvalidDataException($"Collection cover checksum mismatch: {name}");
+        Directory.CreateDirectory(cacheDirectory);
+        var temporary = path + "." + Guid.NewGuid().ToString("N") + ".tmp";
+        try
+        {
+            await File.WriteAllBytesAsync(temporary, bytes, token);
+            File.Move(temporary, path, true);
+        }
+        finally { File.Delete(temporary); }
+        return bytes;
+    }
+
+    private static async Task<byte[]> ReadAsync(HttpClient client, string url, CancellationToken token, int limit = FileLimit)
     {
         using var response = await client.GetAsync(url, HttpCompletionOption.ResponseHeadersRead, token);
         response.EnsureSuccessStatusCode();
-        await response.Content.LoadIntoBufferAsync(FileLimit, token);
+        await response.Content.LoadIntoBufferAsync(limit, token);
         return await response.Content.ReadAsByteArrayAsync(token);
     }
 

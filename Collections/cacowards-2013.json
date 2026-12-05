@@ -1,6 +1,10 @@
 {
   "Id": "cacowards-2013",
   "Name": "Cacowards 2013",
+  "Cover": {
+    "Path": "covers/cacowards-2013.jpg",
+    "Sha256": "c02aa6534179153e8427b8d619cca8e13843763c81bcfea1522f089ab674d337"
+  },
   "Entries": [
     {
       "Title": "Back to Saturn X E1: Get Out Of My Stations",

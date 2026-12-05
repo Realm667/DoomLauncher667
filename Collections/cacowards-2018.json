@@ -1,6 +1,10 @@
 {
   "Id": "cacowards-2018",
   "Name": "Cacowards 2018",
+  "Cover": {
+    "Path": "covers/cacowards-2018.jpg",
+    "Sha256": "2dc8ec83ca16129a38b077472976318520ed26ab628627660941d099d595f947"
+  },
   "Entries": [
     {
       "Title": "REKKR",

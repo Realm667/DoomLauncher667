@@ -1,6 +1,10 @@
 {
   "Id": "cacowards-2017",
   "Name": "Cacowards 2017",
+  "Cover": {
+    "Path": "covers/cacowards-2017.jpg",
+    "Sha256": "4b6dfc1f3141de2fa31b55f43ea2179d5a6a1ce801aed8f4d148b84c3be575ca"
+  },
   "Entries": [
     {
       "Title": "Legacy of Heroes",

@@ -25,6 +25,7 @@
 
   <ItemGroup>
     <EmbeddedResource Include="..\Collections\*.json" LogicalName="DoomLauncher667.Collections.%(Filename).json" />
+    <EmbeddedResource Include="..\Collections\covers\*.jpg;..\Collections\covers\*.png" LogicalName="DoomLauncher667.DiscoverCovers.%(Filename)%(Extension)" />
     <EmbeddedResource Include="Assets\ApplyUpdate.ps1" LogicalName="DoomLauncher667.ApplyUpdate.ps1" />
     <EmbeddedResource Include="Assets\Tracking\MapTracker.zs" LogicalName="DoomLauncher667.MapTracker.zs" />
     <Content Remove="Assets\Library\doom.png" />

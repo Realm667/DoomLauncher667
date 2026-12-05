@@ -1,6 +1,10 @@
 {
   "Id": "cacowards-2019",
   "Name": "Cacowards 2019",
+  "Cover": {
+    "Path": "covers/cacowards-2019.jpg",
+    "Sha256": "d558ffd6c9e314c8c221c23901bbd7c256ae9078980e3550a7aeaf9e556b04ce"
+  },
   "Entries": [
     {
       "Title": "Lunar Catastrophe",

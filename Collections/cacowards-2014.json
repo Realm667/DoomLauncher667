@@ -1,6 +1,10 @@
 {
   "Id": "cacowards-2014",
   "Name": "Cacowards 2014",
+  "Cover": {
+    "Path": "covers/cacowards-2014.jpg",
+    "Sha256": "8ceb4616986d21f6af951723b6e8ab0a711a9bd8b5ba23bb65b8da1dc3e3c8e4"
+  },
   "Entries": [
     {
       "Title": "Back to Saturn X E2: Tower in the Fountain of Sparks",

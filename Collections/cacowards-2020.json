@@ -1,6 +1,10 @@
 {
   "Id": "cacowards-2020",
   "Name": "Cacowards 2020",
+  "Cover": {
+    "Path": "covers/cacowards-2020.jpg",
+    "Sha256": "534951f10c59f3e707868d92b1266848e4e220ee58b628ab9319549977678f10"
+  },
   "Entries": [
     {
       "Title": "Doom II: 25 Years on Earth (One Year Late Edition)",

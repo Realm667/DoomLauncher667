@@ -1,6 +1,10 @@
 {
   "Id": "cacowards-2005",
   "Name": "Cacowards 2005",
+  "Cover": {
+    "Path": "covers/cacowards-2005.jpg",
+    "Sha256": "2b0c5e566e8920882cbfa34e9bf8cb5771eeeb85a23e68f888fc78e749e433d8"
+  },
   "Entries": [
     {
       "Title": "Altar of Evil",

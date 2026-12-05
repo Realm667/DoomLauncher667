@@ -1,6 +1,10 @@
 {
   "Id": "cacowards-2022",
   "Name": "Cacowards 2022",
+  "Cover": {
+    "Path": "covers/cacowards-2022.jpg",
+    "Sha256": "d0d8338ab562e58d76e5dc1c5fae702752cf01ca0fb9e68742d66d0399d91485"
+  },
   "Entries": [
     {
       "Title": "Knee-Deep in KDiZD",

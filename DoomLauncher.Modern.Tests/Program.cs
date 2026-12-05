@@ -542,7 +542,7 @@ try
     PerformanceTests.VerifyReconciliation();
     await ExpansionTests.RunAsync();
     Check(
-        AppVersion.Current == "1.3.1",
+        AppVersion.Current == "1.3.2",
         "Die sichtbare Version stammt aus der zentralen Buildversion");
     VerifyTileImageDefaults();
     Check(

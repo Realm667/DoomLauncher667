@@ -32,13 +32,20 @@ internal static class RepositoryPackageTests
             foreach (var year in years)
             {
                 var package = Path.Combine(root.FullName, year.Id + ".dl667pack");
-                await DiscoverCatalog.WritePackageAsync(year, package, default);
+                await DiscoverCatalog.WritePackageAsync(year, package, root.FullName, default);
                 using var zip = ZipFile.OpenRead(package);
                 using var manifest = System.Text.Json.JsonDocument.Parse(zip.GetEntry("manifest.json")!.Open());
                 var entries = manifest.RootElement.GetProperty("Entries").EnumerateArray().ToArray();
                 var names = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
-                if (entries.Length != year.Entries.Length || zip.Entries.Count != entries.Length + 1)
+                if (entries.Length != year.Entries.Length || zip.Entries.Count != entries.Length + (year.Cover is null ? 1 : 2))
                     throw new Exception("Unexpected embedded content.");
+                if (year.Cover is not null)
+                {
+                    var artwork = manifest.RootElement.GetProperty("Collections")[0].GetProperty("Artwork").GetString()!;
+                    using var image = zip.GetEntry(artwork)!.Open();
+                    var hash = Convert.ToHexStringLower(System.Security.Cryptography.SHA256.HashData(image));
+                    if (hash != year.Cover.Sha256) throw new Exception("Exported collection cover differs from the catalog.");
+                }
                 foreach (var entry in entries)
                 {
                     var path = entry.GetProperty("GameArchive").GetString()!;

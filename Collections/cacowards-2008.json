@@ -1,6 +1,10 @@
 {
   "Id": "cacowards-2008",
   "Name": "Cacowards 2008",
+  "Cover": {
+    "Path": "covers/cacowards-2008.jpg",
+    "Sha256": "46e28375d528a664861ff116a5724fe0b0297816f7942f103ae5be554887e02b"
+  },
   "Entries": [
     {
       "Title": "Back to Basics",

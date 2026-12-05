@@ -1,6 +1,10 @@
 {
   "Id": "cacowards-2021",
   "Name": "Cacowards 2021",
+  "Cover": {
+    "Path": "covers/cacowards-2021.jpg",
+    "Sha256": "b81ba832b52896bbc67f8bd6b2dd0a675176e04e624228c5cd1c214db11c01c4"
+  },
   "Entries": [
     {
       "Title": "Arceon",

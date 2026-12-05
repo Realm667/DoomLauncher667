@@ -1424,12 +1424,14 @@ public sealed partial class MainPage
         {
             var option = CreatePackageOption(new("fixture", collectionTitle, []));
             var missing = CreatePackageOption(new("missing", "Missing", []));
+            var catalogOption = CreatePackageOption(DiscoverCatalogFeed.Parse(DiscoverCatalog.BuiltInFiles)
+                .First(item => item.Cover is not null));
             option.Status = _app.Localization.Format("PackageFilesLocal", 1, 2);
             check(string.Equals(option.Artwork.UriSource.LocalPath, Path.GetFullPath(coverPath), StringComparison.OrdinalIgnoreCase),
                 $"Discover resolves the stored collection cover before rendering ({option.Artwork.UriSource})");
             check(missing.Artwork == LibraryGroup.CollectionPlaceholder,
                 "Discover resolves the shared fallback when a package cover is missing");
-            PackageSelector.ItemsSource = new[] { option, missing };
+            PackageSelector.ItemsSource = new[] { option, missing, catalogOption };
             RepositoryPackagesExpander.IsExpanded = true;
             PackageSelector.SelectedItem = option;
             async Task<bool> WaitForLayoutAsync(Func<bool> ready)
@@ -1454,6 +1456,11 @@ public sealed partial class MainPage
             check(await WaitForLayoutAsync(() => HasSelectedArtwork(missing))
                 && ImportRepositoryPackage.IsEnabled,
                 "Changing the selected package updates the displayed cover and keeps import available");
+            PackageSelector.SelectedItem = catalogOption;
+            await LoadPackageCoverAsync(catalogOption, _loadCancellation.Token);
+            check(await WaitForLayoutAsync(() => catalogOption.Artwork.PixelWidth > 0
+                && catalogOption.Artwork.UriSource is null && HasSelectedArtwork(catalogOption)),
+                "Discover decodes the published collection cover and updates the selected row");
         }
         finally
         {

@@ -1,6 +1,10 @@
 {
   "Id": "cacowards-2023",
   "Name": "Cacowards 2023",
+  "Cover": {
+    "Path": "covers/cacowards-2023.jpg",
+    "Sha256": "4ac7eeebcb44e11eb05bd7f01b721965b5924a2618759a0ac091910d88d608e8"
+  },
   "Entries": [
     {
       "Title": "Heretic: Quest for the Crystal Skulls",

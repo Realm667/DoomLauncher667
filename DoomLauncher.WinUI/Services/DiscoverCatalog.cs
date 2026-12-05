@@ -4,7 +4,8 @@ using System.Text.Json;
 namespace DoomLauncher.WinUI.Services;
 
 internal sealed record DiscoverEntry(string Title, string Author, PackageArchiveReference Reference);
-internal sealed record DiscoverCollection(string Id, string Name, DiscoverEntry[] Entries);
+internal sealed record DiscoverCollection(string Id, string Name, DiscoverEntry[] Entries, DiscoverCover? Cover = null);
+internal sealed record DiscoverCover(string Path, string Sha256);
 
 internal static class DiscoverCatalog
 {
@@ -25,9 +26,17 @@ internal static class DiscoverCatalog
         return files;
     }
 
-    internal static async Task WritePackageAsync(DiscoverCollection collection, string path, CancellationToken token)
+    internal static async Task WritePackageAsync(DiscoverCollection collection, string path, string coverCache, CancellationToken token)
     {
+        var cover = await DiscoverCatalogFeed.ReadCoverAsync(collection, coverCache, token);
         using var zip = ZipFile.Open(path, ZipArchiveMode.Create);
+        string? artwork = null;
+        if (cover is not null)
+        {
+            artwork = "collections/0001/artwork/" + Path.GetFileName(collection.Cover!.Path);
+            using var image = zip.CreateEntry(artwork, CompressionLevel.NoCompression).Open();
+            await image.WriteAsync(cover, token);
+        }
         string[] collections = [collection.Name];
         var entries = collection.Entries.Select((item, index) =>
         {
@@ -52,7 +61,7 @@ internal static class DiscoverCatalog
             FormatVersion = 4, Application = "Doom Launcher 667", CreatedAt = DateTime.UtcNow,
             ContainsPersonalMetadata = false, ContainsGeneralMetadata = true, ContainsCollections = true,
             ContainsScreenshots = false, ContainsTitleArtwork = false, Entries = entries,
-            Collections = new[] { new { collection.Name, ShowAsLibraryFilter = false } }
+            Collections = new[] { new { collection.Name, Artwork = artwork, ShowAsLibraryFilter = false } }
         }, cancellationToken: token);
     }
 }

@@ -1,6 +1,10 @@
 {
   "Id": "cacowards-2012",
   "Name": "Cacowards 2012",
+  "Cover": {
+    "Path": "covers/cacowards-2012.jpg",
+    "Sha256": "89feffe06aa4e3049ed87c779188dd275202af680736638d4348dcdfe1726349"
+  },
   "Entries": [
     {
       "Title": "5till L1 Complex",

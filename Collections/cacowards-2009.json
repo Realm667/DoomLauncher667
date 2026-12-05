@@ -1,6 +1,10 @@
 {
   "Id": "cacowards-2009",
   "Name": "Cacowards 2009",
+  "Cover": {
+    "Path": "covers/cacowards-2009.jpg",
+    "Sha256": "0c06bb4eec25aee4a3185405f1d91dea176c68fcc8ec61f6e5ff319c63ec5d47"
+  },
   "Entries": [
     {
       "Title": "Cheogsh 2",

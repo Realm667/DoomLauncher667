@@ -1,6 +1,10 @@
 {
   "Id": "cacowards-2015",
   "Name": "Cacowards 2015",
+  "Cover": {
+    "Path": "covers/cacowards-2015.jpg",
+    "Sha256": "d407ecf366b5326d2041ade45169329b1e154879fe2364839da24e4ec337de49"
+  },
   "Entries": [
     {
       "Title": "The Gateway Experiments Episode 5: Prime Directive",

@@ -1,6 +1,10 @@
 {
   "Id": "cacowards-2025",
   "Name": "Cacowards 2025",
+  "Cover": {
+    "Path": "covers/cacowards-2025.jpg",
+    "Sha256": "b6297fac19ca1b7998b46676d14fb92b0f47c4fef89b16b43aa19deb9bdedb49"
+  },
   "Entries": [
     {
       "Title": "Gossip",

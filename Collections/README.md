@@ -14,6 +14,8 @@ Use [the 2004 collection](cacowards-2004.json) as an example. Each entry supplie
 | `Size` | ZIP length in bytes |
 | `Crc32` | Unsigned decimal CRC-32 of the entire ZIP |
 
-Verify these fields against a downloaded original before publishing. Use each archive ID and filename once within a collection. An archive can belong to several collections. Keep the reference identical wherever it appears. Only public titles, author credits and archive references belong in these files.
+Verify these fields against a downloaded original before publishing. Use each archive ID and filename once within a collection. An archive can belong to several collections. Keep the reference identical wherever it appears. Include only public catalog data and collection artwork.
+
+The optional `Cover` object links a collection image. Its `Path` is relative to this directory, for example `covers/cacowards-2004.jpg`. Use the collection ID as the filename, with a lowercase `.jpg` or `.png` extension. Set `Sha256` to the SHA-256 of the entire image. When replacing a cover, update the image and checksum in the same commit. Discover shows the verified cover and includes it when importing the collection. All 22 Cacowards covers ship with the launcher for offline use.
 
 A failed directory read or an invalid revision keeps the last valid catalog available. Updating a catalog does not remove previously imported mods from a player's library.

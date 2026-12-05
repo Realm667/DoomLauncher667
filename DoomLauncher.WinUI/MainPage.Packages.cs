@@ -3,6 +3,7 @@ using DoomLauncher.WinUI.Services;
 using DoomLauncher.WinUI.ViewModels;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
+using Microsoft.UI.Xaml.Media.Imaging;
 
 namespace DoomLauncher.WinUI;
 
@@ -15,6 +16,7 @@ public sealed partial class MainPage
 
     private string CollectionCachePath => Path.Combine(Path.GetDirectoryName(_app.LibraryFeatures.DatabasePath)!,
         "Data", "Cache", "discover-collections.json");
+    private string CollectionCoverCache => Path.Combine(Path.GetDirectoryName(CollectionCachePath)!, "DiscoverCovers");
 
     private async Task UpdateCollectionFeedAsync()
     {
@@ -63,6 +65,21 @@ public sealed partial class MainPage
     private void PackageArtwork_ImageFailed(object sender, ExceptionRoutedEventArgs args) =>
         ((ArtworkViewport)sender).ShowFallback(LibraryGroup.CollectionPlaceholder.UriSource);
 
+    private async Task LoadPackageCoverAsync(RepositoryPackageOption row, CancellationToken token)
+    {
+        try
+        {
+            var bytes = await DiscoverCatalogFeed.ReadCoverAsync(row.Package, CollectionCoverCache, token);
+            if (bytes is null) return;
+            using var stream = new MemoryStream(bytes, writable: false).AsRandomAccessStream();
+            var image = new BitmapImage { DecodePixelWidth = 160 };
+            await image.SetSourceAsync(stream);
+            if (!token.IsCancellationRequested) row.Artwork = image;
+        }
+        catch (OperationCanceledException) when (token.IsCancellationRequested) { }
+        catch (Exception ex) { System.Diagnostics.Trace.TraceWarning("Collection cover: {0}", ex.Message); }
+    }
+
     private async Task RefreshPackagesAsync()
     {
         if (PackageSelector is null) return;
@@ -81,6 +98,7 @@ public sealed partial class MainPage
             var rows = _availableCollections.Select(CreatePackageOption).ToArray();
             PackageSelector.ItemsSource = rows;
             PackageSelector.SelectedItem = rows.FirstOrDefault(row => row.Package.Id == selected?.Id) ?? rows.FirstOrDefault();
+            var covers = Task.WhenAll(rows.Select(row => LoadPackageCoverAsync(row, token)));
             var settings = await ViewModel.LoadNativeSettingsAsync(token);
             var root = Path.GetFullPath(Environment.ExpandEnvironmentVariables(settings.GameFileDirectory),
                 Path.GetDirectoryName(_app.LibraryFeatures.DatabasePath)!);
@@ -95,6 +113,7 @@ public sealed partial class MainPage
                 row.Status = _app.Localization.Format("PackageFilesLocal", count, entries.Length);
             }
             PackageListStatus.Text = _usingOfflineCatalog ? Strings["OfflineCollectionCatalog"] : "/idgames";
+            await covers;
         }
         catch (OperationCanceledException) when (token.IsCancellationRequested) { }
         catch (Exception ex) { PackageListStatus.Text = ex.Message; }
@@ -119,7 +138,7 @@ public sealed partial class MainPage
         using var cancellation = CancellationTokenSource.CreateLinkedTokenSource(_loadCancellation.Token);
         try
         {
-            await DiscoverCatalog.WritePackageAsync(package, temp, cancellation.Token);
+            await DiscoverCatalog.WritePackageAsync(package, temp, CollectionCoverCache, cancellation.Token);
             await ImportBundleFromPathAsync(temp);
             await RefreshPackagesAsync();
         }

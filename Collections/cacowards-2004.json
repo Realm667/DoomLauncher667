@@ -1,6 +1,10 @@
 {
   "Id": "cacowards-2004",
   "Name": "Cacowards 2004",
+  "Cover": {
+    "Path": "covers/cacowards-2004.jpg",
+    "Sha256": "370e3994c3b00b8bc99a6f0d885c8ac6514ca2357803e1b93023da2103f321f9"
+  },
   "Entries": [
     {
       "Title": "Scuba Steve's: Action DooM",

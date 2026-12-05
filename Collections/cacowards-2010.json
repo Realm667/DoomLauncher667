@@ -1,6 +1,10 @@
 {
   "Id": "cacowards-2010",
   "Name": "Cacowards 2010",
+  "Cover": {
+    "Path": "covers/cacowards-2010.jpg",
+    "Sha256": "7615cbd3cb09479f26acb0dc19a05bf26cad8ca559378eb09bec0f5d93dfa793"
+  },
   "Entries": [
     {
       "Title": "Arcadia Demade",

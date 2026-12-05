@@ -37,6 +37,25 @@ internal static class DiscoverCatalogFeedTests
         var retained = await DiscoverCatalogFeed.LoadCacheAsync(cache, default);
         if (!retained[added.Id + ".json"].SequenceEqual(updated[added.Id + ".json"]))
             throw new Exception("A bad revision replaced the last working catalog.");
+        var source = DiscoverCatalogFeed.Parse(current).First(collection => collection.Cover is not null);
+        var originalImage = (await DiscoverCatalogFeed.ReadCoverAsync(source, directory, default))!;
+        var filename = added.Id + ".jpg";
+        var illustrated = added with { Cover = new("covers/" + filename, source.Cover!.Sha256) };
+        files[filename] = originalImage;
+        var remote = await DiscoverCatalogFeed.ReadCoverAsync(illustrated, directory, default, client);
+        var downloads = handler.Downloads;
+        files.Remove(filename);
+        var cached = await DiscoverCatalogFeed.ReadCoverAsync(illustrated, directory, default, client);
+        if (!originalImage.SequenceEqual(remote!) || !originalImage.SequenceEqual(cached!) || handler.Downloads != downloads)
+            throw new Exception("A new remote cover did not survive offline.");
+        files[filename] = originalImage;
+        try
+        {
+            await DiscoverCatalogFeed.ReadCoverAsync(illustrated with { Cover = illustrated.Cover! with { Sha256 = new string('0', 64) } },
+                directory, default, client);
+            throw new Exception("Wrong cover checksum accepted.");
+        }
+        catch (InvalidDataException) { }
         Console.WriteLine("PASS startup catalog additions, revisions, unchanged files, /idgames restriction and offline cache");
     }
 

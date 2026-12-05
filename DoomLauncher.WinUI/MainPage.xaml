@@ -2019,7 +2019,7 @@
                                                 </Grid.ColumnDefinitions>
                                                 <Border CornerRadius="4">
                                                     <local:ArtworkViewport Width="64" Height="48"
-                                                        Source="{x:Bind Artwork}" ImageFailed="PackageArtwork_ImageFailed" />
+                                                        Source="{x:Bind Artwork, Mode=OneWay}" ImageFailed="PackageArtwork_ImageFailed" />
                                                 </Border>
                                                 <StackPanel Grid.Column="1" Spacing="2" VerticalAlignment="Center">
                                                     <TextBlock Text="{x:Bind Title}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" />

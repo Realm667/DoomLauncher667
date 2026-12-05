@@ -1,6 +1,10 @@
 {
   "Id": "cacowards-2011",
   "Name": "Cacowards 2011",
+  "Cover": {
+    "Path": "covers/cacowards-2011.jpg",
+    "Sha256": "0e2dd17083fc263a870979ec774a150f0c1055a6b9a16da9d95f019442a2c050"
+  },
   "Entries": [
     {
       "Title": "32in24-11: Occupy Doomworld",

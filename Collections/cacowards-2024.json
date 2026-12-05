@@ -1,6 +1,10 @@
 {
   "Id": "cacowards-2024",
   "Name": "Cacowards 2024",
+  "Cover": {
+    "Path": "covers/cacowards-2024.jpg",
+    "Sha256": "7c3492e65d8d6dd278acaf15dfc556a0514cf7dd5ec89a7768b6326aa434a8ef"
+  },
   "Entries": [
     {
       "Title": "Doom 2 In City Only",
