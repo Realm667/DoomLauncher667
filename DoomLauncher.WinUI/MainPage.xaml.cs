@@ -1741,16 +1741,17 @@ public sealed partial class MainPage : Page
         var resources = Application.Current.Resources;
         var checkedFill = resources["DoomAccentSecondaryBrush"];
         var checkedGlyph = resources["DoomAccentSecondaryForegroundBrush"];
-        foreach (var state in new[] { "", "PointerOver", "Pressed" })
-        {
-            content.Resources["CheckBoxCheckBackgroundFillChecked" + state] = checkedFill;
-            content.Resources["CheckBoxCheckBackgroundStrokeChecked" + state] = checkedFill;
-            content.Resources["CheckBoxCheckGlyphForegroundChecked" + state] = checkedGlyph;
-        }
-
         content.Children.Add(new TextBlock { Text = description, TextWrapping = TextWrapping.Wrap });
         foreach (var checkBox in options)
+        {
+            foreach (var state in new[] { "", "PointerOver", "Pressed" })
+            {
+                checkBox.Resources["CheckBoxCheckBackgroundFillChecked" + state] = checkedFill;
+                checkBox.Resources["CheckBoxCheckBackgroundStrokeChecked" + state] = checkedFill;
+                checkBox.Resources["CheckBoxCheckGlyphForegroundChecked" + state] = checkedGlyph;
+            }
             content.Children.Add(checkBox);
+        }
         var dialog = new ContentDialog
         {
             XamlRoot = XamlRoot,

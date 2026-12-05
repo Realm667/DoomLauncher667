@@ -291,19 +291,7 @@ public sealed partial class MainPage
             check(exportPreviews is { IsChecked: true, IsEnabled: true }
                 && Equals(exportPreviews.Content, Strings["PackageMapPreviews"]),
                 "Package export shows a separate, localized checkbox for generated map previews");
-            bool UsesSecondaryAccent(CheckBox checkBox) =>
-                FindDescendant<Microsoft.UI.Xaml.Shapes.Rectangle>(checkBox, "NormalRectangle") is
-                    { Fill: SolidColorBrush fill, Stroke: SolidColorBrush stroke }
-                && fill.Color == BrushColor("DoomAccentSecondaryBrush") && stroke.Color == fill.Color;
-
-            check(VisualDescendants<CheckBox>(exportOptions).Where(box => box.IsChecked == true && box.IsEnabled)
-                .All(UsesSecondaryAccent), "Checked package export options use the theme's secondary accent");
             await CapturePolishAsync(Path.Combine(screenshots, "package-map-preview-export.png"), 1, exportOptions);
-            foreach (var state in new[] { "CheckedPointerOver", "CheckedPressed" })
-            {
-                check(VisualStateManager.GoToState(exportPreviews!, state, false) && UsesSecondaryAccent(exportPreviews!),
-                    $"Package options retain the secondary accent in {state}");
-            }
             exportPreviews!.IsChecked = false;
             check(exportScreenshots.IsChecked == true, "Turning off generated previews keeps regular screenshot export selected");
             exportOptions.Hide();
@@ -921,8 +909,6 @@ public sealed partial class MainPage
                 check(firstRow == columns && VisualDescendants<Button>(first).Any(button => button.Tag is IdGamesItem { Id: 1 } && button.IsEnabled),
                     $"Discover renders {columns} result columns with their native download actions at {width} DIP");
                 await CapturePolishAsync(Path.Combine(screenshots, $"discover-responsive-{width}.png"), 1);
-                if (width == 1920)
-                    await VerifyPackageSelectionArtworkAsync(sampleScreenshots[0], screenshots, check, layout);
 
                 await ShowAsync(LibrarySection.Generate, width);
                 var formLeft = ObsidianOptionsGrid.TransformToVisual(GenerateScrollViewer).TransformPoint(default).X;
@@ -1376,12 +1362,62 @@ public sealed partial class MainPage
             $"The {location} mod tile displays its title, smaller author and aligned year/map footer");
     }
 
+    private async Task VerifyPackageUiAsync(string root, Action<bool, string> check, Func<Task> layout)
+    {
+        var screenshots = Path.Combine(root, "visual-qa");
+        Directory.CreateDirectory(screenshots);
+        var option = new CheckBox { Content = Strings["ExportScreenshots"], IsChecked = true };
+        var previews = new CheckBox { Content = Strings["PackageMapPreviews"], IsChecked = true };
+        var dialog = CreatePackageContentsDialog(Strings["ExportPackageContents"], Strings["PackageMapPreviews"], Strings["Continue"], option, previews);
+        var opened = new TaskCompletionSource();
+        dialog.Opened += (_, _) => opened.TrySetResult();
+        var shown = dialog.ShowAsync();
+        try
+        {
+            await opened.Task.WaitAsync(TimeSpan.FromSeconds(5));
+            await layout();
+            check(UsesSecondaryAccent(option) && UsesSecondaryAccent(previews),
+                "Checked package export options use the theme's secondary accent");
+            await CapturePolishAsync(Path.Combine(screenshots, "package-option-accent.png"), 1, dialog);
+            foreach (var state in new[] { "CheckedPointerOver", "CheckedPressed" })
+            {
+                var applied = VisualStateManager.GoToState(previews, state, false);
+                await layout();
+                check(applied && UsesSecondaryAccent(previews), $"Package options retain the secondary accent in {state}");
+            }
+        }
+        finally
+        {
+            dialog.Hide();
+            await shown;
+        }
+
+        var section = ViewModel.ActiveSection;
+        ViewModel.SetSection(LibrarySection.Discover);
+        await layout();
+        try
+        {
+            var cover = Path.Combine(AppContext.BaseDirectory, "Assets", "Library", "collection_generated.png");
+            await VerifyPackageSelectionArtworkAsync(cover, screenshots, check, layout);
+        }
+        finally
+        {
+            ViewModel.SetSection(section);
+            await layout();
+        }
+    }
+
+    private static bool UsesSecondaryAccent(CheckBox checkBox) =>
+        FindDescendant<Microsoft.UI.Xaml.Shapes.Rectangle>(checkBox, "NormalRectangle") is
+            { Fill: SolidColorBrush fill, Stroke: SolidColorBrush stroke }
+        && fill.Color == BrushColor("DoomAccentSecondaryBrush") && stroke.Color == fill.Color;
+
     private async Task VerifyPackageSelectionArtworkAsync(string coverPath, string screenshots, Action<bool, string> check, Func<Task> layout)
     {
         var oldItems = PackageSelector.ItemsSource;
         var oldSelection = PackageSelector.SelectedItem;
         var oldExpanded = RepositoryPackagesExpander.IsExpanded;
-        var group = ViewModel.CollectionGroups.First(group => group.Title.Contains(' '));
+        var group = ViewModel.CollectionGroups.First();
         ViewModel.SetCollectionArtworkPaths(new Dictionary<string, string> { [group.Title] = coverPath });
         try
         {
@@ -1394,6 +1430,8 @@ public sealed partial class MainPage
             PackageSelector.SelectedItem = option;
             await layout();
             PackageSelector.IsDropDownOpen = true;
+            for (var attempt = 0; attempt < 20 && PackageSelector.ContainerFromIndex(1) is null; attempt++)
+                await Task.Delay(25);
             await layout();
             check(option.Artwork.UriSource.LocalPath == coverPath
                 && PackageSelector.ContainerFromIndex(0) is ComboBoxItem row

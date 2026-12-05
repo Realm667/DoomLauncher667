@@ -54,6 +54,7 @@ public sealed partial class MainPage
             await VerifyAchievementOverlaysAsync(root, Check, Layout);
             await Navigate(LibrarySection.Achievements);
             await VerifyAchievementArtworkAsync(root, Check, Layout);
+            await VerifyPackageUiAsync(root, Check, Layout);
             await Navigate(LibrarySection.Collections);
             Check(CollectionOverviewHost.Visibility == Visibility.Visible && CollectionGridHost.Visibility == Visibility.Visible
                 && CollectionListHost.Visibility == Visibility.Collapsed, "Collections open in the grid view by default");
