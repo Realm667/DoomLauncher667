@@ -326,11 +326,30 @@ internal static class IwadLibraryTests
         Require(looseArt is not null && wrappedArt is not null && looseArt.SequenceEqual(wrappedArt)
             && await TitlePicExtractor.TryExtractPngAsync(distribution, "unrelated.ipk3", default) is null,
             "An IWAD imports its TITLEPIC from loose IPK3 files and the selected member of a distribution ZIP with companion files.");
+        using (var zip = ZipFile.Open(ipk3, ZipArchiveMode.Update))
+        {
+            using (var writer = new StreamWriter(zip.CreateEntry("zmapinfo.txt").Open()))
+                writer.Write("gameinfo { titlepage = \"CUSTOM\" }");
+            using var image = new System.Drawing.Bitmap(23, 11);
+            using var entry = zip.CreateEntry("graphics/custom.png").Open();
+            image.Save(entry, System.Drawing.Imaging.ImageFormat.Png);
+        }
+        using (var zip = ZipFile.Open(distribution, ZipArchiveMode.Update))
+        {
+            zip.GetEntry("game/CHEX3GZD-RC5.IPK3")!.Delete();
+            zip.CreateEntryFromFile(ipk3, "game/CHEX3GZD-RC5.IPK3");
+        }
+        var declared = await TitlePicExtractor.TryExtractPngAsync(distribution, default);
+        Require(declared is not null, "A ZIP with a readme resolves the titlepage in its game package.");
+        using var buffer = new MemoryStream(declared!);
+        using var decoded = new System.Drawing.Bitmap(buffer);
+        Require(decoded.Width == 23 && decoded.Height == 11, "The configured image takes precedence over TITLEPIC.");
     }
 
     private static async Task VerifyEarlyAlphaTitlePicturesAsync(string root)
     {
-        foreach (var (planar, lumpName) in new[] { (false, "TITLEPIC"), (true, "TITLEPIC"), (false, "DMENUPIC") })
+        foreach (var (planar, lumpName) in new[] { (false, "TITLEPIC"), (true, "TITLEPIC"), (false, "DMENUPIC"),
+            (false, "QDOOMPIC"), (false, "UACINVT") })
         {
             var header = planar ? 4 : 8;
             var title = new byte[64000 + header];
@@ -343,12 +362,19 @@ internal static class IwadLibraryTests
                 titlePalette[(x + 1) * 3] = (byte)(64 + x);
             }
             var path = Path.Combine(root, $"title-{planar}-{lumpName}.wad");
-            var lumps = new[] { (lumpName, title), ("PLAYPAL", new byte[768]), ("TITLEPAL", titlePalette) };
+            var lumps = new List<(string, byte[])> { (lumpName, title), ("PLAYPAL", new byte[768]), ("TITLEPAL", titlePalette) };
+            if (lumpName is "QDOOMPIC" or "UACINVT")
+            {
+                lumps.Add(("TITLEPIC", new byte[64000]));
+                lumps.Add(lumpName == "QDOOMPIC"
+                    ? ("DDFGAME", Encoding.ASCII.GetBytes("[EDGE]\n// TITLE_GRAPHIC=TITLEPIC;\ntitle_graphic=\"QDOOMPIC\";"))
+                    : ("ZMAPINFO", Encoding.ASCII.GetBytes("map MAP01 { titlepage=\"TITLEPIC\" }\ngameinfo { /* titlepage=TITLEPIC */ TITLEPAGE=\"UACINVT\" }")));
+            }
             var directory = 12 + lumps.Sum(lump => lump.Item2.Length);
             using (var writer = new BinaryWriter(File.Create(path)))
             {
                 writer.Write("IWAD"u8);
-                writer.Write(lumps.Length);
+                writer.Write(lumps.Count);
                 writer.Write(directory);
                 foreach (var (_, bytes) in lumps) writer.Write(bytes);
                 var position = 12;

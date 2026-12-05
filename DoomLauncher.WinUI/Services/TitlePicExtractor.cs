@@ -1,5 +1,7 @@
 using System.Drawing;
 using System.Drawing.Imaging;
+using System.Text;
+using System.Text.RegularExpressions;
 using SharpCompress.Archives;
 
 namespace DoomLauncher.WinUI.Services;
@@ -10,6 +12,55 @@ internal static class TitlePicExtractor
     private static readonly string[] WadTitleNames = [.. TitleNames, "DMENUPIC"];
     private static readonly string[] ImageExtensions = [".png", ".jpg", ".jpeg", ".bmp"];
     private static readonly string[] PackageExtensions = [".pk3", ".pk7", ".ipk3", ".ipk7"];
+    private static readonly string[] Definitions = ["ZMAPINFO", "MAPINFO", "DDFGAME"];
+    private static readonly Regex DefinitionTokens = new(
+        """//[^\r\n]*|/\*[\s\S]*?(?:\*/|\z)|"(?:\\.|[^"\\])*"|[a-zA-Z0-9_./-]+|[^\s]""",
+        RegexOptions.CultureInvariant | RegexOptions.NonBacktracking);
+
+    private static string? ReadTitleReference(byte[] data, string definition)
+    {
+        var tokens = DefinitionTokens.Matches(Encoding.UTF8.GetString(data))
+            .Select(m => m.Value).Where(t => !t.StartsWith("//") && !t.StartsWith("/*")).ToArray();
+        var ddf = definition == "DDFGAME";
+        var depth = 0;
+        var gameInfo = false;
+        string? reference = null;
+        for (var i = 0; i < tokens.Length; i++)
+        {
+            var token = tokens[i];
+            if (token == "{")
+            {
+                if (depth++ == 0)
+                    gameInfo = i > 0 && tokens[i - 1].Equals("gameinfo", StringComparison.OrdinalIgnoreCase);
+                continue;
+            }
+            if (token == "}")
+            {
+                depth = Math.Max(0, depth - 1);
+                continue;
+            }
+            if ((ddf ? depth != 0 : depth != 1 || !gameInfo)
+                || !token.Equals(ddf ? "TITLE_GRAPHIC" : "titlepage", StringComparison.OrdinalIgnoreCase)
+                || i + 2 >= tokens.Length || tokens[i + 1] != "=")
+                continue;
+            var value = tokens[i + 2].Trim('"');
+            if (value.Length == 0 || !value.All(c => char.IsAsciiLetterOrDigit(c) || "_-./".Contains(c)))
+                continue;
+            if (ddf) return value; // EDGE can cycle multiple title graphics.
+            reference = value;
+        }
+        return reference;
+    }
+
+    private static bool IsDefinition(string? key, string definition)
+    {
+        var path = key?.Replace('\\', '/');
+        return string.Equals(path, definition, StringComparison.OrdinalIgnoreCase)
+            || string.Equals(path, definition + ".txt", StringComparison.OrdinalIgnoreCase)
+            || string.Equals(path, definition + ".lmp", StringComparison.OrdinalIgnoreCase)
+            || (definition == "DDFGAME" && (string.Equals(path, "games.ddf", StringComparison.OrdinalIgnoreCase)
+                || string.Equals(path, "ddf/games.ddf", StringComparison.OrdinalIgnoreCase)));
+    }
 
     public static async Task<byte[]?> TryExtractPngAsync(
         string archivePath,
@@ -58,6 +109,33 @@ internal static class TitlePicExtractor
         var usePackageImages = string.IsNullOrWhiteSpace(internalWadFileName)
             || (isPackage
                 && payload.FileName.Equals(Path.GetFileName(internalWadFileName), StringComparison.OrdinalIgnoreCase));
+        if (usePackageImages)
+        {
+            foreach (var definition in Definitions)
+            {
+                var config = entries.LastOrDefault(e => IsDefinition(e.Key, definition));
+                if (config is null || config.Size > 4 * 1024 * 1024) continue;
+                var name = ReadTitleReference(await ReadEntryAsync(config, cancellationToken), definition);
+                if (name is null) continue;
+                var graphic = entries.LastOrDefault(e =>
+                {
+                    var key = (e.Key ?? "").Replace('\\', '/');
+                    var folder = Path.GetDirectoryName(key)?.Replace('\\', '/');
+                    var extension = Path.GetExtension(key);
+                    return key.Equals(name, StringComparison.OrdinalIgnoreCase)
+                        || ((string.IsNullOrEmpty(folder) || folder.Equals("graphics", StringComparison.OrdinalIgnoreCase)
+                            || folder.Equals("textures", StringComparison.OrdinalIgnoreCase))
+                            && (extension.Length == 0 || extension.Equals(".lmp", StringComparison.OrdinalIgnoreCase)
+                                || ImageExtensions.Contains(extension, StringComparer.OrdinalIgnoreCase))
+                            && TitleNamesEqual(key, name));
+                });
+                if (graphic is null) continue;
+                var palette = entries.LastOrDefault(e => IsDefinition(e.Key, "PLAYPAL"));
+                var png = DecodeTitle(await ReadEntryAsync(graphic, cancellationToken), null,
+                    palette is null ? null : await ReadEntryAsync(palette, cancellationToken));
+                if (png is not null) return png;
+            }
+        }
         foreach (var titleName in usePackageImages ? TitleNames : Array.Empty<string>())
         {
             var imageEntry = entries.FirstOrDefault(entry =>
@@ -93,6 +171,13 @@ internal static class TitlePicExtractor
             if (png is not null)
                 return png;
         }
+        if (!isPackage && internalWadFileName is null && wadEntries.Length == 0)
+        {
+            var packages = entries.Where(e => PackageExtensions.Contains(Path.GetExtension(e.Key),
+                StringComparer.OrdinalIgnoreCase)).Take(2).ToArray();
+            if (packages.Length == 1 && packages[0].Key is { } key)
+                return await TryExtractCoreAsync(archivePath, Path.GetFileName(key), cancellationToken);
+        }
         return null;
     }
 
@@ -117,28 +202,32 @@ internal static class TitlePicExtractor
     {
         if (!TryReadWadLumps(wad, out var lumps))
             return null;
-        var title = WadTitleNames
-            .Select(name => lumps.FirstOrDefault(lump =>
-                lump.Name.Equals(name, StringComparison.OrdinalIgnoreCase)))
-            .FirstOrDefault(lump => lump.Data is not null);
-        if (title.Data is null)
-            return null;
+        byte[]? Find(string name) => lumps.LastOrDefault(lump =>
+            lump.Name.Equals(name, StringComparison.OrdinalIgnoreCase)).Data;
+        var configuredNames = Definitions.Select(name => Find(name) is { Length: <= 4194304 } data
+            ? ReadTitleReference(data, name) : null).OfType<string>();
+        foreach (var name in configuredNames.Concat(WadTitleNames).Distinct(StringComparer.OrdinalIgnoreCase))
+        {
+            if (Find(name) is not { Length: > 0 } graphic) continue;
+            var png = DecodeTitle(graphic, Find("TITLEPAL"), Find("PLAYPAL"));
+            if (png is not null) return png;
+        }
+        return null;
+    }
 
-        var direct = ConvertStandardImageToPng(title.Data);
+    private static byte[]? DecodeTitle(byte[] data, byte[]? titlePalette, byte[]? paletteData)
+    {
+        var direct = ConvertStandardImageToPng(data);
         if (direct is not null)
             return direct;
 
-        var titlePalette = lumps.FirstOrDefault(lump =>
-            lump.Name.Equals("TITLEPAL", StringComparison.OrdinalIgnoreCase)).Data;
         if (titlePalette is { Length: >= 768 })
         {
-            using var alphaTitle = DecodeEarlyAlphaTitle(title.Data, titlePalette);
+            using var alphaTitle = DecodeEarlyAlphaTitle(data, titlePalette);
             if (alphaTitle is not null)
                 return SavePng(alphaTitle);
         }
 
-        var paletteData = lumps.FirstOrDefault(lump =>
-            lump.Name.Equals("PLAYPAL", StringComparison.OrdinalIgnoreCase)).Data;
         if (paletteData is null)
         {
             var defaultPalette = Path.Combine(
@@ -150,7 +239,7 @@ internal static class TitlePicExtractor
         }
         if (paletteData is null || paletteData.Length < 256 * 3)
             return null;
-        using var bitmap = DecodePaletteImage(title.Data, paletteData);
+        using var bitmap = DecodePaletteImage(data, paletteData);
         if (bitmap is null)
             return null;
         return SavePng(bitmap);
