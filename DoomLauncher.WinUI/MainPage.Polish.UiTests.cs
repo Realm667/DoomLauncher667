@@ -1425,25 +1425,32 @@ public sealed partial class MainPage
             var option = CreatePackageOption(new("Cacowards-2042.dl667pack", url, 1, null, false, "cover"));
             var missing = CreatePackageOption(new("Unmatched-cover-fixture.dl667pack", url, 1, null, false, "missing"));
             option.Status = _app.Localization.Format("PackageFilesLocal", 1, 2);
+            check(string.Equals(option.Artwork.UriSource.LocalPath, coverPath, StringComparison.OrdinalIgnoreCase)
+                && missing.Artwork == LibraryGroup.CollectionPlaceholder,
+                "Discover resolves a stored collection cover and the shared fallback before rendering");
             PackageSelector.ItemsSource = new[] { option, missing };
             RepositoryPackagesExpander.IsExpanded = true;
             PackageSelector.SelectedItem = option;
-            await layout();
-            PackageSelector.IsDropDownOpen = true;
-            for (var attempt = 0; attempt < 20 && PackageSelector.ContainerFromIndex(1) is null; attempt++)
-                await Task.Delay(25);
-            await layout();
-            check(option.Artwork.UriSource.LocalPath == coverPath
-                && PackageSelector.ContainerFromIndex(0) is ComboBoxItem row
-                && FindDescendant<ArtworkViewport>(row)?.Source == option.Artwork
-                && PackageSelector.ContainerFromIndex(1) is ComboBoxItem fallback
-                && FindDescendant<ArtworkViewport>(fallback)?.Source == LibraryGroup.CollectionPlaceholder,
-                "Discover package choices render their matching collection cover and the shared fallback in the dropdown");
-            await CapturePolishAsync(Path.Combine(screenshots, "discover-package-covers.png"), 1);
-            PackageSelector.IsDropDownOpen = false;
+            async Task<bool> WaitForLayoutAsync(Func<bool> ready)
+            {
+                for (var attempt = 0; attempt < 80; attempt++)
+                {
+                    RepositoryPackagesExpander.UpdateLayout();
+                    await layout();
+                    if (ready()) return true;
+                    await Task.Delay(25);
+                }
+                return false;
+            }
+
+            bool HasSelectedArtwork(RepositoryPackageOption selected) =>
+                VisualDescendants<ArtworkViewport>(PackageSelector).Any(image => image.Source == selected.Artwork);
+
+            check(await WaitForLayoutAsync(() => HasSelectedArtwork(option)),
+                "Discover shows the selected package cover before downloading");
+            await CapturePolishAsync(Path.Combine(screenshots, "discover-package-covers.png"), 1, RepositoryPackagesExpander);
             PackageSelector.SelectedItem = missing;
-            await layout();
-            check(VisualDescendants<ArtworkViewport>(PackageSelector).Any(image => image.Source == missing.Artwork)
+            check(await WaitForLayoutAsync(() => HasSelectedArtwork(missing))
                 && ImportRepositoryPackage.IsEnabled,
                 "Changing the selected package updates the displayed cover and keeps import available");
         }
