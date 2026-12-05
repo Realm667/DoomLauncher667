@@ -1738,12 +1738,19 @@ public sealed partial class MainPage : Page
     private ContentDialog CreatePackageContentsDialog(string title, string description, string primaryButton, params CheckBox[] options)
     {
         var content = new StackPanel { Spacing = 12 };
+        var resources = Application.Current.Resources;
+        var checkedFill = resources["DoomAccentSecondaryBrush"];
+        var checkedGlyph = resources["DoomAccentSecondaryForegroundBrush"];
+        foreach (var state in new[] { "", "PointerOver", "Pressed" })
+        {
+            content.Resources["CheckBoxCheckBackgroundFillChecked" + state] = checkedFill;
+            content.Resources["CheckBoxCheckBackgroundStrokeChecked" + state] = checkedFill;
+            content.Resources["CheckBoxCheckGlyphForegroundChecked" + state] = checkedGlyph;
+        }
+
         content.Children.Add(new TextBlock { Text = description, TextWrapping = TextWrapping.Wrap });
         foreach (var checkBox in options)
-        {
-            ApplyGreenCheckBox(checkBox);
             content.Children.Add(checkBox);
-        }
         var dialog = new ContentDialog
         {
             XamlRoot = XamlRoot,

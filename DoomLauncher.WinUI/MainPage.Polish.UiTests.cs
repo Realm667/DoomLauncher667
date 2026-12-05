@@ -291,7 +291,19 @@ public sealed partial class MainPage
             check(exportPreviews is { IsChecked: true, IsEnabled: true }
                 && Equals(exportPreviews.Content, Strings["PackageMapPreviews"]),
                 "Package export shows a separate, localized checkbox for generated map previews");
+            bool UsesSecondaryAccent(CheckBox checkBox) =>
+                FindDescendant<Microsoft.UI.Xaml.Shapes.Rectangle>(checkBox, "NormalRectangle") is
+                    { Fill: SolidColorBrush fill, Stroke: SolidColorBrush stroke }
+                && fill.Color == BrushColor("DoomAccentSecondaryBrush") && stroke.Color == fill.Color;
+
+            check(VisualDescendants<CheckBox>(exportOptions).Where(box => box.IsChecked == true && box.IsEnabled)
+                .All(UsesSecondaryAccent), "Checked package export options use the theme's secondary accent");
             await CapturePolishAsync(Path.Combine(screenshots, "package-map-preview-export.png"), 1, exportOptions);
+            foreach (var state in new[] { "CheckedPointerOver", "CheckedPressed" })
+            {
+                check(VisualStateManager.GoToState(exportPreviews!, state, false) && UsesSecondaryAccent(exportPreviews!),
+                    $"Package options retain the secondary accent in {state}");
+            }
             exportPreviews!.IsChecked = false;
             check(exportScreenshots.IsChecked == true, "Turning off generated previews keeps regular screenshot export selected");
             exportOptions.Hide();
@@ -307,6 +319,8 @@ public sealed partial class MainPage
             var importScreenshots = VisualDescendants<CheckBox>(importOptions).Single(box => Equals(box.Content, Strings["ImportScreenshots"]));
             check(importPreviews is { IsChecked: true, IsEnabled: true } && !importScreenshots.IsEnabled,
                 "Package import offers the previews in the package independently of regular screenshots");
+            check(importPreviews is not null && UsesSecondaryAccent(importPreviews),
+                "Checked package import options use the theme's secondary accent");
             importOptions.Hide();
             await packageImport;
             check(!await OfferMapPreviewsAsync([mapEntry.GameFileId], importedPreviewCounts:
