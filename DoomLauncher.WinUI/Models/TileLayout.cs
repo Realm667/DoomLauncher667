@@ -48,9 +48,10 @@ public sealed class TileLayout : INotifyPropertyChanged
         var itemWidth = CardWidth + GridSpacing;
         if (_viewportWidth > GridSpacing)
         {
-            // Each slot includes half a gutter on either side. Round down so the last slot still fits.
+            // Each slot includes half a gutter on either side. Leave one physical pixel for WinUI's layout rounding.
             var columns = ColumnsAtWidth(_viewportWidth - GridSpacing, CardWidth);
-            itemWidth = Math.Floor(_viewportWidth * _rasterizationScale / columns) / _rasterizationScale;
+            itemWidth = Math.Max(1 / _rasterizationScale,
+                Math.Floor((_viewportWidth * _rasterizationScale - 1) / columns) / _rasterizationScale);
         }
         if (_panelItemWidth == itemWidth) return;
         _panelItemWidth = itemWidth;
