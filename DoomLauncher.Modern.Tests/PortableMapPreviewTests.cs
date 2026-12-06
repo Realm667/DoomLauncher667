@@ -11,6 +11,8 @@ internal static class PortableMapPreviewTests
         var root = Path.Combine(Path.GetTempPath(), "DoomLauncher-package-previews-" + Guid.NewGuid().ToString("N"));
         try
         {
+            Directory.CreateDirectory(root);
+            VerifyRenderedMapConfirmation(root);
             var sourceRoot = Path.Combine(root, "source");
             await ReliabilityTests.PrepareUiAsync(sourceRoot, count: 0);
             var sourceDatabase = new Locator(Path.Combine(sourceRoot, "DoomLauncher.sqlite"));
@@ -82,6 +84,31 @@ internal static class PortableMapPreviewTests
             SqliteConnection.ClearAllPools();
             if (Directory.Exists(root)) Directory.Delete(root, recursive: true);
         }
+    }
+
+    private static void VerifyRenderedMapConfirmation(string root)
+    {
+        var trace = Path.Combine(root, "capture.log");
+        File.WriteAllText(trace, """
+            MAP01 - Ready
+            DL667_RENDERED_map01
+            DL667_CAPTURE_MAP01
+            MAP02 - Renders too late
+            DL667_CAPTURE_MAP02
+            DL667_RENDERED_MAP02
+            MAP03 - Previous frame
+            DL667_RENDERED_MAP02
+            DL667_CAPTURE_MAP03
+            MAP04 - Ready
+            DL667_RENDERED_MAP04
+            DL667_CAPTURE_MAP04
+            MAP05 - Replaced frame
+            DL667_RENDERED_MAP05
+            DL667_RENDERED_MAP04
+            DL667_CAPTURE_MAP05
+            """);
+        Check(MapPreviewCapture.ConfirmedMaps(trace).SetEquals(["MAP01", "MAP04"]),
+            "Map previews accept only captures preceded by a rendered frame from the requested map");
     }
 
     private static void Check(bool condition, string description)

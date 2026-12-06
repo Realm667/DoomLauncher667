@@ -2,6 +2,7 @@ using System.ComponentModel;
 using System.Drawing;
 using System.Drawing.Imaging;
 using System.Globalization;
+using System.IO.Compression;
 using System.Runtime.InteropServices;
 using System.Text;
 
@@ -13,6 +14,7 @@ internal sealed record MapPreviewCaptureResult(int Completed, int Total);
 internal static class MapPreviewCapture
 {
     private const string CaptureMarker = "DL667_CAPTURE_";
+    private const string RenderMarker = "DL667_RENDERED_";
 
     internal static string GameDirectory(string databasePath, int gameFileId) => Path.Combine(
         Path.GetDirectoryName(databasePath)!, "Data", "MapPreviews", gameFileId.ToString(CultureInfo.InvariantCulture));
@@ -50,61 +52,94 @@ internal static class MapPreviewCapture
         progress.Report(new(completed, allNames.Length));
         if (missing.Length == 0) return new(completed, allNames.Length);
 
-        var script = Path.Combine(scratch, "capture.cfg");
-        var trace = Path.Combine(scratch, "log-map-preview.txt");
-        // On the hidden desktop UZDoom can advance map tics while leaving the last rendered frame unchanged.
-        var commands = new List<string> { "logfile map-preview", "screenblocks 12", "crosshair 0", "crosshairon false",
-            "r_drawplayersprites false", "show_messages false", "screenshot_type png", "screenshot_quiet true", "wipetype 0",
-            "vid_activeinbackground true" };
-        for (var index = 0; index < missing.Length; index++)
-        {
-            var map = missing[index];
-            if (index != 0) commands.Add("map " + map);
-            commands.AddRange(["wait 10", "echo " + CaptureMarker + map, "screenshot " + map]);
-        }
-        commands.AddRange(["wait 5", "quit"]);
-        // Keep the command sequence on one line so console waits also order map changes.
-        await File.WriteAllTextAsync(script, string.Join("; ", commands), cancellationToken).ConfigureAwait(false);
-        var arguments = launchArguments.Concat(["-config", Path.Combine(scratch, "capture.ini"), "-savedir", scratch,
-            "-window", "-width", "960", "-height", "540", "-nosound", "-nomusic", "-noautoload", "-noautoexec", "-exec", script,
-            "+map", missing[0], "+i_pauseinbackground", "false", "+screenshot_dir", scratch]).ToArray();
-
         Directory.CreateDirectory(destination);
+        var monitor = Path.Combine(scratch, "preview-frames.pk3");
+        WriteRenderMonitor(monitor);
         var pending = missing.ToHashSet(StringComparer.Ordinal);
-        void Collect()
+        foreach (var waitTics in new[] { 10, 35, 90 })
         {
-            foreach (var map in ConfirmedMaps(trace))
+            cancellationToken.ThrowIfCancellationRequested();
+            var batch = missing.Where(pending.Contains).ToArray();
+            var directory = Path.Combine(scratch, $"capture-{waitTics}");
+            Directory.CreateDirectory(directory);
+            var script = Path.Combine(directory, "capture.cfg");
+            var trace = Path.Combine(directory, "log-map-preview.txt");
+            // A hidden window can advance map tics without drawing, and a slow load can catch up several tics per frame.
+            var commands = new List<string> { "logfile map-preview", "vid_activeinbackground true", "screenblocks 12",
+                "crosshair 0", "crosshairon false", "r_drawplayersprites false", "show_messages false", "screenshot_type png",
+                "screenshot_quiet true", "wipetype 0" };
+            for (var index = 0; index < batch.Length; index++)
             {
-                if (!pending.Contains(map)) continue;
-                var png = Path.Combine(scratch, map + ".png");
-                if (!File.Exists(png)) continue;
-                var target = ImagePath(destination, map)!;
-                try
+                var map = batch[index];
+                if (index != 0) commands.Add("map " + map);
+                commands.AddRange([$"wait {waitTics}", "echo " + CaptureMarker + map, "screenshot " + map]);
+            }
+            commands.AddRange(["wait 5", "quit"]);
+            // Keep the command sequence on one line so console waits also order map changes.
+            await File.WriteAllTextAsync(script, string.Join("; ", commands), cancellationToken).ConfigureAwait(false);
+            var arguments = launchArguments.Concat(["-file", monitor, "-config", Path.Combine(directory, "capture.ini"), "-savedir", directory,
+                "-window", "-width", "960", "-height", "540", "-nosound", "-nomusic", "-noautoload", "-noautoexec", "-exec", script,
+                "+map", batch[0], "+i_pauseinbackground", "false", "+screenshot_dir", directory]).ToArray();
+
+            void Collect()
+            {
+                foreach (var map in ConfirmedMaps(trace))
                 {
-                    // The engine cannot still be writing while this stream is open.
-                    using var data = File.Open(png, FileMode.Open, FileAccess.Read, FileShare.Read);
-                    using var bitmap = new Bitmap(data);
-                    var temporary = target + "." + Guid.NewGuid().ToString("N") + ".tmp";
+                    if (!pending.Contains(map)) continue;
+                    var png = Path.Combine(directory, map + ".png");
+                    if (!File.Exists(png)) continue;
+                    var target = ImagePath(destination, map)!;
                     try
                     {
-                        SavePreview(bitmap, temporary);
-                        File.Move(temporary, target, overwrite: true);
+                        // The engine cannot still be writing while this stream is open.
+                        using var data = File.Open(png, FileMode.Open, FileAccess.Read, FileShare.Read);
+                        using var bitmap = new Bitmap(data);
+                        var temporary = target + "." + Guid.NewGuid().ToString("N") + ".tmp";
+                        try
+                        {
+                            SavePreview(bitmap, temporary);
+                            File.Move(temporary, target, overwrite: true);
+                        }
+                        finally { File.Delete(temporary); }
                     }
-                    finally { File.Delete(temporary); }
+                    catch (IOException) when (!File.Exists(target)) { continue; }
+                    catch (ArgumentException) { continue; }
+                    pending.Remove(map);
+                    progress.Report(new(++completed, allNames.Length));
                 }
-                catch (IOException) when (!File.Exists(target)) { continue; }
-                catch (ArgumentException) { continue; }
-                pending.Remove(map);
-                progress.Report(new(++completed, allNames.Length));
             }
-        }
 
-        var exitCode = await HiddenPreviewProcess.RunAsync(executable, arguments, scratch, Collect,
-            TimeSpan.FromSeconds(45 + missing.Length * 2), cancellationToken).ConfigureAwait(false);
-        Collect();
-        if (exitCode != 0 && completed == 0)
-            throw new InvalidOperationException($"UZDoom (exit code {exitCode}).");
+            var exitCode = await HiddenPreviewProcess.RunAsync(executable, arguments, directory, Collect,
+                TimeSpan.FromSeconds(45 + batch.Length * (2 + waitTics / 35d)), cancellationToken).ConfigureAwait(false);
+            Collect();
+            if (exitCode != 0 && completed == 0)
+                throw new InvalidOperationException($"UZDoom (exit code {exitCode}).");
+            if (pending.Count == 0) break;
+        }
         return new(completed, allNames.Length);
+    }
+
+    private static void WriteRenderMonitor(string path)
+    {
+        using var pack = ZipFile.Open(path, ZipArchiveMode.Create);
+        using (var mapInfo = new StreamWriter(pack.CreateEntry("zmapinfo").Open()))
+            mapInfo.Write("GameInfo { AddEventHandlers = \"DL667MapPreviewFrame\" }");
+        using var code = new StreamWriter(pack.CreateEntry("zscript").Open());
+        code.Write($$"""
+            version "4.0"
+            class DL667MapPreviewFrame : StaticEventHandler
+            {
+                ui String lastMap;
+                override void RenderOverlay(RenderEvent ev)
+                {
+                    if (level.MapName != lastMap)
+                    {
+                        lastMap = level.MapName;
+                        Console.Printf("{{RenderMarker}}%s", lastMap);
+                    }
+                }
+            }
+            """);
     }
 
     private static void SavePreview(Bitmap bitmap, string path)
@@ -127,18 +162,26 @@ internal static class MapPreviewCapture
         resized.Save(path, codec, format);
     }
 
-    private static IReadOnlySet<string> ConfirmedMaps(string trace)
+    internal static IReadOnlySet<string> ConfirmedMaps(string trace)
     {
         var maps = new HashSet<string>(StringComparer.Ordinal);
         if (!File.Exists(trace)) return maps;
         using var stream = File.Open(trace, FileMode.Open, FileAccess.Read, FileShare.ReadWrite);
         using var reader = new StreamReader(stream);
         string? activeMap = null;
+        bool rendered = false;
         while (reader.ReadLine() is { } line)
         {
             var separator = line.IndexOf(" - ", StringComparison.Ordinal);
-            if (separator > 0 && IsMapName(line[..separator])) activeMap = line[..separator].ToUpperInvariant();
-            if (activeMap is not null && line.Equals(CaptureMarker + activeMap, StringComparison.Ordinal))
+            if (separator > 0 && IsMapName(line[..separator]))
+            {
+                activeMap = line[..separator].ToUpperInvariant();
+                rendered = false;
+            }
+            if (activeMap is null) continue;
+            if (line.StartsWith(RenderMarker, StringComparison.Ordinal))
+                rendered = line.AsSpan(RenderMarker.Length).Equals(activeMap, StringComparison.OrdinalIgnoreCase);
+            if (rendered && line.Equals(CaptureMarker + activeMap, StringComparison.Ordinal))
                 maps.Add(activeMap);
         }
         return maps;
