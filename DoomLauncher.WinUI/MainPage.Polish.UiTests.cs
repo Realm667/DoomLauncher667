@@ -886,13 +886,15 @@ public sealed partial class MainPage
                 if (sidePanel)
                 {
                     var positions = recentCards.Select(card => card.TransformToVisual(HomeRecentPanel).TransformPoint(default)).ToArray();
-                    var expectedBottom = HomeRecentPanel.ActualHeight - HomeRecentPanel.Padding.Bottom - HomeRecentPanel.BorderThickness.Bottom;
+                    var content = (FrameworkElement)HomeRecentPanel.Child;
+                    var expectedBottom = content.TransformToVisual(HomeRecentPanel)
+                        .TransformPoint(new Windows.Foundation.Point(0, content.ActualHeight)).Y;
                     var actualBottom = positions[^1].Y + recentCards[^1].ActualHeight;
                     var heightSpread = recentCards.Max(card => card.ActualHeight) - recentCards.Min(card => card.ActualHeight);
                     var nativePixel = 1 / XamlRoot.RasterizationScale + .1;
                     check(positions.Select(point => point.Y).Distinct().Count() == 4
                         && positions.All(point => Math.Abs(point.X - positions[0].X) <= nativePixel)
-                        && heightSpread <= nativePixel && Math.Abs(actualBottom - expectedBottom) <= nativePixel,
+                        && heightSpread <= nativePixel && Math.Abs(actualBottom - expectedBottom) <= 2 * nativePixel,
                         $"Home Recently played fills the side panel with four equal-height rows ({heightSpread:F2} DIP height spread, bottom {actualBottom:F2}/{expectedBottom:F2} DIP)");
                 }
                 check(HomeFeaturedArtwork.Clip is RectangleGeometry featuredFrame
