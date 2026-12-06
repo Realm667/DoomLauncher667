@@ -36,7 +36,7 @@ internal static class AchievementArtworkAssets
     private static readonly Dictionary<string, WriteableBitmap?> Originals = new(StringComparer.Ordinal);
 
     public static bool OriginalsAvailable => SpriteNames.Any(HasOriginal);
-    internal static bool HasOriginal(string name) => File.Exists(OriginalPath(name));
+    internal static bool HasOriginal(string name) => name == ThemeExplorer || File.Exists(OriginalPath(name));
 
     public static ImageSource? GetImage(string? artwork, bool useOriginal)
     {
@@ -47,7 +47,7 @@ internal static class AchievementArtworkAssets
         {
             if (!Originals.TryGetValue(artwork, out var sprite))
             {
-                sprite = LoadOriginal(OriginalPath(artwork));
+                sprite = LoadOriginal(artwork);
                 Originals.Add(artwork, sprite);
             }
             if (sprite is not null)
@@ -68,14 +68,16 @@ internal static class AchievementArtworkAssets
         return File.Exists(local) ? local : Path.Combine(AppContext.BaseDirectory, "Assets", "Achievements", "Originals", name + ".png");
     }
 
-    private static WriteableBitmap? LoadOriginal(string path)
+    private static WriteableBitmap? LoadOriginal(string name)
     {
-        if (!File.Exists(path))
-            return null;
-
+        var path = OriginalPath(name);
         try
         {
-            using var sprite = new DrawingBitmap(path);
+            using var source = File.Exists(path) ? File.OpenRead(path)
+                : name == ThemeExplorer ? typeof(AchievementArtworkAssets).Assembly.GetManifestResourceStream(
+                    "DoomLauncher667.ThemeExplorerOriginal.png") : null;
+            if (source is null) return null;
+            using var sprite = new DrawingBitmap(source);
             if (sprite.Width > 256 || sprite.Height > 256)
                 return null;
 
