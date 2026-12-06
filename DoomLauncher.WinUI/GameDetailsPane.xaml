@@ -40,7 +40,7 @@
             <Grid.RowDefinitions><RowDefinition Height="*" /><RowDefinition Height="Auto" /></Grid.RowDefinitions>
         <ScrollViewer x:Name="DetailsScroll" HorizontalScrollBarVisibility="Disabled" HorizontalContentAlignment="Stretch">
             <StackPanel Spacing="14">
-                <StackPanel Background="{ThemeResource CardBackgroundFillColorDefaultBrush}" CornerRadius="{Binding Source={StaticResource DoomThemeAppearance}, Path=SquareCorners, Converter={StaticResource DoomThemeCornerRadiusConverter}, ConverterParameter='13,13,0,0'}">
+                <StackPanel>
                 <Border
                     x:Name="ArtworkFrame"
                     Background="{ThemeResource DoomSurfaceBrush}"

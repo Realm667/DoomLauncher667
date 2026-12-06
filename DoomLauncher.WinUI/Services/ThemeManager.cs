@@ -240,6 +240,7 @@ public static class ThemeManager
         SetBrush("DoomInsetCardBrush", palette.InsetSurface ?? Color.FromArgb(255,
             (byte)(palette.Background.R * 0.76), (byte)(palette.Background.G * 0.76), (byte)(palette.Background.B * 0.76)));
         SetBrush("DoomSurfaceElevatedBrush", palette.ElevatedSurface);
+        SetBrush("DoomCardHoverBrush", WithAlpha(palette.PrimaryText, 20));
         SetBrush("DoomSidebarBrush", palette.Sidebar);
         SetBrush("DoomTitleBarBrush", palette.TitleBar ?? palette.Sidebar);
         SetBrush("NavigationViewDefaultPaneBackground", palette.Sidebar);

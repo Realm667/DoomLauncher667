@@ -57,6 +57,7 @@
             <SolidColorBrush x:Key="NavigationViewDefaultPaneBackground" Color="#FF0E0E11" />
             <SolidColorBrush x:Key="NavigationViewExpandedPaneBackground" Color="#FF0E0E11" />
             <SolidColorBrush x:Key="DoomSurfaceElevatedBrush" Color="#F02A2A30" />
+            <SolidColorBrush x:Key="DoomCardHoverBrush" Color="#14FFFFFF" />
             <SolidColorBrush x:Key="DoomStrokeBrush" Color="#3DFFFFFF" />
             <SolidColorBrush x:Key="DoomSubtleStrokeBrush" Color="#20FFFFFF" />
             <ControlTemplate x:Key="LibraryTrashIconTemplate" TargetType="ContentControl">
@@ -78,7 +79,7 @@
                 </Viewbox>
             </ControlTemplate>
             <Style x:Key="SurfaceCardStyle" TargetType="Border">
-                <Setter Property="Background" Value="{ThemeResource DoomSurfaceBrush}" />
+                <Setter Property="Background" Value="{ThemeResource DoomSurfaceElevatedBrush}" />
                 <Setter Property="BorderBrush" Value="{ThemeResource DoomSubtleStrokeBrush}" />
                 <Setter Property="BorderThickness" Value="1" />
                 <Setter Property="CornerRadius" Value="12" />

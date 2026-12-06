@@ -189,6 +189,8 @@ public sealed partial class MainPage
                     $"Primary/secondary text contrast checked: {theme.Name} ({primaryContrast:F2}/{secondaryContrast:F2})");
                 check(Contrast(BrushColor("FocusVisualPrimaryBrush"),background)>=4.49,
                     "Keyboard focus remains visible: "+theme.Name);
+                check(HasSharedCardSurface(SidebarStatistics),
+                    $"The shared card surface and outline follow the active theme: {theme.Name}");
                 check(AchievementBadge.Background is SolidColorBrush badgeFill && badgeFill.Color == BrushColor("DoomControlAccentBrush")
                     && AchievementBadge.Foreground is SolidColorBrush badgeText && Contrast(badgeText.Color, badgeFill.Color) >= 4.49,
                     "Achievement count follows the active launcher accent and keeps readable text: " + theme.Name);
@@ -548,6 +550,18 @@ public sealed partial class MainPage
                     .EndsWith("/collection_placeholder.jpg", StringComparison.Ordinal),
                 "The portable Collections grid renders the bundled Generated cover and keeps the shared default for other collections");
             await CapturePolishAsync(Path.Combine(screenshots, "generated-collection-cover.png"), 1, generatedCard);
+            var collectionSurface = FindDescendant<Border>(generatedCard, "CollectionTileCard");
+            var cover = FindDescendant<Border>(generatedCard, "CollectionTileCover");
+            check(HasSharedCardSurface(collectionSurface) && cover is not null,
+                "The collection tile uses the shared card surface and outline");
+            var coverInset = cover!.TransformToVisual(collectionSurface).TransformPoint(default);
+            var strokeWidth = collectionSurface!.BorderThickness.Left;
+            // A one-DIP border is rounded to physical pixels by XAML.
+            var rounding = 0.5 / XamlRoot.RasterizationScale + 0.05;
+            check(cover.CornerRadius.TopLeft == Math.Max(0, collectionSurface.CornerRadius.TopLeft - strokeWidth)
+                && Math.Abs(coverInset.X - strokeWidth) <= rounding && Math.Abs(coverInset.Y - strokeWidth) <= rounding
+                && Math.Abs(collectionSurface.ActualWidth - coverInset.X - cover.ActualWidth - strokeWidth) <= rounding,
+                $"Collection artwork sits inside the shared card frame (cover inset {coverInset.X:F2}, {coverInset.Y:F2} DIP; stroke {strokeWidth:F2} DIP)");
             await SaveCollectionArtworkAsync(generatedName, screenshot);
             var customizedGroup = ViewModel.CollectionGroups.Single(group => group.Title == generatedName);
             check(customizedGroup.HasCustomArtwork && ReferenceEquals(customizedGroup.Artwork, customizedGroup.CustomArtwork)
@@ -800,6 +814,9 @@ public sealed partial class MainPage
             foreach (var (width, columns) in new[] { (1920, 3), (1000, 2), (670, 1) })
             {
                 await ShowAsync(LibrarySection.Home, width);
+                check(HasSharedCardSurface(HomeFeaturedSurface)
+                    && FindDescendant<Border>(HomeBoard, "ModTileCard") is { } homeTile && HasSharedCardSurface(homeTile),
+                    $"Featured and mod cards use the shared card surface at {width} DIP");
                 var heroId = ViewModel.HomeHero.GameFileId;
                 if (!originalScreenshots.ContainsKey(heroId))
                 {
@@ -973,6 +990,8 @@ public sealed partial class MainPage
                     && firstRow == resultColumns
                     && VisualDescendants<Button>(first).Any(button => button.Tag is IdGamesItem { Id: 1 } && button.IsEnabled),
                     $"Discover places collections {(stacked ? "below" : "to the right of")} {resultColumns} archive columns at {width} DIP");
+                check(HasSharedCardSurface((Border)first) && HasSharedCardSurface(DiscoverCollectionsPane),
+                    $"Discover results and collection downloads use the shared card surface at {width} DIP");
                 await CapturePolishAsync(Path.Combine(screenshots, $"discover-responsive-{width}.png"), 1);
 
                 await ShowAsync(LibrarySection.Generate, width);
@@ -987,11 +1006,22 @@ public sealed partial class MainPage
                 check(ObsidianSkySwitch.OnContent?.ToString() == Strings["SwitchOn"]
                     && ObsidianMusicSwitch.OffContent?.ToString() == Strings["SwitchOff"],
                     "Generate module states use the launcher language");
-                check(new[] { ObsidianBasicsCard, ObsidianArchitectureCard, ObsidianCombatCard }.All(card =>
-                    card.Background is SolidColorBrush surface && surface.Color == BrushColor("DoomInsetCardBrush")
-                    && card.BorderThickness.Left == 1) && BrushColor("DoomInsetCardBrush") != BrushColor("DoomPageBackgroundBrush"),
-                    "Generate cards have a darker surface and visible edge distinct from the page");
+                check(new[] { ObsidianBasicsCard, ObsidianArchitectureCard, ObsidianCombatCard }.All(HasSharedCardSurface)
+                    && BrushColor("DoomSurfaceElevatedBrush") != BrushColor("DoomPageBackgroundBrush"),
+                    "Generate uses the shared card surface and outline");
                 if (columns != 2) await CapturePolishAsync(Path.Combine(screenshots, $"generate-responsive-{width}.png"), 1);
+                await ShowAsync(LibrarySection.Achievements, width);
+                var summaryLayout = (UniformGridLayout)AchievementSummaryCards.Layout;
+                var summaryCards = Enumerable.Range(0, ViewModel.AchievementSummary.Count)
+                    .Select(index => (Border)AchievementSummaryCards.GetOrCreateElement(index)).ToArray();
+                await layout();
+                var rows = summaryCards.Chunk(summaryLayout.MaximumRowsOrColumns);
+                check(summaryLayout.MaximumRowsOrColumns == (width == 1920 ? 6 : 3)
+                    && rows.All(row => row.All(HasSharedCardSurface) && Math.Abs(row[0].ActualWidth - row[^1].ActualWidth) <= 1
+                        && Math.Abs(row[^1].TransformToVisual(AchievementSummaryCards).TransformPoint(default).X
+                            + row[^1].ActualWidth - AchievementSummaryCards.ActualWidth) <= 2),
+                    $"Achievement summary cards fill every row at {width} DIP");
+                await CapturePolishAsync(Path.Combine(screenshots, $"achievement-cards-{width}.png"), 1, AchievementSummaryCards);
             }
             await ShowAsync(LibrarySection.Home, 520);
             CheckHomeChrome(520);
@@ -1767,6 +1797,12 @@ public sealed partial class MainPage
     }
 
     private static Color BrushColor(string key) => ((SolidColorBrush)Application.Current.Resources[key]).Color;
+
+    private static bool HasSharedCardSurface(Border? card) =>
+        card is { Background: SolidColorBrush background, BorderBrush: SolidColorBrush stroke }
+        && background.Color == BrushColor("DoomSurfaceElevatedBrush")
+        && stroke.Color == BrushColor("DoomSubtleStrokeBrush")
+        && card.BorderThickness == new Thickness(1);
     private static double Contrast(Color a,Color b)
     {
         double L(Color c) { double F(byte v) { var n=v/255d;return n<=.04045?n/12.92:Math.Pow((n+.055)/1.055,2.4); } return .2126*F(c.R)+.7152*F(c.G)+.0722*F(c.B); }

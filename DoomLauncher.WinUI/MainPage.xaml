@@ -68,25 +68,31 @@
                 <MenuFlyoutItem.Icon><FontIcon Glyph="&#xE107;" /></MenuFlyoutItem.Icon>
             </MenuFlyoutItem>
         </MenuFlyout>
-        <Style x:Key="RoundedTileItemStyle" TargetType="GridViewItem">
+        <Style x:Key="TileItemStyle" TargetType="GridViewItem">
             <Setter Property="Padding" Value="0" />
             <Setter Property="Margin" Value="0,0,14,14" />
             <Setter Property="HorizontalContentAlignment" Value="Stretch" />
             <Setter Property="VerticalContentAlignment" Value="Stretch" />
-            <Setter Property="CornerRadius" Value="12" />
             <Setter Property="Template">
                 <Setter.Value>
                     <ControlTemplate TargetType="GridViewItem">
-                        <Border
-                            x:Name="SelectionChrome"
-                            Padding="{TemplateBinding Padding}"
-                            Background="Transparent" BackgroundTransition="{StaticResource LauncherHoverBrushTransition}"
-                            CornerRadius="{Binding Source={StaticResource DoomThemeAppearance}, Path=SquareCorners, Converter={StaticResource DoomThemeCornerRadiusConverter}, ConverterParameter='12'}">
+                        <ContentPresenter Background="Transparent" Content="{TemplateBinding Content}"
+                            ContentTemplate="{TemplateBinding ContentTemplate}"
+                            HorizontalContentAlignment="Stretch" VerticalContentAlignment="Stretch" />
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+        <Style x:Key="RoundedTileItemStyle" TargetType="GridViewItem" BasedOn="{StaticResource TileItemStyle}">
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="GridViewItem">
+                        <Grid Background="Transparent">
                             <VisualStateManager.VisualStateGroups>
                                 <VisualStateGroup x:Name="CommonStates">
                                     <VisualState x:Name="Normal" />
                                     <VisualState x:Name="PointerOver">
-                                        <VisualState.Setters><Setter Target="SelectionChrome.Background" Value="#22FFFFFF" /></VisualState.Setters>
+                                        <VisualState.Setters><Setter Target="SelectionChrome.Background" Value="{ThemeResource DoomCardHoverBrush}" /></VisualState.Setters>
                                     </VisualState>
                                     <VisualState x:Name="Pressed">
                                         <VisualState.Setters><Setter Target="SelectionChrome.Background" Value="{ThemeResource DoomControlAccentLowBrush}" /></VisualState.Setters>
@@ -100,11 +106,15 @@
                                 </VisualStateGroup>
                             </VisualStateManager.VisualStateGroups>
                             <ContentPresenter
+                                Padding="{TemplateBinding Padding}"
                                 HorizontalContentAlignment="{TemplateBinding HorizontalContentAlignment}"
                                 VerticalContentAlignment="{TemplateBinding VerticalContentAlignment}"
                                 Content="{TemplateBinding Content}"
                                 ContentTemplate="{TemplateBinding ContentTemplate}" />
-                        </Border>
+                            <Border x:Name="SelectionChrome" Margin="1" IsHitTestVisible="False"
+                                BackgroundTransition="{StaticResource LauncherHoverBrushTransition}"
+                                CornerRadius="{Binding Source={StaticResource DoomThemeAppearance}, Path=SquareCorners, Converter={StaticResource DoomThemeCornerRadiusConverter}, ConverterParameter='9'}" />
+                        </Grid>
                     </ControlTemplate>
                 </Setter.Value>
             </Setter>
@@ -130,29 +140,29 @@
         <Style x:Key="ShowcaseButtonStyle" TargetType="Button">
             <Setter Property="Padding" Value="0" />
             <Setter Property="BorderThickness" Value="0" />
-            <Setter Property="CornerRadius" Value="16" />
             <Setter Property="HorizontalAlignment" Value="Stretch" />
             <Setter Property="VerticalAlignment" Value="Stretch" />
-            <Setter Property="Background" Value="{ThemeResource DoomSurfaceElevatedBrush}" />
             <Setter Property="HorizontalContentAlignment" Value="Stretch" />
             <Setter Property="VerticalContentAlignment" Value="Stretch" />
             <Setter Property="UseSystemFocusVisuals" Value="True" />
             <Setter Property="Template">
                 <Setter.Value>
                     <ControlTemplate TargetType="Button">
-                        <ContentPresenter x:Name="ShowcaseHoverChrome" Background="{TemplateBinding Background}"
-                            BackgroundTransition="{StaticResource LauncherHoverBrushTransition}" CornerRadius="{TemplateBinding CornerRadius}"
-                            Content="{TemplateBinding Content}" ContentTemplate="{TemplateBinding ContentTemplate}" Padding="{TemplateBinding Padding}"
-                            HorizontalContentAlignment="{TemplateBinding HorizontalContentAlignment}" VerticalContentAlignment="{TemplateBinding VerticalContentAlignment}">
+                        <Grid x:Name="ShowcaseRoot" Background="Transparent">
                             <VisualStateManager.VisualStateGroups>
                                 <VisualStateGroup x:Name="CommonStates">
                                     <VisualState x:Name="Normal" />
-                                    <VisualState x:Name="PointerOver"><VisualState.Setters><Setter Target="ShowcaseHoverChrome.Background" Value="{ThemeResource ButtonBackgroundPointerOver}" /></VisualState.Setters></VisualState>
-                                    <VisualState x:Name="Pressed"><VisualState.Setters><Setter Target="ShowcaseHoverChrome.Background" Value="{ThemeResource ButtonBackgroundPressed}" /></VisualState.Setters></VisualState>
-                                    <VisualState x:Name="Disabled"><VisualState.Setters><Setter Target="ShowcaseHoverChrome.Opacity" Value="0.65" /></VisualState.Setters></VisualState>
+                                    <VisualState x:Name="PointerOver"><VisualState.Setters><Setter Target="ShowcaseHoverChrome.Background" Value="{ThemeResource DoomCardHoverBrush}" /></VisualState.Setters></VisualState>
+                                    <VisualState x:Name="Pressed"><VisualState.Setters><Setter Target="ShowcaseHoverChrome.Background" Value="{ThemeResource DoomControlAccentLowBrush}" /></VisualState.Setters></VisualState>
+                                    <VisualState x:Name="Disabled"><VisualState.Setters><Setter Target="ShowcaseRoot.Opacity" Value="0.65" /></VisualState.Setters></VisualState>
                                 </VisualStateGroup>
                             </VisualStateManager.VisualStateGroups>
-                        </ContentPresenter>
+                            <ContentPresenter Content="{TemplateBinding Content}" ContentTemplate="{TemplateBinding ContentTemplate}"
+                                Padding="{TemplateBinding Padding}" HorizontalContentAlignment="Stretch" VerticalContentAlignment="Stretch" />
+                            <Border x:Name="ShowcaseHoverChrome" Margin="1" IsHitTestVisible="False"
+                                BackgroundTransition="{StaticResource LauncherHoverBrushTransition}"
+                                CornerRadius="{TemplateBinding CornerRadius}" />
+                        </Grid>
                     </ControlTemplate>
                 </Setter.Value>
             </Setter>
@@ -183,7 +193,7 @@
             <Button Click="OverviewButton_Click" ContextRequested="LibraryItem_ContextRequested"
                 Tag="{x:Bind Self}" Padding="8,5" CornerRadius="{Binding Source={StaticResource DoomThemeAppearance}, Path=SquareCorners, Converter={StaticResource DoomThemeCornerRadiusConverter}, ConverterParameter='8'}"
                 HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch" VerticalAlignment="Stretch" VerticalContentAlignment="Center"
-                Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
+                Background="{ThemeResource DoomSurfaceElevatedBrush}" BorderBrush="{ThemeResource DoomSubtleStrokeBrush}"
                 AutomationProperties.Name="{x:Bind Title}" ToolTipService.ToolTip="{x:Bind Title}">
                 <Grid ColumnSpacing="10" MinHeight="36">
                     <Grid.ColumnDefinitions>
@@ -206,9 +216,8 @@
         </DataTemplate>
 
         <DataTemplate x:Key="ModTileContentTemplate" x:DataType="models:LibraryItem">
-            <Border Style="{StaticResource SurfaceCardStyle}" CornerRadius="{Binding Source={StaticResource DoomThemeAppearance}, Path=SquareCorners, Converter={StaticResource DoomThemeCornerRadiusConverter}, ConverterParameter='10'}"
-                Background="{ThemeResource CardBackgroundFillColorDefaultBrush}" Opacity="{x:Bind FinishedOpacity, Mode=OneWay}">
-                <Grid>
+            <Border x:Name="ModTileCard" Style="{StaticResource SurfaceCardStyle}" CornerRadius="{Binding Source={StaticResource DoomThemeAppearance}, Path=SquareCorners, Converter={StaticResource DoomThemeCornerRadiusConverter}, ConverterParameter='10'}">
+                <Grid Opacity="{x:Bind FinishedOpacity, Mode=OneWay}">
                     <Grid.RowDefinitions>
                         <RowDefinition Height="*" />
                         <RowDefinition Height="96" />
@@ -255,7 +264,7 @@
         </DataTemplate>
         <DataTemplate x:Key="HomeGalleryCardTemplate" x:DataType="models:LibraryItem">
             <Button Click="OverviewButton_Click" ContextRequested="LibraryItem_ContextRequested"
-                Style="{StaticResource ShowcaseButtonStyle}" Background="Transparent" CornerRadius="{Binding Source={StaticResource DoomThemeAppearance}, Path=SquareCorners, Converter={StaticResource DoomThemeCornerRadiusConverter}, ConverterParameter='10'}" Tag="{x:Bind Self}"
+                Style="{StaticResource ShowcaseButtonStyle}" CornerRadius="{Binding Source={StaticResource DoomThemeAppearance}, Path=SquareCorners, Converter={StaticResource DoomThemeCornerRadiusConverter}, ConverterParameter='9'}" Tag="{x:Bind Self}"
                 AutomationProperties.Name="{x:Bind Title}" ToolTipService.ToolTip="{x:Bind Title}">
                 <ContentControl Content="{x:Bind Self}" ContentTemplate="{StaticResource ModTileContentTemplate}"
                     HorizontalContentAlignment="Stretch" VerticalContentAlignment="Stretch" IsTabStop="False" />
@@ -381,8 +390,7 @@
         <NavigationView.PaneFooter>
             <Border x:Name="SidebarStatistics"
                 Margin="8,8,8,4"
-                Background="{ThemeResource DoomSurfaceBrush}"
-                BorderThickness="1" BorderBrush="{ThemeResource DoomSubtleStrokeBrush}"
+                Style="{StaticResource SurfaceCardStyle}"
                 CornerRadius="{Binding Source={StaticResource DoomThemeAppearance}, Path=SquareCorners, Converter={StaticResource DoomThemeCornerRadiusConverter}, ConverterParameter='10'}">
                 <StackPanel>
                     <Border Padding="11,8" BorderThickness="0,0,0,1" BorderBrush="{ThemeResource DoomSubtleStrokeBrush}">
@@ -1131,12 +1139,12 @@
                         </Grid.ColumnDefinitions>
                         <Grid x:Name="HomeFeaturedHost" Grid.Row="1" Background="Transparent"
                             PointerEntered="HomeFeaturedHost_PointerEntered" PointerExited="HomeFeaturedHost_PointerExited">
-                            <Border Background="{ThemeResource DoomSurfaceElevatedBrush}" IsHitTestVisible="False"
+                            <Border x:Name="HomeFeaturedSurface" Style="{StaticResource SurfaceCardStyle}" IsHitTestVisible="False"
                                 CornerRadius="{Binding Source={StaticResource DoomThemeAppearance}, Path=SquareCorners, Converter={StaticResource DoomThemeCornerRadiusConverter}, ConverterParameter='16'}" />
-                            <Border x:Name="HomeFeaturedHover" Opacity="0" IsHitTestVisible="False"
+                            <Border x:Name="HomeFeaturedHover" Opacity="0" Margin="1" IsHitTestVisible="False"
                                 Background="{ThemeResource ButtonBackgroundPointerOver}"
                                 OpacityTransition="{StaticResource LauncherHoverOpacityTransition}"
-                                CornerRadius="{Binding Source={StaticResource DoomThemeAppearance}, Path=SquareCorners, Converter={StaticResource DoomThemeCornerRadiusConverter}, ConverterParameter='16'}">
+                                CornerRadius="{Binding Source={StaticResource DoomThemeAppearance}, Path=SquareCorners, Converter={StaticResource DoomThemeCornerRadiusConverter}, ConverterParameter='15'}">
                             </Border>
                             <Button x:Name="HomeFeaturedCard" MinHeight="282" Click="OverviewButton_Click" ContextRequested="LibraryItem_ContextRequested"
                                 Style="{StaticResource ShowcaseButtonStyle}" CornerRadius="{Binding Source={StaticResource DoomThemeAppearance}, Path=SquareCorners, Converter={StaticResource DoomThemeCornerRadiusConverter}, ConverterParameter='16'}"
@@ -1147,8 +1155,6 @@
                                             HorizontalContentAlignment="Stretch" VerticalContentAlignment="Stretch" />
                                     </ControlTemplate>
                                 </Button.Template>
-                                <Border CornerRadius="{Binding Source={StaticResource DoomThemeAppearance}, Path=SquareCorners, Converter={StaticResource DoomThemeCornerRadiusConverter}, ConverterParameter='16'}"
-                                    BorderThickness="1" BorderBrush="{ThemeResource DoomSubtleStrokeBrush}" />
                             </Button>
                             <Border Margin="1">
                                 <Grid x:Name="HomeHeroLayout" SizeChanged="HomeHeroLayout_SizeChanged" Padding="18" ColumnSpacing="16" RowSpacing="14">
@@ -1334,7 +1340,7 @@
                     <Grid x:Name="CollectionOverviewHost">
                         <GridView
                             IsItemClickEnabled="True"
-                            ItemContainerStyle="{StaticResource RoundedTileItemStyle}"
+                            ItemContainerStyle="{StaticResource TileItemStyle}"
                             ItemClick="CollectionGroupGrid_ItemClick"
                             ItemsSource="{x:Bind ViewModel.CollectionGroups, Mode=OneWay}"
                             SelectionMode="None">
@@ -1357,9 +1363,9 @@
                                             Padding="0"
                                             AutomationProperties.Name="{x:Bind Title}"
                                             Click="CollectionCardButton_Click"
-                                            Style="{StaticResource ShowcaseButtonStyle}" CornerRadius="{Binding Source={StaticResource DoomThemeAppearance}, Path=SquareCorners, Converter={StaticResource DoomThemeCornerRadiusConverter}, ConverterParameter='16'}"
+                                            Style="{StaticResource ShowcaseButtonStyle}" CornerRadius="{Binding Source={StaticResource DoomThemeAppearance}, Path=SquareCorners, Converter={StaticResource DoomThemeCornerRadiusConverter}, ConverterParameter='11'}"
                                             Tag="{x:Bind Self}">
-                                            <Border
+                                            <Border x:Name="CollectionTileCard"
                                                 Style="{StaticResource SurfaceCardStyle}"
                                                 CornerRadius="{Binding Source={StaticResource DoomThemeAppearance}, Path=SquareCorners, Converter={StaticResource DoomThemeCornerRadiusConverter}, ConverterParameter='12'}">
                                                 <Grid>
@@ -1367,9 +1373,9 @@
                                                         <RowDefinition Height="*" />
                                                         <RowDefinition Height="96" />
                                                     </Grid.RowDefinitions>
-                                                    <Border
+                                                    <Border x:Name="CollectionTileCover"
                                                         Background="#FF111111"
-                                                        CornerRadius="{Binding Source={StaticResource DoomThemeAppearance}, Path=SquareCorners, Converter={StaticResource DoomThemeCornerRadiusConverter}, ConverterParameter='12,12,0,0'}">
+                                                        CornerRadius="{Binding Source={StaticResource DoomThemeAppearance}, Path=SquareCorners, Converter={StaticResource DoomThemeCornerRadiusConverter}, ConverterParameter='11,11,0,0'}">
                                                         <Grid>
                                                             <Image
                                                                 HorizontalAlignment="Stretch"
@@ -1563,7 +1569,7 @@
                             <DataTemplate x:DataType="models:LibraryGroup">
                                 <Border
                                     Margin="{Binding CardMargin, Source={StaticResource AccordionDensityLayout}}"
-                                    Style="{StaticResource InsetCardStyle}" CornerRadius="{Binding Source={StaticResource DoomThemeAppearance}, Path=SquareCorners, Converter={StaticResource DoomThemeCornerRadiusConverter}, ConverterParameter='12'}"
+                                    Style="{StaticResource SurfaceCardStyle}" CornerRadius="{Binding Source={StaticResource DoomThemeAppearance}, Path=SquareCorners, Converter={StaticResource DoomThemeCornerRadiusConverter}, ConverterParameter='12'}"
                                     ContextFlyout="{StaticResource CollectionContextMenu}"
                                     Tag="{x:Bind Title}">
                                     <Grid>
@@ -1659,7 +1665,7 @@
                 <StackPanel HorizontalAlignment="Stretch" Spacing="16">
                     <Border
                         Padding="18"
-                        Background="{StaticResource DoomSurfaceElevatedBrush}"
+                        Style="{StaticResource SurfaceCardStyle}"
                         CornerRadius="{Binding Source={StaticResource DoomThemeAppearance}, Path=SquareCorners, Converter={StaticResource DoomThemeCornerRadiusConverter}, ConverterParameter='12'}">
                         <Grid ColumnSpacing="16">
                             <Grid.ColumnDefinitions>
@@ -1718,7 +1724,7 @@
                             <RowDefinition Height="Auto" />
                             <RowDefinition Height="Auto" />
                         </Grid.RowDefinitions>
-                        <Border x:Name="ObsidianBasicsCard" Padding="20" Style="{StaticResource InsetCardStyle}" CornerRadius="{Binding Source={StaticResource DoomThemeAppearance}, Path=SquareCorners, Converter={StaticResource DoomThemeCornerRadiusConverter}, ConverterParameter='12'}">
+                        <Border x:Name="ObsidianBasicsCard" Padding="20" Style="{StaticResource SurfaceCardStyle}" CornerRadius="{Binding Source={StaticResource DoomThemeAppearance}, Path=SquareCorners, Converter={StaticResource DoomThemeCornerRadiusConverter}, ConverterParameter='12'}">
                             <StackPanel Spacing="12">
                                 <TextBlock Style="{StaticResource SectionTitleStyle}" FontFamily="{Binding Source={StaticResource DoomThemeAppearance}, Path=HeadlineFont}" Text="{Binding GeneratorBasics}" />
                                 <TextBlock Text="{Binding OutputName}" />
@@ -1774,7 +1780,7 @@
                             </StackPanel>
                         </Border>
 
-                        <Border x:Name="ObsidianArchitectureCard" Grid.Column="1" Padding="20" Style="{StaticResource InsetCardStyle}" CornerRadius="{Binding Source={StaticResource DoomThemeAppearance}, Path=SquareCorners, Converter={StaticResource DoomThemeCornerRadiusConverter}, ConverterParameter='12'}">
+                        <Border x:Name="ObsidianArchitectureCard" Grid.Column="1" Padding="20" Style="{StaticResource SurfaceCardStyle}" CornerRadius="{Binding Source={StaticResource DoomThemeAppearance}, Path=SquareCorners, Converter={StaticResource DoomThemeCornerRadiusConverter}, ConverterParameter='12'}">
                             <StackPanel Spacing="12">
                                 <TextBlock Style="{StaticResource SectionTitleStyle}" FontFamily="{Binding Source={StaticResource DoomThemeAppearance}, Path=HeadlineFont}" Text="{Binding GeneratorArchitecture}" />
                                 <Grid ColumnSpacing="12" RowSpacing="10">
@@ -1790,7 +1796,7 @@
                             </StackPanel>
                         </Border>
 
-                        <Border x:Name="ObsidianCombatCard" Grid.Row="1" Grid.ColumnSpan="2" Padding="20" Style="{StaticResource InsetCardStyle}" CornerRadius="{Binding Source={StaticResource DoomThemeAppearance}, Path=SquareCorners, Converter={StaticResource DoomThemeCornerRadiusConverter}, ConverterParameter='12'}">
+                        <Border x:Name="ObsidianCombatCard" Grid.Row="1" Grid.ColumnSpan="2" Padding="20" Style="{StaticResource SurfaceCardStyle}" CornerRadius="{Binding Source={StaticResource DoomThemeAppearance}, Path=SquareCorners, Converter={StaticResource DoomThemeCornerRadiusConverter}, ConverterParameter='12'}">
                             <StackPanel Spacing="12">
                                 <TextBlock Style="{StaticResource SectionTitleStyle}" FontFamily="{Binding Source={StaticResource DoomThemeAppearance}, Path=HeadlineFont}" Text="{Binding GeneratorCombat}" />
                                 <Grid x:Name="ObsidianCombatFields" ColumnSpacing="12" RowSpacing="10">
@@ -1825,7 +1831,7 @@
                     <Border
                         x:Name="ObsidianProgressPanel"
                         Padding="18"
-                        Background="{StaticResource DoomSurfaceElevatedBrush}"
+                        Style="{StaticResource SurfaceCardStyle}"
                         CornerRadius="{Binding Source={StaticResource DoomThemeAppearance}, Path=SquareCorners, Converter={StaticResource DoomThemeCornerRadiusConverter}, ConverterParameter='12'}"
                         Visibility="Collapsed">
                         <Grid ColumnSpacing="14">
@@ -2021,7 +2027,7 @@
                     </ItemsRepeater.Layout>
                     <ItemsRepeater.ItemTemplate>
                         <DataTemplate x:DataType="models:IdGamesItem">
-                            <Border
+                            <Border x:Name="DiscoverResultCard"
                                 Padding="16,14,16,12"
                                 Style="{StaticResource SurfaceCardStyle}"
                                 CornerRadius="{Binding Source={StaticResource DoomThemeAppearance}, Path=SquareCorners, Converter={StaticResource DoomThemeCornerRadiusConverter}, ConverterParameter='12'}">
@@ -2110,23 +2116,23 @@
                 Grid.Row="2"
                 Padding="0,0,18,0"
                 VerticalScrollBarVisibility="Auto"
+                HorizontalScrollBarVisibility="Disabled"
+                HorizontalContentAlignment="Stretch"
                 x:Name="AchievementsScrollViewer"
                 Visibility="{Binding ViewModel.AchievementsVisibility, ElementName=RootPage}">
                     <StackPanel x:Name="AchievementBoard" x:Load="False" Spacing="24">
-                    <ItemsControl ItemsSource="{Binding ViewModel.AchievementSummary, ElementName=RootPage}">
-                        <ItemsControl.ItemsPanel>
-                            <ItemsPanelTemplate>
-                                <ItemsWrapGrid Orientation="Horizontal" />
-                            </ItemsPanelTemplate>
-                        </ItemsControl.ItemsPanel>
-                        <ItemsControl.ItemTemplate>
+                    <ItemsRepeater x:Name="AchievementSummaryCards"
+                        ItemsSource="{Binding ViewModel.AchievementSummary, ElementName=RootPage}"
+                        SizeChanged="AchievementSummaryCards_SizeChanged">
+                        <ItemsRepeater.Layout>
+                            <UniformGridLayout MinItemWidth="180" MinItemHeight="112"
+                                MinColumnSpacing="14" MinRowSpacing="14" MaximumRowsOrColumns="6" ItemsStretch="Fill" />
+                        </ItemsRepeater.Layout>
+                        <ItemsRepeater.ItemTemplate>
                             <DataTemplate>
                                 <Border
-                                    Width="245"
-                                    MinHeight="112"
-                                    Margin="0,0,14,14"
                                     Padding="18,15"
-                                    Background="{StaticResource DoomSurfaceElevatedBrush}"
+                                    Style="{StaticResource SurfaceCardStyle}"
                                     CornerRadius="{Binding Source={StaticResource DoomThemeAppearance}, Path=SquareCorners, Converter={StaticResource DoomThemeCornerRadiusConverter}, ConverterParameter='12'}">
                                     <Grid ColumnSpacing="14">
                                         <Grid.ColumnDefinitions>
@@ -2143,7 +2149,8 @@
                                                 UseOriginal="{Binding Source={StaticResource AchievementArtworkAppearance}, Path=UseOriginal}" />
                                         </Border>
                                         <StackPanel Grid.Column="1" VerticalAlignment="Center" Spacing="2">
-                                            <TextBlock Style="{StaticResource MetaTextStyle}" FontFamily="{Binding Source={StaticResource DoomThemeAppearance}, Path=BodyFont}" Text="{Binding Label}" />
+                                            <TextBlock Style="{StaticResource MetaTextStyle}" FontFamily="{Binding Source={StaticResource DoomThemeAppearance}, Path=BodyFont}"
+                                                Text="{Binding Label}" TextWrapping="Wrap" />
                                             <TextBlock
                                                 FontFamily="{Binding Source={StaticResource DoomThemeAppearance}, Path=HeadlineFont}"
                                                 FontSize="24"
@@ -2153,8 +2160,8 @@
                                     </Grid>
                                 </Border>
                             </DataTemplate>
-                        </ItemsControl.ItemTemplate>
-                    </ItemsControl>
+                        </ItemsRepeater.ItemTemplate>
+                    </ItemsRepeater>
                     <ItemsControl ItemsSource="{Binding ViewModel.AchievementGroups, ElementName=RootPage}">
                         <ItemsControl.ItemTemplate>
                             <DataTemplate>
@@ -2162,23 +2169,18 @@
                                     <TextBlock
                                         Style="{StaticResource SectionTitleStyle}" FontFamily="{Binding Source={StaticResource DoomThemeAppearance}, Path=HeadlineFont}"
                                         Text="{Binding Title}" />
-                                    <ItemsControl ItemsSource="{Binding Items}">
-                                        <ItemsControl.ItemsPanel>
-                                            <ItemsPanelTemplate>
-                                                <ItemsWrapGrid Orientation="Horizontal" />
-                                            </ItemsPanelTemplate>
-                                        </ItemsControl.ItemsPanel>
-                                        <ItemsControl.ItemTemplate>
+                                    <ItemsRepeater ItemsSource="{Binding Items}">
+                                        <ItemsRepeater.Layout>
+                                            <UniformGridLayout MinItemWidth="285" MinItemHeight="198"
+                                                MinColumnSpacing="14" MinRowSpacing="14" ItemsStretch="Fill" />
+                                        </ItemsRepeater.Layout>
+                                        <ItemsRepeater.ItemTemplate>
                                             <DataTemplate>
                                                 <Border
-                                                    Width="320"
-                                                    MinHeight="198"
-                                                    Margin="0,0,14,14"
                                                     Padding="18"
-                                                    Background="{StaticResource DoomSurfaceElevatedBrush}"
-                                                    CornerRadius="{Binding Source={StaticResource DoomThemeAppearance}, Path=SquareCorners, Converter={StaticResource DoomThemeCornerRadiusConverter}, ConverterParameter='12'}"
-                                                    Opacity="{Binding Opacity}">
-                                                    <Grid RowSpacing="9">
+                                                    Style="{StaticResource SurfaceCardStyle}"
+                                                    CornerRadius="{Binding Source={StaticResource DoomThemeAppearance}, Path=SquareCorners, Converter={StaticResource DoomThemeCornerRadiusConverter}, ConverterParameter='12'}">
+                                                    <Grid RowSpacing="9" Opacity="{Binding Opacity}">
                                                         <Grid.RowDefinitions>
                                                             <RowDefinition Height="Auto" />
                                                             <RowDefinition Height="Auto" />
@@ -2200,7 +2202,7 @@
                                             FontFamily="{Binding Source={StaticResource DoomThemeAppearance}, Path=HeadlineFont}"
                                             FontSize="17"
                                             FontWeight="SemiBold"
-                                            Text="{Binding Title}" />
+                                            Text="{Binding Title}" TextWrapping="Wrap" />
                                         <TextBlock
                                             Grid.Row="2"
                                             Foreground="{ThemeResource TextFillColorSecondaryBrush}"
@@ -2224,8 +2226,8 @@
                                                     </Grid>
                                                 </Border>
                                             </DataTemplate>
-                                        </ItemsControl.ItemTemplate>
-                                    </ItemsControl>
+                                        </ItemsRepeater.ItemTemplate>
+                                    </ItemsRepeater>
                                 </StackPanel>
                             </DataTemplate>
                         </ItemsControl.ItemTemplate>
@@ -2245,7 +2247,7 @@
                                     Width="320"
                                     Margin="0,0,14,14"
                                     Padding="16"
-                                    Background="{StaticResource DoomSurfaceElevatedBrush}"
+                                    Style="{StaticResource SurfaceCardStyle}"
                                     CornerRadius="{Binding Source={StaticResource DoomThemeAppearance}, Path=SquareCorners, Converter={StaticResource DoomThemeCornerRadiusConverter}, ConverterParameter='10'}">
                                     <StackPanel Spacing="10">
                                         <TextBlock
@@ -2284,7 +2286,7 @@
                 <StackPanel MaxWidth="980" HorizontalAlignment="Left" Spacing="18">
                     <Border
                         Padding="18"
-                        Background="{StaticResource DoomSurfaceElevatedBrush}"
+                        Style="{StaticResource SurfaceCardStyle}"
                         CornerRadius="{Binding Source={StaticResource DoomThemeAppearance}, Path=SquareCorners, Converter={StaticResource DoomThemeCornerRadiusConverter}, ConverterParameter='12'}">
                         <StackPanel Spacing="8">
                             <TextBlock
@@ -2298,7 +2300,7 @@
                     </Border>
                     <Border
                         Padding="18"
-                        Background="{StaticResource DoomSurfaceElevatedBrush}"
+                        Style="{StaticResource SurfaceCardStyle}"
                         CornerRadius="{Binding Source={StaticResource DoomThemeAppearance}, Path=SquareCorners, Converter={StaticResource DoomThemeCornerRadiusConverter}, ConverterParameter='12'}">
                         <StackPanel Spacing="12">
                             <TextBlock
