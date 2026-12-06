@@ -18,9 +18,11 @@ public sealed class LibraryGroup
         IReadOnlyList<LibraryItem> items,
         string progressToolTip = "",
         BitmapImage? artwork = null,
-        BitmapImage? defaultArtwork = null)
+        BitmapImage? defaultArtwork = null,
+        string? displayTitle = null)
     {
         Title = title;
+        DisplayTitle = displayTitle ?? title;
         Items = items;
         ProgressToolTip = progressToolTip;
         _customArtwork = artwork;
@@ -29,6 +31,7 @@ public sealed class LibraryGroup
 
     public LibraryGroup Self => this;
     public string Title { get; }
+    public string DisplayTitle { get; }
     public IReadOnlyList<LibraryItem> Items { get; }
     public string ProgressToolTip { get; }
     public int FinishedCount => Items.Count(item => item.IsFinished);

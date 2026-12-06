@@ -687,7 +687,7 @@ public sealed partial class MainPage
         var originalWindowSize = window.Size;
         var items = ViewModel.DiscoverItems.ToArray();
         var library = _app.NativeLibraryService;
-        var recentEntries = ViewModel.CatalogItems.Where(item => item.Category == "Mod").Take(3).ToArray();
+        var recentEntries = ViewModel.CatalogItems.Where(item => item.Category == "Mod").Take(4).ToArray();
         var originalLastPlayed = new Dictionary<int, object?>();
         using var connection = new SqliteConnection(new SqliteConnectionStringBuilder
         {
@@ -805,13 +805,24 @@ public sealed partial class MainPage
                     && Math.Abs(homeRight - Math.Max(ContentLayout.Padding.Right, HomeScrollbarGutter)) < 2,
                     $"Home uses the shared content edges and the scrollbar gutter at {width} DIP");
                 CheckHomeChrome(width);
-                var recent = HomeRecentCards.TryGetElement(0) as Button;
+                var recentCards = VisualDescendants<Button>(HomeRecentCards).Where(button => button.Tag is LibraryItem).ToArray();
+                var recent = recentCards.FirstOrDefault();
                 var sidePanel = Grid.GetColumn(HomeRecentPanel) == 1;
-                check(recent is { Tag: LibraryItem latest } && latest.GameFileId == recentEntries[0].GameFileId
+                check(recentCards.Length == 4 && recent is { Tag: LibraryItem latest } && latest.GameFileId == recentEntries[0].GameFileId
                     && sidePanel == (width == 1920)
                     && Grid.GetRow(HomeFeaturedHost) == (sidePanel ? 0 : 1)
                     && ViewModel.HomeRecent.Select(item => item.GameFileId).SequenceEqual(recentEntries.Select(item => item.GameFileId)),
-                    $"Home shows the latest three mods in order at {width} DIP");
+                    $"Home shows the latest four mods in order at {width} DIP");
+                if (sidePanel)
+                {
+                    var positions = recentCards.Select(card => card.TransformToVisual(HomeRecentPanel).TransformPoint(default)).ToArray();
+                    var expectedBottom = HomeRecentPanel.ActualHeight - HomeRecentPanel.Padding.Bottom - HomeRecentPanel.BorderThickness.Bottom;
+                    check(positions.Select(point => point.Y).Distinct().Count() == 4
+                        && positions.All(point => Math.Abs(point.X - positions[0].X) <= 1)
+                        && recentCards.Max(card => card.ActualHeight) - recentCards.Min(card => card.ActualHeight) <= 1
+                        && Math.Abs(positions[^1].Y + recentCards[^1].ActualHeight - expectedBottom) <= 1,
+                        "Home Recently played fills the side panel with four equal-height rows");
+                }
                 check(HomeFeaturedArtwork.Clip is RectangleGeometry featuredFrame
                     && FindDescendant<ArtworkViewport>(recent!)?.Clip is RectangleGeometry recentFrame
                     && HomeFeaturedArtwork.IsTitleArtwork == ViewModel.HomeHero.FeaturedArtworkIsTitle
@@ -903,6 +914,9 @@ public sealed partial class MainPage
                         && game.Items.Any(item => item.BaseIwadFileName == game.Title
                             && item.Iwad == _app.Localization.Format("DefaultLaunchChoice", game.Title)),
                         "Home By game groups mods using the default IWAD with their actual base game");
+                    check(HomeGamePicker.DisplayMemberPath == nameof(LibraryGroup.DisplayTitle)
+                        && ViewModel.HomeBrowse.Games.All(group => group.DisplayTitle == group.Title.ToUpperInvariant()),
+                        "Home By game shows every archive name in uppercase in the list and selected item");
                     HomeBrowseTab_Click(HomeRecommendedTab, new RoutedEventArgs());
                     HomeScrollViewer.ChangeView(null, 0, null, true);
                     OverviewButton_Click(recent!, new RoutedEventArgs());

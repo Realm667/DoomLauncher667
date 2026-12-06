@@ -28,7 +28,6 @@ public sealed partial class MainPage
         HomeRecentColumn.Width = new GridLength(useSidePanel ? Math.Clamp(width * 0.24, 290, 365) : 0);
         Grid.SetColumn(HomeRecentPanel, useSidePanel ? 1 : 0);
         Grid.SetRow(HomeFeaturedHost, useSidePanel || !hasRecent ? 0 : 1);
-        HomeRecentLayout.MaximumRowsOrColumns = useSidePanel ? 1 : 3;
     }
 
     private void HomeHeroLayout_SizeChanged(object sender, SizeChangedEventArgs args) => UpdateHomeHeroLayout();

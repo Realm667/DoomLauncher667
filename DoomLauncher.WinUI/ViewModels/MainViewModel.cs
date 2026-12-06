@@ -1778,7 +1778,7 @@ public sealed partial class MainViewModel(
         HomeRecent = mods.Where(game => game.LastPlayedAt.HasValue)
             .OrderByDescending(game => game.LastPlayedAt)
             .ThenBy(game => game.Title, StringComparer.CurrentCultureIgnoreCase)
-            .Take(3)
+            .Take(4)
             .ToArray();
 
         var recommendations = mods
@@ -1796,7 +1796,8 @@ public sealed partial class MainViewModel(
                 group.Key,
                 group.OrderBy(game => game.Title, StringComparer.CurrentCultureIgnoreCase)
                     .Take(_homeItemsPerGroup)
-                    .ToArray()))
+                    .ToArray(),
+                displayTitle: group.Key.ToUpperInvariant()))
             .ToArray();
         HomeBrowse = new(recommendations, newest, favorites, games);
         OnPropertyChanged(nameof(HomeEmptyMessage));
