@@ -15,17 +15,22 @@ public sealed partial class MainPage
         var screenshots = Path.Combine(root, "visual-qa", "import-badges");
         Directory.CreateDirectory(screenshots);
 
-        async Task<Grid> SelectedFlagAsync()
+        async Task<NewImportBadge> SelectedFlagAsync()
         {
             ViewModel.SelectGame(gameId);
             SyncSelection();
             GameList.ScrollIntoView(ViewModel.SelectedGame);
             await layout();
             var row = (ListViewItem)GameList.ContainerFromItem(ViewModel.SelectedGame);
-            return FindDescendant<Grid>(row, "NewImportFlag")!;
+            var flag = FindDescendant<NewImportBadge>(row, "NewImportFlag")!;
+            var artwork = FindDescendant<ArtworkViewport>(row)!;
+            var origin = flag.TransformToVisual(artwork).TransformPoint(default);
+            check(Math.Abs(origin.X) <= 0.5 && Math.Abs(origin.Y) <= 0.5,
+                "The New badge sits flush with the top-left corner of the table artwork");
+            return flag;
         }
 
-        void CheckFlag(Grid flag, string expectedLabel, string context)
+        void CheckFlag(NewImportBadge flag, string expectedLabel, string context)
         {
             var path = (Microsoft.UI.Xaml.Shapes.Path)flag.Children[0];
             var label = (TextBlock)((Viewbox)flag.Children[1]).Child;
@@ -38,7 +43,7 @@ public sealed partial class MainPage
                 && fill == BrushColor("DoomControlAccentBrush") && Contrast(fill, ink) >= 4.5,
                 $"Import flag {context}: {expectedLabel}, #{fill.R:X2}{fill.G:X2}{fill.B:X2}, contrast {Contrast(fill, ink):F2}");
             check(label.ActualWidth > 0 && right <= flag.ActualWidth - 5
-                && flag.ActualWidth <= Math.Min(45, ListDensity.ArtworkWidth - 2) + 0.1 && flag.ActualHeight == 16,
+                && flag.ActualWidth <= Math.Min(45, ListDensity.ArtworkWidth) + 0.1 && flag.ActualHeight == 16,
                 $"Import flag {context}: complete label before the sloped edge ({right:F1} of {flag.ActualWidth:F1} DIPs)");
         }
 
@@ -53,11 +58,14 @@ public sealed partial class MainPage
         try
         {
             ListDensity.Apply("UltraCompact");
+            var motion = new Windows.UI.ViewManagement.UISettings();
             foreach (var theme in ThemeManager.GetAvailableThemes())
             {
                 ThemeManager.Apply(this, theme.Id);
                 var flag = await SelectedFlagAsync();
                 CheckFlag(flag, Strings["NewImportBadge"], theme.Name);
+                check(flag.IsPulsing == motion.AnimationsEnabled,
+                    $"The New badge follows the Windows animation setting in {theme.Name}");
                 await CapturePolishAsync(Path.Combine(screenshots, theme.Id + ".png"), 2, flag);
             }
 

@@ -43,6 +43,13 @@
             <services:LauncherThemeAppearance x:Key="DoomThemeAppearance" />
             <services:ThemeCornerRadiusConverter x:Key="DoomThemeCornerRadiusConverter" />
 
+            <Thickness x:Key="ButtonBorderThemeThickness">0</Thickness>
+            <Thickness x:Key="ToggleButtonBorderThemeThickness">0</Thickness>
+            <SolidColorBrush x:Key="AccentButtonBorderBrush" Color="Transparent" />
+            <SolidColorBrush x:Key="AccentButtonBorderBrushPointerOver" Color="Transparent" />
+            <SolidColorBrush x:Key="AccentButtonBorderBrushPressed" Color="Transparent" />
+            <SolidColorBrush x:Key="AccentButtonBorderBrushDisabled" Color="Transparent" />
+
             <SolidColorBrush x:Key="TextFillColorPrimaryBrush" Color="#FFFFFFFF" />
             <SolidColorBrush x:Key="TextFillColorSecondaryBrush" Color="#FFB8B8BE" />
             <SolidColorBrush x:Key="DoomSectionTitleBrush" Color="#FFFFFFFF" />
@@ -81,8 +88,6 @@
             </ControlTemplate>
             <Style x:Key="SurfaceCardStyle" TargetType="Border">
                 <Setter Property="Background" Value="{ThemeResource DoomSurfaceElevatedBrush}" />
-                <Setter Property="BorderBrush" Value="{ThemeResource DoomSubtleStrokeBrush}" />
-                <Setter Property="BorderThickness" Value="1" />
                 <Setter Property="CornerRadius" Value="12" />
             </Style>
             <Style x:Key="InsetCardStyle" TargetType="Border" BasedOn="{StaticResource SurfaceCardStyle}">

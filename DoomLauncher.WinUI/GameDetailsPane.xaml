@@ -28,7 +28,7 @@
             <Setter Property="StrokeEndLineCap" Value="Round" />
         </Style>
         <Style x:Key="DetailActionFillStyle" TargetType="Border">
-            <Setter Property="CornerRadius" Value="5" />
+            <Setter Property="CornerRadius" Value="6" />
             <Setter Property="Opacity" Value="0.82" />
             <Setter Property="IsHitTestVisible" Value="False" />
         </Style>
@@ -44,7 +44,7 @@
                 <Border
                     x:Name="ArtworkFrame"
                     Background="{ThemeResource DoomSurfaceBrush}"
-                    CornerRadius="{Binding Source={StaticResource DoomThemeAppearance}, Path=SquareCorners, Converter={StaticResource DoomThemeCornerRadiusConverter}, ConverterParameter='13,13,0,0'}">
+                    CornerRadius="{Binding Source={StaticResource DoomThemeAppearance}, Path=SquareCorners, Converter={StaticResource DoomThemeCornerRadiusConverter}, ConverterParameter='14,14,0,0'}">
                     <Grid>
                         <local:ArtworkViewport x:Name="DetailsArtworkViewport" FitHeightToWidth="True" UseFixedFrame="True"
                             Background="{ThemeResource DoomSurfaceElevatedBrush}"
@@ -220,7 +220,7 @@
                             AutomationProperties.Name="{Binding ViewModel.FavoriteButtonText, ElementName=DetailsRoot}"
                             ToolTipService.ToolTip="{Binding ViewModel.FavoriteButtonText, ElementName=DetailsRoot}">
                             <Grid AutomationProperties.AccessibilityView="Raw">
-                                <Border Style="{StaticResource DetailActionFillStyle}" CornerRadius="{Binding Source={StaticResource DoomThemeAppearance}, Path=SquareCorners, Converter={StaticResource DoomThemeCornerRadiusConverter}, ConverterParameter='5'}" Background="#FFB98A33"
+                                <Border Style="{StaticResource DetailActionFillStyle}" CornerRadius="{Binding Source={StaticResource DoomThemeAppearance}, Path=SquareCorners, Converter={StaticResource DoomThemeCornerRadiusConverter}, ConverterParameter='6'}" Background="#FFB98A33"
                                     Visibility="{Binding ViewModel.SelectedGame.FavoriteBadgeVisibility, ElementName=DetailsRoot}" />
                                 <Viewbox Width="22" Height="22" HorizontalAlignment="Center" VerticalAlignment="Center">
                                     <Canvas Width="24" Height="24">
@@ -246,7 +246,7 @@
                                         </VisualState>
                                     </VisualStateGroup>
                                 </VisualStateManager.VisualStateGroups>
-                                <Border x:Name="FinishedActionFill" Style="{StaticResource DetailActionFillStyle}" CornerRadius="{Binding Source={StaticResource DoomThemeAppearance}, Path=SquareCorners, Converter={StaticResource DoomThemeCornerRadiusConverter}, ConverterParameter='5'}" Background="{StaticResource DoomFinishedBrush}" Opacity="1"
+                                <Border x:Name="FinishedActionFill" Style="{StaticResource DetailActionFillStyle}" CornerRadius="{Binding Source={StaticResource DoomThemeAppearance}, Path=SquareCorners, Converter={StaticResource DoomThemeCornerRadiusConverter}, ConverterParameter='6'}" Background="{StaticResource DoomFinishedBrush}" Opacity="1"
                                     Visibility="{Binding ViewModel.SelectedGame.FinishedBadgeVisibility, ElementName=DetailsRoot}" />
                                 <Viewbox Width="22" Height="22" HorizontalAlignment="Center" VerticalAlignment="Center">
                                     <Canvas Width="24" Height="24">
@@ -261,7 +261,7 @@
                             AutomationProperties.Name="{Binding ViewModel.TrashButtonText, ElementName=DetailsRoot}"
                             ToolTipService.ToolTip="{Binding ViewModel.TrashButtonText, ElementName=DetailsRoot}">
                             <Grid AutomationProperties.AccessibilityView="Raw">
-                                <Border Style="{StaticResource DetailActionFillStyle}" CornerRadius="{Binding Source={StaticResource DoomThemeAppearance}, Path=SquareCorners, Converter={StaticResource DoomThemeCornerRadiusConverter}, ConverterParameter='5'}" Background="#FF74777D"
+                                <Border Style="{StaticResource DetailActionFillStyle}" CornerRadius="{Binding Source={StaticResource DoomThemeAppearance}, Path=SquareCorners, Converter={StaticResource DoomThemeCornerRadiusConverter}, ConverterParameter='6'}" Background="#FF74777D"
                                     Visibility="{Binding ViewModel.SelectedGame.TrashBadgeVisibility, ElementName=DetailsRoot}" />
                                 <ContentControl Template="{StaticResource LibraryTrashIconTemplate}" IsTabStop="False"
                                     Width="22" Height="22" HorizontalAlignment="Center" VerticalAlignment="Center" />
@@ -272,7 +272,7 @@
                             AutomationProperties.Name="{Binding ViewModel.QueueActionText, ElementName=DetailsRoot}"
                             ToolTipService.ToolTip="{Binding ViewModel.QueueActionText, ElementName=DetailsRoot}">
                             <Grid AutomationProperties.AccessibilityView="Raw">
-                                <Border Style="{StaticResource DetailActionFillStyle}" CornerRadius="{Binding Source={StaticResource DoomThemeAppearance}, Path=SquareCorners, Converter={StaticResource DoomThemeCornerRadiusConverter}, ConverterParameter='5'}" Background="{ThemeResource DoomControlAccentBrush}"
+                                <Border Style="{StaticResource DetailActionFillStyle}" CornerRadius="{Binding Source={StaticResource DoomThemeAppearance}, Path=SquareCorners, Converter={StaticResource DoomThemeCornerRadiusConverter}, ConverterParameter='6'}" Background="{ThemeResource DoomControlAccentBrush}"
                                     Visibility="{Binding ViewModel.QueueBadgeVisibility, ElementName=DetailsRoot}" />
                                 <Viewbox Width="22" Height="22" HorizontalAlignment="Center" VerticalAlignment="Center">
                                     <Canvas Width="24" Height="24">

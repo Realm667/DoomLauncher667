@@ -3505,11 +3505,7 @@ public sealed partial class MainPage : Page
             MinWidth = 250,
             Margin = new Thickness(4),
             Padding = new Thickness(10),
-            Background = (Brush)Application.Current.Resources[
-                "DoomSurfaceElevatedBrush"],
-            BorderBrush = (Brush)Application.Current.Resources[
-                "DoomStrokeBrush"],
-            BorderThickness = new Thickness(1),
+            Style = (Style)Application.Current.Resources["SurfaceCardStyle"],
             CornerRadius = new CornerRadius(10),
             Child = definitionList,
         };
@@ -3565,11 +3561,7 @@ public sealed partial class MainPage : Page
         return new Border
         {
             Padding = new Thickness(14),
-            Background = (Brush)Application.Current.Resources[
-                "DoomSurfaceElevatedBrush"],
-            BorderBrush = (Brush)Application.Current.Resources[
-                "DoomStrokeBrush"],
-            BorderThickness = new Thickness(1),
+            Style = (Style)Application.Current.Resources["SurfaceCardStyle"],
             CornerRadius = new CornerRadius(10),
             Child = fields,
         };

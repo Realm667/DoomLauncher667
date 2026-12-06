@@ -4,6 +4,7 @@ using DoomLauncher.WinUI.Services;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Automation;
 using Microsoft.UI.Xaml.Controls;
+using Microsoft.UI.Xaml.Media;
 using Microsoft.UI.Xaml.Media.Imaging;
 
 namespace DoomLauncher.WinUI;
@@ -38,6 +39,13 @@ public sealed partial class MainPage
         check(HasDecodedArtwork<StatisticCardItem>() && HasDecodedArtwork<AchievementItem>(),
             "Native achievement cards and statistics display the Hi-Res images");
         await CapturePolishAsync(Path.Combine(screenshots, "achievement-artwork-hi-res.png"), 1, AchievementsScrollViewer);
+        var achievementSurfaces = FindDescendants<Border>(AchievementsScrollViewer, "AchievementSuccessSurface").ToArray();
+        check(achievementSurfaces.Any(card => card.Visibility == Visibility.Visible)
+            && achievementSurfaces.Any(card => card.Visibility == Visibility.Collapsed)
+            && achievementSurfaces.All(card => card.DataContext is AchievementItem item
+                && card.Visibility == item.UnlockedVisibility
+                && card.Background is SolidColorBrush fill && fill.Color == BrushColor("DoomSuccessLowBrush")),
+            "Completed achievements use the same success green as the summary icons");
         await VerifyAchievementCardWidthsAsync(screenshots, check, layout);
 
         if (!AchievementArtworkAssets.OriginalsAvailable)
