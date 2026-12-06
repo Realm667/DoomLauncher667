@@ -42,6 +42,7 @@ public sealed partial class MainPage : Page
     private CancellationTokenSource? _obsidianGenerationCancellation;
     private ObsidianInstallation? _obsidianInstallation;
     private readonly Dictionary<LibrarySection, double> _sectionScrollOffsets = [];
+    private int _sectionScrollRevision;
 
     public MainPage()
     {
@@ -722,24 +723,26 @@ public sealed partial class MainPage : Page
             return;
         }
 
+        var sourceSection = ViewModel.ActiveSection;
+        var sourceOffset = IsLoaded ? SectionScrollViewer(sourceSection)?.VerticalOffset ?? 0 : 0;
         DispatcherQueue.TryEnqueue(async () =>
         {
             var previousSection = ViewModel.ActiveSection;
             RememberNavigation(previousSection, section);
             if (previousSection != section)
-                _sectionScrollOffsets[previousSection] = SectionScrollViewer(previousSection)?.VerticalOffset ?? 0;
+                _sectionScrollOffsets[previousSection] = previousSection == sourceSection
+                    ? sourceOffset : SectionScrollViewer(previousSection)?.VerticalOffset ?? 0;
             ViewModel.SetSection(section);
             SearchBox.Text = ViewModel.NavigationSearchText;
             RestoreViewControls();
             UpdateSortHeaders();
             SyncSelection();
             if (previousSection != section)
-                DispatcherQueue.TryEnqueue(Microsoft.UI.Dispatching.DispatcherQueuePriority.Low, () =>
-                {
-                    GameList.UpdateLayout(); GameGrid.UpdateLayout();
-                    SectionScrollViewer(section)?.ChangeView(null,
-                        _sectionScrollOffsets.GetValueOrDefault(section), null, true);
-                });
+            {
+                var revision = ++_sectionScrollRevision;
+                DispatcherQueue.TryEnqueue(Microsoft.UI.Dispatching.DispatcherQueuePriority.Low,
+                    async () => await RestoreSectionScrollAsync(section, revision));
+            }
             if (section != LibrarySection.Multiplayer)
                 StopMultiplayerBrowsing();
             if (section == LibrarySection.Discover)

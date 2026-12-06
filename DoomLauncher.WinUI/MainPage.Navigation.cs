@@ -29,6 +29,28 @@ public sealed partial class MainPage
         _ => FindDescendant<ScrollViewer>(_showList ? GameList : GameGrid),
     };
 
+    private async Task RestoreSectionScrollAsync(LibrarySection section, int revision)
+    {
+        var offset = _sectionScrollOffsets.GetValueOrDefault(section);
+        for (var attempt = 0; attempt < 5; attempt++)
+        {
+            if (revision != _sectionScrollRevision || ViewModel.ActiveSection != section || _loadCancellation.IsCancellationRequested)
+                return;
+
+            if (SectionScrollViewer(section) is { } viewer)
+            {
+                viewer.UpdateLayout();
+                var availableOffset = Math.Min(offset, viewer.ScrollableHeight);
+                if (Math.Abs(viewer.VerticalOffset - availableOffset) >= 1)
+                    viewer.ChangeView(null, availableOffset, null, true);
+                else if (availableOffset == offset)
+                    return;
+            }
+            // The recycled list can still be measuring its new rows on the first frame.
+            await Task.Delay(30);
+        }
+    }
+
     private void RestoreViewControls()
     {
         _restoringViewControls = true;

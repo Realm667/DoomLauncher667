@@ -222,24 +222,24 @@ public sealed partial class MainPage
             ViewModel.SetSortOrder(LibrarySortOrder.Title, toggleDirection: true);
             await Layout();
             var selection = ViewModel.Games[3].GameFileId; ViewModel.SelectGame(selection); SyncSelection();
-            var libraryScroller = FindDescendant<ScrollViewer>(GameList)!;
+            double LibraryOffset() => FindDescendant<ScrollViewer>(GameList)?.VerticalOffset ?? 0;
             async Task<bool> WaitForLibraryOffsetAsync(double expected)
             {
-                for (var attempt = 0; attempt < 40 && Math.Abs(libraryScroller.VerticalOffset - expected) >= 5; attempt++)
+                for (var attempt = 0; attempt < 40 && Math.Abs(LibraryOffset() - expected) >= 5; attempt++)
                 {
                     await Task.Delay(25);
                     await Layout();
                 }
-                return Math.Abs(libraryScroller.VerticalOffset - expected) < 5;
+                return Math.Abs(LibraryOffset() - expected) < 5;
             }
-            libraryScroller.ChangeView(null, 220, null, true);
+            FindDescendant<ScrollViewer>(GameList)!.ChangeView(null, 220, null, true);
             Check(await WaitForLibraryOffsetAsync(220), "The library scroll reaches the requested position before navigating");
-            var offset = libraryScroller.VerticalOffset;
+            var offset = LibraryOffset();
             await Navigate(LibrarySection.Favorites); await Navigate(LibrarySection.Library);
             Check(SearchBox.Text == "Seed" && ViewModel.SortDescending && ViewModel.SelectedGame.GameFileId == selection,
                 "Navigation restores search, sort and selected item");
             Check(await WaitForLibraryOffsetAsync(offset),
-                "Navigation restores list scroll position");
+                $"Navigation restores list scroll position ({LibraryOffset():F1} of {offset:F1} DIP, saved {_sectionScrollOffsets.GetValueOrDefault(LibrarySection.Library):F1} DIP)");
             var result = await ViewModel.ImportFilesAsync(new[] {
                 new ModImportRequest(Path.Combine(root, "UIInputs", "ui-alpha.zip"), ImportFileConflictResolution.Fail),
                 new ModImportRequest(Path.Combine(root, "UIInputs", "ui-beta.zip"), ImportFileConflictResolution.Fail) }, null, default);
