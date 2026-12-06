@@ -52,8 +52,10 @@ internal static class MapPreviewCapture
 
         var script = Path.Combine(scratch, "capture.cfg");
         var trace = Path.Combine(scratch, "log-map-preview.txt");
+        // On the hidden desktop UZDoom can advance map tics while leaving the last rendered frame unchanged.
         var commands = new List<string> { "logfile map-preview", "screenblocks 12", "crosshair 0", "crosshairon false",
-            "r_drawplayersprites false", "show_messages false", "screenshot_type png", "screenshot_quiet true", "wipetype 0" };
+            "r_drawplayersprites false", "show_messages false", "screenshot_type png", "screenshot_quiet true", "wipetype 0",
+            "vid_activeinbackground true" };
         for (var index = 0; index < missing.Length; index++)
         {
             var map = missing[index];
