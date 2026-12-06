@@ -7,9 +7,10 @@ internal sealed record UiLayoutProfile(bool CompactNavigation, bool StackedHeade
 
 internal static class UiLayoutPolicy
 {
+    public static double DetailsPaneWidth => 360;
     internal static UiLayoutProfile ForViewport(double width, double height) => new(
         width < 1280, width < 1360, width >= 1280, width < 1180,
-        360, width < 1100 ? 12 : 24,
+        DetailsPaneWidth, width < 1100 ? 12 : 24,
         Math.Clamp(height * .34, 190, 340));
     internal static double DialogWidth(double viewport, double preferred) => Math.Max(240, Math.Min(preferred, viewport - 96));
     internal static double DialogHeight(double viewport) => Math.Max(180, viewport - 150);

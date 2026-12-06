@@ -927,9 +927,13 @@ public sealed partial class MainPage
                 var gridLayout = (UniformGridLayout)DiscoverCards.Layout;
                 var resultColumns = Math.Clamp((int)((DiscoverCards.ActualWidth + gridLayout.MinColumnSpacing) /
                     (gridLayout.MinItemWidth + gridLayout.MinColumnSpacing)), 1, 3);
-                check(Math.Abs(resultsWidth - 3 * paneWidth) <= 4 && firstRow == resultColumns
+                var paneLeft = DiscoverCollectionsPane.TransformToVisual(DiscoverScrollViewer).TransformPoint(default).X;
+                check(paneLeft >= resultsWidth && paneWidth > 0
+                    && Math.Abs(paneWidth - Math.Min(CurrentLayoutProfile!.DetailsWidth,
+                        (DiscoverHost.ActualWidth - DiscoverHost.ColumnSpacing) * 4 / 9)) <= 1
+                    && firstRow == resultColumns
                     && VisualDescendants<Button>(first).Any(button => button.Tag is IdGamesItem { Id: 1 } && button.IsEnabled),
-                    $"Discover gives one quarter to collections and fits {resultColumns} archive columns at {width} DIP");
+                    $"Discover places collections on the right and fits {resultColumns} archive columns at {width} DIP");
                 await CapturePolishAsync(Path.Combine(screenshots, $"discover-responsive-{width}.png"), 1);
 
                 await ShowAsync(LibrarySection.Generate, width);

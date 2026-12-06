@@ -8,6 +8,7 @@
     xmlns:local="using:DoomLauncher.WinUI"
     xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
     xmlns:models="using:DoomLauncher.WinUI.Models"
+    xmlns:services="using:DoomLauncher.WinUI.Services"
     AllowDrop="True"
     Background="{StaticResource DoomPageBackgroundBrush}"
     DragOver="Page_DragOver"
@@ -1998,14 +1999,19 @@
                 Grid.Row="2"
                 Visibility="{x:Bind ViewModel.DiscoverVisibility, Mode=OneWay}">
                 <Grid.ColumnDefinitions>
-                    <ColumnDefinition Width="*" />
-                    <ColumnDefinition Width="3*" />
+                    <ColumnDefinition Width="5*" />
+                    <ColumnDefinition Width="4*" MaxWidth="{x:Bind services:UiLayoutPolicy.DetailsPaneWidth}" />
                 </Grid.ColumnDefinitions>
                 <Grid.RowDefinitions>
                     <RowDefinition Height="Auto" />
                     <RowDefinition Height="*" />
                 </Grid.RowDefinitions>
-                <Border x:Name="DiscoverCollectionsPane" Grid.RowSpan="2"
+                <StackPanel Grid.Column="1" Margin="0,0,0,10" Spacing="4">
+                    <TextBlock Text="{Binding Collections}" FontSize="18" FontWeight="SemiBold"
+                        FontFamily="{Binding Source={StaticResource DoomThemeAppearance}, Path=HeadlineFont}" />
+                    <TextBlock x:Name="CollectionHeaderSummary" Foreground="{ThemeResource TextFillColorSecondaryBrush}" TextWrapping="Wrap" />
+                </StackPanel>
+                <Border x:Name="DiscoverCollectionsPane" Grid.Column="1" Grid.Row="1"
                     Background="{ThemeResource DoomSurfaceBrush}" BorderBrush="{ThemeResource DoomSubtleStrokeBrush}" BorderThickness="1"
                     CornerRadius="{Binding Source={StaticResource DoomThemeAppearance}, Path=SquareCorners, Converter={StaticResource DoomThemeCornerRadiusConverter}, ConverterParameter='10'}">
                     <Grid>
@@ -2019,7 +2025,7 @@
                                 <ColumnDefinition Width="*" />
                                 <ColumnDefinition Width="Auto" />
                             </Grid.ColumnDefinitions>
-                            <TextBlock Text="{Binding Collections}" FontWeight="SemiBold" FontSize="16"
+                            <TextBlock Text="{Binding DownloadCollection}" FontWeight="SemiBold" FontSize="16"
                                 FontFamily="{Binding Source={StaticResource DoomThemeAppearance}, Path=HeadlineFont}"
                                 TextWrapping="Wrap" VerticalAlignment="Center" />
                             <Button x:Name="RefreshPackages" Grid.Column="1" Padding="6" MinWidth="28" MinHeight="28"
@@ -2035,7 +2041,7 @@
                                 <Style TargetType="ListViewItem">
                                     <Setter Property="HorizontalContentAlignment" Value="Stretch" />
                                     <Setter Property="Padding" Value="6,3" />
-                                    <Setter Property="MinHeight" Value="46" />
+                                    <Setter Property="MinHeight" Value="60" />
                                 </Style>
                             </ListView.ItemContainerStyle>
                             <ListView.ItemTemplate>
@@ -2045,7 +2051,7 @@
                                             <ColumnDefinition Width="Auto" />
                                             <ColumnDefinition Width="*" />
                                         </Grid.ColumnDefinitions>
-                                        <local:ArtworkViewport Width="44" Height="33" VerticalAlignment="Center"
+                                        <local:ArtworkViewport Width="72" Height="54" VerticalAlignment="Center"
                                             IsTitleArtwork="False" Source="{x:Bind Artwork, Mode=OneWay}" ImageFailed="PackageArtwork_ImageFailed" />
                                         <StackPanel Grid.Column="1" VerticalAlignment="Center">
                                             <TextBlock Text="{x:Bind Title}" FontWeight="SemiBold" TextWrapping="Wrap" MaxLines="2" TextTrimming="CharacterEllipsis" />
@@ -2060,13 +2066,16 @@
                             <StackPanel Spacing="4">
                                 <TextBlock x:Name="PackageListStatus" Visibility="Collapsed" TextWrapping="Wrap" FontSize="12"
                                     Foreground="{ThemeResource TextFillColorSecondaryBrush}" AutomationProperties.LiveSetting="Polite" />
+                                <ProgressBar x:Name="PackageInstallProgress" Visibility="Collapsed"
+                                    AutomationProperties.LabeledBy="{Binding ElementName=PackageListStatus}"
+                                    Foreground="{ThemeResource DoomControlAccentBrush}" />
                                 <Button x:Name="ImportRepositoryPackage" IsEnabled="False" Click="ImportRepositoryPackage_Click"
                                     Style="{StaticResource AccentButtonStyle}" Content="{Binding ImportAction}" HorizontalAlignment="Stretch" />
                             </StackPanel>
                         </Grid>
                     </Grid>
                 </Border>
-                <StackPanel Grid.Column="1" Margin="0,0,14,10" Spacing="4">
+                <StackPanel Margin="0,0,14,10" Spacing="4">
                     <TextBlock Text="/idgames" FontSize="18" FontWeight="SemiBold"
                         FontFamily="{Binding Source={StaticResource DoomThemeAppearance}, Path=HeadlineFont}" />
                     <TextBlock
@@ -2084,10 +2093,10 @@
                             Value="{x:Bind ViewModel.DiscoverProgressValue, Mode=OneWay}" />
                     </StackPanel>
                 </StackPanel>
-                <ScrollViewer x:Name="DiscoverScrollViewer" Grid.Column="1" Grid.Row="1"
+                <ScrollViewer x:Name="DiscoverScrollViewer" Grid.Row="1"
                     HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto" Padding="0,0,14,0">
                     <StackPanel Spacing="10">
-                    <ItemsRepeater x:Name="DiscoverCards" ItemsSource="{x:Bind ViewModel.DiscoverItems, Mode=OneWay}">
+                    <ItemsRepeater x:Name="DiscoverCards" MinWidth="340" ItemsSource="{x:Bind ViewModel.DiscoverItems, Mode=OneWay}">
                     <ItemsRepeater.Layout>
                         <UniformGridLayout MinItemWidth="340" MinItemHeight="248" MaximumRowsOrColumns="3"
                             MinColumnSpacing="14" MinRowSpacing="14" ItemsStretch="Fill" />

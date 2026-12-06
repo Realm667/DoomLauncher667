@@ -3,13 +3,18 @@ using DoomLauncher.WinUI.Services;
 
 internal static class RepositoryPackageTests
 {
+    private sealed class ScanProgress : List<int>, IProgress<int>
+    {
+        public void Report(int value) => Add(value);
+    }
+
     internal static async Task RunAsync()
     {
         var root = Directory.CreateTempSubdirectory("dl667-package-test");
         try
         {
             var mod = Path.Combine(root.FullName, "renamed.wad");
-            var bytes = new byte[32768];
+            var bytes = new byte[524288];
             new Random(73).NextBytes(bytes);
             File.WriteAllBytes(mod, bytes);
             var crc = new SharpCompress.Compressors.Deflate.CRC32();
@@ -17,16 +22,35 @@ internal static class RepositoryPackageTests
             var member = new PackageMember(bytes.Length, unchecked((uint)crc.Crc32Result));
             var repository = new InstalledPackageFiles();
             var sizes = new HashSet<long> { member.Size };
-            if (!repository.Installed([mod], sizes, default).SetEquals([member]))
+            var cache = Path.Combine(root.FullName, "installed.json");
+            var progress = new ScanProgress();
+            if (!repository.Installed([mod], sizes, default, cache, progress).SetEquals([member]))
                 throw new InvalidOperationException("Renamed package member missing.");
+            if (progress[0] != 0 || progress[^1] != 100 || progress.Count < 3 || !progress.SequenceEqual(progress.Order()))
+                throw new InvalidOperationException("Initial scan progress missing or out of order.");
+            repository = new InstalledPackageFiles();
+            repository.Load(cache);
+            if (repository.Snapshot?.SetEquals([member]) != true)
+                throw new InvalidOperationException("Saved installation status missing after restart.");
+            using (File.Open(mod, FileMode.Open, FileAccess.Read, FileShare.None))
+                if (!repository.Installed([mod], sizes, default, cache).SetEquals([member]))
+                    throw new InvalidOperationException("Unchanged file was not served from cache.");
             bytes[0] ^= 0xff;
             File.WriteAllBytes(mod, bytes);
             File.SetLastWriteTimeUtc(mod, DateTime.UtcNow.AddSeconds(-10));
-            if (repository.Installed([mod], sizes, default).Contains(member))
+            if (repository.Installed([mod], sizes, default, cache).Contains(member))
                 throw new InvalidOperationException("Same-size replacement matched original package member.");
             File.Delete(mod);
-            if (repository.Installed([mod], sizes, default).Count != 0)
+            if (repository.Installed([mod], sizes, default, cache).Count != 0)
                 throw new InvalidOperationException("Deleted package member counted as installed.");
+            repository = new InstalledPackageFiles();
+            repository.Load(cache);
+            if (repository.Snapshot?.Count != 0) throw new InvalidOperationException("Stale archive survived cache pruning.");
+            File.WriteAllText(cache, "{");
+            repository = new InstalledPackageFiles();
+            repository.Load(cache);
+            if (repository.Snapshot is not null) throw new InvalidOperationException("Corrupt snapshot accepted.");
+            Console.WriteLine("PASS initial scan progress, persisted fingerprints, warm counts, cache invalidation and recovery");
             var years = DiscoverCatalogFeed.Parse(DiscoverCatalog.BuiltInFiles);
             var identities = new Dictionary<int, PackageArchiveReference>();
             foreach (var year in years)

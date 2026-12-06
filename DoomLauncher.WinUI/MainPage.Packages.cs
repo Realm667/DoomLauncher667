@@ -13,10 +13,16 @@ public sealed partial class MainPage
     private IReadOnlyList<DiscoverCollection> _availableCollections = DiscoverCatalogFeed.Parse(DiscoverCatalog.BuiltInFiles);
     private Task? _collectionFeedTask;
     private bool _usingOfflineCatalog;
+    private bool _installedCacheLoaded;
+    private IReadOnlyList<DiscoverCollection>? _displayedCollections;
+    private IReadOnlyList<LibraryItem>? _checkedLibrary;
+    private IReadOnlyList<DiscoverCollection>? _checkedCollections;
+    private string? _checkedRoot;
 
     private string CollectionCachePath => Path.Combine(Path.GetDirectoryName(_app.LibraryFeatures.DatabasePath)!,
         "Data", "Cache", "discover-collections.json");
     private string CollectionCoverCache => Path.Combine(Path.GetDirectoryName(CollectionCachePath)!, "DiscoverCovers");
+    private string InstalledCachePath => Path.Combine(Path.GetDirectoryName(CollectionCachePath)!, "discover-installed-v1.json");
 
     private async Task UpdateCollectionFeedAsync()
     {
@@ -28,7 +34,7 @@ public sealed partial class MainPage
             if (ViewModel.ActiveSection == LibrarySection.Discover) await RefreshPackagesAsync();
             var updated = await DiscoverCatalogFeed.RefreshAsync(files, CollectionCachePath, token);
             _usingOfflineCatalog = false;
-            _availableCollections = DiscoverCatalogFeed.Parse(updated);
+            if (!ReferenceEquals(updated, files)) _availableCollections = DiscoverCatalogFeed.Parse(updated);
             if (ViewModel.ActiveSection == LibrarySection.Discover) await RefreshPackagesAsync();
         }
         catch (OperationCanceledException) when (token.IsCancellationRequested) { }
@@ -98,26 +104,53 @@ public sealed partial class MainPage
         var selected = (PackageSelector.SelectedItem as RepositoryPackageOption)?.Package;
         _checkingPackages = true;
         RefreshPackages.IsEnabled = false;
-        SetPackageListStatus(Strings["CheckingPackages"]);
         try
         {
-            var rows = _availableCollections.Select(CreatePackageOption).ToArray();
-            PackageSelector.ItemsSource = rows;
-            PackageSelector.SelectedItem = rows.FirstOrDefault(row => row.Package.Id == selected?.Id) ?? rows.FirstOrDefault();
-            var covers = Task.WhenAll(rows.Select(row => LoadPackageCoverAsync(row, token)));
+            var collections = _availableCollections;
+            CollectionHeaderSummary.Text = collections.Count == 1 ? Strings["OneCollectionEntry"]
+                : _app.Localization.Format("CollectionEntryCount", collections.Count);
+            var rows = PackageSelector.ItemsSource as RepositoryPackageOption[];
+            var covers = Task.CompletedTask;
+            if (rows is null || !ReferenceEquals(_displayedCollections, collections))
+            {
+                rows = collections.Select(CreatePackageOption).ToArray();
+                PackageSelector.ItemsSource = rows;
+                PackageSelector.SelectedItem = rows.FirstOrDefault(row => row.Package.Id == selected?.Id) ?? rows.FirstOrDefault();
+                _displayedCollections = collections;
+                covers = Task.WhenAll(rows.Select(row => LoadPackageCoverAsync(row, token)));
+            }
+            var cachePath = InstalledCachePath;
+            if (!_installedCacheLoaded)
+            {
+                await Task.Run(() => _installedPackageFiles.Load(cachePath), token);
+                _installedCacheLoaded = true;
+            }
+            IProgress<int>? progress = null;
+            if (_installedPackageFiles.Snapshot is { } cached)
+                ApplyInstalledCounts(rows, cached);
+            else
+            {
+                SetPackageListStatus(Strings["CheckingPackages"]);
+                PackageInstallProgress.Value = 0;
+                PackageInstallProgress.Visibility = Visibility.Visible;
+                progress = new Progress<int>(value => PackageInstallProgress.Value = value);
+            }
             var settings = await ViewModel.LoadNativeSettingsAsync(token);
             var root = Path.GetFullPath(Environment.ExpandEnvironmentVariables(settings.GameFileDirectory),
                 Path.GetDirectoryName(_app.LibraryFeatures.DatabasePath)!);
-            var paths = ViewModel.CatalogItems.Where(item => !item.IsPlaceholder)
-                .Select(item => Path.Combine(root, item.FileName)).ToArray();
-            var sizes = _availableCollections.SelectMany(year => year.Entries).Select(entry => entry.Reference.Size).ToHashSet();
-            var installed = await Task.Run(() => _installedPackageFiles.Installed(paths, sizes, token), token);
-            foreach (var row in rows)
+            var library = ViewModel.CatalogItems;
+            if (!ReferenceEquals(library, _checkedLibrary) || !ReferenceEquals(collections, _checkedCollections)
+                || !string.Equals(root, _checkedRoot, StringComparison.OrdinalIgnoreCase))
             {
-                var entries = row.Package.Entries;
-                var count = entries.Count(entry => installed.Contains(new(entry.Reference.Size, entry.Reference.Crc32)));
-                row.Status = _app.Localization.Format("PackageFilesLocal", count, entries.Length);
+                var paths = library.Where(item => !item.IsPlaceholder).Select(item => Path.Combine(root, item.FileName)).ToArray();
+                var sizes = collections.SelectMany(year => year.Entries).Select(entry => entry.Reference.Size).ToHashSet();
+                var installed = await Task.Run(() => _installedPackageFiles.Installed(paths, sizes, token, cachePath, progress), token);
+                ApplyInstalledCounts(rows, installed);
+                _checkedLibrary = library;
+                _checkedCollections = collections;
+                _checkedRoot = root;
             }
+            PackageInstallProgress.Visibility = Visibility.Collapsed;
             SetPackageListStatus(_usingOfflineCatalog ? Strings["OfflineCollectionCatalog"] : "");
             await covers;
         }
@@ -125,6 +158,7 @@ public sealed partial class MainPage
         catch (Exception ex) { SetPackageListStatus(ex.Message); }
         finally
         {
+            PackageInstallProgress.Visibility = Visibility.Collapsed;
             _checkingPackages = false;
             RefreshPackages.IsEnabled = true;
         }
@@ -132,6 +166,16 @@ public sealed partial class MainPage
         {
             _repeatPackageCheck = false;
             await RefreshPackagesAsync();
+        }
+    }
+
+    private void ApplyInstalledCounts(RepositoryPackageOption[] rows, HashSet<PackageMember> installed)
+    {
+        foreach (var row in rows)
+        {
+            var entries = row.Package.Entries;
+            var count = entries.Count(entry => installed.Contains(new(entry.Reference.Size, entry.Reference.Crc32)));
+            row.Status = _app.Localization.Format("PackageFilesLocal", count, entries.Length);
         }
     }
 
@@ -146,6 +190,7 @@ public sealed partial class MainPage
         {
             await DiscoverCatalog.WritePackageAsync(package, temp, CollectionCoverCache, cancellation.Token);
             await ImportBundleFromPathAsync(temp);
+            _checkedLibrary = null;
             await RefreshPackagesAsync();
         }
         catch (OperationCanceledException) when (cancellation.IsCancellationRequested) { }
