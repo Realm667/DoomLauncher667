@@ -222,18 +222,22 @@ public sealed partial class MainPage
             ViewModel.SetSortOrder(LibrarySortOrder.Title, toggleDirection: true);
             await Layout();
             var selection = ViewModel.Games[3].GameFileId; ViewModel.SelectGame(selection); SyncSelection();
+            await Layout();
             double LibraryOffset() => FindDescendant<ScrollViewer>(GameList)?.VerticalOffset ?? 0;
-            async Task<bool> WaitForLibraryOffsetAsync(double expected)
+            async Task<bool> WaitForLibraryOffsetAsync(double expected, bool requestScroll = false)
             {
                 for (var attempt = 0; attempt < 40 && Math.Abs(LibraryOffset() - expected) >= 5; attempt++)
                 {
+                    // Sorting can lay out the native viewport after the first ChangeView request.
+                    if (requestScroll && FindDescendant<ScrollViewer>(GameList) is { } viewer && viewer.ScrollableHeight >= expected)
+                        viewer.ChangeView(null, expected, null, true);
                     await Task.Delay(25);
                     await Layout();
                 }
                 return Math.Abs(LibraryOffset() - expected) < 5;
             }
-            FindDescendant<ScrollViewer>(GameList)!.ChangeView(null, 220, null, true);
-            Check(await WaitForLibraryOffsetAsync(220), "The library scroll reaches the requested position before navigating");
+            Check(await WaitForLibraryOffsetAsync(220, requestScroll: true),
+                $"The library scroll reaches the requested position before navigating ({LibraryOffset():F1} of 220 DIP)");
             var offset = LibraryOffset();
             await Navigate(LibrarySection.Favorites); await Navigate(LibrarySection.Library);
             Check(SearchBox.Text == "Seed" && ViewModel.SortDescending && ViewModel.SelectedGame.GameFileId == selection,
