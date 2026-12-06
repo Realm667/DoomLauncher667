@@ -78,6 +78,7 @@ public sealed partial class MainPage : Page
         };
         Loaded += (_, _) => _newBadgeTimer.Start();
         Loaded += (_, _) => { _collectionFeedTask ??= UpdateCollectionFeedAsync(); };
+        _archiveChanges.Changed += QueueArchiveRefresh;
         DebugNavigationItem.Visibility = _app.IsDebugMode
             ? Visibility.Visible
             : Visibility.Collapsed;
@@ -98,6 +99,8 @@ public sealed partial class MainPage : Page
             _achievementCue?.Dispose();
             _achievementCue = null;
             DisposeTileImageWatchers();
+            _archiveChanges.Changed -= QueueArchiveRefresh;
+            _archiveChanges.Dispose();
         };
     }
 
@@ -293,6 +296,8 @@ public sealed partial class MainPage : Page
         }
         if (!ViewModel.IsLoading && args.PropertyName is nameof(MainViewModel.SelectedGame) or nameof(MainViewModel.IsLoading))
             _ = RefreshSidebarMapPreviewsAsync(ViewModel.SelectedGame);
+        if (args.PropertyName == nameof(MainViewModel.IsLoading) && !ViewModel.IsLoading && ViewModel.ActiveSection == LibrarySection.Discover)
+            QueueArchiveRefresh();
         if (args.PropertyName == nameof(MainViewModel.SectionTitle))
         {
             UpdateSortDescription();

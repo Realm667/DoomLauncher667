@@ -10,6 +10,7 @@
   <ItemGroup>
     <Compile Include="..\DoomLauncher.WinUI\Services\LauncherUpdateService.cs" Link="Services\LauncherUpdateService.cs" />
     <Compile Include="..\DoomLauncher.WinUI\Services\InstalledPackageFiles.cs" Link="Services\InstalledPackageFiles.cs" />
+    <Compile Include="..\DoomLauncher.WinUI\Services\PackageArchiveChanges.cs" Link="Services\PackageArchiveChanges.cs" />
     <Compile Include="..\DoomLauncher.WinUI\Services\DiscoverCatalogFeed.cs" Link="Services\DiscoverCatalogFeed.cs" />
     <Compile Include="..\DoomLauncher.WinUI\Services\DiscoverCatalog.cs" Link="Services\DiscoverCatalog.cs" />
     <EmbeddedResource Include="..\Collections\*.json" LogicalName="DoomLauncher667.Collections.%(Filename).json" />
