@@ -34,6 +34,10 @@ internal static class RepositoryPackageTests
             repository.Load(cache);
             if (repository.Snapshot?.SetEquals([member]) != true || repository.CountInstalled(sampleCollection) != 1)
                 throw new InvalidOperationException("Saved installation status missing after restart.");
+            var library = new (string Path, int GameFileId, int? IdGamesId)[] { (mod, 12, null), (mod, 42, sampleEntry.Reference.Id) };
+            if (repository.FindInstalledGameIds(sampleCollection, library, new HashSet<string>(), default)?.SetEquals([42]) != true
+                || repository.FindInstalledGameIds(sampleCollection, library, new HashSet<string> { mod }, default) is not null)
+                throw new InvalidOperationException("Installed collection membership did not resolve verified local files.");
             var originalSnapshot = repository.Snapshot;
             var savedAt = File.GetLastWriteTimeUtc(cache);
             var renamed = sampleCollection with { Name = "Renamed", Entries = [sampleEntry with { Author = "Edited" }] };

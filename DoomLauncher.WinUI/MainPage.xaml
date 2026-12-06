@@ -1989,7 +1989,7 @@
                                     <ProgressBar x:Name="PackageInstallProgress" Visibility="Collapsed"
                                         AutomationProperties.LabeledBy="{Binding ElementName=PackageListStatus}"
                                         Foreground="{ThemeResource DoomControlAccentBrush}" />
-                                    <Button x:Name="ImportRepositoryPackage" IsEnabled="False" Click="ImportRepositoryPackage_Click"
+                                    <Button x:Name="RepositoryPackageAction" IsEnabled="False" Click="RepositoryPackageAction_Click"
                                         Style="{StaticResource AccentButtonStyle}" Content="{Binding ImportAction}" HorizontalAlignment="Stretch" />
                                 </StackPanel>
                             </Grid>

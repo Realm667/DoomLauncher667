@@ -65,7 +65,8 @@ public interface INativeLibraryService
     Task AddGamesToCollectionAsync(
         string collectionName,
         IReadOnlySet<int> gameFileIds,
-        CancellationToken cancellationToken = default);
+        CancellationToken cancellationToken = default,
+        bool createOnly = false);
 
     Task CreateCollectionAsync(
         string name,

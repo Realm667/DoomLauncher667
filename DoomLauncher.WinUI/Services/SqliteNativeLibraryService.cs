@@ -636,7 +636,8 @@ public sealed partial class SqliteNativeLibraryService(
     public async Task AddGamesToCollectionAsync(
         string collectionName,
         IReadOnlySet<int> gameFileIds,
-        CancellationToken cancellationToken = default)
+        CancellationToken cancellationToken = default,
+        bool createOnly = false)
     {
         var normalizedName = DatabaseTextSanitizer.SingleLine(collectionName);
         if (normalizedName.Length == 0 || gameFileIds.Count == 0)
@@ -653,9 +654,18 @@ public sealed partial class SqliteNativeLibraryService(
                 "SELECT TagID FROM Tags WHERE Name=$name COLLATE NOCASE LIMIT 1;";
             tag.Parameters.AddWithValue("$name", normalizedName);
             var value = await tag.ExecuteScalarAsync(cancellationToken);
-            if (value is null || value == DBNull.Value)
-                throw new InvalidOperationException("The collection was not found.");
-            tagId = Convert.ToInt32(value, CultureInfo.InvariantCulture);
+            if (value is not null and not DBNull)
+            {
+                if (createOnly) return;
+                tagId = Convert.ToInt32(value, CultureInfo.InvariantCulture);
+            }
+            else
+            {
+                if (!createOnly)
+                    throw new InvalidOperationException("The collection was not found.");
+                tag.CommandText = "INSERT INTO Tags (Name, HasTab) VALUES ($name, 0) RETURNING TagID;";
+                tagId = Convert.ToInt32(await tag.ExecuteScalarAsync(cancellationToken), CultureInfo.InvariantCulture);
+            }
         }
 
         foreach (var gameFileId in gameFileIds)
@@ -674,7 +684,9 @@ public sealed partial class SqliteNativeLibraryService(
                 """;
             insert.Parameters.AddWithValue("$gameFileId", gameFileId);
             insert.Parameters.AddWithValue("$tagId", tagId);
-            await insert.ExecuteNonQueryAsync(cancellationToken);
+            var inserted = await insert.ExecuteNonQueryAsync(cancellationToken);
+            if (createOnly && inserted != 1)
+                throw new InvalidOperationException("A collection member is no longer in the library.");
         }
         await transaction.CommitAsync(cancellationToken);
     }

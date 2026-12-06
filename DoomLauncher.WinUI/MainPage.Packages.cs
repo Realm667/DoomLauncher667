@@ -1,6 +1,7 @@
 using DoomLauncher.WinUI.Models;
 using DoomLauncher.WinUI.Services;
 using DoomLauncher.WinUI.ViewModels;
+using System.ComponentModel;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Media.Imaging;
@@ -54,6 +55,7 @@ public sealed partial class MainPage
 
     private bool _checkingPackages;
     private bool _repeatPackageCheck;
+    private bool _openingRepositoryCollection;
     private int _archiveRefreshQueued;
 
     private void QueueArchiveRefresh()
@@ -86,8 +88,35 @@ public sealed partial class MainPage
 
     private void PackageSelectionChanged(object sender, SelectionChangedEventArgs args)
     {
-        if (ImportRepositoryPackage is not null)
-            ImportRepositoryPackage.IsEnabled = !_isImporting && PackageSelector.SelectedItem is RepositoryPackageOption;
+        foreach (var previous in args.RemovedItems.OfType<RepositoryPackageOption>())
+            previous.PropertyChanged -= SelectedPackage_PropertyChanged;
+        foreach (var selected in args.AddedItems.OfType<RepositoryPackageOption>())
+            selected.PropertyChanged += SelectedPackage_PropertyChanged;
+        UpdateRepositoryPackageAction();
+    }
+
+    private void SelectedPackage_PropertyChanged(object? sender, PropertyChangedEventArgs args)
+    {
+        if (args.PropertyName == nameof(RepositoryPackageOption.IsFullyInstalled))
+            UpdateRepositoryPackageAction();
+    }
+
+    private void UpdateRepositoryPackageAction()
+    {
+        if (RepositoryPackageAction is null) return;
+        var selected = PackageSelector.SelectedItem as RepositoryPackageOption;
+        RepositoryPackageAction.Content = Strings[selected?.IsFullyInstalled == true ? "ShowInLibrary" : "ImportAction"];
+        RepositoryPackageAction.IsEnabled = selected is not null && !_isImporting && !_openingRepositoryCollection;
+    }
+
+    private async Task<(string Root, (string Path, int GameFileId, int? IdGamesId)[] Archives)> LoadPackageLibraryArchivesAsync(CancellationToken token)
+    {
+        var settings = await ViewModel.LoadNativeSettingsAsync(token);
+        var root = Path.GetFullPath(Environment.ExpandEnvironmentVariables(settings.GameFileDirectory),
+            Path.GetDirectoryName(_app.LibraryFeatures.DatabasePath)!);
+        var archives = ViewModel.CatalogItems.Where(item => !item.IsPlaceholder)
+            .Select(item => (Path.GetFullPath(item.FileName, root), item.GameFileId, item.IdGamesId)).ToArray();
+        return (root, archives);
     }
 
     private RepositoryPackageOption CreatePackageOption(DiscoverCollection package)
@@ -161,11 +190,8 @@ public sealed partial class MainPage
                 PackageInstallProgress.Visibility = Visibility.Visible;
                 progress = new Progress<int>(value => PackageInstallProgress.Value = value);
             }
-            var settings = await ViewModel.LoadNativeSettingsAsync(token);
-            var root = Path.GetFullPath(Environment.ExpandEnvironmentVariables(settings.GameFileDirectory),
-                Path.GetDirectoryName(_app.LibraryFeatures.DatabasePath)!);
-            var paths = ViewModel.CatalogItems.Where(item => !item.IsPlaceholder)
-                .Select(item => Path.GetFullPath(item.FileName, root)).ToHashSet(StringComparer.OrdinalIgnoreCase);
+            var (root, archives) = await LoadPackageLibraryArchivesAsync(token);
+            var paths = archives.Select(item => item.Path).ToHashSet(StringComparer.OrdinalIgnoreCase);
             var sizes = collections.SelectMany(year => year.Entries).Select(entry => entry.Reference.Size).ToHashSet();
             var revision = _archiveChanges.Observe(root, paths);
             if (revision is null || revision != _checkedArchiveRevision || !_checkedSizes.SetEquals(sizes))
@@ -183,6 +209,7 @@ public sealed partial class MainPage
                 ApplyInstalledCounts(rows);
             }
             _checkedCollections = collections;
+            UpdateRepositoryPackageAction();
             PackageInstallProgress.Visibility = Visibility.Collapsed;
             SetPackageListStatus(_usingOfflineCatalog ? Strings["OfflineCollectionCatalog"] : "");
             await covers;
@@ -208,11 +235,66 @@ public sealed partial class MainPage
             row.UpdateInstalledCount(_installedPackageFiles.CountInstalled(row.Package), _app.Localization);
     }
 
-    private async void ImportRepositoryPackage_Click(object sender, RoutedEventArgs args)
+    private async void RepositoryPackageAction_Click(object sender, RoutedEventArgs args) =>
+        await ActivateRepositoryPackageAsync();
+
+    private async Task ActivateRepositoryPackageAsync()
     {
-        if (_isImporting || PackageSelector.SelectedItem is not RepositoryPackageOption { Package: var package }) return;
+        if (_isImporting || _openingRepositoryCollection || PackageSelector.SelectedItem is not RepositoryPackageOption selected)
+            return;
+        if (selected.IsFullyInstalled)
+            await OpenInstalledRepositoryCollectionAsync(selected.Package);
+        else
+            await ImportRepositoryPackageAsync(selected.Package);
+    }
+
+    private async Task OpenInstalledRepositoryCollectionAsync(DiscoverCollection package)
+    {
+        _openingRepositoryCollection = true;
+        UpdateRepositoryPackageAction();
+        var token = _loadCancellation.Token;
+        var name = DatabaseTextSanitizer.SingleLine(package.Name);
+        LibraryGroup? FindGroup() => ViewModel.CollectionGroups.FirstOrDefault(group =>
+            string.Equals(group.Title, name, StringComparison.OrdinalIgnoreCase));
+        try
+        {
+            var group = FindGroup();
+            if (group is null)
+            {
+                var (_, archives) = await LoadPackageLibraryArchivesAsync(token);
+                var changedPaths = _archiveChanges.ChangedPaths();
+                var ids = await Task.Run(() => _installedPackageFiles.FindInstalledGameIds(package, archives, changedPaths, token), token);
+                if (ids is null)
+                {
+                    _checkedArchiveRevision = null;
+                    await RefreshPackagesAsync();
+                    throw new InvalidOperationException(Strings["PackageArchivesChanged"]);
+                }
+                await ViewModel.AddGamesToCollectionAsync(name, ids, token, createOnly: true);
+                group = FindGroup() ?? throw new InvalidOperationException(Strings["PackageArchivesChanged"]);
+            }
+
+            var previous = ViewModel.ActiveSection;
+            if (previous != LibrarySection.Discover) return;
+            RememberNavigation(previous, LibrarySection.Collections);
+            _sectionScrollOffsets[previous] = SectionScrollViewer(previous)?.VerticalOffset ?? 0;
+            ViewModel.SetSection(LibrarySection.Collections);
+            RestoreActiveNavigationSelection();
+            OpenCollectionGroup(group);
+        }
+        catch (OperationCanceledException) when (token.IsCancellationRequested) { }
+        catch (Exception ex) { await ShowErrorAsync(Strings["CollectionUpdateFailed"], ex.Message); }
+        finally
+        {
+            _openingRepositoryCollection = false;
+            UpdateRepositoryPackageAction();
+        }
+    }
+
+    private async Task ImportRepositoryPackageAsync(DiscoverCollection package)
+    {
         _isImporting = true;
-        ImportRepositoryPackage.IsEnabled = false;
+        UpdateRepositoryPackageAction();
         var temp = Path.Combine(Path.GetTempPath(), $"DoomLauncher667-{Guid.NewGuid():N}.dl667pack");
         using var cancellation = CancellationTokenSource.CreateLinkedTokenSource(_loadCancellation.Token);
         try
@@ -230,7 +312,7 @@ public sealed partial class MainPage
             catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
             { System.Diagnostics.Trace.TraceWarning("Package cleanup: {0}", ex.Message); }
             _isImporting = false;
-            ImportRepositoryPackage.IsEnabled = PackageSelector.SelectedIndex >= 0;
+            UpdateRepositoryPackageAction();
         }
     }
 }

@@ -1546,11 +1546,13 @@ public sealed partial class MainPage
             Border Marker(RepositoryPackageOption row) =>
                 FindDescendant<Border>((ListViewItem)PackageSelector.ContainerFromItem(row), "PackageInstalledMarker")!;
             var accent = Marker(option);
-            check(accent.Visibility == Visibility.Collapsed, "Discover hides the installation marker until counts are known");
+            check(accent.Visibility == Visibility.Collapsed && Equals(RepositoryPackageAction.Content, Strings.ImportAction),
+                "Discover retains Import while the archive count is unknown");
             option.UpdateInstalledCount(1, _app.Localization);
             missing.UpdateInstalledCount(0, _app.Localization);
             await layout();
-            check(accent.Visibility == Visibility.Collapsed && Marker(missing).Visibility == Visibility.Collapsed,
+            check(accent.Visibility == Visibility.Collapsed && Marker(missing).Visibility == Visibility.Collapsed
+                && Equals(RepositoryPackageAction.Content, Strings.ImportAction),
                 "Discover keeps the installation marker hidden for partial and empty collections");
             option.UpdateInstalledCount(2, _app.Localization);
             try
@@ -1570,10 +1572,12 @@ public sealed partial class MainPage
             }
             finally { ThemeManager.Apply(this, _userState.Theme); }
             await layout();
+            check(Equals(RepositoryPackageAction.Content, Strings["ShowInLibrary"]) && RepositoryPackageAction.IsEnabled,
+                "Discover replaces Import with Show in library for a fully installed collection");
             await CapturePolishAsync(Path.Combine(screenshots, "discover-collection-installed.png"), 1, DiscoverCollectionsPane);
             option.UpdateInstalledCount(1, _app.Localization);
             await layout();
-            check(accent.Visibility == Visibility.Collapsed,
+            check(accent.Visibility == Visibility.Collapsed && Equals(RepositoryPackageAction.Content, Strings.ImportAction),
                 "Discover removes the installation marker when a local archive is no longer present");
 
             check(PackageSelector.ActualHeight > DiscoverCollectionsPane.ActualHeight / 2 &&
@@ -1585,7 +1589,7 @@ public sealed partial class MainPage
             double Top(FrameworkElement element) => element.TransformToVisual(DiscoverHost).TransformPoint(default).Y;
             var paneTop = Top(DiscoverCollectionsPane);
             var listHeight = PackageSelector.ActualHeight;
-            var importBottom = Top(ImportRepositoryPackage) + ImportRepositoryPackage.ActualHeight;
+            var importBottom = Top(RepositoryPackageAction) + RepositoryPackageAction.ActualHeight;
             try
             {
                 archiveHeading.MinHeight = archiveHeading.ActualHeight + 48;
@@ -1594,7 +1598,7 @@ public sealed partial class MainPage
                     "A taller archive heading leaves the collection sidebar in place");
                 SetPackageListStatus("Checking installed archives…\nSecond line\nThird line");
                 check(await WaitForLayoutAsync(() => PackageSelector.ActualHeight < listHeight
-                    && Math.Abs(Top(ImportRepositoryPackage) + ImportRepositoryPackage.ActualHeight - importBottom) < 1),
+                    && Math.Abs(Top(RepositoryPackageAction) + RepositoryPackageAction.ActualHeight - importBottom) < 1),
                     "Wrapped status text takes space from the list while the import action stays pinned");
             }
             finally
@@ -1605,7 +1609,7 @@ public sealed partial class MainPage
             }
             PackageSelector.SelectedItem = missing;
             check(await WaitForLayoutAsync(() => HasSelectedArtwork(missing))
-                && ImportRepositoryPackage.IsEnabled,
+                && RepositoryPackageAction.IsEnabled,
                 "Changing the selected package updates the displayed cover and keeps import available");
             PackageSelector.SelectedItem = catalogOption;
             PackageSelector.ScrollIntoView(catalogOption);
@@ -1613,15 +1617,58 @@ public sealed partial class MainPage
             check(await WaitForLayoutAsync(() => catalogOption.Artwork.PixelWidth > 0
                 && catalogOption.Artwork.UriSource is null && HasSelectedArtwork(catalogOption)),
                 "Discover decodes the published collection cover and updates the selected row");
-            check(ImportRepositoryPackage.ActualHeight > 0 && ImportRepositoryPackage.IsEnabled,
+            check(RepositoryPackageAction.ActualHeight > 0 && RepositoryPackageAction.IsEnabled,
                 "The import action remains available at the end of the scrollable collection list");
             await CapturePolishAsync(Path.Combine(screenshots, "discover-package-covers.png"), 1, DiscoverCollectionsPane);
+            await VerifyOpenInstalledCollectionAsync(check, layout);
         }
         finally
         {
             PackageSelector.ItemsSource = oldItems;
             PackageSelector.SelectedItem = oldSelection;
             ViewModel.SetCollectionArtworkPaths(_userState.CollectionArtworkPaths);
+        }
+    }
+
+    private async Task VerifyOpenInstalledCollectionAsync(Action<bool, string> check, Func<Task> layout)
+    {
+        const string title = "Discover navigation fixture";
+        var (_, archives) = await LoadPackageLibraryArchivesAsync(default);
+        var archive = archives.First(item => File.Exists(item.Path));
+        var data = await File.ReadAllBytesAsync(archive.Path);
+        var crc = new SharpCompress.Compressors.Deflate.CRC32();
+        crc.SlurpBlock(data, 0, data.Length);
+        var entry = new DiscoverEntry("Fixture", "", new(1, "fixture.zip", new string('0', 64), data.Length, unchecked((uint)crc.Crc32Result)));
+        var collection = new DiscoverCollection("navigation-fixture", title, [entry]);
+        var option = CreatePackageOption(collection);
+        PackageSelector.ItemsSource = new[] { option };
+        PackageSelector.SelectedItem = option;
+        try
+        {
+            _installedPackageFiles.Installed([archive.Path], new HashSet<long> { data.Length }, default);
+            ApplyInstalledCounts([option]);
+            check(Equals(RepositoryPackageAction.Content, Strings["ShowInLibrary"]),
+                "Discover enables the library action using a verified fixture archive");
+            await ActivateRepositoryPackageAsync();
+            await layout();
+            check(ViewModel.ActiveSection == LibrarySection.Collections && CollectionDetailHost.Visibility == Visibility.Visible
+                && CollectionDetailTitle.Text == title && _selectedCollectionGroup!.Items.Single().GameFileId == archive.GameFileId
+                && ShellNavigation.SelectedItem is NavigationViewItem { Tag: "Collections" },
+                "Discover opens the corresponding Collection directly and links existing files when needed");
+            var group = _selectedCollectionGroup;
+            ViewModel.SetSection(LibrarySection.Discover);
+            await ActivateRepositoryPackageAsync();
+            await layout();
+            check(ReferenceEquals(_selectedCollectionGroup, group) && ViewModel.ActiveSection == LibrarySection.Collections,
+                "Discover opens an existing Collection without recreating it");
+        }
+        finally
+        {
+            var existing = await _app.NativeLibraryService.LoadGameCollectionsAsync(archive.GameFileId);
+            var tag = existing.Collections.FirstOrDefault(item => item.Name == title);
+            if (tag is not null) await ViewModel.DeleteCollectionAsync(tag.TagId);
+            _checkedArchiveRevision = null;
+            ViewModel.SetSection(LibrarySection.Discover);
         }
     }
 

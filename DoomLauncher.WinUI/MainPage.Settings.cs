@@ -326,6 +326,7 @@ public sealed partial class MainPage
             _app.Localization.SetLanguage(language);
             DataContext = null;
             DataContext = Strings;
+            UpdateRepositoryPackageAction();
             ApplyGeneratorLocalization();
             ThemeManager.Apply(this, theme);
             (_app.MainWindow as MainWindow)?.ApplyTitleBarTheme();

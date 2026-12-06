@@ -61,6 +61,31 @@ internal sealed class InstalledPackageFiles
         return Snapshot is { } known ? members.Count(known.Contains) : 0;
     }
 
+    internal HashSet<int>? FindInstalledGameIds(DiscoverCollection collection,
+        IReadOnlyList<(string Path, int GameFileId, int? IdGamesId)> library,
+        IReadOnlySet<string> changedPaths, CancellationToken token)
+    {
+        var files = _files;
+        var candidates = library.Where(game => files.ContainsKey(game.Path) && !changedPaths.Contains(game.Path))
+            .ToLookup(game => files[game.Path].Member);
+        var ids = new HashSet<int>();
+        foreach (var entry in collection.Entries)
+        {
+            token.ThrowIfCancellationRequested();
+            var reference = entry.Reference;
+            var match = candidates[new PackageMember(reference.Size, reference.Crc32)]
+                .OrderByDescending(game => game.IdGamesId == reference.Id).ThenBy(game => game.GameFileId)
+                .FirstOrDefault(game =>
+                {
+                    var file = new FileInfo(game.Path);
+                    return file.Exists && file.Length == reference.Size && file.LastWriteTimeUtc == files[game.Path].Modified;
+                });
+            if (match.Path is null) return null;
+            ids.Add(match.GameFileId);
+        }
+        return ids.Count > 0 ? ids : null;
+    }
+
     private static List<FileInfo> Candidates(IReadOnlyList<string> paths, HashSet<long> sizes, CancellationToken token)
     {
         var matches = new List<FileInfo>();

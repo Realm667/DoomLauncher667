@@ -31,7 +31,8 @@ public sealed class RepositoryPackageOption : INotifyPropertyChanged
     }
 
     public string Status => _status;
-    public Visibility InstalledMarkerVisibility => _fullyInstalled ? Visibility.Visible : Visibility.Collapsed;
+    public bool IsFullyInstalled => _fullyInstalled;
+    public Visibility InstalledMarkerVisibility => IsFullyInstalled ? Visibility.Visible : Visibility.Collapsed;
 
     internal void UpdateInstalledCount(int count, UiLocalization localization)
     {
@@ -46,6 +47,7 @@ public sealed class RepositoryPackageOption : INotifyPropertyChanged
         if (_fullyInstalled != fullyInstalled)
         {
             _fullyInstalled = fullyInstalled;
+            PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(IsFullyInstalled)));
             PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(InstalledMarkerVisibility)));
         }
     }

@@ -830,12 +830,14 @@ public sealed partial class MainViewModel(
     public async Task AddGamesToCollectionAsync(
         string collectionName,
         IReadOnlySet<int> gameFileIds,
-        CancellationToken cancellationToken = default)
+        CancellationToken cancellationToken = default,
+        bool createOnly = false)
     {
         await nativeLibraryService.AddGamesToCollectionAsync(
             collectionName,
             gameFileIds,
-            cancellationToken);
+            cancellationToken,
+            createOnly);
         int? selectedId = SelectedGame.IsPlaceholder
             ? null
             : SelectedGame.GameFileId;
