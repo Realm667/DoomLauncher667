@@ -64,6 +64,8 @@ internal static class AchievementArtworkAssets
 
     private static string OriginalPath(string name)
     {
+        var artwork = Path.Combine(PortableInstallation.Root, "Data", "AchievementArtwork", "Originals", name + ".png");
+        if (File.Exists(artwork)) return artwork;
         var local = Path.Combine(PortableInstallation.ProgramDirectory, "Assets", "Achievements", "Originals", name + ".png");
         return File.Exists(local) ? local : Path.Combine(AppContext.BaseDirectory, "Assets", "Achievements", "Originals", name + ".png");
     }

@@ -3,6 +3,8 @@ using DoomLauncher.WinUI.Models;
 using DoomLauncher.WinUI.Services;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Automation;
+using Microsoft.UI.Xaml.Automation.Peers;
+using Microsoft.UI.Xaml.Automation.Provider;
 using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Media;
 using Microsoft.UI.Xaml.Media.Imaging;
@@ -85,7 +87,8 @@ public sealed partial class MainPage
 
         async Task SwitchStyleAsync(bool useOriginal)
         {
-            AchievementArtworkStyleButton.IsChecked = useOriginal;
+            var peer = FrameworkElementAutomationPeer.CreatePeerForElement(AchievementArtworkStyleButton);
+            ((IToggleProvider)peer.GetPattern(PatternInterface.Toggle)).Toggle();
             for (var attempt = 0; attempt < 60 && AchievementArtworkStyle.UseOriginal != useOriginal; attempt++)
                 await Task.Delay(25);
             await layout();
@@ -101,6 +104,8 @@ public sealed partial class MainPage
         check(Cards().Any(card => ArtImage(card)?.Source is WriteableBitmap { PixelWidth: 144, PixelHeight: 144 })
             && Cards().Where(card => card.Artwork is not null).All(card => card.UseOriginal),
             "The existing achievement views switch to the recolored pixel sprites");
+        check(Cards().Any(card => card.Artwork == AchievementArtworkAssets.AccessCard && ArtImage(card)?.Source is WriteableBitmap),
+            "The artwork toggle displays a local original from the portable Data directory");
         check(artwork.All(name =>
                 AchievementArtworkAssets.HasOriginal(name)
                 == (AchievementArtworkAssets.GetImage(name, useOriginal: true) is WriteableBitmap)),
@@ -125,6 +130,9 @@ public sealed partial class MainPage
         await CapturePolishAsync(Path.Combine(screenshots, "achievement-artwork-low-res.png"), 1, AchievementsScrollViewer);
         await CapturePolishAsync(Path.Combine(screenshots, "achievement-artwork-toolbar-low-res.png"), 1, PageHeader);
         await SwitchStyleAsync(false);
+        check(Cards().Where(card => card.Artwork == AchievementArtworkAssets.AccessCard)
+                .All(card => ArtImage(card)?.Source is BitmapImage),
+            "The same artwork switches back to Hi-Res without restarting");
     }
 
     private async Task VerifyGameMenuLogosAsync(string root, Action<bool, string> check, Func<Task> layout)

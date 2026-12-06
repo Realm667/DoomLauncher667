@@ -2119,6 +2119,17 @@ public sealed partial class MainPage : Page
         if (ReferenceEquals(layout, HomeTileLayout)) UpdateHomeGalleryLayout();
     }
 
+    private void TileGrid_SizeChanged(object sender, SizeChangedEventArgs args)
+    {
+        var grid = (GridView)sender;
+        var layout = grid.Name switch
+        {
+            nameof(CollectionOverviewGrid) => CollectionTileLayout,
+            nameof(CollectionDetailGameGrid) => CollectionDetailTileLayout,
+            _ => TileLayout,
+        };
+        layout.SetViewport(args.NewSize.Width - grid.Padding.Left - grid.Padding.Right, grid.XamlRoot?.RasterizationScale ?? 1);
+    }
 
     private async void ManageCollectionsButton_Click(object sender, RoutedEventArgs args) =>
         await ShowManageCollectionsDialogAsync();

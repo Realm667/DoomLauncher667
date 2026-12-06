@@ -168,10 +168,9 @@ public sealed partial class MainPage
         if (HomeGallery?.ActualWidth is not > 0)
             return;
 
-        const double gap = 12;
         var width = HomeGallery.ActualWidth;
-        var columns = Math.Max(1, (int)Math.Floor((width + gap) / (HomeTileWidth + gap)));
-        var cardWidth = (width - gap * (columns - 1)) / columns;
+        var columns = TileLayout.ColumnsAtWidth(width, HomeTileWidth);
+        var cardWidth = (width - TileLayout.GridSpacing * (columns - 1)) / columns;
         HomeGalleryLayout.MaximumRowsOrColumns = columns;
         HomeGalleryLayout.MinItemWidth = Math.Min(HomeTileWidth, width);
         HomeGalleryLayout.MinItemHeight = TileLayout.HeightAtWidth(cardWidth);

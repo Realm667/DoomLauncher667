@@ -56,6 +56,14 @@ internal static class ReliabilityTests
             """);
         var inputs = Path.Combine(root, "UIInputs"); Directory.CreateDirectory(inputs);
         MakeArchive(inputs, "ui-alpha", "UI Alpha"); MakeArchive(inputs, "ui-beta", "UI Beta");
+        var artwork = Path.Combine(root, "Data", "AchievementArtwork", "Originals");
+        Directory.CreateDirectory(artwork);
+        using (var picture = new System.Drawing.Bitmap(16, 16))
+        {
+            using (var graphics = System.Drawing.Graphics.FromImage(picture))
+                graphics.FillRectangle(System.Drawing.Brushes.Cyan, 3, 3, 10, 10);
+            picture.Save(Path.Combine(artwork, "ykeya0.png"), System.Drawing.Imaging.ImageFormat.Png);
+        }
         await File.WriteAllTextAsync(Path.Combine(root, ".ui-test-instance"), "isolated-ui-fixture");
         Console.WriteLine("UI fixture ready: " + root);
     }

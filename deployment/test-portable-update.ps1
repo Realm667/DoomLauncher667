@@ -59,6 +59,7 @@ try {
     $customizedDefault = Join-Path $testRoot ('Data\Themes\' + $builtInThemes[0].Name)
     $customTile = Join-Path $testRoot `
         'Data\TileImages\colored\doom.png'
+    $achievementArtwork = Join-Path $testRoot 'Data\AchievementArtwork\Originals\ykeya0.png'
     $obsidian = Join-Path $testRoot `
         'Data\Tools\Obsidian\obsidian.exe'
     Write-Marker $database 'existing-database'
@@ -73,6 +74,7 @@ try {
     Write-Marker $customTheme '<theme name="MyTheme" />'
     Write-Marker $customizedDefault '<theme name="User-modified built-in theme" />'
     Write-Marker $customTile 'custom-tile-image'
+    Write-Marker $achievementArtwork 'user-managed-achievement-artwork'
     Write-Marker $obsidian 'user-managed-obsidian'
 
     $before = @{}
@@ -89,6 +91,7 @@ try {
             $customTheme,
             $customizedDefault,
             $customTile,
+            $achievementArtwork,
             $obsidian)) {
         $before[$path] = (Get-FileHash -LiteralPath $path -Algorithm SHA256).Hash
     }

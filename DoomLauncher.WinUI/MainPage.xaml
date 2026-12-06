@@ -70,7 +70,7 @@
         </MenuFlyout>
         <Style x:Key="TileItemStyle" TargetType="GridViewItem">
             <Setter Property="Padding" Value="0" />
-            <Setter Property="Margin" Value="0,0,14,14" />
+            <Setter Property="Margin" Value="6,0,6,12" />
             <Setter Property="HorizontalContentAlignment" Value="Stretch" />
             <Setter Property="VerticalContentAlignment" Value="Stretch" />
             <Setter Property="Template">
@@ -271,7 +271,7 @@
             </Button>
         </DataTemplate>
         <DataTemplate x:Key="LibraryTileTemplate" x:DataType="models:LibraryItem">
-            <ContentControl Width="{Binding CardWidth, Source={StaticResource TileLayout}}"
+            <ContentControl Width="{Binding FittedCardWidth, Source={StaticResource TileLayout}}"
                 Height="{Binding CardHeight, Source={StaticResource TileLayout}}"
                 ContextRequested="LibraryItem_ContextRequested"
                 Content="{x:Bind Self}" ContentTemplate="{StaticResource ModTileContentTemplate}"
@@ -279,7 +279,7 @@
                 IsTabStop="False" ToolTipService.ToolTip="{x:Bind Title}" />
         </DataTemplate>
         <DataTemplate x:Key="CollectionModTileTemplate" x:DataType="models:LibraryItem">
-            <ContentControl Width="{Binding CardWidth, Source={StaticResource CollectionDetailTileLayout}}"
+            <ContentControl Width="{Binding FittedCardWidth, Source={StaticResource CollectionDetailTileLayout}}"
                 Height="{Binding CardHeight, Source={StaticResource CollectionDetailTileLayout}}"
                 ContextRequested="LibraryItem_ContextRequested"
                 Content="{x:Bind Self}" ContentTemplate="{StaticResource ModTileContentTemplate}"
@@ -910,6 +910,7 @@
                         ItemTemplate="{StaticResource LibraryTileTemplate}"
                         ItemsSource="{x:Bind ViewModel.Games, Mode=OneWay}"
                         SelectionChanged="GameGrid_SelectionChanged"
+                        SizeChanged="TileGrid_SizeChanged" ScrollViewer.HorizontalScrollBarVisibility="Disabled"
                         SelectionMode="Single">
                         <GridView.ItemsPanel>
                             <ItemsPanelTemplate>
@@ -1339,10 +1340,12 @@
                 <Grid x:Name="CollectionGridHost">
                     <Grid x:Name="CollectionOverviewHost">
                         <GridView
+                            x:Name="CollectionOverviewGrid"
                             IsItemClickEnabled="True"
                             ItemContainerStyle="{StaticResource TileItemStyle}"
                             ItemClick="CollectionGroupGrid_ItemClick"
                             ItemsSource="{x:Bind ViewModel.CollectionGroups, Mode=OneWay}"
+                            SizeChanged="TileGrid_SizeChanged" ScrollViewer.HorizontalScrollBarVisibility="Disabled"
                             SelectionMode="None">
                             <GridView.ItemsPanel>
                                 <ItemsPanelTemplate>
@@ -1355,7 +1358,7 @@
                             <GridView.ItemTemplate>
                                 <DataTemplate x:DataType="models:LibraryGroup">
                                     <Grid
-                                        Width="{Binding CardWidth, Source={StaticResource CollectionTileLayout}}"
+                                        Width="{Binding FittedCardWidth, Source={StaticResource CollectionTileLayout}}"
                                         Height="{Binding CardHeight, Source={StaticResource CollectionTileLayout}}"
                                         ContextFlyout="{StaticResource CollectionContextMenu}"
                                         ToolTipService.ToolTip="{x:Bind Title}">
@@ -1462,6 +1465,7 @@
                                     ItemClick="CollectionDetailGameGrid_ItemClick"
                                     ItemTemplate="{StaticResource CollectionModTileTemplate}"
                                     SelectionChanged="CollectionDetailGameGrid_SelectionChanged"
+                                    SizeChanged="TileGrid_SizeChanged" ScrollViewer.HorizontalScrollBarVisibility="Disabled"
                                     SelectionMode="Single">
                                     <GridView.ItemsPanel>
                                         <ItemsPanelTemplate>

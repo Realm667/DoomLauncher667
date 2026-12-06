@@ -698,6 +698,7 @@ public sealed partial class MainPage
             check(VisibleSampleDates().SequenceEqual(sampleDates.Reverse()), "Release Date reverses the chronological order on a second click");
             ViewModel.SetSortOrder(LibrarySortOrder.Title); UpdateSortHeaders();
             await VerifySharedTableLayoutsAsync(screenshots, check, layout);
+            await VerifyFittedTileRowsAsync(screenshots, check, layout);
             await VerifyAdaptiveSectionsAsync(screenshots, check, layout);
             foreach(var section in new[] { LibrarySection.Home,LibrarySection.Collections,LibrarySection.Generate,LibrarySection.Achievements })
             {
@@ -740,6 +741,71 @@ public sealed partial class MainPage
             await _app.NativeLibraryService.UpdateSettingsAsync(originalSettings);
             _app.Localization.SetLanguage("en-US");ThemeManager.Apply(this,"Dark");
             DataContext=null;DataContext=Strings;window.AppWindow.Move(originalPosition);window.AppWindow.Resize(originalSize);
+        }
+    }
+
+    private async Task VerifyFittedTileRowsAsync(string screenshots, Action<bool, string> check, Func<Task> layout)
+    {
+        var oldWidth = Width;
+        var wasList = _showList;
+        var group = ViewModel.CollectionGroups.OrderByDescending(item => item.Items.Count).First();
+        async Task VerifyAsync(GridView grid, Slider slider, TileLayout tiles, string label)
+        {
+            var oldSize = slider.Value;
+            try
+            {
+                foreach (var size in new[] { 152d, 248d })
+                {
+                    slider.Value = size;
+                    grid.ScrollIntoView(grid.Items[0]);
+                    await layout();
+                    grid.UpdateLayout();
+                    var panel = (ItemsWrapGrid)grid.ItemsPanelRoot;
+                    var expected = Math.Max(1, (int)Math.Floor(grid.ActualWidth / (size + TileLayout.GridSpacing)));
+                    var tolerance = 1 / XamlRoot.RasterizationScale;
+                    var first = (GridViewItem?)grid.ContainerFromIndex(0);
+                    var last = (GridViewItem?)grid.ContainerFromIndex(Math.Min(expected, grid.Items.Count) - 1);
+                    var firstPosition = first?.TransformToVisual(panel).TransformPoint(default) ?? default;
+                    var lastPosition = last?.TransformToVisual(panel).TransformPoint(default) ?? default;
+                    var occupied = lastPosition.X + (last?.ActualWidth ?? 0) + (last?.Margin.Right ?? 0);
+                    check(first is not null && last is not null && slider.Value == tiles.CardWidth
+                        && Math.Abs(occupied - Math.Min(expected, grid.Items.Count) * panel.ItemWidth) < 2 * tolerance
+                        && Math.Abs(firstPosition.Y - lastPosition.Y) < tolerance
+                        && grid.ActualWidth - expected * panel.ItemWidth < (expected + 1) * tolerance,
+                        $"{label} fits {expected} equal tile slots across the viewport at {Width:F0} DIP and size {size:F0} (occupied {occupied:F2}, width {grid.ActualWidth:F2}, slot {panel.ItemWidth:F2})");
+                }
+            }
+            finally { slider.Value = oldSize; }
+        }
+
+        try
+        {
+            foreach (var width in new[] { 900d, 1370d })
+            {
+                Width = width;
+                ViewModel.SetSection(LibrarySection.Library);
+                if (_showList) ViewModeButton_Click(this, new RoutedEventArgs());
+                await layout(); ApplyResponsiveLayout(); await layout();
+                await VerifyAsync(GameGrid, LibraryTileSizeSlider, TileLayout, "Library");
+                if (width > 1000) await CapturePolishAsync(Path.Combine(screenshots, "library-fitted-tiles.png"), 1, GameGrid);
+
+                ViewModel.SetSection(LibrarySection.Collections);
+                CollectionBackButton_Click(this, new RoutedEventArgs());
+                await layout(); ApplyResponsiveLayout(); await layout();
+                await VerifyAsync(CollectionOverviewGrid, CollectionTileSizeSlider, CollectionTileLayout, "Collections overview");
+                OpenCollectionGroup(group);
+                await layout(); ApplyResponsiveLayout(); await layout();
+                await VerifyAsync(CollectionDetailGameGrid, CollectionDetailTileSizeSlider, CollectionDetailTileLayout, "Collection details");
+                if (width > 1000) await CapturePolishAsync(Path.Combine(screenshots, "collection-fitted-tiles.png"), 1, CollectionDetailGameGrid);
+            }
+        }
+        finally
+        {
+            CollectionBackButton_Click(this, new RoutedEventArgs());
+            ViewModel.SetSection(LibrarySection.Library);
+            if (_showList != wasList) ViewModeButton_Click(this, new RoutedEventArgs());
+            Width = oldWidth;
+            await layout(); ApplyResponsiveLayout(); await layout();
         }
     }
 
