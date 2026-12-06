@@ -226,7 +226,7 @@
                         <local:ArtworkViewport Source="{x:Bind Artwork, Mode=OneWay}" CorrectDoomPixels="{x:Bind CorrectTitlePixelAspect}" />
                     </Border>
                     <ContentControl Content="{x:Bind Self}" ContentTemplate="{StaticResource NewImportBadgeTemplate}"
-                        Margin="7" HorizontalAlignment="Left" VerticalAlignment="Top" IsTabStop="False" IsHitTestVisible="False" />
+                        HorizontalAlignment="Left" VerticalAlignment="Top" IsTabStop="False" IsHitTestVisible="False" />
                     <ContentControl Margin="7" HorizontalAlignment="Right" VerticalAlignment="Top" IsTabStop="False" IsHitTestVisible="False"
                         Content="{x:Bind Self}" ContentTemplate="{StaticResource ModTileStatusTemplate}" />
                     <Grid Grid.Row="1" Padding="10,7,10,0">

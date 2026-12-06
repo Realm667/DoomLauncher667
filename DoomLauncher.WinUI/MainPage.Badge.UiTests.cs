@@ -77,6 +77,26 @@ public sealed partial class MainPage
                 CheckFlag(flag, badge, language);
                 await CapturePolishAsync(Path.Combine(screenshots, "language-" + language + ".png"), 2, flag);
             }
+            ThemeManager.Apply(this, "Dark");
+            var wasList = _showList;
+            if (wasList) ViewModeButton_Click(this, new RoutedEventArgs());
+            try
+            {
+                await layout();
+                GameGrid.ScrollIntoView(ViewModel.SelectedGame);
+                await layout();
+                var tile = (GridViewItem)GameGrid.ContainerFromItem(ViewModel.SelectedGame);
+                var surface = FindDescendant<Border>(tile, "ModTileCard")!;
+                var badge = FindDescendant<NewImportBadge>(tile, "NewImportFlag")!;
+                var origin = badge.TransformToVisual(surface).TransformPoint(default);
+                check(badge.Visibility == Visibility.Visible && Math.Abs(origin.X) <= .5 && Math.Abs(origin.Y) <= .5,
+                    "The New badge sits flush with the top-left corner of the artwork tile");
+                await CapturePolishAsync(Path.Combine(screenshots, "artwork-tile.png"), 1, surface);
+            }
+            finally
+            {
+                if (wasList) ViewModeButton_Click(this, new RoutedEventArgs());
+            }
         }
         finally
         {
