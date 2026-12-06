@@ -1973,11 +1973,9 @@ public sealed partial class MainViewModel(
             string title,
             params AchievementItem[] items)
         {
+            var legacyIndex = 0;
             var keyedItems = items
-                .Select((item, index) => item with
-                {
-                    Key = $"{key}.{index + 1}",
-                })
+                .Select(item => item.Key.Length == 0 ? item with { Key = $"{key}.{++legacyIndex}" } : item)
                 .ToArray();
             groups.Add(new AchievementGroup(title, keyedItems));
             all.AddRange(keyedItems);
@@ -1988,17 +1986,21 @@ public sealed partial class MainViewModel(
             string glyph,
             string artwork,
             int progress,
-            int goal) => new(
-                localization.Format(titleKey, goal),
-                localization.Format(descriptionKey, goal),
-                glyph,
-                progress,
-                goal,
-                Artwork: artwork);
+            int goal)
+        {
+            object displayGoal = goal >= 10_000 ? goal.ToString("N0") : goal;
+            return new AchievementItem(localization.Format(titleKey, displayGoal),
+                localization.Format(descriptionKey, displayGoal), glyph, progress, goal, Artwork: artwork);
+        }
+
+        IEnumerable<AchievementItem> ExtendedTiers(string key, string titleKey, string descriptionKey, string glyph,
+            string artwork, int progress, params int[] goals) =>
+            goals.Select(goal => Tier(titleKey, descriptionKey, glyph, artwork, progress, goal) with { Key = $"{key}.{goal}" });
 
         AddGroup(
             "exploration",
             localization.Get("AchievementGroupExploration"),
+            [
             new AchievementItem(
                 localization.Get("AchievementFirstRun"),
                 localization.Get("AchievementFirstRunDescription"),
@@ -2027,17 +2029,23 @@ public sealed partial class MainViewModel(
             Tier("AchievementHoursTier", "AchievementHoursTierDescription", "\uE823", AchievementArtworkAssets.Hourglass,
                 _statistics.TotalMinutesPlayed / 60, 50),
             Tier("AchievementHoursTier", "AchievementHoursTierDescription", "\uE823", AchievementArtworkAssets.Hourglass,
-                _statistics.TotalMinutesPlayed / 60, 100));
+                _statistics.TotalMinutesPlayed / 60, 100),
+            ..ExtendedTiers("exploration.hours", "AchievementHoursTier", "AchievementHoursTierDescription", "\uE823",
+                AchievementArtworkAssets.Hourglass, _statistics.TotalMinutesPlayed / 60, 250, 500, 1000),
+            ]);
 
         AddGroup(
             "progress",
             localization.Get("AchievementGroupProgress"),
+            [
             Tier("AchievementFinishedTier", "AchievementFinishedTierDescription", "\uE73E", AchievementArtworkAssets.ExitSign,
                 _statistics.Finished, 10),
             Tier("AchievementFinishedTier", "AchievementFinishedTierDescription", "\uE73E", AchievementArtworkAssets.ExitSign,
                 _statistics.Finished, 50),
             Tier("AchievementFinishedTier", "AchievementFinishedTierDescription", "\uE73E", AchievementArtworkAssets.ExitSign,
                 _statistics.Finished, 100),
+            ..ExtendedTiers("progress.finished", "AchievementFinishedTier", "AchievementFinishedTierDescription", "\uE73E",
+                AchievementArtworkAssets.ExitSign, _statistics.Finished, 250, 500, 1000),
             new AchievementItem(
                 localization.Get("AchievementAllSkills"),
                 localization.Get("AchievementAllSkillsDescription"),
@@ -2051,11 +2059,13 @@ public sealed partial class MainViewModel(
                 "\uE768",
                 _originalIwadLaunches,
                 100,
-                Artwork: AchievementArtworkAssets.Centurion));
+                Artwork: AchievementArtworkAssets.Centurion),
+            ]);
 
         AddGroup(
             "combat",
             localization.Get("AchievementGroupCombat"),
+            [
             Tier("AchievementKillsTier", "AchievementKillsTierDescription", "\uE7BA", AchievementArtworkAssets.DefeatedEnemy,
                 sessions.Kills, 500),
             Tier("AchievementKillsTier", "AchievementKillsTierDescription", "\uE7BA", AchievementArtworkAssets.DefeatedEnemy,
@@ -2064,6 +2074,8 @@ public sealed partial class MainViewModel(
                 sessions.Kills, 5000),
             Tier("AchievementKillsTier", "AchievementKillsTierDescription", "\uE7BA", AchievementArtworkAssets.DefeatedEnemy,
                 sessions.Kills, 10000),
+            ..ExtendedTiers("combat.kills", "AchievementKillsTier", "AchievementKillsTierDescription", "\uE7BA",
+                AchievementArtworkAssets.DefeatedEnemy, sessions.Kills, 25000, 50000, 100000),
             Tier("AchievementItemsTier", "AchievementItemsTierDescription", "\uE8B7", AchievementArtworkAssets.PickupFlask,
                 sessions.Items, 500),
             Tier("AchievementItemsTier", "AchievementItemsTierDescription", "\uE8B7", AchievementArtworkAssets.PickupFlask,
@@ -2071,11 +2083,15 @@ public sealed partial class MainViewModel(
             Tier("AchievementItemsTier", "AchievementItemsTierDescription", "\uE8B7", AchievementArtworkAssets.PickupFlask,
                 sessions.Items, 5000),
             Tier("AchievementItemsTier", "AchievementItemsTierDescription", "\uE8B7", AchievementArtworkAssets.PickupFlask,
-                sessions.Items, 10000));
+                sessions.Items, 10000),
+            ..ExtendedTiers("combat.items", "AchievementItemsTier", "AchievementItemsTierDescription", "\uE8B7",
+                AchievementArtworkAssets.PickupFlask, sessions.Items, 25000, 50000, 100000),
+            ]);
 
         AddGroup(
             "library",
             localization.Get("AchievementGroupLibrary"),
+            [
             Tier("AchievementLibraryTier", "AchievementLibraryTierDescription", "\uE8F1", AchievementArtworkAssets.SkullBook,
                 _catalog.Count, 10),
             Tier("AchievementLibraryTier", "AchievementLibraryTierDescription", "\uE8F1", AchievementArtworkAssets.SkullBook,
@@ -2084,6 +2100,8 @@ public sealed partial class MainViewModel(
                 _catalog.Count, 50),
             Tier("AchievementLibraryTier", "AchievementLibraryTierDescription", "\uE8F1", AchievementArtworkAssets.SkullBook,
                 _catalog.Count, 100),
+            ..ExtendedTiers("library.mods", "AchievementLibraryTier", "AchievementLibraryTierDescription", "\uE8F1",
+                AchievementArtworkAssets.SkullBook, _catalog.Count, 250, 500, 1000),
             Tier("AchievementIdGamesTier", "AchievementIdGamesTierDescription", "\uE896", AchievementArtworkAssets.TeleportFog,
                 _statistics.IdGamesDownloads, 10),
             Tier("AchievementIdGamesTier", "AchievementIdGamesTierDescription", "\uE896", AchievementArtworkAssets.TeleportFog,
@@ -2091,7 +2109,10 @@ public sealed partial class MainViewModel(
             Tier("AchievementIdGamesTier", "AchievementIdGamesTierDescription", "\uE896", AchievementArtworkAssets.TeleportFog,
                 _statistics.IdGamesDownloads, 50),
             Tier("AchievementIdGamesTier", "AchievementIdGamesTierDescription", "\uE896", AchievementArtworkAssets.TeleportFog,
-                _statistics.IdGamesDownloads, 100));
+                _statistics.IdGamesDownloads, 100),
+            ..ExtendedTiers("library.downloads", "AchievementIdGamesTier", "AchievementIdGamesTierDescription", "\uE896",
+                AchievementArtworkAssets.TeleportFog, _statistics.IdGamesDownloads, 250, 500, 1000),
+            ]);
 
         AddGroup(
             "community",
@@ -2101,7 +2122,8 @@ public sealed partial class MainViewModel(
                 localization.Get("AchievementThemesDescription"),
                 "\uE790",
                 _testedThemes.Count,
-                Math.Max(1, ThemeManager.GetAvailableThemes().Count)),
+                Math.Max(1, ThemeManager.GetAvailableThemes().Count),
+                Artwork: AchievementArtworkAssets.ThemeExplorer),
             new AchievementItem(
                 localization.Get("AchievementCollectionImported"),
                 localization.Get("AchievementCollectionImportedDescription"),

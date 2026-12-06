@@ -12,6 +12,7 @@ internal static class TitlePicExtractor
     private static readonly string[] WadTitleNames = [.. TitleNames, "DMENUPIC"];
     private static readonly string[] ImageExtensions = [".png", ".jpg", ".jpeg", ".bmp"];
     private static readonly string[] PackageExtensions = [".pk3", ".pk7", ".ipk3", ".ipk7"];
+    private static readonly string[] MenuLogoNames = ["M_DOOM", "M_HTIC", "M_HEXEN", "M_STRIFE", "M_CHEX"];
     private static readonly string[] Definitions = ["ZMAPINFO", "MAPINFO", "DDFGAME"];
     private static readonly Regex DefinitionTokens = new(
         """//[^\r\n]*|/\*[\s\S]*?(?:\*/|\z)|"(?:\\.|[^"\\])*"|[a-zA-Z0-9_./-]+|[^\s]""",
@@ -75,6 +76,38 @@ internal static class TitlePicExtractor
         string? internalWadFileName,
         CancellationToken cancellationToken) =>
         Task.Run(() => TryExtractCoreAsync(archivePath, internalWadFileName, cancellationToken), cancellationToken);
+
+    internal static async Task<byte[]?> TryExtractMenuLogoAsync(string archivePath, string? internalFile, CancellationToken token)
+    {
+        var selectedFile = string.IsNullOrWhiteSpace(internalFile) ? null : Path.GetFileName(internalFile);
+        using var payload = await ArchivePayload.OpenAsync(archivePath, token, selectedFile);
+        var extension = Path.GetExtension(payload.Path);
+        if (extension.Equals(".wad", StringComparison.OrdinalIgnoreCase))
+        {
+            using var stream = File.OpenRead(payload.Path);
+            var targets = new HashSet<string>(MenuLogoNames, StringComparer.OrdinalIgnoreCase) { "PLAYPAL" };
+            var lumps = MapBrowserService.ReadGraphicLumps(stream, targets);
+            foreach (var name in MenuLogoNames)
+                if (lumps.TryGetValue(name, out var graphic)
+                    && DecodeTitle(graphic, null, lumps.GetValueOrDefault("PLAYPAL")) is { } logo)
+                    return logo;
+        }
+        else if (PackageExtensions.Contains(extension, StringComparer.OrdinalIgnoreCase))
+        {
+            using var archive = ArchiveFactory.OpenArchive(payload.Path);
+            var entries = archive.Entries.Where(entry => !entry.IsDirectory && entry.Size is > 0 and <= 4 * 1024 * 1024).ToArray();
+            var paletteEntry = entries.LastOrDefault(entry => IsDefinition(entry.Key, "PLAYPAL"));
+            foreach (var name in MenuLogoNames)
+            {
+                var graphic = entries.LastOrDefault(entry => TitleNamesEqual(entry.Key ?? "", name));
+                if (graphic is null) continue;
+                var bytes = await ReadEntryAsync(graphic, token);
+                var palette = paletteEntry is null ? null : await ReadEntryAsync(paletteEntry, token);
+                if (DecodeTitle(bytes, null, palette) is { } logo) return logo;
+            }
+        }
+        return null;
+    }
 
     private static async Task<byte[]?> TryExtractCoreAsync(
         string archivePath, string? internalWadFileName, CancellationToken cancellationToken)

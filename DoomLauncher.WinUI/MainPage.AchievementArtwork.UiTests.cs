@@ -17,9 +17,28 @@ public sealed partial class MainPage
         Directory.CreateDirectory(screenshots);
         var artwork = ViewModel.Achievements.Select(item => item.Artwork)
             .OfType<string>().Distinct().ToArray();
-        check(artwork.Length == 13 && artwork.All(name => File.Exists(
+        check(artwork.Length == 14 && artwork.All(name => File.Exists(
                 Path.Combine(AppContext.BaseDirectory, "Assets", "Achievements", "HiRes", name + ".png"))),
-            "All 13 assigned achievement illustrations are included in the portable application");
+            "All 14 assigned achievement illustrations are included in the portable application");
+        check(AchievementArtworkAssets.GetImage(AchievementArtworkAssets.ThemeExplorer, useOriginal: true) is WriteableBitmap
+            && AchievementArtworkAssets.GetImage(AchievementArtworkAssets.ThemeExplorer, useOriginal: false) is BitmapImage,
+            "Theme Explorer provides the packaged low-resolution and high-resolution artwork");
+        var tiers = new Dictionary<string, int[]>
+        {
+            ["exploration.hours"] = [250, 500, 1000],
+            ["progress.finished"] = [250, 500, 1000],
+            ["combat.kills"] = [25000, 50000, 100000],
+            ["combat.items"] = [25000, 50000, 100000],
+            ["library.mods"] = [250, 500, 1000],
+            ["library.downloads"] = [250, 500, 1000],
+        };
+        var byKey = ViewModel.Achievements.ToDictionary(item => item.Key);
+        check(byKey.Count == 49 && tiers.All(series => series.Value.All(goal =>
+                byKey.TryGetValue($"{series.Key}.{goal}", out var item) && item.Goal == goal))
+            && byKey["exploration.4"].Goal == 10 && byKey["combat.5"].Artwork == AchievementArtworkAssets.PickupFlask
+            && byKey["library.5"].Artwork == AchievementArtworkAssets.TeleportFog && byKey["progress.4"].Goal == 5,
+            "All 18 additional milestones have unique stable keys and preserve the existing achievement keys");
+        await VerifyGameMenuLogosAsync(root, check);
         check(ViewModel.AchievementSummary.Select(card => card.Artwork).SequenceEqual(new[]
             {
                 AchievementArtworkAssets.AccessCard, AchievementArtworkAssets.Hourglass, AchievementArtworkAssets.ExitSign,
@@ -83,7 +102,7 @@ public sealed partial class MainPage
             && Cards().Where(card => card.Artwork is not null).All(card => card.UseOriginal),
             "The existing achievement views switch to the recolored pixel sprites");
         check(artwork.All(name =>
-                File.Exists(Path.Combine(PortableInstallation.ProgramDirectory, "Assets", "Achievements", "Originals", name + ".png"))
+                AchievementArtworkAssets.HasOriginal(name)
                 == (AchievementArtworkAssets.GetImage(name, useOriginal: true) is WriteableBitmap)),
             "The original style loads each local sprite and uses Hi-Res for absent sprites");
         foreach (var name in new[] { AchievementArtworkAssets.ExitSign, AchievementArtworkAssets.MapMonitor })
@@ -106,6 +125,41 @@ public sealed partial class MainPage
         await CapturePolishAsync(Path.Combine(screenshots, "achievement-artwork-low-res.png"), 1, AchievementsScrollViewer);
         await CapturePolishAsync(Path.Combine(screenshots, "achievement-artwork-toolbar-low-res.png"), 1, PageHeader);
         await SwitchStyleAsync(false);
+    }
+
+    private static async Task VerifyGameMenuLogosAsync(string root, Action<bool, string> check)
+    {
+        var imagePath = Path.Combine(root, "UIInputs", "sample-menu-logo.png");
+        WriteArtwork(imagePath, 64, 24);
+        var png = File.ReadAllBytes(imagePath);
+        var wadPath = Path.Combine(root, "UIInputs", "logo-test.wad");
+        using (var writer = new BinaryWriter(File.Create(wadPath)))
+        {
+            writer.Write("IWAD"u8);
+            writer.Write(1);
+            writer.Write(12 + png.Length);
+            writer.Write(png);
+            writer.Write(12);
+            writer.Write(png.Length);
+            writer.Write("M_DOOM\0\0"u8);
+        }
+        var packagePath = Path.Combine(root, "UIInputs", "logo-test.ipk3");
+        using (var archive = System.IO.Compression.ZipFile.Open(packagePath, System.IO.Compression.ZipArchiveMode.Create))
+        using (var entry = archive.CreateEntry("graphics/M_DOOM.png").Open())
+            entry.Write(png);
+        foreach (var path in new[] { wadPath, packagePath })
+        {
+            var pair = await GameMenuLogoAssets.GetAsync(path, Path.GetFileName(path));
+            check(pair is not null, $"The game menu logo is decoded from a local {Path.GetExtension(path)} file");
+            using var originalStream = new MemoryStream(pair!.Original);
+            using var stylizedStream = new MemoryStream(pair.Stylized);
+            using var original = new System.Drawing.Bitmap(originalStream);
+            using var stylized = new System.Drawing.Bitmap(stylizedStream);
+            check(original.Width == 64 && original.Height == 24 && stylized.Width > original.Width
+                && Math.Abs((double)stylized.Width / stylized.Height - 64d / 24) < .02
+                && original.GetPixel(10, 10).ToArgb() != stylized.GetPixel(40, 35).ToArgb(),
+                "The statistics logo has native pixels and a distinct high-resolution launcher palette");
+        }
     }
 
     private async Task VerifyAchievementCardWidthsAsync(string screenshots, Action<bool, string> check, Func<Task> layout)

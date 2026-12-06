@@ -2261,6 +2261,8 @@
                                             FontWeight="SemiBold"
                                             Text="{Binding Iwad}"
                                             TextWrapping="Wrap" />
+                                        <local:GameMenuLogo Game="{Binding}" MaxWidth="180" HorizontalAlignment="Left"
+                                            UseOriginal="{Binding Source={StaticResource AchievementArtworkAppearance}, Path=UseOriginal}" />
                                         <Grid ColumnSpacing="18">
                                             <Grid.ColumnDefinitions>
                                                 <ColumnDefinition Width="*" />

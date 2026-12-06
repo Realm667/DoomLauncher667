@@ -363,7 +363,9 @@ public sealed record IwadVersionDetection(
 public sealed record IwadLibraryStatistic(
     string Iwad,
     int Entries,
-    int Maps);
+    int Maps,
+    string? ArchivePath = null,
+    string? PayloadName = null);
 
 public sealed record SessionStatisticsData(
     int Maps,

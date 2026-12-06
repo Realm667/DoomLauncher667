@@ -1150,17 +1150,25 @@ public sealed partial class SqliteNativeLibraryService(
         }
 
         var byIwad = new List<IwadLibraryStatistic>();
+        var statisticDataRoot = ResolveGameFileDirectory(databaseLocator.FindDatabase(),
+            await LoadConfigurationAsync(connection, cancellationToken));
         await using (var command = connection.CreateCommand())
         {
             command.CommandText =
                 """
-                SELECT COALESCE(NULLIF(i.Name, ''), i.FileName, 'Not assigned'),
-                       COUNT(*),
-                       SUM(COALESCE(g.MapCount, 0))
-                FROM GameFiles g
-                LEFT JOIN IWads i ON i.IWadID = g.IWadID
-                GROUP BY COALESCE(NULLIF(i.Name, ''), i.FileName, 'Not assigned')
-                ORDER BY COUNT(*) DESC, 1 COLLATE NOCASE;
+                WITH usage AS (
+                    SELECT COALESCE(NULLIF(i.Name, ''), i.FileName, 'Not assigned') AS Name,
+                           COUNT(*) AS Entries, SUM(COALESCE(g.MapCount, 0)) AS Maps,
+                           MAX(i.IWadID) AS LogoIwadId
+                    FROM GameFiles g
+                    LEFT JOIN IWads i ON i.IWadID = g.IWadID
+                    GROUP BY COALESCE(NULLIF(i.Name, ''), i.FileName, 'Not assigned')
+                )
+                SELECT usage.Name, usage.Entries, usage.Maps, game.FileName, logo.FileName
+                FROM usage
+                LEFT JOIN IWads logo ON logo.IWadID = usage.LogoIwadId
+                LEFT JOIN GameFiles game ON game.GameFileID = logo.GameFileID
+                ORDER BY usage.Entries DESC, usage.Name COLLATE NOCASE;
                 """;
             await using var reader = await command.ExecuteReaderAsync(cancellationToken);
             while (await reader.ReadAsync(cancellationToken))
@@ -1168,7 +1176,9 @@ public sealed partial class SqliteNativeLibraryService(
                 byIwad.Add(new IwadLibraryStatistic(
                     reader.GetString(0),
                     reader.GetInt32(1),
-                    reader.IsDBNull(2) ? 0 : reader.GetInt32(2)));
+                    reader.IsDBNull(2) ? 0 : reader.GetInt32(2),
+                    reader.IsDBNull(3) ? null : Path.Combine(statisticDataRoot, reader.GetString(3)),
+                    reader.IsDBNull(4) ? null : reader.GetString(4)));
             }
         }
 

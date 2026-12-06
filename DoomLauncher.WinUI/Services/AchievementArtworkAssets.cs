@@ -22,6 +22,7 @@ internal static class AchievementArtworkAssets
     public const string Centurion = "stfevl0";
     public const string HornedCyclops = "heada1";
     public const string SkullOrb = "megab0";
+    public const string ThemeExplorer = "theme-explorer";
 
     private const int ImageSize = 144;
     private const int SpriteArea = 132;
@@ -29,12 +30,13 @@ internal static class AchievementArtworkAssets
     private static readonly string[] SpriteNames =
     [
         ExitSign, DefeatedEnemy, PickupFlask, SecretEye, ArmoredTrooper, TeleportFog, SkullBook,
-        MapMonitor, AccessCard, Hourglass, Centurion, HornedCyclops, SkullOrb,
+        MapMonitor, AccessCard, Hourglass, Centurion, HornedCyclops, SkullOrb, ThemeExplorer,
     ];
     private static readonly Dictionary<string, BitmapImage> HiRes = new(StringComparer.Ordinal);
     private static readonly Dictionary<string, WriteableBitmap?> Originals = new(StringComparer.Ordinal);
 
-    public static bool OriginalsAvailable => SpriteNames.Any(sprite => File.Exists(OriginalPath(sprite)));
+    public static bool OriginalsAvailable => SpriteNames.Any(HasOriginal);
+    internal static bool HasOriginal(string name) => File.Exists(OriginalPath(name));
 
     public static ImageSource? GetImage(string? artwork, bool useOriginal)
     {
@@ -60,8 +62,11 @@ internal static class AchievementArtworkAssets
         return image;
     }
 
-    private static string OriginalPath(string name) =>
-        Path.Combine(PortableInstallation.ProgramDirectory, "Assets", "Achievements", "Originals", name + ".png");
+    private static string OriginalPath(string name)
+    {
+        var local = Path.Combine(PortableInstallation.ProgramDirectory, "Assets", "Achievements", "Originals", name + ".png");
+        return File.Exists(local) ? local : Path.Combine(AppContext.BaseDirectory, "Assets", "Achievements", "Originals", name + ".png");
+    }
 
     private static WriteableBitmap? LoadOriginal(string path)
     {
@@ -127,7 +132,7 @@ internal static class AchievementArtworkAssets
         (0.55 * (0.2126 * color.R + 0.7152 * color.G + 0.0722 * color.B)
             + 0.45 * Math.Max(color.R, Math.Max(color.G, color.B))) / 255;
 
-    private static DrawingColor AdjustColor(DrawingColor source, double highlight)
+    internal static DrawingColor AdjustColor(DrawingColor source, double highlight)
     {
         var maximum = Math.Max(source.R, Math.Max(source.G, source.B));
         var minimum = Math.Min(source.R, Math.Min(source.G, source.B));

@@ -313,6 +313,15 @@ public static partial class MapBrowserService
         return maps;
     }
 
+    internal static Dictionary<string, byte[]> ReadGraphicLumps(Stream stream, IReadOnlySet<string> targets)
+    {
+        var wad = new WadSource(stream, 0, stream.Length);
+        return wad.ReadDirectory()
+            .Where(lump => lump.Length is > 0 and <= 4 * 1024 * 1024 && targets.Contains(lump.Name) && wad.Contains(lump))
+            .GroupBy(lump => lump.Name, StringComparer.OrdinalIgnoreCase)
+            .ToDictionary(group => group.Key, group => wad.ReadLump(group.Last()), StringComparer.OrdinalIgnoreCase);
+    }
+
     private static void ReadMaps(WadSource wad, IReadOnlyList<Lump> lumps, string entry, bool doomGame,
         CancellationToken token, List<MapDocument> result, List<string> warnings, bool allowEmbedded = true)
     {
