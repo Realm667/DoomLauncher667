@@ -222,12 +222,23 @@ public sealed partial class MainPage
             ViewModel.SetSortOrder(LibrarySortOrder.Title, toggleDirection: true);
             await Layout();
             var selection = ViewModel.Games[3].GameFileId; ViewModel.SelectGame(selection); SyncSelection();
-            FindDescendant<ScrollViewer>(GameList)?.ChangeView(null, 220, null, true); await Layout();
-            var offset = FindDescendant<ScrollViewer>(GameList)?.VerticalOffset ?? 0;
+            var libraryScroller = FindDescendant<ScrollViewer>(GameList)!;
+            async Task<bool> WaitForLibraryOffsetAsync(double expected)
+            {
+                for (var attempt = 0; attempt < 40 && Math.Abs(libraryScroller.VerticalOffset - expected) >= 5; attempt++)
+                {
+                    await Task.Delay(25);
+                    await Layout();
+                }
+                return Math.Abs(libraryScroller.VerticalOffset - expected) < 5;
+            }
+            libraryScroller.ChangeView(null, 220, null, true);
+            Check(await WaitForLibraryOffsetAsync(220), "The library scroll reaches the requested position before navigating");
+            var offset = libraryScroller.VerticalOffset;
             await Navigate(LibrarySection.Favorites); await Navigate(LibrarySection.Library);
             Check(SearchBox.Text == "Seed" && ViewModel.SortDescending && ViewModel.SelectedGame.GameFileId == selection,
                 "Navigation restores search, sort and selected item");
-            Check(Math.Abs((FindDescendant<ScrollViewer>(GameList)?.VerticalOffset ?? 0) - offset) < 5,
+            Check(await WaitForLibraryOffsetAsync(offset),
                 "Navigation restores list scroll position");
             var result = await ViewModel.ImportFilesAsync(new[] {
                 new ModImportRequest(Path.Combine(root, "UIInputs", "ui-alpha.zip"), ImportFileConflictResolution.Fail),

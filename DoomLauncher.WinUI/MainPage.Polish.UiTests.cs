@@ -84,7 +84,12 @@ public sealed partial class MainPage
                 "The Tools menu groups entry and metadata, maps, and saves");
             check(launchOptions.Padding.Right >= 10 && tools.Padding.Right >= 10,
                 "Both sidebar dropdown chevrons have an inset from the right edge");
+            var toolsClosed = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+            void OnToolsClosed(object? sender, object args) => toolsClosed.TrySetResult();
+            tools.Flyout.Closed += OnToolsClosed;
             tools.Flyout.Hide();
+            await toolsClosed.Task.WaitAsync(TimeSpan.FromSeconds(2));
+            tools.Flyout.Closed -= OnToolsClosed;
             await layout();
             check(play.Focus(FocusState.Keyboard) && play.UseSystemFocusVisuals,
                 "The primary action accepts keyboard focus and exposes a system focus outline");
@@ -92,7 +97,10 @@ public sealed partial class MainPage
                 && playText.Color == Microsoft.UI.Colors.White, "The rendered Play button label is white");
             detailsScroll.ChangeView(null,0,null,true);
             ShowFeedback("Fixture", "Saved successfully"); await layout();
-            check(FeedbackBar.IsOpen && !HasOpenPopup() && ViewModel.SelectedGame.GameFileId==selection,
+            check(FeedbackBar.IsOpen && _activeThemedDialog is null
+                && VisualTreeHelper.GetOpenPopupsForXamlRoot(XamlRoot).All(popup =>
+                    popup.Child is not ContentDialog && FindDescendant<ContentDialog>(popup) is null)
+                && ViewModel.SelectedGame.GameFileId == selection,
                 "Routine completion feedback does not open a modal or change selection");
             var mapProgress = _app.Localization.Format("MapCaptureProgress", 36, 36);
             ShowMapPreviewFeedback($"The Ultimate Doom · {mapProgress}", complete: true);
