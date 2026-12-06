@@ -8,7 +8,7 @@ namespace DoomLauncher.WinUI.Models;
 public sealed class RepositoryPackageOption : INotifyPropertyChanged
 {
     private string _status = string.Empty;
-    private bool _fullyInstalled;
+    private int _installedCount;
     private BitmapImage _artwork;
 
     internal RepositoryPackageOption(DiscoverCollection package, string title, BitmapImage artwork)
@@ -31,24 +31,26 @@ public sealed class RepositoryPackageOption : INotifyPropertyChanged
     }
 
     public string Status => _status;
-    public bool IsFullyInstalled => _fullyInstalled;
+    public int InstalledCount => _installedCount;
+    public bool IsFullyInstalled => InstalledCount > 0 && InstalledCount == Package.Entries.Length;
     public Visibility InstalledMarkerVisibility => IsFullyInstalled ? Visibility.Visible : Visibility.Collapsed;
 
     internal void UpdateInstalledCount(int count, UiLocalization localization)
     {
         var total = Package.Entries.Length;
         var status = localization.Format("PackageFilesLocal", count, total);
-        var fullyInstalled = total > 0 && count == total;
         if (_status != status)
         {
             _status = status;
             PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(Status)));
         }
-        if (_fullyInstalled != fullyInstalled)
+        if (_installedCount != count)
         {
-            _fullyInstalled = fullyInstalled;
-            PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(IsFullyInstalled)));
-            PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(InstalledMarkerVisibility)));
+            var wasFullyInstalled = IsFullyInstalled;
+            _installedCount = count;
+            PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(InstalledCount)));
+            if (wasFullyInstalled != IsFullyInstalled)
+                PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(InstalledMarkerVisibility)));
         }
     }
 

@@ -4,6 +4,7 @@ using System.Text.Json;
 namespace DoomLauncher.WinUI.Services;
 
 internal readonly record struct PackageMember(long Size, uint Crc);
+internal sealed record CollectionInstallPlan(DiscoverCollection Missing, IReadOnlySet<int> ExistingGameIds);
 
 internal sealed class InstalledPackageFiles
 {
@@ -65,10 +66,33 @@ internal sealed class InstalledPackageFiles
         IReadOnlyList<(string Path, int GameFileId, int? IdGamesId)> library,
         IReadOnlySet<string> changedPaths, CancellationToken token)
     {
+        var matches = FindInstalledEntries(collection, library, changedPaths, token);
+        return matches.Count > 0 && matches.Count == collection.Entries.Length
+            ? matches.Values.ToHashSet()
+            : null;
+    }
+
+    internal CollectionInstallPlan PlanInstall(DiscoverCollection collection,
+        IReadOnlyList<(string Path, int GameFileId, int? IdGamesId)> library,
+        IReadOnlySet<string> changedPaths, CancellationToken token)
+    {
+        // Check the selected package against disk while leaving the shared catalog cache intact.
+        var current = new InstalledPackageFiles { _files = _files };
+        current.Installed(library.Select(game => game.Path).ToArray(),
+            collection.Entries.Select(entry => entry.Reference.Size).ToHashSet(), token, changedPaths: changedPaths);
+        var matches = current.FindInstalledEntries(collection, library, new HashSet<string>(StringComparer.OrdinalIgnoreCase), token);
+        var missing = collection.Entries.Where(entry => !matches.ContainsKey(entry.Reference.Id)).ToArray();
+        return new(collection with { Entries = missing }, matches.Values.ToHashSet());
+    }
+
+    private Dictionary<int, int> FindInstalledEntries(DiscoverCollection collection,
+        IReadOnlyList<(string Path, int GameFileId, int? IdGamesId)> library,
+        IReadOnlySet<string> changedPaths, CancellationToken token)
+    {
         var files = _files;
         var candidates = library.Where(game => files.ContainsKey(game.Path) && !changedPaths.Contains(game.Path))
             .ToLookup(game => files[game.Path].Member);
-        var ids = new HashSet<int>();
+        var ids = new Dictionary<int, int>();
         foreach (var entry in collection.Entries)
         {
             token.ThrowIfCancellationRequested();
@@ -80,10 +104,9 @@ internal sealed class InstalledPackageFiles
                     var file = new FileInfo(game.Path);
                     return file.Exists && file.Length == reference.Size && file.LastWriteTimeUtc == files[game.Path].Modified;
                 });
-            if (match.Path is null) return null;
-            ids.Add(match.GameFileId);
+            if (match.Path is not null) ids[reference.Id] = match.GameFileId;
         }
-        return ids.Count > 0 ? ids : null;
+        return ids;
     }
 
     private static List<FileInfo> Candidates(IReadOnlyList<string> paths, HashSet<long> sizes, CancellationToken token)

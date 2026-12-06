@@ -1432,7 +1432,8 @@ public sealed partial class MainPage : Page
         await ImportBundleFromPathAsync(file.Path);
     }
 
-    private async Task ImportBundleFromPathAsync(string path)
+    private async Task ImportBundleFromPathAsync(string path,
+        (string Name, IReadOnlySet<int> GameIds)? installedCollectionMembers = null)
     {
         PortableBundleInspection inspection;
         try
@@ -1483,9 +1484,10 @@ public sealed partial class MainPage : Page
             IsChecked = inspection.ContainsCollections,
             IsEnabled = inspection.ContainsCollections,
         };
+        var primaryAction = Strings[installedCollectionMembers is null ? "ImportAction" : "InstallMissingCollectionMods"];
         var optionsDialog = CreatePackageContentsDialog(
             Strings["ImportPackageOptions"], inspection.IdGamesReferenceCount == 0 ? Strings["ImportPackageOptionsDescription"]
-                : Strings["ImportPackageOptionsDescription"] + " " + _app.Localization.Format("PackageIdGamesDownloads", inspection.IdGamesReferenceCount), Strings["ImportAction"],
+                : Strings["ImportPackageOptionsDescription"] + " " + _app.Localization.Format("PackageIdGamesDownloads", inspection.IdGamesReferenceCount), primaryAction,
             generalMetadataCheck, personalMetadataCheck, screenshotsCheck, mapPreviewsCheck, titleArtworkCheck, collectionsCheck);
         if (await optionsDialog.ShowAsync() != ContentDialogResult.Primary)
             return;
@@ -1511,7 +1513,8 @@ public sealed partial class MainPage : Page
                     collectionsCheck.IsChecked == true,
                     conflictResolutions,
                     IncludeMapPreviews: mapPreviewsCheck.IsChecked == true),
-                _loadCancellation.Token);
+                _loadCancellation.Token,
+                installedCollectionMembers);
             SyncSelection();
             var message = _app.Localization.Format("BundleImportSummary",
                 result.ImportedEntries, result.ImportedMediaFiles, result.Collections.Count);

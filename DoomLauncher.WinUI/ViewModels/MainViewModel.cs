@@ -614,12 +614,18 @@ public sealed partial class MainViewModel(
     public async Task<PortableBundleImportResult> ImportPortableBundleAsync(
         string sourcePath,
         PortableBundleImportOptions options,
-        CancellationToken cancellationToken = default)
+        CancellationToken cancellationToken = default,
+        (string Name, IReadOnlySet<int> GameIds)? installedCollectionMembers = null)
     {
         var result = await nativeLibraryService.ImportPortableBundleAsync(
             sourcePath,
             options,
             cancellationToken);
+        if (installedCollectionMembers is { } members && result.Collections.FirstOrDefault(name =>
+                string.Equals(name, DatabaseTextSanitizer.SingleLine(members.Name), StringComparison.OrdinalIgnoreCase)) is { } importedCollection)
+        {
+            await nativeLibraryService.AddGamesToCollectionAsync(importedCollection, members.GameIds, cancellationToken);
+        }
         if (result.Collections.Count > 0
             || result.FavoriteGameFileIds.Count > 0
             || result.CollectionArtworkPaths.Count > 0

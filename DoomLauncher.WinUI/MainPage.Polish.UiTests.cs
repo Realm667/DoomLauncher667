@@ -1553,8 +1553,8 @@ public sealed partial class MainPage
             missing.UpdateInstalledCount(0, _app.Localization);
             await layout();
             check(accent.Visibility == Visibility.Collapsed && Marker(missing).Visibility == Visibility.Collapsed
-                && Equals(RepositoryPackageAction.Content, Strings.ImportAction),
-                "Discover keeps the installation marker hidden for partial and empty collections");
+                && Equals(RepositoryPackageAction.Content, Strings["InstallMissingCollectionMods"]),
+                "Discover offers Install missing mods for a partially installed collection");
             option.UpdateInstalledCount(2, _app.Localization);
             try
             {
@@ -1578,8 +1578,8 @@ public sealed partial class MainPage
             await CapturePolishAsync(Path.Combine(screenshots, "discover-collection-installed.png"), 1, DiscoverCollectionsPane);
             option.UpdateInstalledCount(1, _app.Localization);
             await layout();
-            check(accent.Visibility == Visibility.Collapsed && Equals(RepositoryPackageAction.Content, Strings.ImportAction),
-                "Discover removes the installation marker when a local archive is no longer present");
+            check(accent.Visibility == Visibility.Collapsed && Equals(RepositoryPackageAction.Content, Strings["InstallMissingCollectionMods"]),
+                "Discover restores Install missing mods when a local archive is no longer present");
 
             check(PackageSelector.ActualHeight > DiscoverCollectionsPane.ActualHeight / 2 &&
                   PackageSelector.ContainerFromIndex(4) is ListViewItem,
@@ -1610,7 +1610,7 @@ public sealed partial class MainPage
             }
             PackageSelector.SelectedItem = missing;
             check(await WaitForLayoutAsync(() => HasSelectedArtwork(missing))
-                && RepositoryPackageAction.IsEnabled,
+                && RepositoryPackageAction.IsEnabled && Equals(RepositoryPackageAction.Content, Strings.ImportAction),
                 "Changing the selected package updates the displayed cover and keeps import available");
             PackageSelector.SelectedItem = catalogOption;
             PackageSelector.ScrollIntoView(catalogOption);
@@ -1650,6 +1650,24 @@ public sealed partial class MainPage
             var entry = new DiscoverEntry("Fixture", "", new(1, "fixture.zip", new string('0', 64), data.Length, unchecked((uint)crc.Crc32Result)));
             var option = CreatePackageOption(new("navigation-fixture", title, [entry]));
             ViewModel.SetSection(LibrarySection.Discover);
+            var missing = entry with { Reference = entry.Reference with { Id = 2, ArchivePath = "missing.zip", Crc32 = entry.Reference.Crc32 ^ 1 } };
+            var partial = CreatePackageOption(new("partial-install-fixture", title, [entry, missing]));
+            PackageSelector.ItemsSource = new[] { partial };
+            PackageSelector.SelectedItem = partial;
+            _installedPackageFiles.Installed([archive.Path], new HashSet<long> { data.Length }, default);
+            ApplyInstalledCounts([partial]);
+            var install = ActivateRepositoryPackageAsync();
+            for (var attempt = 0; attempt < 200 && _activeThemedDialog is null && !install.IsCompleted; attempt++)
+                await Task.Delay(40);
+            var preview = _activeThemedDialog ?? throw new InvalidOperationException("The missing-mod import dialog was not shown.");
+            var expected = _app.Localization.Format("PackageIdGamesDownloads", 1);
+            var listsOnlyMissing = preview.PrimaryButtonText == Strings["InstallMissingCollectionMods"]
+                && preview.Content is ScrollViewer { Content: StackPanel options }
+                && options.Children.OfType<TextBlock>().Any(label => label.Text.Contains(expected, StringComparison.Ordinal));
+            preview.Hide();
+            await install;
+            check(listsOnlyMissing, "Discover passes only the missing archive to the package import dialog");
+
             PackageSelector.ItemsSource = new[] { option };
             PackageSelector.SelectedItem = option;
             _installedPackageFiles.Installed([archive.Path], new HashSet<long> { data.Length }, default);

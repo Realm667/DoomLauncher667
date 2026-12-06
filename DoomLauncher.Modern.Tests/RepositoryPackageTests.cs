@@ -38,6 +38,21 @@ internal static class RepositoryPackageTests
             if (repository.FindInstalledGameIds(sampleCollection, library, new HashSet<string>(), default)?.SetEquals([42]) != true
                 || repository.FindInstalledGameIds(sampleCollection, library, new HashSet<string> { mod }, default) is not null)
                 throw new InvalidOperationException("Installed collection membership did not resolve verified local files.");
+            var missingEntry = sampleEntry with { Reference = sampleEntry.Reference with { Id = 2, ArchivePath = "missing.zip", Crc32 = member.Crc ^ 1 } };
+            var partial = sampleCollection with { Entries = [sampleEntry, missingEntry] };
+            var plan = repository.PlanInstall(partial, library, new HashSet<string>(), default);
+            if (!plan.ExistingGameIds.SetEquals([42]) || !plan.Missing.Entries.SequenceEqual([missingEntry]))
+                throw new InvalidOperationException("The install plan did not exclude the renamed, verified local mod.");
+            var pendingPackage = Path.Combine(root.FullName, "missing-only.dl667pack");
+            await DiscoverCatalog.WritePackageAsync(plan.Missing, pendingPackage, root.FullName, default);
+            using (var pending = ZipFile.OpenRead(pendingPackage))
+            using (var manifest = System.Text.Json.JsonDocument.Parse(pending.GetEntry("manifest.json")!.Open()))
+            {
+                var entry = manifest.RootElement.GetProperty("Entries").EnumerateArray().Single();
+                if (entry.GetProperty("IdGamesId").GetInt32() != missingEntry.Reference.Id
+                    || entry.GetProperty("Collections")[0].GetString() != partial.Name || pending.Entries.Count != 2)
+                    throw new InvalidOperationException("The import package contained a download reference for an installed mod.");
+            }
             var originalSnapshot = repository.Snapshot;
             var savedAt = File.GetLastWriteTimeUtc(cache);
             var renamed = sampleCollection with { Name = "Renamed", Entries = [sampleEntry with { Author = "Edited" }] };
@@ -53,6 +68,8 @@ internal static class RepositoryPackageTests
             bytes[0] ^= 0xff;
             File.WriteAllBytes(mod, bytes);
             File.SetLastWriteTimeUtc(mod, originalTime);
+            if (repository.PlanInstall(partial, library, new HashSet<string> { mod }, default).Missing.Entries.Length != 2)
+                throw new InvalidOperationException("The install plan treated a replaced archive as installed.");
             if (repository.Installed([mod], sizes, default, cache, collections: [sampleCollection],
                 changedPaths: new HashSet<string> { mod }).Contains(member))
                 throw new InvalidOperationException("Reported write with preserved metadata did not invalidate the fingerprint.");

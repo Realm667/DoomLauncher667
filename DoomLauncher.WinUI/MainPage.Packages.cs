@@ -97,7 +97,7 @@ public sealed partial class MainPage
 
     private void SelectedPackage_PropertyChanged(object? sender, PropertyChangedEventArgs args)
     {
-        if (args.PropertyName == nameof(RepositoryPackageOption.IsFullyInstalled))
+        if (args.PropertyName == nameof(RepositoryPackageOption.InstalledCount))
             UpdateRepositoryPackageAction();
     }
 
@@ -105,7 +105,12 @@ public sealed partial class MainPage
     {
         if (RepositoryPackageAction is null) return;
         var selected = PackageSelector.SelectedItem as RepositoryPackageOption;
-        RepositoryPackageAction.Content = Strings[selected?.IsFullyInstalled == true ? "ShowInLibrary" : "ImportAction"];
+        RepositoryPackageAction.Content = Strings[selected switch
+        {
+            { IsFullyInstalled: true } => "ShowInLibrary",
+            { InstalledCount: > 0 } => "InstallMissingCollectionMods",
+            _ => "ImportAction",
+        }];
         RepositoryPackageAction.IsEnabled = selected is not null && !_isImporting && !_openingRepositoryCollection;
     }
 
@@ -245,10 +250,10 @@ public sealed partial class MainPage
         if (selected.IsFullyInstalled)
             await OpenInstalledRepositoryCollectionAsync(selected.Package);
         else
-            await ImportRepositoryPackageAsync(selected.Package);
+            await ImportRepositoryPackageAsync(selected);
     }
 
-    private async Task OpenInstalledRepositoryCollectionAsync(DiscoverCollection package)
+    private async Task OpenInstalledRepositoryCollectionAsync(DiscoverCollection package, IReadOnlySet<int>? installedIds = null)
     {
         _openingRepositoryCollection = true;
         UpdateRepositoryPackageAction();
@@ -261,9 +266,13 @@ public sealed partial class MainPage
             var group = FindGroup();
             if (group is null)
             {
-                var (_, archives) = await LoadPackageLibraryArchivesAsync(token);
-                var changedPaths = _archiveChanges.ChangedPaths();
-                var ids = await Task.Run(() => _installedPackageFiles.FindInstalledGameIds(package, archives, changedPaths, token), token);
+                var ids = installedIds;
+                if (ids is null)
+                {
+                    var (_, archives) = await LoadPackageLibraryArchivesAsync(token);
+                    var changedPaths = _archiveChanges.ChangedPaths();
+                    ids = await Task.Run(() => _installedPackageFiles.FindInstalledGameIds(package, archives, changedPaths, token), token);
+                }
                 if (ids is null)
                 {
                     _checkedArchiveRevision = null;
@@ -291,7 +300,7 @@ public sealed partial class MainPage
         }
     }
 
-    private async Task ImportRepositoryPackageAsync(DiscoverCollection package)
+    private async Task ImportRepositoryPackageAsync(RepositoryPackageOption selected)
     {
         _isImporting = true;
         UpdateRepositoryPackageAction();
@@ -299,8 +308,20 @@ public sealed partial class MainPage
         using var cancellation = CancellationTokenSource.CreateLinkedTokenSource(_loadCancellation.Token);
         try
         {
-            await DiscoverCatalog.WritePackageAsync(package, temp, CollectionCoverCache, cancellation.Token);
-            await ImportBundleFromPathAsync(temp);
+            var package = selected.Package;
+            var token = cancellation.Token;
+            var (_, archives) = await LoadPackageLibraryArchivesAsync(token);
+            var changedPaths = _archiveChanges.ChangedPaths();
+            var plan = await Task.Run(() => _installedPackageFiles.PlanInstall(package, archives, changedPaths, token), token);
+            selected.UpdateInstalledCount(package.Entries.Length - plan.Missing.Entries.Length, _app.Localization);
+            if (selected.IsFullyInstalled)
+            {
+                _checkedArchiveRevision = null;
+                await OpenInstalledRepositoryCollectionAsync(package, plan.ExistingGameIds);
+                return;
+            }
+            await DiscoverCatalog.WritePackageAsync(plan.Missing, temp, CollectionCoverCache, token);
+            await ImportBundleFromPathAsync(temp, plan.ExistingGameIds.Count > 0 ? (package.Name, plan.ExistingGameIds) : null);
             _checkedArchiveRevision = null;
             await RefreshPackagesAsync();
         }
