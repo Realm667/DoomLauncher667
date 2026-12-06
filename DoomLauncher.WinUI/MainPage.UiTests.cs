@@ -602,6 +602,15 @@ public sealed partial class MainPage
         await ExpectOverlayAsync("library.1", "Startup renders a pending achievement carried across an app restart");
         check(AchievementNotificationBar.IconSource is ImageIconSource { ImageSource: BitmapImage },
             "The achievement notification uses the awarded achievement artwork");
+        await layout();
+        var artworkBox = FindDescendant<Viewbox>(AchievementNotificationBar, "UserIconBox");
+        var message = FindDescendant<TextBlock>(AchievementNotificationBar, "Message");
+        var close = FindDescendant<Button>(AchievementNotificationBar, "CloseButton");
+        double NotificationX(FrameworkElement element) => element.TransformToVisual(AchievementNotificationBar).TransformPoint(default).X;
+        check(artworkBox is { ActualWidth: >= 39, ActualHeight: >= 39 } && message is { ActualWidth: > 0 }
+            && close is { ActualWidth: > 0 } && NotificationX(artworkBox) + artworkBox.ActualWidth <= NotificationX(message)
+            && NotificationX(message) + message.ActualWidth <= NotificationX(close),
+            $"The achievement notification fits 40-DIP artwork beside its message and close button ({artworkBox?.ActualWidth:F1} × {artworkBox?.ActualHeight:F1} DIP)");
         await ExpectSavedQueueAsync("library.1", "library.2");
         Directory.CreateDirectory(Path.Combine(root, "visual-qa"));
         await CapturePolishAsync(Path.Combine(root, "visual-qa", "achievement-overlay.png"), 1, AchievementNotificationBar);

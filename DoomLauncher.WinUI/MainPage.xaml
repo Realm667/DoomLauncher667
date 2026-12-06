@@ -2422,6 +2422,11 @@
         <InfoBar x:Name="AchievementNotificationBar" Width="390" Margin="18"
             HorizontalAlignment="Right" VerticalAlignment="Bottom"
             Background="{ThemeResource DoomSurfaceElevatedBrush}" AutomationProperties.LiveSetting="Polite"
-            IsClosable="True" IsOpen="False" Severity="Success" Closed="AchievementNotificationBar_Closed" />
+            IsClosable="True" IsOpen="False" Severity="Success" Closed="AchievementNotificationBar_Closed">
+            <InfoBar.Resources>
+                <x:Double x:Key="InfoBarIconFontSize">40</x:Double>
+                <Thickness x:Key="InfoBarIconMargin">0,14,12,14</Thickness>
+            </InfoBar.Resources>
+        </InfoBar>
     </Grid>
 </Page>
