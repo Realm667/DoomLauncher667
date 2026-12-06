@@ -1953,18 +1953,31 @@
                                 </ListView.ItemContainerStyle>
                                 <ListView.ItemTemplate>
                                     <DataTemplate x:DataType="models:RepositoryPackageOption">
-                                        <Grid ColumnSpacing="7" ToolTipService.ToolTip="{x:Bind Title}">
+                                        <Grid ColumnSpacing="7">
                                             <Grid.ColumnDefinitions>
                                                 <ColumnDefinition Width="Auto" />
                                                 <ColumnDefinition Width="*" />
+                                                <ColumnDefinition Width="24" />
                                             </Grid.ColumnDefinitions>
                                             <local:ArtworkViewport Width="72" Height="54" VerticalAlignment="Center"
                                                 IsTitleArtwork="False" Source="{x:Bind Artwork, Mode=OneWay}" ImageFailed="PackageArtwork_ImageFailed" />
                                             <StackPanel Grid.Column="1" VerticalAlignment="Center">
-                                                <TextBlock Text="{x:Bind Title}" FontWeight="SemiBold" TextWrapping="Wrap" MaxLines="2" TextTrimming="CharacterEllipsis" />
+                                                <TextBlock Text="{x:Bind Title}" Style="{StaticResource CardTitleStyle}" TextWrapping="Wrap" MaxLines="2"
+                                                    ToolTipService.ToolTip="{x:Bind Title}" />
                                                 <TextBlock Text="{x:Bind Status, Mode=OneWay}" FontSize="12" TextWrapping="Wrap"
                                                     Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
                                             </StackPanel>
+                                            <Border x:Name="PackageInstalledMarker" Grid.Column="2" Width="22" Height="22"
+                                                HorizontalAlignment="Center" VerticalAlignment="Center"
+                                                CornerRadius="{Binding Source={StaticResource DoomThemeAppearance}, Path=SquareCorners, Converter={StaticResource DoomThemeCornerRadiusConverter}, ConverterParameter='11'}"
+                                                Background="{ThemeResource DoomControlAccentBrush}"
+                                                Visibility="{x:Bind InstalledMarkerVisibility, Mode=OneWay}"
+                                                AutomationProperties.Name="{Binding DataContext.PackageFullyInstalled, ElementName=RootPage}"
+                                                ToolTipService.ToolTip="{Binding DataContext.PackageFullyInstalled, ElementName=RootPage}">
+                                                <FontIcon Glyph="&#xE73E;" FontSize="12"
+                                                    Foreground="{ThemeResource DoomControlAccentForegroundBrush}"
+                                                    AutomationProperties.AccessibilityView="Raw" />
+                                            </Border>
                                         </Grid>
                                     </DataTemplate>
                                 </ListView.ItemTemplate>

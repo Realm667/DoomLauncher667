@@ -1512,16 +1512,16 @@ public sealed partial class MainPage
         ViewModel.SetCollectionArtworkPaths(new Dictionary<string, string> { [collectionTitle] = coverPath });
         try
         {
-            var option = CreatePackageOption(new("fixture", collectionTitle, []));
+            var catalog = DiscoverCatalogFeed.Parse(DiscoverCatalog.BuiltInFiles);
+            var coveredCollection = catalog.First(item => item.Cover is not null && item.Entries.Length >= 2);
+            var option = CreatePackageOption(new("fixture", collectionTitle, coveredCollection.Entries[..2]));
             var missing = CreatePackageOption(new("missing", "Missing", []));
-            var catalogOption = CreatePackageOption(DiscoverCatalogFeed.Parse(DiscoverCatalog.BuiltInFiles)
-                .First(item => item.Cover is not null));
-            option.Status = _app.Localization.Format("PackageFilesLocal", 1, 2);
+            var catalogOption = CreatePackageOption(coveredCollection);
             check(string.Equals(option.Artwork.UriSource.LocalPath, Path.GetFullPath(coverPath), StringComparison.OrdinalIgnoreCase),
                 $"Discover resolves the stored collection cover before rendering ({option.Artwork.UriSource})");
             check(missing.Artwork == LibraryGroup.CollectionPlaceholder,
                 "Discover resolves the shared fallback when a package cover is missing");
-            var years = DiscoverCatalogFeed.Parse(DiscoverCatalog.BuiltInFiles).Select(CreatePackageOption).ToArray();
+            var years = catalog.Select(CreatePackageOption).ToArray();
             PackageSelector.ItemsSource = new[] { option, missing }.Concat(years).Append(catalogOption).ToArray();
             PackageSelector.SelectedItem = option;
             async Task<bool> WaitForLayoutAsync(Func<bool> ready)
@@ -1542,6 +1542,40 @@ public sealed partial class MainPage
 
             check(await WaitForLayoutAsync(() => HasSelectedArtwork(option)),
                 "Discover shows the selected package cover before downloading");
+
+            Border Marker(RepositoryPackageOption row) =>
+                FindDescendant<Border>((ListViewItem)PackageSelector.ContainerFromItem(row), "PackageInstalledMarker")!;
+            var accent = Marker(option);
+            check(accent.Visibility == Visibility.Collapsed, "Discover hides the installation marker until counts are known");
+            option.UpdateInstalledCount(1, _app.Localization);
+            missing.UpdateInstalledCount(0, _app.Localization);
+            await layout();
+            check(accent.Visibility == Visibility.Collapsed && Marker(missing).Visibility == Visibility.Collapsed,
+                "Discover keeps the installation marker hidden for partial and empty collections");
+            option.UpdateInstalledCount(2, _app.Localization);
+            try
+            {
+                foreach (var theme in ThemeManager.GetAvailableThemes())
+                {
+                    ThemeManager.Apply(this, theme.Id);
+                    await layout();
+                    var symbol = (FontIcon)accent.Child;
+                    check(accent.Visibility == Visibility.Visible
+                        && accent.Background is SolidColorBrush fill && fill.Color == BrushColor("DoomControlAccentBrush")
+                        && symbol.Foreground is SolidColorBrush glyph && Contrast(glyph.Color, fill.Color) >= 4.49
+                        && accent.CornerRadius.TopLeft == (ThemeManager.Appearance.SquareCorners ? 0 : 11)
+                        && ToolTipService.GetToolTip(accent) is string tooltip && tooltip == Strings.PackageFullyInstalled,
+                        "Discover shows a localized, readable installed checkmark in " + theme.Name);
+                }
+            }
+            finally { ThemeManager.Apply(this, _userState.Theme); }
+            await layout();
+            await CapturePolishAsync(Path.Combine(screenshots, "discover-collection-installed.png"), 1, DiscoverCollectionsPane);
+            option.UpdateInstalledCount(1, _app.Localization);
+            await layout();
+            check(accent.Visibility == Visibility.Collapsed,
+                "Discover removes the installation marker when a local archive is no longer present");
+
             check(PackageSelector.ActualHeight > DiscoverCollectionsPane.ActualHeight / 2 &&
                   PackageSelector.ContainerFromIndex(4) is ListViewItem,
                 "The collection list uses the available height and presents multiple rows without opening a picker");

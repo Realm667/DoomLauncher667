@@ -15,6 +15,7 @@ public sealed partial class UiLocalization
             ["OneCollectionEntry", "1 collection entry", "1 Collection-Eintrag", "1 collection disponible", "1 colección disponible"],
             ["CheckingPackages", "Checking installed archives…", "Installierte Archive werden geprüft …", "Vérification des archives installées…", "Comprobando los archivos instalados…"],
             ["PackageFilesLocal", "{0} of {1} mods installed", "{0} von {1} Mods installiert", "{0} mods sur {1} installés", "{0} de {1} mods instalados"],
+            ["PackageFullyInstalled", "Fully installed", "Vollständig installiert", "Installation complète", "Instalación completa"],
             ["PackageListEmpty", "No packages published yet.", "Bisher wurden keine Packages veröffentlicht.", "Aucun paquet publié pour le moment.", "Aún no se han publicado paquetes."],
             ["PackageStateUnknown", "Installation status unavailable", "Installationsstatus unbekannt", "État d’installation inconnu", "Estado de instalación desconocido"],
             ["PackageMapPreviews", "Automatically generated map previews", "Automatisch erzeugte Map-Vorschauen", "Aperçus de niveaux générés automatiquement", "Vistas previas de niveles generadas automáticamente"],

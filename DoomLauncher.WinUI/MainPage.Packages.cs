@@ -205,11 +205,7 @@ public sealed partial class MainPage
     private void ApplyInstalledCounts(RepositoryPackageOption[] rows)
     {
         foreach (var row in rows)
-        {
-            var entries = row.Package.Entries;
-            var count = _installedPackageFiles.CountInstalled(row.Package);
-            row.Status = _app.Localization.Format("PackageFilesLocal", count, entries.Length);
-        }
+            row.UpdateInstalledCount(_installedPackageFiles.CountInstalled(row.Package), _app.Localization);
     }
 
     private async void ImportRepositoryPackage_Click(object sender, RoutedEventArgs args)
