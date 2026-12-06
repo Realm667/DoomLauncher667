@@ -504,12 +504,21 @@ public sealed partial class MainPage
                 "At a wide viewport Multiplayer shows the selected server and automatic launch settings beside the results");
             Width = 900;
             await Layout();
-            Check(Grid.GetRow(detailsCard) == 1 && detailsCard.TransformToVisual(MultiplayerHost)
-                    .TransformPoint(new Windows.Foundation.Point(0, 0)).Y + detailsCard.ActualHeight <= MultiplayerHost.ActualHeight
-                && table.SelectedServer?.Name == "Beta"
+            var detailRow = Grid.GetRow(detailsCard);
+            Check(detailRow == 1 && detailsCard.TransformToVisual(table).TransformPoint(default).Y >= table.ActualHeight - 1,
+                $"At compact width the server details sit below the table (row {detailRow}, table width {table.ActualWidth:F1})");
+            Check(table.SelectedServer?.Name == "Beta"
                 && table.HeaderButtons.Single(button => Equals(button.Tag, ServerSortColumn.Address)).Visibility == Visibility.Collapsed
-                && table.HeaderButtons.Single(button => Equals(button.Tag, ServerSortColumn.Ping)).Visibility == Visibility.Visible,
-                "At a narrow viewport Multiplayer puts details below the table and keeps players and ping visible");
+                && table.HeaderButtons.Where(button => button.Tag is ServerSortColumn.Players or ServerSortColumn.Ping)
+                    .All(button => button.Visibility == Visibility.Visible),
+                "The compact server table keeps the selected server, players and ping");
+            // The compact page scrolls vertically. Bring the card into view before measuring its bounds.
+            detailsCard.StartBringIntoView(new BringIntoViewOptions { AnimationDesired = false, VerticalAlignmentRatio = 1 });
+            await Layout();
+            var detailsBottom = detailsCard.TransformToVisual(multiplayerPageScroll)
+                .TransformPoint(new Windows.Foundation.Point(0, detailsCard.ActualHeight)).Y;
+            Check(detailsBottom > 0 && detailsBottom <= multiplayerPageScroll.ActualHeight + 1,
+                $"Server details are reachable in the compact viewport (bottom {detailsBottom:F1}, viewport {multiplayerPageScroll.ActualHeight:F1})");
             await CapturePolishAsync(Path.Combine(root, "visual-qa", "multiplayer-compact.png"), 1, MultiplayerHost);
             Width = 1440;
             await Layout();
