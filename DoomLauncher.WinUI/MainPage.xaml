@@ -44,6 +44,7 @@
         </DataTemplate>
         <models:ListColumnLayout x:Key="ListColumnLayout" IncludeDownloaded="False" />
         <models:ListColumnLayout x:Key="CollectionListColumnLayout" />
+        <models:ListColumnLayout x:Key="GeneratedTableColumnLayout" IsGenerated="True" />
         <models:ListDensityLayout x:Key="ListDensityLayout" />
         <models:AccordionDensityLayout x:Key="AccordionDensityLayout" />
         <models:TileLayout x:Key="TileLayout" />
@@ -193,7 +194,7 @@
                         <local:ArtworkViewport Source="{x:Bind Artwork, Mode=OneWay}" CorrectDoomPixels="{x:Bind CorrectTitlePixelAspect}" />
                     </Border>
                     <StackPanel Grid.Column="1" Spacing="1" VerticalAlignment="Center">
-                        <TextBlock Text="{x:Bind Title}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" />
+                        <TextBlock Text="{x:Bind Title}" Style="{StaticResource CardTitleStyle}" />
                         <TextBlock Text="{x:Bind LastPlayed}" FontSize="12" TextTrimming="CharacterEllipsis"
                             Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
                     </StackPanel>
@@ -204,7 +205,7 @@
         </DataTemplate>
 
         <DataTemplate x:Key="ModTileContentTemplate" x:DataType="models:LibraryItem">
-            <Border CornerRadius="{Binding Source={StaticResource DoomThemeAppearance}, Path=SquareCorners, Converter={StaticResource DoomThemeCornerRadiusConverter}, ConverterParameter='10'}" BorderThickness="1" BorderBrush="{ThemeResource DoomSubtleStrokeBrush}"
+            <Border Style="{StaticResource SurfaceCardStyle}" CornerRadius="{Binding Source={StaticResource DoomThemeAppearance}, Path=SquareCorners, Converter={StaticResource DoomThemeCornerRadiusConverter}, ConverterParameter='10'}"
                 Background="{ThemeResource CardBackgroundFillColorDefaultBrush}" Opacity="{x:Bind FinishedOpacity, Mode=OneWay}">
                 <Grid>
                     <Grid.RowDefinitions>
@@ -225,11 +226,11 @@
                         </Grid.RowDefinitions>
                         <StackPanel Spacing="2">
                             <TextBlock x:Name="ModTileTitle" Text="{x:Bind Title}" FontFamily="{Binding Source={StaticResource DoomThemeAppearance}, Path=HeadlineFont}"
-                                FontSize="15" FontWeight="SemiBold" TextWrapping="Wrap" MaxLines="2" TextTrimming="CharacterEllipsis" />
-                            <TextBlock x:Name="ModTileAuthor" Text="{x:Bind Author}" FontSize="12" TextTrimming="CharacterEllipsis"
-                                ToolTipService.ToolTip="{x:Bind Author}" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+                                FontSize="15" Style="{StaticResource CardTitleStyle}" TextWrapping="Wrap" MaxLines="2" />
+                            <TextBlock x:Name="ModTileAuthor" Text="{x:Bind Author}" FontSize="12" Style="{StaticResource CardAuthorStyle}"
+                                ToolTipService.ToolTip="{x:Bind Author}" />
                         </StackPanel>
-                        <Border Grid.Row="1" BorderThickness="0,1,0,0" BorderBrush="{ThemeResource DoomSubtleStrokeBrush}">
+                        <Border Grid.Row="1" Style="{StaticResource CardFooterStyle}">
                             <Grid ColumnSpacing="6">
                                 <Grid.ColumnDefinitions>
                                     <ColumnDefinition Width="*" />
@@ -278,20 +279,7 @@
         <DataTemplate x:Key="CollectionTableHeaderTemplate">
             <Grid MinHeight="38">
                 <Border Style="{StaticResource DataTableHeaderSurfaceStyle}" />
-                <Grid Padding="8,0" Loaded="CollectionColumnGrid_Loaded" Tag="CollectionColumnGrid">
-                    <Grid.ColumnDefinitions>
-                        <ColumnDefinition Width="{Binding ArtworkWidth, Source={StaticResource CollectionListColumnLayout}}" />
-                        <ColumnDefinition Width="{Binding TitleWidth, Source={StaticResource CollectionListColumnLayout}}" />
-                        <ColumnDefinition Width="{Binding AuthorWidth, Source={StaticResource CollectionListColumnLayout}}" />
-                        <ColumnDefinition Width="{Binding ReleaseDateWidth, Source={StaticResource CollectionListColumnLayout}}" />
-                        <ColumnDefinition Width="{Binding MapsWidth, Source={StaticResource CollectionListColumnLayout}}" />
-                        <ColumnDefinition Width="{Binding RatingWidth, Source={StaticResource CollectionListColumnLayout}}" />
-                        <ColumnDefinition Width="{Binding DownloadedWidth, Source={StaticResource CollectionListColumnLayout}}" />
-                        <ColumnDefinition Width="{Binding SourcePortWidth, Source={StaticResource CollectionListColumnLayout}}" />
-                        <ColumnDefinition Width="{Binding PlaytimeWidth, Source={StaticResource CollectionListColumnLayout}}" />
-                        <ColumnDefinition Width="{Binding FinishedWidth, Source={StaticResource CollectionListColumnLayout}}" />
-                        <ColumnDefinition Width="{Binding FavoritesWidth, Source={StaticResource CollectionListColumnLayout}}" />
-                    </Grid.ColumnDefinitions>
+                <Grid Style="{StaticResource DataTableHeaderGridStyle}" local:TableColumns.Layout="{StaticResource CollectionListColumnLayout}" Tag="CollectionColumnGrid">
                     <TextBlock Grid.Column="0" TextAlignment="Center" Style="{StaticResource DataTableHeaderLabelStyle}" Text="{Binding Artwork}" />
                     <TextBlock Grid.Column="1" Style="{StaticResource DataTableHeaderLabelStyle}" Text="{Binding Title}" />
                     <TextBlock Grid.Column="2" Style="{StaticResource DataTableHeaderLabelStyle}" Text="{Binding Author}" />
@@ -313,22 +301,9 @@
                 Padding="{Binding LibraryRowPadding, Source={StaticResource ListDensityLayout}}"
                 ContextRequested="LibraryItem_ContextRequested"
                 ColumnSpacing="0"
-                Loaded="CollectionColumnGrid_Loaded"
+                local:TableColumns.Layout="{StaticResource CollectionListColumnLayout}"
                 Opacity="{x:Bind TableRowOpacity, Mode=OneWay}"
                 Tag="CollectionColumnGrid">
-                <Grid.ColumnDefinitions>
-                    <ColumnDefinition Width="{Binding ArtworkWidth, Source={StaticResource CollectionListColumnLayout}}" />
-                    <ColumnDefinition Width="{Binding TitleWidth, Source={StaticResource CollectionListColumnLayout}}" />
-                    <ColumnDefinition Width="{Binding AuthorWidth, Source={StaticResource CollectionListColumnLayout}}" />
-                    <ColumnDefinition Width="{Binding ReleaseDateWidth, Source={StaticResource CollectionListColumnLayout}}" />
-                    <ColumnDefinition Width="{Binding MapsWidth, Source={StaticResource CollectionListColumnLayout}}" />
-                    <ColumnDefinition Width="{Binding RatingWidth, Source={StaticResource CollectionListColumnLayout}}" />
-                    <ColumnDefinition Width="{Binding DownloadedWidth, Source={StaticResource CollectionListColumnLayout}}" />
-                    <ColumnDefinition Width="{Binding SourcePortWidth, Source={StaticResource CollectionListColumnLayout}}" />
-                    <ColumnDefinition Width="{Binding PlaytimeWidth, Source={StaticResource CollectionListColumnLayout}}" />
-                    <ColumnDefinition Width="{Binding FinishedWidth, Source={StaticResource CollectionListColumnLayout}}" />
-                    <ColumnDefinition Width="{Binding FavoritesWidth, Source={StaticResource CollectionListColumnLayout}}" />
-                </Grid.ColumnDefinitions>
                 <Border
                     Width="{Binding ArtworkWidth, Source={StaticResource ListDensityLayout}}"
                     Height="{Binding ArtworkHeight, Source={StaticResource ListDensityLayout}}"
@@ -341,16 +316,16 @@
                                         HorizontalAlignment="Left" VerticalAlignment="Top" IsTabStop="False" />
                     </Grid>
                 </Border>
-                <TextBlock Grid.Column="1" Margin="7,0" VerticalAlignment="Center" FontFamily="{Binding Source={StaticResource DoomThemeAppearance}, Path=HeadlineFont}" FontSize="13" FontWeight="SemiBold" ToolTipService.ToolTip="{x:Bind Title}" Text="{x:Bind Title}" TextTrimming="CharacterEllipsis" />
-                <TextBlock Grid.Column="2" Margin="7,0" VerticalAlignment="Center" Style="{StaticResource MetaTextStyle}" FontFamily="{Binding Source={StaticResource DoomThemeAppearance}, Path=BodyFont}" ToolTipService.ToolTip="{x:Bind Author}" Text="{x:Bind Author}" TextTrimming="CharacterEllipsis" />
-                <TextBlock Grid.Column="3" Margin="7,0" VerticalAlignment="Center" Style="{StaticResource MetaTextStyle}" FontFamily="{Binding Source={StaticResource DoomThemeAppearance}, Path=BodyFont}" Text="{Binding ReleaseDate, Mode=OneWay}" />
-                <TextBlock Grid.Column="4" Margin="7,0" VerticalAlignment="Center" Style="{StaticResource MetaTextStyle}" FontFamily="{Binding Source={StaticResource DoomThemeAppearance}, Path=BodyFont}" HorizontalAlignment="Center" TextAlignment="Center" Text="{x:Bind Maps}" TextTrimming="CharacterEllipsis" />
-                <TextBlock Grid.Column="5" Margin="7,0" VerticalAlignment="Center" Style="{StaticResource MetaTextStyle}" FontFamily="{Binding Source={StaticResource DoomThemeAppearance}, Path=BodyFont}" HorizontalAlignment="Center" TextAlignment="Center" Text="{x:Bind Rating}" />
-                <TextBlock Grid.Column="6" Margin="7,0" VerticalAlignment="Center" Style="{StaticResource MetaTextStyle}" FontFamily="{Binding Source={StaticResource DoomThemeAppearance}, Path=BodyFont}" Text="{Binding Downloaded, Mode=OneWay}" />
-                <TextBlock Grid.Column="7" Margin="7,0" VerticalAlignment="Center" Style="{StaticResource MetaTextStyle}" FontFamily="{Binding Source={StaticResource DoomThemeAppearance}, Path=BodyFont}" ToolTipService.ToolTip="{x:Bind SourcePort}" TextTrimming="CharacterEllipsis">
+                <TextBlock Grid.Column="1" Style="{StaticResource DataTableTitleCellStyle}" FontFamily="{Binding Source={StaticResource DoomThemeAppearance}, Path=HeadlineFont}" ToolTipService.ToolTip="{x:Bind Title}" Text="{x:Bind Title}" />
+                <TextBlock Grid.Column="2" VerticalAlignment="Center" Style="{StaticResource DataTableTextCellStyle}" FontFamily="{Binding Source={StaticResource DoomThemeAppearance}, Path=BodyFont}" ToolTipService.ToolTip="{x:Bind Author}" Text="{x:Bind Author}" TextTrimming="CharacterEllipsis" />
+                <TextBlock Grid.Column="3" VerticalAlignment="Center" Style="{StaticResource DataTableTextCellStyle}" FontFamily="{Binding Source={StaticResource DoomThemeAppearance}, Path=BodyFont}" Text="{Binding ReleaseDate, Mode=OneWay}" />
+                <TextBlock Grid.Column="4" VerticalAlignment="Center" Style="{StaticResource DataTableTextCellStyle}" FontFamily="{Binding Source={StaticResource DoomThemeAppearance}, Path=BodyFont}" HorizontalAlignment="Center" TextAlignment="Center" Text="{x:Bind Maps}" TextTrimming="CharacterEllipsis" />
+                <TextBlock Grid.Column="5" VerticalAlignment="Center" Style="{StaticResource DataTableTextCellStyle}" FontFamily="{Binding Source={StaticResource DoomThemeAppearance}, Path=BodyFont}" HorizontalAlignment="Center" TextAlignment="Center" Text="{x:Bind Rating}" />
+                <TextBlock Grid.Column="6" VerticalAlignment="Center" Style="{StaticResource DataTableTextCellStyle}" FontFamily="{Binding Source={StaticResource DoomThemeAppearance}, Path=BodyFont}" Text="{Binding Downloaded, Mode=OneWay}" />
+                <TextBlock Grid.Column="7" VerticalAlignment="Center" Style="{StaticResource DataTableTextCellStyle}" FontFamily="{Binding Source={StaticResource DoomThemeAppearance}, Path=BodyFont}" ToolTipService.ToolTip="{x:Bind SourcePort}" TextTrimming="CharacterEllipsis">
                     <Run Text="{x:Bind SourcePortDisplayName}" /><Run Text="{x:Bind SourcePortDefaultSuffix}" Foreground="{ThemeResource TextFillColorTertiaryBrush}" />
                 </TextBlock>
-                <TextBlock Grid.Column="8" Margin="7,0" VerticalAlignment="Center" Style="{StaticResource MetaTextStyle}" FontFamily="{Binding Source={StaticResource DoomThemeAppearance}, Path=BodyFont}" HorizontalAlignment="Center" TextAlignment="Center" Text="{x:Bind Playtime}" />
+                <TextBlock Grid.Column="8" VerticalAlignment="Center" Style="{StaticResource DataTableTextCellStyle}" FontFamily="{Binding Source={StaticResource DoomThemeAppearance}, Path=BodyFont}" HorizontalAlignment="Center" TextAlignment="Center" Text="{x:Bind Playtime}" />
                 <CheckBox
                     Grid.Column="9"
                     HorizontalAlignment="Center"
@@ -358,19 +333,7 @@
                     MinWidth="0" Padding="0"
                     Click="FinishedCheckBox_Click"
                     IsChecked="{x:Bind IsFinished, Mode=OneWay}"
-                    Tag="{x:Bind GameFileId}">
-                    <CheckBox.Resources>
-                        <SolidColorBrush x:Key="CheckBoxCheckBackgroundStrokeChecked" Color="Transparent" />
-                        <SolidColorBrush x:Key="CheckBoxCheckBackgroundStrokeCheckedPointerOver" Color="Transparent" />
-                        <SolidColorBrush x:Key="CheckBoxCheckBackgroundStrokeCheckedPressed" Color="Transparent" />
-                        <SolidColorBrush x:Key="CheckBoxCheckBackgroundFillChecked" Color="{StaticResource DoomFinishedColor}" />
-                        <SolidColorBrush x:Key="CheckBoxCheckBackgroundFillCheckedPointerOver" Color="{StaticResource DoomFinishedColor}" />
-                        <SolidColorBrush x:Key="CheckBoxCheckBackgroundFillCheckedPressed" Color="{StaticResource DoomFinishedColor}" />
-                        <SolidColorBrush x:Key="CheckBoxCheckGlyphForegroundChecked" Color="White" />
-                        <SolidColorBrush x:Key="CheckBoxCheckGlyphForegroundCheckedPointerOver" Color="White" />
-                        <SolidColorBrush x:Key="CheckBoxCheckGlyphForegroundCheckedPressed" Color="White" />
-                    </CheckBox.Resources>
-                </CheckBox>
+                    Tag="{x:Bind GameFileId}" local:CheckBoxAppearance.Role="Finished" />
                 <CheckBox
                     Grid.Column="10"
                     HorizontalAlignment="Center"
@@ -378,16 +341,7 @@
                     MinWidth="0" Padding="0"
                     Click="FavoriteCheckBox_Click"
                     IsChecked="{x:Bind IsFavorite, Mode=OneWay}"
-                    Tag="{x:Bind GameFileId}">
-                    <CheckBox.Resources>
-                        <SolidColorBrush x:Key="CheckBoxCheckBackgroundStrokeChecked" Color="Transparent" />
-                        <SolidColorBrush x:Key="CheckBoxCheckBackgroundStrokeCheckedPointerOver" Color="Transparent" />
-                        <SolidColorBrush x:Key="CheckBoxCheckBackgroundStrokeCheckedPressed" Color="Transparent" />
-                        <SolidColorBrush x:Key="CheckBoxCheckBackgroundFillChecked" Color="{ThemeResource DoomControlAccentColor}" />
-                        <SolidColorBrush x:Key="CheckBoxCheckBackgroundFillCheckedPointerOver" Color="{ThemeResource DoomControlAccentColor}" />
-                        <SolidColorBrush x:Key="CheckBoxCheckBackgroundFillCheckedPressed" Color="{ThemeResource DoomControlAccentColor}" />
-                    </CheckBox.Resources>
-                </CheckBox>
+                    Tag="{x:Bind GameFileId}" local:CheckBoxAppearance.Role="Selection" />
             </Grid>
         </DataTemplate>
     </Page.Resources>
@@ -898,27 +852,9 @@
                             <Grid>
                                 <Border Style="{StaticResource DataTableHeaderSurfaceStyle}" />
                                 <Grid x:Name="LibraryHeaderColumns"
-                                    MinHeight="38"
-                                    Padding="8,0"
-                                    ColumnSpacing="0"
-                                    Loaded="LibraryColumnGrid_Loaded"
+                                    Style="{StaticResource DataTableHeaderGridStyle}"
+                                    local:TableColumns.Layout="{StaticResource ListColumnLayout}"
                                     Tag="LibraryColumnGrid">
-                                    <Grid.Resources>
-                                        <SolidColorBrush x:Key="ButtonBackgroundPointerOver" Color="Transparent" />
-                                        <SolidColorBrush x:Key="ButtonBorderBrushPointerOver" Color="Transparent" />
-                                    </Grid.Resources>
-                                    <Grid.ColumnDefinitions>
-                                        <ColumnDefinition Width="{Binding ArtworkWidth, Source={StaticResource ListColumnLayout}}" />
-                                        <ColumnDefinition Width="{Binding TitleWidth, Source={StaticResource ListColumnLayout}}" />
-                                        <ColumnDefinition Width="{Binding AuthorWidth, Source={StaticResource ListColumnLayout}}" />
-                                        <ColumnDefinition Width="{Binding ReleaseDateWidth, Source={StaticResource ListColumnLayout}}" />
-                                        <ColumnDefinition Width="{Binding MapsWidth, Source={StaticResource ListColumnLayout}}" />
-                                        <ColumnDefinition Width="{Binding RatingWidth, Source={StaticResource ListColumnLayout}}" />
-                                        <ColumnDefinition Width="{Binding SourcePortWidth, Source={StaticResource ListColumnLayout}}" />
-                                        <ColumnDefinition Width="{Binding PlaytimeWidth, Source={StaticResource ListColumnLayout}}" />
-                                        <ColumnDefinition Width="{Binding FinishedWidth, Source={StaticResource ListColumnLayout}}" />
-                                        <ColumnDefinition Width="{Binding FavoritesWidth, Source={StaticResource ListColumnLayout}}" />
-                                    </Grid.ColumnDefinitions>
                                     <TextBlock HorizontalAlignment="Center" TextAlignment="Center" Style="{StaticResource DataTableHeaderLabelStyle}" Text="{Binding Artwork}" />
                                     <Button x:Name="TitleHeader" Grid.Column="1" Margin="30,0,0,0" Click="ColumnHeader_Click" Content="{Binding Title}" Style="{StaticResource DataTableHeaderButtonStyle}" Tag="Title" />
                                     <Button x:Name="AuthorHeader" Grid.Column="2" Click="ColumnHeader_Click" Content="{Binding Author}" Style="{StaticResource DataTableHeaderButtonStyle}" Tag="Author" />
@@ -956,21 +892,9 @@
                                         Padding="{Binding LibraryRowPadding, Source={StaticResource ListDensityLayout}}"
                                         ContextRequested="LibraryItem_ContextRequested"
                                         ColumnSpacing="0"
-                                        Loaded="LibraryColumnGrid_Loaded"
+                                        local:TableColumns.Layout="{StaticResource ListColumnLayout}"
                                         Tag="LibraryColumnGrid"
                                         Opacity="{x:Bind TableRowOpacity, Mode=OneWay}">
-                                        <Grid.ColumnDefinitions>
-                                            <ColumnDefinition Width="{Binding ArtworkWidth, Source={StaticResource ListColumnLayout}}" />
-                                            <ColumnDefinition Width="{Binding TitleWidth, Source={StaticResource ListColumnLayout}}" />
-                                            <ColumnDefinition Width="{Binding AuthorWidth, Source={StaticResource ListColumnLayout}}" />
-                                            <ColumnDefinition Width="{Binding ReleaseDateWidth, Source={StaticResource ListColumnLayout}}" />
-                                            <ColumnDefinition Width="{Binding MapsWidth, Source={StaticResource ListColumnLayout}}" />
-                                            <ColumnDefinition Width="{Binding RatingWidth, Source={StaticResource ListColumnLayout}}" />
-                                            <ColumnDefinition Width="{Binding SourcePortWidth, Source={StaticResource ListColumnLayout}}" />
-                                            <ColumnDefinition Width="{Binding PlaytimeWidth, Source={StaticResource ListColumnLayout}}" />
-                                            <ColumnDefinition Width="{Binding FinishedWidth, Source={StaticResource ListColumnLayout}}" />
-                                            <ColumnDefinition Width="{Binding FavoritesWidth, Source={StaticResource ListColumnLayout}}" />
-                                        </Grid.ColumnDefinitions>
                                         <Border
                                             Width="{Binding ArtworkWidth, Source={StaticResource ListDensityLayout}}"
                                             Height="{Binding ArtworkHeight, Source={StaticResource ListDensityLayout}}"
@@ -1029,14 +953,14 @@
                                             Tag="{Binding}" PointerPressed="VersionToggle_PointerPressed" Click="VersionToggle_Click">
                                             <FontIcon FontSize="12" Glyph="{x:Bind VersionChevron, Mode=OneWay}" />
                                         </Button>
-                                        <TextBlock Grid.Column="2" Margin="7,0" VerticalAlignment="Center" Style="{StaticResource MetaTextStyle}" FontFamily="{Binding Source={StaticResource DoomThemeAppearance}, Path=BodyFont}" ToolTipService.ToolTip="{x:Bind Author}" Text="{x:Bind Author}" TextTrimming="CharacterEllipsis" />
-                                        <TextBlock Grid.Column="3" Margin="7,0" VerticalAlignment="Center" Style="{StaticResource MetaTextStyle}" FontFamily="{Binding Source={StaticResource DoomThemeAppearance}, Path=BodyFont}" Text="{Binding ReleaseDate, Mode=OneWay}" />
-                                        <TextBlock Grid.Column="4" Margin="7,0" HorizontalAlignment="Center" VerticalAlignment="Center" Style="{StaticResource MetaTextStyle}" FontFamily="{Binding Source={StaticResource DoomThemeAppearance}, Path=BodyFont}" TextAlignment="Center" Text="{x:Bind Maps}" TextTrimming="CharacterEllipsis" />
-                                        <TextBlock Grid.Column="5" Margin="7,0" HorizontalAlignment="Center" VerticalAlignment="Center" Style="{StaticResource MetaTextStyle}" FontFamily="{Binding Source={StaticResource DoomThemeAppearance}, Path=BodyFont}" TextAlignment="Center" Text="{x:Bind Rating}" />
-                                        <TextBlock Grid.Column="6" Margin="7,0" VerticalAlignment="Center" Style="{StaticResource MetaTextStyle}" FontFamily="{Binding Source={StaticResource DoomThemeAppearance}, Path=BodyFont}" ToolTipService.ToolTip="{x:Bind SourcePort}" TextTrimming="CharacterEllipsis">
+                                        <TextBlock Grid.Column="2" VerticalAlignment="Center" Style="{StaticResource DataTableTextCellStyle}" FontFamily="{Binding Source={StaticResource DoomThemeAppearance}, Path=BodyFont}" ToolTipService.ToolTip="{x:Bind Author}" Text="{x:Bind Author}" TextTrimming="CharacterEllipsis" />
+                                        <TextBlock Grid.Column="3" VerticalAlignment="Center" Style="{StaticResource DataTableTextCellStyle}" FontFamily="{Binding Source={StaticResource DoomThemeAppearance}, Path=BodyFont}" Text="{Binding ReleaseDate, Mode=OneWay}" />
+                                        <TextBlock Grid.Column="4" HorizontalAlignment="Center" VerticalAlignment="Center" Style="{StaticResource DataTableTextCellStyle}" FontFamily="{Binding Source={StaticResource DoomThemeAppearance}, Path=BodyFont}" TextAlignment="Center" Text="{x:Bind Maps}" TextTrimming="CharacterEllipsis" />
+                                        <TextBlock Grid.Column="5" HorizontalAlignment="Center" VerticalAlignment="Center" Style="{StaticResource DataTableTextCellStyle}" FontFamily="{Binding Source={StaticResource DoomThemeAppearance}, Path=BodyFont}" TextAlignment="Center" Text="{x:Bind Rating}" />
+                                        <TextBlock Grid.Column="6" VerticalAlignment="Center" Style="{StaticResource DataTableTextCellStyle}" FontFamily="{Binding Source={StaticResource DoomThemeAppearance}, Path=BodyFont}" ToolTipService.ToolTip="{x:Bind SourcePort}" TextTrimming="CharacterEllipsis">
                                             <Run Text="{x:Bind SourcePortDisplayName}" /><Run Text="{x:Bind SourcePortDefaultSuffix}" Foreground="{ThemeResource TextFillColorTertiaryBrush}" />
                                         </TextBlock>
-                                        <TextBlock Grid.Column="7" Margin="7,0" HorizontalAlignment="Center" VerticalAlignment="Center" Style="{StaticResource MetaTextStyle}" FontFamily="{Binding Source={StaticResource DoomThemeAppearance}, Path=BodyFont}" TextAlignment="Center" Text="{x:Bind Playtime}" />
+                                        <TextBlock Grid.Column="7" HorizontalAlignment="Center" VerticalAlignment="Center" Style="{StaticResource DataTableTextCellStyle}" FontFamily="{Binding Source={StaticResource DoomThemeAppearance}, Path=BodyFont}" TextAlignment="Center" Text="{x:Bind Playtime}" />
                                         <CheckBox
                                             Grid.Column="8"
                                             HorizontalAlignment="Center"
@@ -1045,19 +969,7 @@
                                             Padding="0"
                                             Click="FinishedCheckBox_Click"
                                             IsChecked="{x:Bind IsFinished, Mode=OneWay}"
-                                            Tag="{x:Bind GameFileId}">
-                                            <CheckBox.Resources>
-                                                <SolidColorBrush x:Key="CheckBoxCheckBackgroundFillChecked" Color="{StaticResource DoomFinishedColor}" />
-                                                <SolidColorBrush x:Key="CheckBoxCheckBackgroundFillCheckedPointerOver" Color="{StaticResource DoomFinishedColor}" />
-                                                <SolidColorBrush x:Key="CheckBoxCheckBackgroundFillCheckedPressed" Color="{StaticResource DoomFinishedColor}" />
-                                                <SolidColorBrush x:Key="CheckBoxCheckGlyphForegroundChecked" Color="White" />
-                                                <SolidColorBrush x:Key="CheckBoxCheckGlyphForegroundCheckedPointerOver" Color="White" />
-                                                <SolidColorBrush x:Key="CheckBoxCheckGlyphForegroundCheckedPressed" Color="White" />
-                                                <SolidColorBrush x:Key="CheckBoxCheckBackgroundStrokeChecked" Color="Transparent" />
-                                                <SolidColorBrush x:Key="CheckBoxCheckBackgroundStrokeCheckedPointerOver" Color="Transparent" />
-                                                <SolidColorBrush x:Key="CheckBoxCheckBackgroundStrokeCheckedPressed" Color="Transparent" />
-                                            </CheckBox.Resources>
-                                        </CheckBox>
+                                            Tag="{x:Bind GameFileId}" local:CheckBoxAppearance.Role="Finished" />
                                         <CheckBox
                                             Grid.Column="9"
                                             HorizontalAlignment="Center"
@@ -1066,13 +978,7 @@
                                             Padding="0"
                                             Click="FavoriteCheckBox_Click"
                                             IsChecked="{x:Bind IsFavorite, Mode=OneWay}"
-                                            Tag="{x:Bind GameFileId}">
-                                            <CheckBox.Resources>
-                                                <SolidColorBrush x:Key="CheckBoxCheckBackgroundFillChecked" Color="{ThemeResource DoomControlAccentColor}" />
-                                                <SolidColorBrush x:Key="CheckBoxCheckBackgroundFillCheckedPointerOver" Color="{ThemeResource DoomControlAccentColor}" />
-                                                <SolidColorBrush x:Key="CheckBoxCheckBackgroundFillCheckedPressed" Color="{ThemeResource DoomControlAccentColor}" />
-                                            </CheckBox.Resources>
-                                        </CheckBox>
+                                            Tag="{x:Bind GameFileId}" local:CheckBoxAppearance.Role="Selection" />
                                     </Grid>
                                 </DataTemplate>
                             </ListView.ItemTemplate>
@@ -1154,8 +1060,8 @@
                                 CornerRadius="{Binding Source={StaticResource DoomThemeAppearance}, Path=SquareCorners, Converter={StaticResource DoomThemeCornerRadiusConverter}, ConverterParameter='16'}" />
                             <Border x:Name="HomeFeaturedHover" Opacity="0" IsHitTestVisible="False"
                                 Background="{ThemeResource ButtonBackgroundPointerOver}"
+                                OpacityTransition="{StaticResource LauncherHoverOpacityTransition}"
                                 CornerRadius="{Binding Source={StaticResource DoomThemeAppearance}, Path=SquareCorners, Converter={StaticResource DoomThemeCornerRadiusConverter}, ConverterParameter='16'}">
-                                <Border.OpacityTransition><ScalarTransition Duration="0:0:0.300" /></Border.OpacityTransition>
                             </Border>
                             <Button x:Name="HomeFeaturedCard" MinHeight="282" Click="OverviewButton_Click" ContextRequested="LibraryItem_ContextRequested"
                                 Style="{StaticResource ShowcaseButtonStyle}" CornerRadius="{Binding Source={StaticResource DoomThemeAppearance}, Path=SquareCorners, Converter={StaticResource DoomThemeCornerRadiusConverter}, ConverterParameter='16'}"
@@ -1270,9 +1176,7 @@
                                 </Grid>
                             </Border>
                         </Grid>
-                        <Border x:Name="HomeRecentPanel" Padding="14" CornerRadius="{Binding Source={StaticResource DoomThemeAppearance}, Path=SquareCorners, Converter={StaticResource DoomThemeCornerRadiusConverter}, ConverterParameter='12'}" BorderThickness="1"
-                            BorderBrush="{ThemeResource DoomSubtleStrokeBrush}"
-                            Background="{ThemeResource DoomSurfaceBrush}"
+                        <Border x:Name="HomeRecentPanel" Padding="14" Style="{StaticResource SurfaceCardStyle}" CornerRadius="{Binding Source={StaticResource DoomThemeAppearance}, Path=SquareCorners, Converter={StaticResource DoomThemeCornerRadiusConverter}, ConverterParameter='12'}"
                             Visibility="{x:Bind ViewModel.HomeRecentVisibility, Mode=OneWay}">
                             <StackPanel Spacing="10">
                                 <Grid ColumnSpacing="6">
@@ -1310,8 +1214,7 @@
                     </Border>
 
 
-                    <Border Padding="16" CornerRadius="{Binding Source={StaticResource DoomThemeAppearance}, Path=SquareCorners, Converter={StaticResource DoomThemeCornerRadiusConverter}, ConverterParameter='14'}" BorderThickness="1"
-                        Background="{ThemeResource DoomSurfaceBrush}" BorderBrush="{ThemeResource DoomSubtleStrokeBrush}"
+                    <Border Padding="16" Style="{StaticResource SurfaceCardStyle}" CornerRadius="{Binding Source={StaticResource DoomThemeAppearance}, Path=SquareCorners, Converter={StaticResource DoomThemeCornerRadiusConverter}, ConverterParameter='12'}"
                         Visibility="{x:Bind ViewModel.HomeFeaturedVisibility, Mode=OneWay}">
                         <StackPanel Spacing="14">
                             <TextBlock Text="{Binding HomeBrowseHeading}" AutomationProperties.HeadingLevel="Level2"
@@ -1377,7 +1280,7 @@
                                             Style="{StaticResource ShowcaseButtonStyle}" CornerRadius="{Binding Source={StaticResource DoomThemeAppearance}, Path=SquareCorners, Converter={StaticResource DoomThemeCornerRadiusConverter}, ConverterParameter='16'}"
                                             Tag="{x:Bind Self}">
                                             <Border
-                                                Background="{StaticResource DoomSurfaceBrush}"
+                                                Style="{StaticResource SurfaceCardStyle}"
                                                 CornerRadius="{Binding Source={StaticResource DoomThemeAppearance}, Path=SquareCorners, Converter={StaticResource DoomThemeCornerRadiusConverter}, ConverterParameter='12'}">
                                                 <Grid>
                                                     <Grid.RowDefinitions>
@@ -1412,10 +1315,9 @@
                                                             <TextBlock
                                                                 FontFamily="{Binding Source={StaticResource DoomThemeAppearance}, Path=HeadlineFont}"
                                                                 FontSize="17"
-                                                                FontWeight="SemiBold"
+                                                                Style="{StaticResource CardTitleStyle}"
                                                                 MaxLines="1"
-                                                                Text="{x:Bind Title}"
-                                                                TextTrimming="CharacterEllipsis" />
+                                                                Text="{x:Bind Title}" />
                                                             <Grid ColumnSpacing="6">
                                                                 <Grid.ColumnDefinitions>
                                                                     <ColumnDefinition Width="*" />
@@ -1951,35 +1853,33 @@
                         <TextBlock Text="{Binding GeneratedMods}" Style="{StaticResource SectionTitleStyle}" FontFamily="{Binding Source={StaticResource DoomThemeAppearance}, Path=HeadlineFont}" AutomationProperties.HeadingLevel="Level2" />
                         <TextBlock Text="{Binding GeneratedModsEmpty}" TextWrapping="Wrap" Style="{StaticResource MetaTextStyle}" FontFamily="{Binding Source={StaticResource DoomThemeAppearance}, Path=BodyFont}"
                             Visibility="{x:Bind ViewModel.GeneratedModsEmptyVisibility, Mode=OneWay}" />
-                        <Grid RowSpacing="2" Visibility="{x:Bind ViewModel.GeneratedModsVisibility, Mode=OneWay}">
+                        <Grid RowSpacing="2" SizeChanged="GeneratedTable_SizeChanged" Visibility="{x:Bind ViewModel.GeneratedModsVisibility, Mode=OneWay}">
                             <Grid.RowDefinitions><RowDefinition Height="Auto" /><RowDefinition Height="Auto" /></Grid.RowDefinitions>
-                            <Grid x:Name="GeneratedModsHeaders" MinHeight="36">
-                                <Grid.ColumnDefinitions>
-                                    <ColumnDefinition Width="66" /><ColumnDefinition Width="3*" /><ColumnDefinition Width="104" /><ColumnDefinition Width="60" /><ColumnDefinition Width="2*" />
-                                </Grid.ColumnDefinitions>
-                                <Border Grid.ColumnSpan="5" Style="{StaticResource DataTableHeaderSurfaceStyle}" />
+                            <Grid>
+                                <Border Style="{StaticResource DataTableHeaderSurfaceStyle}" />
+                                <Grid x:Name="GeneratedModsHeaders" Style="{StaticResource DataTableHeaderGridStyle}"
+                                    local:TableColumns.Layout="{StaticResource GeneratedTableColumnLayout}">
                                 <TextBlock Text="{Binding Artwork}" Style="{StaticResource DataTableHeaderLabelStyle}" TextAlignment="Center" />
                                 <TextBlock Grid.Column="1" Text="{Binding Title}" Style="{StaticResource DataTableHeaderLabelStyle}" />
                                 <TextBlock Grid.Column="2" Text="{Binding GeneratedOn}" Style="{StaticResource DataTableHeaderLabelStyle}" TextTrimming="CharacterEllipsis" />
                                 <TextBlock Grid.Column="3" Text="{Binding Maps}" Style="{StaticResource DataTableHeaderLabelStyle}" TextAlignment="Center" />
                                 <TextBlock Grid.Column="4" Text="{Binding SourcePort}" Style="{StaticResource DataTableHeaderLabelStyle}" TextTrimming="CharacterEllipsis" />
+                                </Grid>
                             </Grid>
                             <ListView x:Name="GeneratedModsList" Grid.Row="1" MaxHeight="384" ItemContainerStyle="{StaticResource DataTableRowStyle}"
                                 AutomationProperties.Name="{Binding GeneratedMods}" SelectionMode="None" IsItemClickEnabled="True" ItemClick="OverviewGrid_ItemClick"
                                 ItemsSource="{x:Bind ViewModel.GeneratedMods, Mode=OneWay}" ScrollViewer.HorizontalScrollBarVisibility="Disabled">
                                 <ListView.ItemTemplate>
                                     <DataTemplate x:DataType="models:LibraryItem">
-                                        <Grid MinHeight="42" Opacity="{x:Bind FinishedOpacity, Mode=OneWay}" local:TableRowHover.IsEnabled="True">
-                                            <Grid.ColumnDefinitions>
-                                                <ColumnDefinition Width="66" /><ColumnDefinition Width="3*" /><ColumnDefinition Width="104" /><ColumnDefinition Width="60" /><ColumnDefinition Width="2*" />
-                                            </Grid.ColumnDefinitions>
+                                        <Grid MinHeight="42" Padding="{StaticResource DataTableHorizontalPadding}" Opacity="{x:Bind TableRowOpacity, Mode=OneWay}" local:TableRowHover.IsEnabled="True"
+                                            local:TableColumns.Layout="{StaticResource GeneratedTableColumnLayout}">
                                             <Border Width="40" Height="30" CornerRadius="{Binding Source={StaticResource DoomThemeAppearance}, Path=SquareCorners, Converter={StaticResource DoomThemeCornerRadiusConverter}, ConverterParameter='5'}" Background="{ThemeResource DoomSurfaceBrush}" HorizontalAlignment="Center">
                                                 <local:ArtworkViewport Source="{x:Bind Artwork, Mode=OneWay}" CorrectDoomPixels="{x:Bind CorrectTitlePixelAspect}" />
                                             </Border>
-                                            <TextBlock Grid.Column="1" Margin="7,0" VerticalAlignment="Center" FontWeight="SemiBold" Text="{x:Bind Title}" TextTrimming="CharacterEllipsis" ToolTipService.ToolTip="{x:Bind Title}" />
-                                            <TextBlock Grid.Column="2" Margin="7,0" VerticalAlignment="Center" Style="{StaticResource MetaTextStyle}" FontFamily="{Binding Source={StaticResource DoomThemeAppearance}, Path=BodyFont}" Text="{x:Bind ReleaseDate}" TextTrimming="CharacterEllipsis" />
-                                            <TextBlock Grid.Column="3" Margin="7,0" VerticalAlignment="Center" Style="{StaticResource MetaTextStyle}" FontFamily="{Binding Source={StaticResource DoomThemeAppearance}, Path=BodyFont}" Text="{x:Bind TileMapCount}" TextAlignment="Center" />
-                                            <TextBlock Grid.Column="4" Margin="7,0" VerticalAlignment="Center" Style="{StaticResource MetaTextStyle}" FontFamily="{Binding Source={StaticResource DoomThemeAppearance}, Path=BodyFont}" TextTrimming="CharacterEllipsis" ToolTipService.ToolTip="{x:Bind SourcePort}">
+                                            <TextBlock Grid.Column="1" Style="{StaticResource DataTableTitleCellStyle}" FontFamily="{Binding Source={StaticResource DoomThemeAppearance}, Path=HeadlineFont}" Text="{x:Bind Title}" ToolTipService.ToolTip="{x:Bind Title}" />
+                                            <TextBlock Grid.Column="2" VerticalAlignment="Center" Style="{StaticResource DataTableTextCellStyle}" FontFamily="{Binding Source={StaticResource DoomThemeAppearance}, Path=BodyFont}" Text="{x:Bind ReleaseDate}" TextTrimming="CharacterEllipsis" />
+                                            <TextBlock Grid.Column="3" VerticalAlignment="Center" Style="{StaticResource DataTableTextCellStyle}" FontFamily="{Binding Source={StaticResource DoomThemeAppearance}, Path=BodyFont}" Text="{x:Bind TileMapCount}" TextAlignment="Center" />
+                                            <TextBlock Grid.Column="4" VerticalAlignment="Center" Style="{StaticResource DataTableTextCellStyle}" FontFamily="{Binding Source={StaticResource DoomThemeAppearance}, Path=BodyFont}" TextTrimming="CharacterEllipsis" ToolTipService.ToolTip="{x:Bind SourcePort}">
                                                 <Run Text="{x:Bind SourcePortDisplayName}" /><Run Text="{x:Bind SourcePortDefaultSuffix}" Foreground="{ThemeResource TextFillColorTertiaryBrush}" />
                                             </TextBlock>
                                         </Grid>
@@ -1994,19 +1894,20 @@
             <ContentControl x:Name="MultiplayerHost" Grid.Row="2" HorizontalContentAlignment="Stretch"
                 Visibility="{x:Bind ViewModel.MultiplayerVisibility, Mode=OneWay}" />
             <Grid
-                x:Name="DiscoverHost" ColumnSpacing="14"
+                x:Name="DiscoverHost" ColumnSpacing="14" SizeChanged="DiscoverHost_SizeChanged"
                 x:Load="False"
                 Grid.Row="2"
                 Visibility="{x:Bind ViewModel.DiscoverVisibility, Mode=OneWay}">
                 <Grid.ColumnDefinitions>
                     <ColumnDefinition Width="5*" />
-                    <ColumnDefinition Width="4*" MaxWidth="{x:Bind services:UiLayoutPolicy.DetailsPaneWidth}" />
+                    <ColumnDefinition x:Name="DiscoverSecondaryColumn" Width="4*" MaxWidth="{x:Bind services:UiLayoutPolicy.DetailsPaneWidth}" />
                 </Grid.ColumnDefinitions>
                 <Grid.RowDefinitions>
                     <RowDefinition Height="Auto" />
                     <RowDefinition Height="*" />
+                    <RowDefinition x:Name="DiscoverSecondaryRow" Height="0" />
                 </Grid.RowDefinitions>
-                <Grid Grid.Column="1" Grid.RowSpan="2">
+                <Grid x:Name="DiscoverCollectionSection" Grid.Column="1" Grid.RowSpan="2">
                     <Grid.RowDefinitions>
                         <RowDefinition Height="Auto" />
                         <RowDefinition Height="*" />
@@ -2017,7 +1918,7 @@
                         <TextBlock x:Name="CollectionHeaderSummary" Foreground="{ThemeResource TextFillColorSecondaryBrush}" TextWrapping="Wrap" />
                     </StackPanel>
                     <Border x:Name="DiscoverCollectionsPane" Grid.Row="1"
-                        Background="{ThemeResource DoomSurfaceBrush}" BorderBrush="{ThemeResource DoomSubtleStrokeBrush}" BorderThickness="1"
+                        Style="{StaticResource SurfaceCardStyle}"
                         CornerRadius="{Binding Source={StaticResource DoomThemeAppearance}, Path=SquareCorners, Converter={StaticResource DoomThemeCornerRadiusConverter}, ConverterParameter='10'}">
                         <Grid>
                             <Grid.RowDefinitions>
@@ -2103,7 +2004,7 @@
                 <ScrollViewer x:Name="DiscoverScrollViewer" Grid.Row="1"
                     HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto" Padding="0,0,14,0">
                     <StackPanel Spacing="10">
-                    <ItemsRepeater x:Name="DiscoverCards" MinWidth="340" ItemsSource="{x:Bind ViewModel.DiscoverItems, Mode=OneWay}">
+                    <ItemsRepeater x:Name="DiscoverCards" ItemsSource="{x:Bind ViewModel.DiscoverItems, Mode=OneWay}">
                     <ItemsRepeater.Layout>
                         <UniformGridLayout MinItemWidth="340" MinItemHeight="248" MaximumRowsOrColumns="3"
                             MinColumnSpacing="14" MinRowSpacing="14" ItemsStretch="Fill" />
@@ -2112,8 +2013,7 @@
                         <DataTemplate x:DataType="models:IdGamesItem">
                             <Border
                                 Padding="16,14,16,12"
-                                Background="{ThemeResource DoomSurfaceBrush}"
-                                BorderBrush="{ThemeResource DoomSubtleStrokeBrush}" BorderThickness="1"
+                                Style="{StaticResource SurfaceCardStyle}"
                                 CornerRadius="{Binding Source={StaticResource DoomThemeAppearance}, Path=SquareCorners, Converter={StaticResource DoomThemeCornerRadiusConverter}, ConverterParameter='12'}">
                                 <Grid RowSpacing="10">
                                     <Grid.RowDefinitions>
@@ -2125,12 +2025,12 @@
                                         <TextBlock
                                             FontFamily="{Binding Source={StaticResource DoomThemeAppearance}, Path=HeadlineFont}"
                                             FontSize="20"
-                                            FontWeight="SemiBold"
+                                            Style="{StaticResource CardTitleStyle}"
                                             Text="{x:Bind Title}" MaxLines="2" TextTrimming="WordEllipsis"
                                             ToolTipService.ToolTip="{x:Bind Title}" TextWrapping="Wrap" />
                                         <TextBlock
-                                            Foreground="{ThemeResource TextFillColorSecondaryBrush}" FontSize="13"
-                                            Text="{x:Bind Author}" TextTrimming="CharacterEllipsis"
+                                            Style="{StaticResource CardAuthorStyle}"
+                                            Text="{x:Bind Author}"
                                             ToolTipService.ToolTip="{x:Bind Author}" />
                                     </StackPanel>
                                     <StackPanel Grid.Row="1" Spacing="9">
@@ -2138,7 +2038,7 @@
                                             <StackPanel Orientation="Horizontal" Spacing="5"
                                                 AutomationProperties.Name="{Binding DataContext.Date, ElementName=RootPage}"
                                                 ToolTipService.ToolTip="{Binding DataContext.Date, ElementName=RootPage}">
-                                                <FontIcon FontSize="12" Glyph="&#xE787;" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+                                                <FontIcon Style="{StaticResource CardReleaseIconStyle}" />
                                                 <TextBlock Style="{StaticResource MetaTextStyle}" FontFamily="{Binding Source={StaticResource DoomThemeAppearance}, Path=BodyFont}" Text="{x:Bind ReleaseDateText}" />
                                             </StackPanel>
                                             <StackPanel Orientation="Horizontal" Spacing="5" Visibility="{x:Bind HasCommunityRating}"
@@ -2155,8 +2055,7 @@
                                             TextTrimming="WordEllipsis"
                                             TextWrapping="Wrap" />
                                     </StackPanel>
-                                    <Border Grid.Row="2" Padding="0,10,0,0"
-                                        BorderBrush="{ThemeResource DoomSubtleStrokeBrush}" BorderThickness="0,1,0,0">
+                                    <Border Grid.Row="2" Padding="0,10,0,0" Style="{StaticResource CardFooterStyle}">
                                         <Grid ColumnSpacing="10">
                                             <Grid.ColumnDefinitions>
                                                 <ColumnDefinition Width="*" />

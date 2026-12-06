@@ -13,6 +13,7 @@ public sealed class ListColumnLayout : INotifyPropertyChanged
             ["Title"] = (280, 172),
             ["Author"] = (160, 104),
             ["ReleaseDate"] = (106, 106),
+            ["GeneratedOn"] = (108, 86),
             ["Maps"] = (50, 50),
             ["Rating"] = (72, 72),
             ["Downloaded"] = (120, 120),
@@ -23,6 +24,7 @@ public sealed class ListColumnLayout : INotifyPropertyChanged
         };
     private static readonly IReadOnlyList<string> LibraryColumns = UserLibraryState.DefaultVisibleColumns
         .Where(column => column != "Downloaded").ToArray();
+    private static readonly IReadOnlyList<string> GeneratedColumns = ["Artwork", "Title", "GeneratedOn", "Maps", "SourcePort"];
     private readonly HashSet<string> _visible = new(
         UserLibraryState.DefaultVisibleColumns,
         StringComparer.OrdinalIgnoreCase);
@@ -30,24 +32,16 @@ public sealed class ListColumnLayout : INotifyPropertyChanged
     public event PropertyChangedEventHandler? PropertyChanged;
 
     public bool IncludeDownloaded { get; set; } = true;
-    public IReadOnlyList<string> AvailableColumns => IncludeDownloaded
+    public bool IsGenerated { get; set; }
+    public IReadOnlyList<string> AvailableColumns => IsGenerated ? GeneratedColumns : IncludeDownloaded
         ? UserLibraryState.DefaultVisibleColumns : LibraryColumns;
 
     private double _availableWidth;
     private double _fitRatio = 1;
     private double _extraTitleWidth;
+    private IReadOnlyList<GridLength>? _widths;
 
-    public GridLength ArtworkWidth => Width("Artwork");
-    public GridLength TitleWidth => Width("Title");
-    public GridLength AuthorWidth => Width("Author");
-    public GridLength ReleaseDateWidth => Width("ReleaseDate");
-    public GridLength MapsWidth => Width("Maps");
-    public GridLength RatingWidth => Width("Rating");
-    public GridLength DownloadedWidth => Width("Downloaded");
-    public GridLength SourcePortWidth => Width("SourcePort");
-    public GridLength PlaytimeWidth => Width("Playtime");
-    public GridLength FinishedWidth => Width("Finished");
-    public GridLength FavoritesWidth => Width("Favorites");
+    internal IReadOnlyList<GridLength> GetWidths() => _widths ??= AvailableColumns.Select(Width).ToArray();
 
     public void SetAvailableWidth(double width)
     {
@@ -83,7 +77,17 @@ public sealed class ListColumnLayout : INotifyPropertyChanged
         return true;
     }
 
-    private bool IsVisible(string column) => (IncludeDownloaded || column != "Downloaded") && _visible.Contains(column);
+    private bool IsVisible(string column)
+    {
+        if (!IsGenerated) return _visible.Contains(column);
+        return _availableWidth <= 0 || (column switch
+        {
+            "GeneratedOn" => _availableWidth >= 484,
+            "SourcePort" => _availableWidth >= 398,
+            "Artwork" => _availableWidth >= 294,
+            _ => true,
+        });
+    }
 
     private GridLength Width(string column)
     {
@@ -97,23 +101,15 @@ public sealed class ListColumnLayout : INotifyPropertyChanged
 
     private void NotifyAll()
     {
-        var visible = ColumnWidths.Where(entry => IsVisible(entry.Key)).Select(entry => entry.Value).ToArray();
+        var visible = AvailableColumns.Where(IsVisible).Select(column => ColumnWidths[column]).ToArray();
         var preferred = visible.Sum(size => size.Preferred);
         var minimum = visible.Sum(size => size.Minimum);
         _fitRatio = _availableWidth <= 0 || preferred <= minimum
             ? 1
             : Math.Clamp((_availableWidth - minimum) / (preferred - minimum), 0, 1);
         _extraTitleWidth = Math.Max(0, _availableWidth - preferred);
+        _widths = null;
 
-        foreach (var property in new[]
-                 {
-                     nameof(ArtworkWidth), nameof(TitleWidth), nameof(AuthorWidth),
-                     nameof(ReleaseDateWidth), nameof(MapsWidth), nameof(RatingWidth),
-                     nameof(DownloadedWidth), nameof(SourcePortWidth), nameof(PlaytimeWidth),
-                     nameof(FinishedWidth), nameof(FavoritesWidth),
-                 })
-        {
-            PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(property));
-        }
+        PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(string.Empty));
     }
 }

@@ -632,6 +632,7 @@ public sealed partial class MainPage
             await layout();
             check(VisibleSampleDates().SequenceEqual(sampleDates.Reverse()), "Release Date reverses the chronological order on a second click");
             ViewModel.SetSortOrder(LibrarySortOrder.Title); UpdateSortHeaders();
+            await VerifySharedTableLayoutsAsync(screenshots, check, layout);
             await VerifyAdaptiveSectionsAsync(screenshots, check, layout);
             foreach(var section in new[] { LibrarySection.Home,LibrarySection.Collections,LibrarySection.Generate,LibrarySection.Achievements })
             {
@@ -927,13 +928,17 @@ public sealed partial class MainPage
                 var gridLayout = (UniformGridLayout)DiscoverCards.Layout;
                 var resultColumns = Math.Clamp((int)((DiscoverCards.ActualWidth + gridLayout.MinColumnSpacing) /
                     (gridLayout.MinItemWidth + gridLayout.MinColumnSpacing)), 1, 3);
-                var paneLeft = DiscoverCollectionsPane.TransformToVisual(DiscoverScrollViewer).TransformPoint(default).X;
-                check(paneLeft >= resultsWidth && paneWidth > 0
-                    && Math.Abs(paneWidth - Math.Min(CurrentLayoutProfile!.DetailsWidth,
-                        (DiscoverHost.ActualWidth - DiscoverHost.ColumnSpacing) * 4 / 9)) <= 1
+                var paneOrigin = DiscoverCollectionSection.TransformToVisual(DiscoverScrollViewer).TransformPoint(default);
+                var stacked = width < 760;
+                var paneFits = stacked
+                    ? Grid.GetRow(DiscoverCollectionSection) == 2 && paneOrigin.Y >= DiscoverScrollViewer.ActualHeight
+                        && Math.Abs(paneWidth - resultsWidth) <= 1
+                    : paneOrigin.X >= resultsWidth && Math.Abs(paneWidth - Math.Min(CurrentLayoutProfile!.DetailsWidth,
+                        (DiscoverHost.ActualWidth - DiscoverHost.ColumnSpacing) * 4 / 9)) <= 1;
+                check(paneFits && paneWidth > 0
                     && firstRow == resultColumns
                     && VisualDescendants<Button>(first).Any(button => button.Tag is IdGamesItem { Id: 1 } && button.IsEnabled),
-                    $"Discover places collections on the right and fits {resultColumns} archive columns at {width} DIP");
+                    $"Discover places collections {(stacked ? "below" : "to the right of")} {resultColumns} archive columns at {width} DIP");
                 await CapturePolishAsync(Path.Combine(screenshots, $"discover-responsive-{width}.png"), 1);
 
                 await ShowAsync(LibrarySection.Generate, width);
@@ -1235,6 +1240,66 @@ public sealed partial class MainPage
         graphics.FillRectangle(System.Drawing.Brushes.IndianRed, width * 4 / 5, 0, width / 5, height);
         graphics.FillEllipse(System.Drawing.Brushes.Beige, width / 2 - 60, 40, 120, 120);
         bitmap.Save(path, System.Drawing.Imaging.ImageFormat.Png);
+    }
+
+    private async Task VerifySharedTableLayoutsAsync(string screenshots, Action<bool,string> check, Func<Task> layout)
+    {
+        var oldWidth = Width;
+        var oldSelection = ViewModel.SelectedGame.GameFileId;
+        var oldCollectionList = _showCollectionDetailList;
+        var oldLibraryList = _showList;
+        if (!oldLibraryList) ViewModeButton_Click(this, new RoutedEventArgs());
+        var collection = ViewModel.CollectionGroups.First(group => group.Title == "Classic campaigns");
+        try
+        {
+            foreach (var (width, theme) in new[] { (760, "windows-3.11"), (1024, "Light"), (1600, "Dark") })
+            {
+                ThemeManager.Apply(this, theme);
+                Width = width;
+                ViewModel.SetSection(LibrarySection.Library);
+                ApplyResponsiveLayout();
+                await layout();
+                var libraryRow = FindDescendants<Grid>(GameList, "").First(grid => grid.Tag is "LibraryColumnGrid");
+                CheckColumns(LibraryHeaderColumns, libraryRow, "Library", width, theme);
+
+                ViewModel.SetSection(LibrarySection.Collections);
+                _showCollectionDetailList = true;
+                OpenCollectionGroup(collection);
+                ApplyResponsiveLayout();
+                await layout();
+                var header = FindDescendants<Grid>(CollectionDetailListHost, "").First(grid =>
+                    grid.Tag is "CollectionColumnGrid" && grid.Children.OfType<TextBlock>().Any(label => label.Text == Strings["Artwork"]));
+                var row = FindDescendants<Grid>(CollectionDetailGameList, "").First(grid => grid.Tag is "CollectionColumnGrid");
+                CheckColumns(header, row, "Collections", width, theme);
+                await CapturePolishAsync(Path.Combine(screenshots, $"collections-table-{theme}-{width}.png"), 1);
+            }
+        }
+        finally
+        {
+            _selectedCollectionGroup = null;
+            _showCollectionDetailList = oldCollectionList;
+            UpdateCollectionsViewControls();
+            ThemeManager.Apply(this, "Dark");
+            Width = oldWidth;
+            ViewModel.SetSection(LibrarySection.Library);
+            if (!oldLibraryList) ViewModeButton_Click(this, new RoutedEventArgs());
+            ViewModel.SelectGame(oldSelection);
+            SyncSelection();
+            ApplyResponsiveLayout();
+            await layout();
+        }
+
+        void CheckColumns(Grid header, Grid row, string section, int width, string theme)
+        {
+            var rowOrigin = row.TransformToVisual(header).TransformPoint(default).X;
+            var tolerance = 1 / XamlRoot.RasterizationScale + .1;
+            check(ReferenceEquals(TableColumns.GetLayout(header), TableColumns.GetLayout(row))
+                && header.ColumnDefinitions.Count == row.ColumnDefinitions.Count
+                && Math.Abs(rowOrigin + row.Padding.Left - header.Padding.Left) <= tolerance
+                && header.ColumnDefinitions.Zip(row.ColumnDefinitions).All(columns =>
+                    Math.Abs(columns.First.ActualWidth - columns.Second.ActualWidth) <= tolerance),
+                $"{section} header and row share the same column boundaries at {width} DIP, {XamlRoot.RasterizationScale:P0}, {theme}");
+        }
     }
 
     private async Task VerifyLibraryTableAppearanceAsync(string screenshots, Action<bool,string> check, Func<Task> layout)

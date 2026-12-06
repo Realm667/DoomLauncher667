@@ -76,6 +76,11 @@ internal static class ExpansionTests
                 Check(UiLayoutPolicy.DialogWidth(width,1000) <= width - 32
                     && UiLayoutPolicy.DialogHeight(height) < height && layout.HeroHeight <= 340,
                     "Dialog and Home sizing remain bounded in the scaling matrix");
+                var contentWidth = width - layout.Padding * 2 - (layout.CompactNavigation ? 48 : 240);
+                Check(UiLayoutPolicy.StackDiscoverSections(contentWidth) == (contentWidth < 760)
+                    && UiLayoutPolicy.DiscoverCollectionsHeight(height) <= height * .37
+                    && UiLayoutPolicy.GeneratorColumns(contentWidth) == (contentWidth < 760 ? 1 : contentWidth < 1350 ? 2 : 3),
+                    $"Discover and Generate fit the available content area at {scale:P0}");
             }
         foreach (var culture in new[] { "en-US", "de-DE", "fr-FR", "es-ES" })
         {

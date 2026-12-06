@@ -14,4 +14,7 @@ internal static class UiLayoutPolicy
         Math.Clamp(height * .34, 190, 340));
     internal static double DialogWidth(double viewport, double preferred) => Math.Max(240, Math.Min(preferred, viewport - 96));
     internal static double DialogHeight(double viewport) => Math.Max(180, viewport - 150);
+    internal static bool StackDiscoverSections(double contentWidth) => contentWidth < 760;
+    internal static double DiscoverCollectionsHeight(double height) => Math.Min(260, height * .37);
+    internal static int GeneratorColumns(double width) => width < 760 ? 1 : width >= 1350 ? 3 : 2;
 }

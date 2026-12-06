@@ -44,8 +44,7 @@ public sealed partial class MainPage
         Border Card(UIElement content)
         {
             var card = new Border { Child = content, Padding = new Thickness(16),
-                Background = (Brush)resources["DoomSurfaceBrush"],
-                BorderBrush = (Brush)resources["DoomSubtleStrokeBrush"], BorderThickness = new Thickness(1) };
+                Style = (Style)resources["SurfaceCardStyle"] };
             card.SetBinding(Border.CornerRadiusProperty, new Binding
             {
                 Source = resources["DoomThemeAppearance"], Path = new PropertyPath("SquareCorners"),

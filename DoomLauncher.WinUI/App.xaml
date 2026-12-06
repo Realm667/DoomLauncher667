@@ -77,13 +77,30 @@
                     </Canvas>
                 </Viewbox>
             </ControlTemplate>
-            <Style x:Key="InsetCardStyle" TargetType="Border">
-                <Setter Property="Background" Value="{ThemeResource DoomInsetCardBrush}" />
+            <Style x:Key="SurfaceCardStyle" TargetType="Border">
+                <Setter Property="Background" Value="{ThemeResource DoomSurfaceBrush}" />
                 <Setter Property="BorderBrush" Value="{ThemeResource DoomSubtleStrokeBrush}" />
                 <Setter Property="BorderThickness" Value="1" />
                 <Setter Property="CornerRadius" Value="12" />
             </Style>
+            <Style x:Key="InsetCardStyle" TargetType="Border" BasedOn="{StaticResource SurfaceCardStyle}">
+                <Setter Property="Background" Value="{ThemeResource DoomInsetCardBrush}" />
+            </Style>
+            <Style x:Key="CardFooterStyle" TargetType="Border">
+                <Setter Property="BorderBrush" Value="{ThemeResource DoomSubtleStrokeBrush}" />
+                <Setter Property="BorderThickness" Value="0,1,0,0" />
+            </Style>
+            <Style x:Key="CardTitleStyle" TargetType="TextBlock">
+                <Setter Property="FontWeight" Value="SemiBold" />
+                <Setter Property="TextTrimming" Value="CharacterEllipsis" />
+            </Style>
+            <Style x:Key="CardAuthorStyle" TargetType="TextBlock">
+                <Setter Property="FontSize" Value="13" />
+                <Setter Property="Foreground" Value="{ThemeResource TextFillColorSecondaryBrush}" />
+                <Setter Property="TextTrimming" Value="CharacterEllipsis" />
+            </Style>
             <BrushTransition x:Key="LauncherHoverBrushTransition" Duration="0:0:0.300" />
+            <ScalarTransition x:Key="LauncherHoverOpacityTransition" Duration="0:0:0.300" />
             <Style x:Key="CardReleaseIconStyle" TargetType="FontIcon">
                 <Setter Property="Glyph" Value="&#xE787;" />
                 <Setter Property="FontSize" Value="12" />
@@ -112,7 +129,6 @@
             <SolidColorBrush x:Key="DoomControlAccentStrongBrush" Color="#DD28A1A0" />
             <SolidColorBrush x:Key="DoomSuccessBrush" Color="#FF6CCB5F" />
             <SolidColorBrush x:Key="DoomFinishedBrush" Color="#FF61B256" />
-            <Color x:Key="DoomFinishedColor">#FF61B256</Color>
             <SolidColorBrush x:Key="DoomSuccessLowBrush" Color="#246CCB5F" />
             <SolidColorBrush x:Key="DoomWarningBrush" Color="#FFE35D44" />
             <Color x:Key="DoomControlAccentLowColor">#3328A1A0</Color>
@@ -179,6 +195,11 @@
                 <Setter Property="BorderThickness" Value="0,0,0,1" />
                 <Setter Property="IsHitTestVisible" Value="False" />
             </Style>
+            <Thickness x:Key="DataTableHorizontalPadding">8,0</Thickness>
+            <Style x:Key="DataTableHeaderGridStyle" TargetType="Grid">
+                <Setter Property="MinHeight" Value="38" />
+                <Setter Property="Padding" Value="{StaticResource DataTableHorizontalPadding}" />
+            </Style>
             <Style x:Key="DataTableHeaderLabelStyle" TargetType="TextBlock">
                 <Setter Property="Margin" Value="7,0" />
                 <Setter Property="VerticalAlignment" Value="Center" />
@@ -193,6 +214,42 @@
                 <Setter Property="HorizontalAlignment" Value="Stretch" />
                 <Setter Property="HorizontalContentAlignment" Value="Left" />
                 <Setter Property="FontSize" Value="12" />
+                <Setter Property="FontWeight" Value="SemiBold" />
+                <Setter Property="UseSystemFocusVisuals" Value="True" />
+                <Setter Property="Template">
+                    <Setter.Value>
+                        <ControlTemplate TargetType="Button">
+                            <ContentPresenter x:Name="ContentPresenter"
+                                Background="{TemplateBinding Background}" Foreground="{TemplateBinding Foreground}"
+                                Content="{TemplateBinding Content}" ContentTemplate="{TemplateBinding ContentTemplate}"
+                                Padding="{TemplateBinding Padding}"
+                                HorizontalContentAlignment="{TemplateBinding HorizontalContentAlignment}"
+                                VerticalContentAlignment="Center"
+                                FontSize="{TemplateBinding FontSize}" FontWeight="{TemplateBinding FontWeight}">
+                                <VisualStateManager.VisualStateGroups>
+                                    <VisualStateGroup x:Name="CommonStates">
+                                        <VisualState x:Name="Normal" />
+                                        <VisualState x:Name="PointerOver" />
+                                        <VisualState x:Name="Pressed" />
+                                        <VisualState x:Name="Disabled">
+                                            <VisualState.Setters>
+                                                <Setter Target="ContentPresenter.Opacity" Value="0.55" />
+                                            </VisualState.Setters>
+                                        </VisualState>
+                                    </VisualStateGroup>
+                                </VisualStateManager.VisualStateGroups>
+                            </ContentPresenter>
+                        </ControlTemplate>
+                    </Setter.Value>
+                </Setter>
+            </Style>
+            <Style x:Key="DataTableTextCellStyle" TargetType="TextBlock" BasedOn="{StaticResource MetaTextStyle}">
+                <Setter Property="Margin" Value="7,0" />
+                <Setter Property="VerticalAlignment" Value="Center" />
+                <Setter Property="TextTrimming" Value="CharacterEllipsis" />
+            </Style>
+            <Style x:Key="DataTableTitleCellStyle" TargetType="TextBlock" BasedOn="{StaticResource DataTableTextCellStyle}">
+                <Setter Property="Foreground" Value="{ThemeResource TextFillColorPrimaryBrush}" />
                 <Setter Property="FontWeight" Value="SemiBold" />
             </Style>
 

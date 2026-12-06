@@ -1575,7 +1575,7 @@ public sealed partial class MainPage : Page
                     Tag = item,
                     IsChecked = ReferenceEquals(item, ViewModel.SelectedGame),
                 };
-                ApplyGreenCheckBox(checkBox);
+                CheckBoxAppearance.SetRole(checkBox, CheckBoxRole.Selection);
                 return checkBox;
             })
             .ToArray();
@@ -1747,18 +1747,10 @@ public sealed partial class MainPage : Page
     private ContentDialog CreatePackageContentsDialog(string title, string description, string primaryButton, params CheckBox[] options)
     {
         var content = new StackPanel { Spacing = 12 };
-        var resources = Application.Current.Resources;
-        var checkedFill = resources["DoomAccentSecondaryBrush"];
-        var checkedGlyph = resources["DoomAccentSecondaryForegroundBrush"];
         content.Children.Add(new TextBlock { Text = description, TextWrapping = TextWrapping.Wrap });
         foreach (var checkBox in options)
         {
-            foreach (var state in new[] { "", "PointerOver", "Pressed" })
-            {
-                checkBox.Resources["CheckBoxCheckBackgroundFillChecked" + state] = checkedFill;
-                checkBox.Resources["CheckBoxCheckBackgroundStrokeChecked" + state] = checkedFill;
-                checkBox.Resources["CheckBoxCheckGlyphForegroundChecked" + state] = checkedGlyph;
-            }
+            CheckBoxAppearance.SetRole(checkBox, CheckBoxRole.SecondarySelection);
             content.Children.Add(checkBox);
         }
         var dialog = new ContentDialog
@@ -1804,7 +1796,6 @@ public sealed partial class MainPage : Page
             return;
         }
 
-        RefreshColumnGrids(ListViewHost, ColumnLayout, "LibraryColumnGrid");
         _userState = await _app.UserLibraryStateStore.UpdateAsync(current => current with
         {
             VisibleColumns = ColumnLayout.VisibleColumns.Order(StringComparer.OrdinalIgnoreCase).ToArray(),
@@ -1827,14 +1818,6 @@ public sealed partial class MainPage : Page
             return;
         }
 
-        RefreshColumnGrids(
-            CollectionListHost,
-            CollectionColumnLayout,
-            "CollectionColumnGrid");
-        RefreshColumnGrids(
-            CollectionDetailListHost,
-            CollectionColumnLayout,
-            "CollectionColumnGrid");
         _userState = await _app.UserLibraryStateStore.UpdateAsync(current => current with
         {
             CollectionVisibleColumns = CollectionColumnLayout.VisibleColumns
@@ -1871,65 +1854,6 @@ public sealed partial class MainPage : Page
         {
             item.IsChecked = item.Tag is string column
                 && CollectionColumnLayout.VisibleColumns.Contains(column);
-        }
-    }
-
-    private void LibraryColumnGrid_Loaded(
-        object sender,
-        RoutedEventArgs args)
-    {
-        if (sender is Grid grid)
-            ApplyColumnVisibility(grid, ColumnLayout);
-    }
-
-    private void CollectionColumnGrid_Loaded(
-        object sender,
-        RoutedEventArgs args)
-    {
-        if (sender is Grid grid)
-            ApplyColumnVisibility(grid, CollectionColumnLayout);
-    }
-
-    private static void RefreshColumnGrids(
-        DependencyObject root,
-        ListColumnLayout layout,
-        string gridTag)
-    {
-        if (root is Grid grid
-            && string.Equals(
-                grid.Tag as string,
-                gridTag,
-                StringComparison.Ordinal))
-        {
-            ApplyColumnVisibility(grid, layout);
-        }
-
-        for (var index = 0;
-             index < VisualTreeHelper.GetChildrenCount(root);
-             index++)
-        {
-            RefreshColumnGrids(
-                VisualTreeHelper.GetChild(root, index),
-                layout,
-                gridTag);
-        }
-    }
-
-    private static void ApplyColumnVisibility(
-        Grid grid,
-        ListColumnLayout layout)
-    {
-        var columns = layout.AvailableColumns;
-        foreach (var child in grid.Children.OfType<FrameworkElement>())
-        {
-            var column = Grid.GetColumn(child);
-            if (column < columns.Count)
-            {
-                child.Visibility = layout.VisibleColumns.Contains(columns[column])
-                    && (child is not Button { Tag: LibraryItem versionRow } || versionRow.IsVersionGroup)
-                    ? Visibility.Visible
-                    : Visibility.Collapsed;
-            }
         }
     }
 
@@ -2312,7 +2236,7 @@ public sealed partial class MainPage : Page
         {
             Content = Strings["ShowNewCollectionAsFilter"],
         };
-        ApplyGreenCheckBox(showAsFilter);
+        CheckBoxAppearance.SetRole(showAsFilter, CheckBoxRole.Selection);
         var artworkSelection = new TextBlock
         {
             MaxWidth = 330,
@@ -2411,7 +2335,7 @@ public sealed partial class MainPage : Page
                         Tag = tag.TagId,
                         HorizontalAlignment = HorizontalAlignment.Stretch,
                     };
-                    ApplyGreenCheckBox(membership);
+                    CheckBoxAppearance.SetRole(membership, CheckBoxRole.Selection);
                     membership.Checked += (_, _) => selected.Add(tag.TagId);
                     membership.Unchecked += (_, _) => selected.Remove(tag.TagId);
                     entries.Children.Add(membership);
@@ -2465,34 +2389,6 @@ public sealed partial class MainPage : Page
         }
     }
 
-    private static void ApplyGreenCheckBox(CheckBox checkBox)
-    {
-        foreach (var key in new[]
-                 {
-                     "CheckBoxCheckBackgroundFillChecked",
-                 })
-        {
-            checkBox.Resources[key] = new SolidColorBrush(
-                Microsoft.UI.ColorHelper.FromArgb(255, 108, 203, 95));
-        }
-        foreach (var key in new[]
-                 {
-                     "CheckBoxCheckBackgroundFillCheckedPointerOver",
-                 })
-        {
-            checkBox.Resources[key] = new SolidColorBrush(
-                Microsoft.UI.ColorHelper.FromArgb(255, 108, 203, 95));
-        }
-        foreach (var key in new[]
-                 {
-                     "CheckBoxCheckBackgroundFillCheckedPressed",
-                 })
-        {
-            checkBox.Resources[key] = new SolidColorBrush(
-                Microsoft.UI.ColorHelper.FromArgb(255, 108, 203, 95));
-        }
-    }
-
     private async Task ShowEditDialogAsync()
     {
         try
@@ -2543,7 +2439,7 @@ public sealed partial class MainPage : Page
                     Content = tag.Name,
                     IsChecked = collections.SelectedTagIds.Contains(tag.TagId),
                 };
-                ApplyGreenCheckBox(box);
+                CheckBoxAppearance.SetRole(box, CheckBoxRole.Selection);
                 tagChecks.Add((tag, box));
                 tagsPanel.Children.Add(box);
             }
@@ -3733,6 +3629,7 @@ public sealed partial class MainPage : Page
 
     private void ApplyDialogTheme(ContentDialog dialog)
     {
+        dialog.XamlRoot ??= XamlRoot;
         dialog.Opened += (_, _) => { _activeThemedDialog=dialog; FitDialogToViewport(dialog); };
         dialog.Closed += (_, _) => { if(ReferenceEquals(_activeThemedDialog,dialog)) _activeThemedDialog=null; };
         if (dialog.Title is string title)

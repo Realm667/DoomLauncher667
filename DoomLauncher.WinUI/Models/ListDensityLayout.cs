@@ -9,7 +9,7 @@ public sealed class ListDensityLayout : INotifyPropertyChanged
     private double _rowMinHeight = 76;
     private double _artworkWidth = 64;
     private double _artworkHeight = 48;
-    private Thickness _libraryRowPadding = new(8);
+    private Thickness _libraryRowPadding = RowPadding(8);
 
     public double RowMinHeight
     {
@@ -56,11 +56,13 @@ public sealed class ListDensityLayout : INotifyPropertyChanged
         RowMinHeight = ultraCompact ? 42 : compact ? 54 : 76;
         ArtworkWidth = ultraCompact ? 36 : compact ? 48 : 64;
         ArtworkHeight = ultraCompact ? 27 : compact ? 36 : 48;
-        LibraryRowPadding = ultraCompact
-            ? new Thickness(8, 1, 8, 1)
-            : compact
-            ? new Thickness(8, 3, 8, 3)
-            : new Thickness(8);
+        LibraryRowPadding = RowPadding(ultraCompact ? 1 : compact ? 3 : 8);
+    }
+
+    private static Thickness RowPadding(double vertical)
+    {
+        var horizontal = TableColumns.HorizontalPadding;
+        return new Thickness(horizontal.Left, vertical, horizontal.Right, vertical);
     }
 
     public event PropertyChangedEventHandler? PropertyChanged;

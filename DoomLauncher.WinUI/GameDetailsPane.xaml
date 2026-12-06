@@ -34,9 +34,7 @@
         </Style>
     </UserControl.Resources>
     <Border
-        Background="{StaticResource DoomSurfaceBrush}"
-        BorderBrush="{ThemeResource DoomSubtleStrokeBrush}"
-        BorderThickness="1"
+        Style="{StaticResource SurfaceCardStyle}"
         CornerRadius="{Binding Source={StaticResource DoomThemeAppearance}, Path=SquareCorners, Converter={StaticResource DoomThemeCornerRadiusConverter}, ConverterParameter='14'}">
         <Grid x:Name="DetailsLayout">
             <Grid.RowDefinitions><RowDefinition Height="*" /><RowDefinition Height="Auto" /></Grid.RowDefinitions>
@@ -98,15 +96,14 @@
                         <TextBlock
                             FontFamily="{Binding Source={StaticResource DoomThemeAppearance}, Path=HeadlineFont}"
                             FontSize="21"
-                            FontWeight="SemiBold"
+                            Style="{StaticResource CardTitleStyle}" TextTrimming="None"
                             ToolTipService.ToolTip="{Binding ViewModel.SelectedGame.Title, ElementName=DetailsRoot}" Text="{Binding ViewModel.SelectedGame.Title, ElementName=DetailsRoot}"
                             TextWrapping="Wrap" />
                         <TextBlock
-                            FontSize="13"
-                            Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                            Style="{StaticResource CardAuthorStyle}" TextTrimming="None"
                             Text="{Binding ViewModel.SelectedGame.Subtitle, ElementName=DetailsRoot}" TextWrapping="Wrap" />
                     </StackPanel>
-                    <Border Margin="16,10,16,0" MinHeight="34" BorderThickness="0,1,0,0" BorderBrush="{ThemeResource DoomSubtleStrokeBrush}">
+                    <Border Margin="16,10,16,0" MinHeight="34" Style="{StaticResource CardFooterStyle}">
                         <Grid x:Name="DetailsCardMetadata" ColumnSpacing="9">
                             <Grid.ColumnDefinitions>
                                 <ColumnDefinition Width="Auto" />

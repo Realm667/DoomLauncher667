@@ -74,17 +74,33 @@ public sealed partial class MainPage
         finally { _arrangingResponsiveLayout = false; }
     }
 
-    private void LibraryTable_SizeChanged(object sender, SizeChangedEventArgs args)
-    {
-        var padding = LibraryHeaderColumns.Padding;
-        // Leave one DIP for layout rounding before ScrollViewer shows a track.
-        ColumnLayout.SetAvailableWidth(Math.Max(0, args.NewSize.Width - padding.Left - padding.Right - 1));
-    }
+    private void LibraryTable_SizeChanged(object sender, SizeChangedEventArgs args) =>
+        ColumnLayout.SetAvailableWidth(TableColumns.ContentWidth(args.NewSize.Width));
 
     private void CollectionTable_SizeChanged(object sender, SizeChangedEventArgs args)
     {
         if (args.NewSize.Width > 0)
-            CollectionColumnLayout.SetAvailableWidth(Math.Max(0, args.NewSize.Width - 17));
+            CollectionColumnLayout.SetAvailableWidth(TableColumns.ContentWidth(args.NewSize.Width));
+    }
+
+    private void GeneratedTable_SizeChanged(object sender, SizeChangedEventArgs args) =>
+        ((Models.ListColumnLayout)Resources["GeneratedTableColumnLayout"])
+            .SetAvailableWidth(TableColumns.ContentWidth(args.NewSize.Width));
+
+    private void DiscoverHost_SizeChanged(object sender, SizeChangedEventArgs args)
+    {
+        var (width, height) = (args.NewSize.Width, args.NewSize.Height);
+        if (width <= 0 || height <= 0) return;
+        var stacked = UiLayoutPolicy.StackDiscoverSections(width);
+        DiscoverHost.ColumnSpacing = stacked ? 0 : 14;
+        DiscoverSecondaryColumn.Width = stacked ? new GridLength(0) : new GridLength(4, GridUnitType.Star);
+        DiscoverSecondaryRow.Height = new GridLength(stacked ? UiLayoutPolicy.DiscoverCollectionsHeight(height) : 0);
+        DiscoverCollectionSection.Margin = stacked ? new Thickness(0, 10, 0, 0) : new Thickness(0);
+        Grid.SetRow(DiscoverCollectionSection, stacked ? 2 : 0);
+        Grid.SetColumn(DiscoverCollectionSection, stacked ? 0 : 1);
+        Grid.SetRowSpan(DiscoverCollectionSection, stacked ? 1 : 2);
+        DiscoverScrollViewer.Padding = new Thickness(0, 0, stacked ? 0 : 14, 0);
+        DiscoverScrollViewer.HorizontalScrollMode = ScrollMode.Disabled;
     }
 
     private void ApplyHeaderLayout(UiLayoutProfile profile)
@@ -112,7 +128,7 @@ public sealed partial class MainPage
     {
         var width = args.NewSize.Width;
         if (width <= 0) return;
-        var columns = width < 760 ? 1 : width >= 1350 ? 3 : 2;
+        var columns = UiLayoutPolicy.GeneratorColumns(width);
         ObsidianSetupColumn.Width = new GridLength(columns == 3 ? 1.15 : 1, GridUnitType.Star);
         ObsidianArchitectureColumn.Width = new GridLength(columns >= 2 ? 1 : 0, GridUnitType.Star);
         ObsidianCombatColumn.Width = new GridLength(columns == 3 ? 1.20 : 0, GridUnitType.Star);

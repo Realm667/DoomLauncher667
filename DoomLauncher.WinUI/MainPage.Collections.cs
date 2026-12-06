@@ -380,7 +380,7 @@ public sealed partial class MainPage
                     Tag = item.GameFileId,
                     HorizontalAlignment = HorizontalAlignment.Stretch,
                 };
-                ApplyGreenCheckBox(checkBox);
+                CheckBoxAppearance.SetRole(checkBox, CheckBoxRole.Selection);
                 checkBox.Checked += (_, _) => selectedIds.Add(item.GameFileId);
                 checkBox.Unchecked += (_, _) => selectedIds.Remove(item.GameFileId);
                 entries.Children.Add(checkBox);

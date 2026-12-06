@@ -107,20 +107,14 @@ public sealed partial class MultiplayerServerTable : UserControl
 
     private void SetColumns(Grid grid)
     {
-        grid.ColumnDefinitions.Clear();
         grid.ColumnSpacing = _tableWidth >= MinimumTableWidth ? 8 : 0;
-        foreach (var (column, _, width, star) in Columns)
-            grid.ColumnDefinitions.Add(new ColumnDefinition
-            {
-                Width = ShowColumn(column)
-                    ? new GridLength(width, star ? GridUnitType.Star : GridUnitType.Pixel)
-                    : new GridLength(0)
-            });
+        TableColumns.Apply(grid, Columns.Select(definition => ShowColumn(definition.Sort)
+            ? new GridLength(definition.Width, definition.Star ? GridUnitType.Star : GridUnitType.Pixel)
+            : new GridLength(0)).ToArray());
         foreach (var child in grid.Children)
         {
             var cell = (FrameworkElement)child;
             var column = Columns[Grid.GetColumn(cell)].Sort;
-            cell.Visibility = ShowColumn(column) ? Visibility.Visible : Visibility.Collapsed;
             cell.Margin = _tableWidth < MinimumTableWidth && column != ServerSortColumn.Ping
                 ? new Thickness(0, 0, 9, 0)
                 : new Thickness(0);
