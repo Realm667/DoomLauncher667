@@ -1004,16 +1004,19 @@ public sealed partial class MainPage
                     var art = FeaturedFrame(HomeFeaturedArtwork);
                     var firstFrame = FeaturedFrame(HomeScreenshotOne);
                     var secondFrame = FeaturedFrame(HomeScreenshotTwo);
+                    // WinUI rounds the width and height independently to device pixels.
+                    var aspectTolerance = (1 + ArtworkViewport.DoomAspectRatio) / (2 * XamlRoot.RasterizationScale) + 0.01;
                     check(HomeScreenshotOneBrush.ImageSource is BitmapImage { PixelWidth: > 0 } firstImage
                         && HomeScreenshotTwoBrush.ImageSource is BitmapImage { PixelWidth: > 0 } secondImage
                         && firstImage.PixelWidth * secondImage.PixelHeight != secondImage.PixelWidth * firstImage.PixelHeight
                         && HomeScreenshotOne.CornerRadius.TopRight > 0 && HomeScreenshotTwo.CornerRadius.BottomRight > 0
                         && HomeScreenshotOneBrush.Stretch == Stretch.UniformToFill && HomeScreenshotTwoBrush.Stretch == Stretch.UniformToFill
-                        && IsFourByThree(firstFrame) && IsFourByThree(secondFrame)
+                        && IsFourByThree(firstFrame, aspectTolerance) && IsFourByThree(secondFrame, aspectTolerance)
                         && Math.Abs(firstFrame.Width - secondFrame.Width) < 2 && Math.Abs(firstFrame.Height - secondFrame.Height) < 2
                         && firstFrame.X > art.X && Math.Abs(firstFrame.Right - secondFrame.Right) < 2
                         && secondFrame.Y > firstFrame.Bottom - 1,
-                        $"Featured crops different screenshot formats into equal rounded 4:3 frames with the same right edge at {width} DIP");
+                        $"Featured crops different screenshot formats into equal rounded 4:3 frames with the same right edge at {width} DIP "
+                        + $"({firstFrame.Width:F2}×{firstFrame.Height:F2} and {secondFrame.Width:F2}×{secondFrame.Height:F2} DIP)");
                     if (width == 1920)
                     {
                         var thirdFrame = FeaturedFrame(HomeScreenshotThree);
@@ -1024,7 +1027,7 @@ public sealed partial class MainPage
                                 .OfType<BitmapImage>().Select(image => image.UriSource).Distinct().Count() == 4
                             && HomeScreenshotThree.CornerRadius.TopRight > 0 && HomeScreenshotFour.CornerRadius.BottomRight > 0
                             && HomeScreenshotThreeBrush.Stretch == Stretch.UniformToFill && HomeScreenshotFourBrush.Stretch == Stretch.UniformToFill
-                            && IsFourByThree(thirdFrame) && IsFourByThree(fourthFrame)
+                            && IsFourByThree(thirdFrame, aspectTolerance) && IsFourByThree(fourthFrame, aspectTolerance)
                             && Math.Abs(thirdFrame.Width - firstFrame.Width) < 2 && Math.Abs(fourthFrame.Width - secondFrame.Width) < 2
                             && Math.Abs(thirdFrame.Y - firstFrame.Y) < 2 && Math.Abs(fourthFrame.Y - secondFrame.Y) < 2
                             && thirdFrame.X > firstFrame.Right && Math.Abs(thirdFrame.Right - fourthFrame.Right) < 2
@@ -1157,8 +1160,8 @@ public sealed partial class MainPage
     }
 
 
-    private static bool IsFourByThree(Windows.Foundation.Rect frame) =>
-        frame.Height > 0 && Math.Abs(frame.Width - frame.Height * 4 / 3) < 1;
+    private static bool IsFourByThree(Windows.Foundation.Rect frame, double tolerance = 1) =>
+        frame.Height > 0 && Math.Abs(frame.Width - frame.Height * ArtworkViewport.DoomAspectRatio) < tolerance;
 
     private async Task VerifyTitleArtworkAsync(string root, string screenshots, int gameId, Action<bool,string> check, Func<Task> layout)
     {
