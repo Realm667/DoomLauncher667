@@ -74,13 +74,18 @@ public sealed partial class MainPage
 
     private void LayoutCollectionToolbar(double width)
     {
-        if (width <= 0 || CollectionToolbarTrailing is null) return;
-        var stacked = width < (_selectedCollectionGroup is null ? 720 : 980);
+        if (width <= 0 || CollectionToolbarTrailing is null || CollectionsViewTools is null) return;
+        var showingDetail = _selectedCollectionGroup is not null;
+        var stacked = width < (showingDetail ? 980 : 720);
         Grid.SetRow(CollectionToolbarTrailing, stacked ? 1 : 0);
         Grid.SetColumn(CollectionToolbarTrailing, stacked ? 0 : 1);
         Grid.SetColumnSpan(CollectionToolbarTrailing, stacked ? 2 : 1);
         CollectionToolbarTrailing.HorizontalAlignment = stacked ? HorizontalAlignment.Left : HorizontalAlignment.Right;
         CollectionToolbarTrailing.MaxWidth = width;
+        var splitGroups = showingDetail && width < 790;
+        Grid.SetRow(CollectionsViewTools, splitGroups ? 1 : 0);
+        Grid.SetColumn(CollectionsViewTools, showingDetail && !splitGroups ? 1 : 0);
+        CollectionToolbarTrailing.ColumnSpacing = showingDetail && !splitGroups ? 12 : 0;
     }
 
     private void LibraryTable_SizeChanged(object sender, SizeChangedEventArgs args) =>

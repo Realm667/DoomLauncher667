@@ -763,8 +763,16 @@
                             FontFamily="{Binding Source={StaticResource DoomThemeAppearance}, Path=BodyFont}" TextWrapping="Wrap" />
                     </StackPanel>
                 </Grid>
-                <local:WrapPanel x:Name="CollectionToolbarTrailing" Grid.Column="1" Spacing="12"
+                <Grid x:Name="CollectionToolbarTrailing" Grid.Column="1" ColumnSpacing="12" RowSpacing="8"
                     HorizontalAlignment="Right" VerticalAlignment="Center">
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="Auto" />
+                    </Grid.RowDefinitions>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto" />
+                        <ColumnDefinition Width="Auto" />
+                    </Grid.ColumnDefinitions>
                     <local:WrapPanel x:Name="CollectionActionToolbar" Spacing="8" Visibility="Collapsed">
                         <Button x:Name="CompactCollectionDetailsButton" Height="40" Content="{Binding Details}"
                             Click="CompactDetails_Click" Visibility="Collapsed" />
@@ -796,7 +804,7 @@
                             </DropDownButton.Flyout>
                         </DropDownButton>
                     </local:WrapPanel>
-                    <local:WrapPanel x:Name="CollectionsViewTools" Spacing="8">
+                    <local:WrapPanel x:Name="CollectionsViewTools" Grid.Column="1" Spacing="8">
                         <ComboBox
                             x:Name="CollectionSortOrderBox"
                             Width="170"
@@ -874,7 +882,7 @@
                             Value="{Binding CardWidth, Source={StaticResource CollectionDetailTileLayout}, Mode=OneWay}"
                             ValueChanged="TileSizeSlider_ValueChanged" />
                     </local:WrapPanel>
-                </local:WrapPanel>
+                </Grid>
             </Grid>
 
             <Grid x:Name="LibraryBody"

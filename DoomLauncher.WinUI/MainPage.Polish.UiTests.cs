@@ -1279,6 +1279,8 @@ public sealed partial class MainPage
     private async Task VerifySharedTableLayoutsAsync(string screenshots, Action<bool,string> check, Func<Task> layout)
     {
         var oldWidth = Width;
+        var window = _app.MainWindow!.AppWindow;
+        var oldWindowSize = window.Size;
         var oldSelection = ViewModel.SelectedGame.GameFileId;
         var oldCollectionList = _showCollectionDetailList;
         var oldLibraryList = _showList;
@@ -1289,6 +1291,8 @@ public sealed partial class MainPage
             foreach (var (width, theme) in new[] { (760, "windows-3.11"), (1024, "Light"), (1600, "Dark") })
             {
                 ThemeManager.Apply(this, theme);
+                window.Resize(new Windows.Graphics.SizeInt32(
+                    (int)Math.Ceiling(width * XamlRoot.RasterizationScale), oldWindowSize.Height));
                 Width = width;
                 ViewModel.SetSection(LibrarySection.Library);
                 ApplyResponsiveLayout();
@@ -1303,14 +1307,22 @@ public sealed partial class MainPage
                 await layout();
                 var leading = CollectionDetailHeading.TransformToVisual(CollectionToolbarHost).TransformPoint(default);
                 var trailing = CollectionToolbarTrailing.TransformToVisual(CollectionToolbarHost).TransformPoint(default);
+                var actions = CollectionActionToolbar.TransformToVisual(CollectionToolbarHost).TransformPoint(default);
+                var view = CollectionsViewTools.TransformToVisual(CollectionToolbarHost).TransformPoint(default);
+                var contentTop = CollectionDetailHost.TransformToVisual(CollectionToolbarHost).TransformPoint(default).Y;
                 var stacked = CollectionToolbarHost.ActualWidth < 980;
+                var splitGroups = CollectionToolbarHost.ActualWidth < 790;
                 check(CollectionOverviewActions.Visibility == Visibility.Collapsed && CollectionActionToolbar.Visibility == Visibility.Visible
                     && CollectionSortOrderBox.Visibility == Visibility.Visible && CollectionDetailTileSizeSlider.Visibility == Visibility.Visible
                     && CollectionTileSizeSlider.Visibility == Visibility.Collapsed
                     && CollectionManagementButton.Flyout is MenuFlyout menu && menu.Items.Count == 4
                     && trailing.X >= -1 && trailing.X + CollectionToolbarTrailing.ActualWidth <= CollectionToolbarHost.ActualWidth + 1
                     && (stacked ? trailing.Y >= leading.Y + CollectionDetailHeading.ActualHeight
-                        : trailing.X >= leading.X + CollectionDetailHeading.ActualWidth),
+                        : trailing.X >= leading.X + CollectionDetailHeading.ActualWidth)
+                    && (splitGroups ? view.Y >= actions.Y + CollectionActionToolbar.ActualHeight
+                        : view.X >= actions.X + CollectionActionToolbar.ActualWidth)
+                    && view.Y + CollectionsViewTools.ActualHeight < contentTop
+                    && actions.Y + CollectionActionToolbar.ActualHeight < contentTop,
                     $"Collection actions and view controls stay grouped and inside the toolbar at {width} DIP");
                 if (width == 760 || width == 1600)
                     await CapturePolishAsync(Path.Combine(screenshots, $"collection-toolbar-{width}.png"), 1);
@@ -1332,6 +1344,7 @@ public sealed partial class MainPage
             UpdateCollectionsViewControls();
             ThemeManager.Apply(this, "Dark");
             Width = oldWidth;
+            window.Resize(oldWindowSize);
             ViewModel.SetSection(LibrarySection.Library);
             if (!oldLibraryList) ViewModeButton_Click(this, new RoutedEventArgs());
             ViewModel.SelectGame(oldSelection);
