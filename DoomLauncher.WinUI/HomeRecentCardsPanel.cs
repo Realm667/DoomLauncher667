@@ -36,11 +36,14 @@ public sealed class HomeRecentCardsPanel : Panel
         var height = Math.Max(0, (finalSize.Height - (rows - 1) * RowGap) / rows);
         if (Children.Count < 4)
             height = Math.Min(height, Math.Max(MinRowHeight, Children.Max(child => child.DesiredSize.Height)));
+        var scale = XamlRoot?.RasterizationScale ?? 1;
+        double Snap(double position) => Math.Round(position * scale) / scale;
         for (var index = 0; index < Children.Count; index++)
         {
             var x = (index % columns) * (width + ColumnGap);
             var y = (index / columns) * (height + RowGap);
-            Children[index].Arrange(new Rect(x, y, width, height));
+            var top = Snap(y);
+            Children[index].Arrange(new Rect(x, top, width, Snap(y + height) - top));
         }
         return finalSize;
     }
