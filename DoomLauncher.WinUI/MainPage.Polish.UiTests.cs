@@ -364,7 +364,6 @@ public sealed partial class MainPage
             check(mapOffer?.PrimaryButtonText == Strings["MapCaptureAction"] && mapOffer.CloseButtonText == Strings["MapCaptureLater"],
                 "A newly imported mod with maps offers optional background preview capture");
             mapOffer!.Hide(); await offer;
-            await VerifyBulkMapPreviewsAsync(root, mapInput, previewPath, iwad.IwadId, check, layout);
             File.Delete(Path.Combine(uzdoomDirectory, "uzdoom.exe"));
             var placeholderSettings = await _app.NativeLibraryService.LoadSettingsAsync();
             var expectedPlaceholder = new Uri(SqliteLibraryCatalog.ResolvePlaceholderArtwork(
@@ -503,6 +502,14 @@ public sealed partial class MainPage
             check(File.Exists(galleryMedia.Screenshots[0].FullPath) && File.Exists(otherPreviewPath)
                 && (await _app.NativeLibraryService.LoadGameMediaAsync(mapEntry.GameFileId)).Screenshots.Count == 1,
                 "Cancelling a selected screenshot batch leaves its files and library entries intact");
+            var fixtureEngine = Path.Combine(uzdoomDirectory, "uzdoom.exe");
+            await File.WriteAllBytesAsync(fixtureEngine, [0]);
+            try
+            {
+                await VerifyBulkMapPreviewsAsync(root, mapInput, otherPreviewPath,
+                    iwad.IwadId ?? throw new InvalidOperationException("The bulk-preview fixture requires an installed game."), check, layout);
+            }
+            finally { File.Delete(fixtureEngine); }
             var generatedFolder = Path.Combine(root, "Data", "Mods", "Generated");
             Directory.CreateDirectory(generatedFolder);
             var generatedPath = Path.Combine(generatedFolder, "ui-generated.wad");
