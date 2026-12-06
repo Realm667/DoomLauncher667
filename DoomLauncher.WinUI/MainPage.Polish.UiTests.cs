@@ -1672,6 +1672,7 @@ public sealed partial class MainPage
         finally
         {
             ViewModel.SetSection(LibrarySection.Collections);
+            CollectionBackButton_Click(this, new RoutedEventArgs());
             var existing = await _app.NativeLibraryService.LoadGameCollectionsAsync(imported.GameFileId);
             var tag = existing.Collections.FirstOrDefault(item => item.Name == title);
             if (tag is not null) await ViewModel.DeleteCollectionAsync(tag.TagId);
