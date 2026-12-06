@@ -144,18 +144,35 @@ public sealed partial class MainPage
     private async Task ShowBulkEditAsync()
     {
         var all = ViewModel.CatalogItems.Where(item => item.Category == "Mod").OrderBy(item => item.Title, StringComparer.CurrentCultureIgnoreCase).ToArray();
-        var selected = new HashSet<int>(); var filter = new TextBox { PlaceholderText = Strings["Filter"] };
-        var list = new ListView { ItemsSource = all, DisplayMemberPath = nameof(LibraryItem.Title), Height = 340, SelectionMode = ListViewSelectionMode.Multiple };
+        var selected = new HashSet<int>();
+        var filter = new TextBox { Name = "BulkEditFilter", PlaceholderText = Strings["Filter"] };
+        var list = new ListView { Name = "BulkEditItems", ItemsSource = all, DisplayMemberPath = nameof(LibraryItem.Title), Height = 340, SelectionMode = ListViewSelectionMode.Multiple };
+        var selectAll = new Button { Content = Strings["SelectAllVisible"] };
+        selectAll.Click += (_, _) => list.SelectAll();
+        var choose = FeatureDialog(Strings["BulkEdit"], new StackPanel { Width = 600, Spacing = 10, Children = { filter, selectAll, list } }, Strings["Next"]);
+        choose.SecondaryButtonText = Strings["MapCaptureAction"];
+        choose.IsPrimaryButtonEnabled = choose.IsSecondaryButtonEnabled = false;
         var replacing = false;
-        list.SelectionChanged += (_, args) => { if (replacing) return; foreach (var item in args.AddedItems.OfType<LibraryItem>()) selected.Add(item.GameFileId); foreach (var item in args.RemovedItems.OfType<LibraryItem>()) selected.Remove(item.GameFileId); };
+        list.SelectionChanged += (_, args) =>
+        {
+            if (replacing) return;
+            foreach (var item in args.AddedItems.OfType<LibraryItem>()) selected.Add(item.GameFileId);
+            foreach (var item in args.RemovedItems.OfType<LibraryItem>()) selected.Remove(item.GameFileId);
+            choose.IsPrimaryButtonEnabled = choose.IsSecondaryButtonEnabled = selected.Count > 0;
+        };
         filter.TextChanged += (_, _) =>
         {
             replacing = true; list.ItemsSource = all.Where(item => item.Title.Contains(filter.Text, StringComparison.CurrentCultureIgnoreCase)).ToArray();
             foreach (var item in list.Items.OfType<LibraryItem>().Where(item => selected.Contains(item.GameFileId))) list.SelectedItems.Add(item); replacing = false;
         };
-        var selectAll = new Button { Content = Strings["SelectAllVisible"] }; selectAll.Click += (_, _) => list.SelectAll();
-        var choose = FeatureDialog(Strings["BulkEdit"], new StackPanel { Width = 600, Spacing = 10, Children = { filter, selectAll, list } }, Strings["Next"]);
-        if (await choose.ShowAsync() != ContentDialogResult.Primary || selected.Count == 0) return;
+        var action = await choose.ShowAsync();
+        if (selected.Count == 0) return;
+        if (action == ContentDialogResult.Secondary)
+        {
+            await CaptureMapPreviewsAsync(all.Where(item => selected.Contains(item.GameFileId)).ToArray());
+            return;
+        }
+        if (action != ContentDialogResult.Primary) return;
         var settings = await ViewModel.LoadNativeSettingsAsync(_loadCancellation.Token);
         var source = new ComboBox { Header = Strings["SourcePort"], ItemsSource = new[] { new NativeChoice(-1, Strings["KeepExisting"]), new(null, Strings["Automatic"]) }.Concat(settings.SourcePorts.Where(item => item.Id.HasValue)).ToArray(), DisplayMemberPath = "Name", SelectedIndex = 0, HorizontalAlignment = HorizontalAlignment.Stretch };
         var iwad = new ComboBox { Header = Strings.Iwad, ItemsSource = new[] { new NativeChoice(-1, Strings["KeepExisting"]), new(null, Strings["Automatic"]) }.Concat(ViewModel.ModIwadChoices(settings.Iwads, null).Where(item => item.Id.HasValue)).ToArray(), DisplayMemberPath = "Name", SelectedIndex = 0, HorizontalAlignment = HorizontalAlignment.Stretch };

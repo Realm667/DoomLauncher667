@@ -88,9 +88,8 @@ public sealed partial class MainPage
 
     private async Task CaptureMapPreviewsAsync(IReadOnlyList<LibraryItem> games)
     {
+        if (games.Count == 0) return;
         var title = Strings["MapCaptureAction"];
-        var outcomes = new List<string>();
-        var completedGames = 0;
         using var cancellation = CancellationTokenSource.CreateLinkedTokenSource(_loadCancellation.Token);
         var token = cancellation.Token;
         if (!await _app.LaunchService.IsMapPreviewSourcePortAvailableAsync(token))
@@ -98,52 +97,104 @@ public sealed partial class MainPage
             await ShowMapPreviewSetupAsync();
             return;
         }
-        foreach (var game in games)
+
+        var outcomes = new string?[games.Count];
+        var completedGames = 0;
+        var completedMaps = 0;
+        var totalMaps = 0;
+        var status = Strings["MapCapturePreparing"];
+        string EntryStatus(int index) => games.Count == 1 ? games[index].Title
+            : _app.Localization.Format("MapCaptureBatchProgress", index + 1, games.Count, games[index].Title);
+        void SetOutcome(int index, string detail) => outcomes[index] = $"{games[index].Title} · {detail}";
+        try
         {
-            if (token.IsCancellationRequested) break;
-            var status = game.Title;
-            try
+            await RunProgressDialogAsync(title, status, async (IProgress<double> percent) =>
             {
-                var result = await RunProgressDialogAsync(title, game.Title, async percent =>
+                var prepared = new List<(int Index, string Archive, string[] Maps)>();
+                for (var index = 0; index < games.Count; index++)
                 {
-                    var archive = await _app.NativeLibraryService.ResolveManagedGameFileAsync(game.GameFileId, token);
-                    if (archive is null || !File.Exists(archive)) throw new FileNotFoundException(Strings["ArchiveMissing"]);
-                    var progress = new Progress<MapPreviewCaptureProgress>(update =>
+                    token.ThrowIfCancellationRequested();
+                    status = EntryStatus(index) + Environment.NewLine + Strings["MapCapturePreparing"];
+                    percent.Report(0);
+                    var gameFileId = games[index].GameFileId;
+                    try
                     {
-                        status = game.Title + Environment.NewLine + _app.Localization.Format("MapCaptureProgress", update.Completed, update.Total);
-                        percent.Report(update.Total == 0 ? 0 : 100d * update.Completed / update.Total);
-                    });
-                    return await Task.Run(async () =>
+                        var input = await Task.Run(async () =>
+                        {
+                            var archive = await _app.NativeLibraryService.ResolveManagedGameFileAsync(gameFileId, token);
+                            if (archive is null || !File.Exists(archive)) throw new FileNotFoundException(Strings["ArchiveMissing"]);
+                            var maps = await MapBrowserService.ReadAsync(archive, doomGame: false, token);
+                            return (Archive: archive, Maps: maps.Select(map => map.Name).Distinct(StringComparer.OrdinalIgnoreCase).ToArray());
+                        }, token);
+                        if (input.Maps.Length == 0) SetOutcome(index, Strings["NoMaps"]);
+                        else prepared.Add((index, input.Archive, input.Maps));
+                    }
+                    catch (Exception error) when (error is not OperationCanceledException)
                     {
-                        var maps = await MapBrowserService.ReadAsync(archive, doomGame: false, token);
-                        if (maps.Count == 0) return new MapPreviewCaptureResult(0, 0);
-                        return await _app.LaunchService.CaptureMapPreviewsAsync(new GameLaunchRequest(game.GameFileId, game.Title),
-                            archive, maps.Select(map => map.Name).ToArray(), progress, token);
-                    }, token);
-                }, () => status, cancellation);
-                var detail = result.Total == 0 ? Strings["NoMaps"]
-                    : _app.Localization.Format("MapCaptureProgress", result.Completed, result.Total);
-                if (result.Total > 0 && result.Completed == result.Total) completedGames++;
-                outcomes.Add($"{game.Title} · {detail}");
-            }
-            catch (OperationCanceledException) when (token.IsCancellationRequested) { break; }
-            catch (MissingLaunchDefinitionException error)
-            {
-                if (error.LocalizationKey == "MapCaptureMissingUZDoom")
-                {
-                    await ShowMapPreviewSetupAsync();
-                    break;
+                        SetOutcome(index, error.Message);
+                    }
                 }
-                outcomes.Add(Strings[error.LocalizationKey]);
-            }
-            catch (Exception error) { outcomes.Add($"{game.Title} · {error.Message}"); }
-            finally
-            {
-                if (ReferenceEquals(ViewModel.SelectedGame, game)) await RefreshSidebarMapPreviewsAsync(game);
-            }
+
+                totalMaps = prepared.Sum(input => input.Maps.Length);
+                foreach (var (index, archive, maps) in prepared)
+                {
+                    token.ThrowIfCancellationRequested();
+                    var game = games[index];
+                    var before = completedMaps;
+                    void Report(int count)
+                    {
+                        completedMaps = before + count;
+                        status = EntryStatus(index) + Environment.NewLine + _app.Localization.Format("MapCaptureProgress", completedMaps, totalMaps);
+                        percent.Report(100d * completedMaps / totalMaps);
+                    }
+                    Report(0);
+                    var acceptingProgress = true;
+                    try
+                    {
+                        var progress = new Progress<MapPreviewCaptureProgress>(update =>
+                        {
+                            if (acceptingProgress) Report(update.Completed);
+                        });
+                        var result = await Task.Run(() => _app.LaunchService.CaptureMapPreviewsAsync(
+                            new GameLaunchRequest(game.GameFileId, game.Title), archive, maps, progress, token), token);
+                        Report(result.Completed);
+                        if (result.Completed == result.Total) completedGames++;
+                        SetOutcome(index, _app.Localization.Format("MapCaptureProgress", result.Completed, result.Total));
+                    }
+                    catch (MissingLaunchDefinitionException error) when (error.LocalizationKey != "MapCaptureMissingUZDoom")
+                    {
+                        SetOutcome(index, Strings[error.LocalizationKey]);
+                    }
+                    catch (Exception error) when (error is not (OperationCanceledException or MissingLaunchDefinitionException))
+                    {
+                        SetOutcome(index, error.Message);
+                    }
+                    finally { acceptingProgress = false; }
+                }
+                return completedGames;
+            }, () => status, cancellation);
         }
-        if (outcomes.Count > 0 && !_loadCancellation.IsCancellationRequested)
-            ShowMapPreviewFeedback(string.Join(Environment.NewLine, outcomes), completedGames == games.Count);
+        catch (OperationCanceledException) when (token.IsCancellationRequested) { }
+        catch (MissingLaunchDefinitionException error) when (error.LocalizationKey == "MapCaptureMissingUZDoom")
+        {
+            if (!_loadCancellation.IsCancellationRequested) await ShowMapPreviewSetupAsync();
+        }
+        finally
+        {
+            var selected = ViewModel.SelectedGame;
+            if (games.Any(game => game.GameFileId == selected.GameFileId)) await RefreshSidebarMapPreviewsAsync(selected);
+        }
+
+        if (_loadCancellation.IsCancellationRequested) return;
+        var report = outcomes.OfType<string>().ToList();
+        if (token.IsCancellationRequested) report.Insert(0, Strings["Cancelled"]);
+        if (games.Count > 1 && report.Count > 0)
+        {
+            var summary = _app.Localization.Format("MapCaptureBatchSummary", completedGames, games.Count);
+            var maps = totalMaps > 0 ? " · " + _app.Localization.Format("MapCaptureProgress", completedMaps, totalMaps) : string.Empty;
+            report.Insert(0, summary + maps);
+        }
+        if (report.Count > 0) ShowMapPreviewFeedback(string.Join(Environment.NewLine, report), completedGames == games.Count);
     }
 
     private void ShowMapPreviewFeedback(string message, bool complete)

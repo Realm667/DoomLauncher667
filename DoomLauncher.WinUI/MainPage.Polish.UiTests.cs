@@ -364,6 +364,7 @@ public sealed partial class MainPage
             check(mapOffer?.PrimaryButtonText == Strings["MapCaptureAction"] && mapOffer.CloseButtonText == Strings["MapCaptureLater"],
                 "A newly imported mod with maps offers optional background preview capture");
             mapOffer!.Hide(); await offer;
+            await VerifyBulkMapPreviewsAsync(root, mapInput, previewPath, iwad.IwadId, check, layout);
             File.Delete(Path.Combine(uzdoomDirectory, "uzdoom.exe"));
             var placeholderSettings = await _app.NativeLibraryService.LoadSettingsAsync();
             var expectedPlaceholder = new Uri(SqliteLibraryCatalog.ResolvePlaceholderArtwork(
