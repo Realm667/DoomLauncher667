@@ -1480,6 +1480,30 @@ public sealed partial class MainPage
             check(PackageSelector.ActualHeight > DiscoverCollectionsPane.ActualHeight / 2 &&
                   PackageSelector.ContainerFromIndex(4) is ListViewItem,
                 "The collection list uses the available height and presents multiple rows without opening a picker");
+            var archiveHeading = (FrameworkElement)DiscoverLoadingPanel.Parent;
+            var headingMinimum = archiveHeading.MinHeight;
+            var statusText = PackageListStatus.Text;
+            double Top(FrameworkElement element) => element.TransformToVisual(DiscoverHost).TransformPoint(default).Y;
+            var paneTop = Top(DiscoverCollectionsPane);
+            var listHeight = PackageSelector.ActualHeight;
+            var importBottom = Top(ImportRepositoryPackage) + ImportRepositoryPackage.ActualHeight;
+            try
+            {
+                archiveHeading.MinHeight = archiveHeading.ActualHeight + 48;
+                await layout();
+                check(Math.Abs(Top(DiscoverCollectionsPane) - paneTop) < 1 && Math.Abs(PackageSelector.ActualHeight - listHeight) < 1,
+                    "A taller archive heading leaves the collection sidebar in place");
+                SetPackageListStatus("Checking installed archives…\nSecond line\nThird line");
+                check(await WaitForLayoutAsync(() => PackageSelector.ActualHeight < listHeight
+                    && Math.Abs(Top(ImportRepositoryPackage) + ImportRepositoryPackage.ActualHeight - importBottom) < 1),
+                    "Wrapped status text takes space from the list while the import action stays pinned");
+            }
+            finally
+            {
+                archiveHeading.MinHeight = headingMinimum;
+                SetPackageListStatus(statusText);
+                await layout();
+            }
             PackageSelector.SelectedItem = missing;
             check(await WaitForLayoutAsync(() => HasSelectedArtwork(missing))
                 && ImportRepositoryPackage.IsEnabled,
