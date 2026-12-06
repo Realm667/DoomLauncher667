@@ -64,7 +64,7 @@ public sealed partial class MainPage
                 && FeedbackBar.Message.Contains(_app.Localization.Format("MapCaptureProgress", 4, 4), StringComparison.Ordinal)
                 && !FeedbackBar.Message.Contains("Unselected", StringComparison.Ordinal)
                 && !Directory.Exists(entries[2].Cache),
-                "The map preview batch reports all four completed maps from only the two selected mods");
+                $"The map preview batch reports all four completed maps from only the two selected mods ({FeedbackBar.IsOpen}, {FeedbackBar.Title}, {FeedbackBar.Message})");
             var original = File.ReadAllBytes(preview);
             check(entries.Take(2).All(item => MapPreviewCapture.ImageFiles(item.Cache).Count == 2
                 && MapPreviewCapture.ImageFiles(item.Cache).All(file => File.ReadAllBytes(file).SequenceEqual(original)))

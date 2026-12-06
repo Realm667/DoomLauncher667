@@ -375,6 +375,12 @@ public sealed class NativeGameLaunchService(
         IReadOnlyList<string> maps, IProgress<MapPreviewCaptureProgress> progress, CancellationToken token)
     {
         var destination = GetMapPreviewDirectory(request.GameFileId, archivePath);
+        if (MapPreviewCapture.GetCachedResult(destination, maps) is { } cached)
+        {
+            token.ThrowIfCancellationRequested();
+            progress.Report(new(cached.Completed, cached.Total));
+            return cached;
+        }
         var plan = await BuildPlanAsync(request, token, capturePreviews: true).ConfigureAwait(false);
         try
         {

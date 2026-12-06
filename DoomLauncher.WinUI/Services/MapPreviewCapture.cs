@@ -41,11 +41,21 @@ internal static class MapPreviewCapture
     private static bool IsMapName(string map) => map.Length is > 0 and <= 8
         && map.All(character => char.IsAsciiLetterOrDigit(character) || character == '_');
 
+    private static string[] CaptureNames(IReadOnlyList<string> maps) =>
+        maps.Select(map => map.ToUpperInvariant()).Distinct().ToArray();
+
+    internal static MapPreviewCaptureResult? GetCachedResult(string directory, IReadOnlyList<string> maps)
+    {
+        var allNames = CaptureNames(maps);
+        var names = allNames.Where(IsMapName).ToArray();
+        return names.All(map => File.Exists(ImagePath(directory, map))) ? new(names.Length, allNames.Length) : null;
+    }
+
     internal static async Task<MapPreviewCaptureResult> RunAsync(string executable, IReadOnlyList<string> launchArguments,
         string scratch, string destination, IReadOnlyList<string> maps, IProgress<MapPreviewCaptureProgress> progress,
         CancellationToken cancellationToken)
     {
-        var allNames = maps.Select(map => map.ToUpperInvariant()).Distinct().ToArray();
+        var allNames = CaptureNames(maps);
         var names = allNames.Where(IsMapName).ToArray();
         var missing = names.Where(map => !File.Exists(ImagePath(destination, map))).ToArray();
         var completed = names.Length - missing.Length;

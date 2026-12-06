@@ -51,9 +51,10 @@ internal static class MapPreviewEngineTests
         var bytes = images.Sum(path => new FileInfo(path).Length);
         Console.WriteLine($"PASS 32 distinct JPEGs, 32 progress updates, {clock.Elapsed.TotalSeconds:F2}s, {bytes:N0} bytes. {scratch}");
         var cacheProgress = new CaptureProgress();
-        var cached = await MapPreviewCapture.RunAsync("not used", [], scratch, artwork, maps, cacheProgress, timeout.Token);
+        var cached = await launcher.CaptureMapPreviewsAsync(request with { IwadId = -1 }, mod.DestinationPath,
+            maps, cacheProgress, timeout.Token);
         if (cached != result || !cacheProgress.Completed.SequenceEqual([32]))
-            throw new InvalidOperationException("Expected complete cached previews without restarting UZDoom.");
+            throw new InvalidOperationException("Expected complete cached previews without preparing a new launch.");
 
         await using var connection = new SqliteConnection(new SqliteConnectionStringBuilder { DataSource = db }.ToString());
         await connection.OpenAsync();
