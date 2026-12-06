@@ -55,12 +55,12 @@ public sealed partial class MainPage
         ViewModel.SelectGame(survivor.GameFileId);
         SyncSelection();
         LibraryTools_Opening(LibraryToolsButton.Flyout!, new object());
-        check(HideTrashMenuItem.Text == Strings["HideTrash"] && !HideTrashMenuItem.IsChecked,
+        check(HideTrashMenuItem.Text == Strings["HideTrash"],
             "The shared Library tools menu offers Hide trash");
-        HideTrashMenuItem.IsChecked = true;
         HideTrash_Click(HideTrashMenuItem, new RoutedEventArgs());
-        await WaitForAsync(() => ViewModel.HideTrash && !ViewModel.Games.Contains(item),
-            "Hide trash removes the marked row");
+        await WaitForAsync(() => ViewModel.HideTrash && !ViewModel.Games.Contains(item)
+            && HideTrashMenuItem.Text == Strings["ShowTrash"],
+            "Hide trash removes the marked row and offers Show trash afterwards");
         check(ViewModel.SelectedGame.GameFileId == survivor.GameFileId
             && ViewModel.CollectionGroups.Single(collection => collection.Title == group.Title).Items.All(game => game.GameFileId != item.GameFileId),
             "Filtering preserves an unmarked selection and hides the item in Collections");

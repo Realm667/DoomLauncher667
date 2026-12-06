@@ -130,6 +130,10 @@ public sealed partial class MainPage
                 && libraryTools.Items.Contains(ScanModsMenuItem)
                 && KeyboardAccelerators.Any(shortcut => shortcut.Key == Windows.System.VirtualKey.F5),
                 "Library Tools groups file and URL imports, package operations and Scan Mods");
+            check(libraryTools.Items.Count(item => item is MenuFlyoutSeparator) == 1
+                && FindDescendant<FrameworkElement>(ScanModsMenuItem, "IconRoot") is { } menuIcon
+                && menuIcon.TransformToVisual(ScanModsMenuItem).TransformPoint(default).X < 24,
+                "Library Tools uses one group divider and a compact left icon inset");
             libraryTools.Hide();
             await layout();
             ImportUrlButton_Click(urlMenuItem, new RoutedEventArgs());
@@ -499,6 +503,22 @@ public sealed partial class MainPage
             ViewModel.SetSection(LibrarySection.Generate);
             RestoreActiveNavigationSelection();
             await layout();
+            await RefreshObsidianDetectionAsync();
+            check(ObsidianStatusIcon.Glyph == "\uE7BA", "Generate shows a warning when Obsidian is missing");
+            var obsidianFixture = Path.Combine(_app.ObsidianService.InstallDirectory, "obsidian.exe");
+            File.Copy(Path.Combine(root, "DoomLauncher667.exe"), obsidianFixture);
+            try
+            {
+                await RefreshObsidianDetectionAsync();
+                check(GenerateObsidianButton.IsEnabled && ObsidianStatusIcon.Glyph == "\uE73E"
+                    && ObsidianStatusIcon.Foreground is SolidColorBrush status && status.Color == BrushColor("DoomSuccessBrush"),
+                    "Generate shows a themed checkmark when Obsidian is ready");
+            }
+            finally
+            {
+                File.Delete(obsidianFixture);
+                await RefreshObsidianDetectionAsync();
+            }
             GenerateScrollViewer.ChangeView(null, 10000, null, true);
             await layout();
             check(GeneratedModsList.Items.OfType<LibraryItem>().Any(item => item.GameFileId == generated.GameFileId)
@@ -1277,6 +1297,23 @@ public sealed partial class MainPage
                 CheckColumns(LibraryHeaderColumns, libraryRow, "Library", width, theme);
 
                 ViewModel.SetSection(LibrarySection.Collections);
+                _showCollectionDetailList = false;
+                OpenCollectionGroup(collection);
+                ApplyResponsiveLayout();
+                await layout();
+                var leading = CollectionDetailHeading.TransformToVisual(CollectionToolbarHost).TransformPoint(default);
+                var trailing = CollectionToolbarTrailing.TransformToVisual(CollectionToolbarHost).TransformPoint(default);
+                var stacked = CollectionToolbarHost.ActualWidth < 980;
+                check(CollectionOverviewActions.Visibility == Visibility.Collapsed && CollectionActionToolbar.Visibility == Visibility.Visible
+                    && CollectionSortOrderBox.Visibility == Visibility.Visible && CollectionDetailTileSizeSlider.Visibility == Visibility.Visible
+                    && CollectionTileSizeSlider.Visibility == Visibility.Collapsed
+                    && CollectionManagementButton.Flyout is MenuFlyout menu && menu.Items.Count == 4
+                    && trailing.X >= -1 && trailing.X + CollectionToolbarTrailing.ActualWidth <= CollectionToolbarHost.ActualWidth + 1
+                    && (stacked ? trailing.Y >= leading.Y + CollectionDetailHeading.ActualHeight
+                        : trailing.X >= leading.X + CollectionDetailHeading.ActualWidth),
+                    $"Collection actions and view controls stay grouped and inside the toolbar at {width} DIP");
+                if (width == 760 || width == 1600)
+                    await CapturePolishAsync(Path.Combine(screenshots, $"collection-toolbar-{width}.png"), 1);
                 _showCollectionDetailList = true;
                 OpenCollectionGroup(collection);
                 ApplyResponsiveLayout();

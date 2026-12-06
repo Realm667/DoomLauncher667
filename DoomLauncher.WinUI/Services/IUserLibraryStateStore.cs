@@ -38,7 +38,8 @@ public sealed record UserLibraryState(
     bool HideTrash = false,
     double? HomeTileWidth = null,
     double? CollectionTileWidth = null,
-    bool UseOriginalAchievementArtwork = false)
+    bool UseOriginalAchievementArtwork = false,
+    double? CollectionDetailTileWidth = null)
 {
     public static IReadOnlyList<string> DefaultVisibleColumns { get; } =
     [

@@ -456,6 +456,9 @@ public sealed partial class MainPage
         if (CollectionWorkspace is null)
             return;
         var showingDetail = _selectedCollectionGroup is not null;
+        CollectionOverviewActions.Visibility = showingDetail ? Visibility.Collapsed : Visibility.Visible;
+        CollectionDetailHeading.Visibility = CollectionActionToolbar.Visibility =
+            showingDetail ? Visibility.Visible : Visibility.Collapsed;
         if (showingDetail)
             FindName(_showCollectionDetailList ? nameof(CollectionListDetailsPane) : nameof(CollectionGridDetailsPane));
         CollectionListHost.Visibility = !showingDetail && _showCollectionList
@@ -489,7 +492,9 @@ public sealed partial class MainPage
         CollectionColumnsButton.Visibility = activeList
             ? Visibility.Visible
             : Visibility.Collapsed;
-        CollectionTileSizeSlider.IsEnabled = !activeList;
+        CollectionSortOrderBox.Visibility = showingDetail || activeList ? Visibility.Visible : Visibility.Collapsed;
+        CollectionTileSizeSlider.Visibility = !activeList && !showingDetail ? Visibility.Visible : Visibility.Collapsed;
+        CollectionDetailTileSizeSlider.Visibility = !activeList && showingDetail ? Visibility.Visible : Visibility.Collapsed;
         CollapseAllCollectionsButton.Visibility =
             !showingDetail && _showCollectionList
                 ? Visibility.Visible
@@ -500,6 +505,7 @@ public sealed partial class MainPage
             : _app.Localization.Get("ListActivation");
         AutomationProperties.SetName(CollectionsViewModeButton, action);
         ToolTipService.SetToolTip(CollectionsViewModeButton, action);
+        LayoutCollectionToolbar(CollectionToolbarHost.ActualWidth);
         if (showingDetail)
             SyncSelection();
     }

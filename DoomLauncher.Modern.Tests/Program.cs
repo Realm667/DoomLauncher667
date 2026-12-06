@@ -707,6 +707,10 @@ try
         await File.WriteAllTextAsync(statePath, """{"FavoriteGameFileIds":[]}""");
         Check((await stateStore.LoadAsync()).TileWidth is null,
             "Vorhandene Einstellungen ohne Kachelgröße bleiben lesbar");
+        await File.WriteAllTextAsync(statePath, """{"CollectionTileWidth":184}""");
+        var legacyCollectionWidth = await stateStore.LoadAsync();
+        Check(legacyCollectionWidth.CollectionTileWidth == 184 && legacyCollectionWidth.CollectionDetailTileWidth is null,
+            "Die bisherige Kachelgröße bleibt als Vorgabe für Collection-Details lesbar");
         await stateStore.SaveAsync(UserLibraryState.Empty with
         {
             CollapsedCollectionNames = new HashSet<string>(
@@ -723,6 +727,7 @@ try
             TileWidth = 232,
             HomeTileWidth = 248,
             CollectionTileWidth = 184,
+            CollectionDetailTileWidth = 216,
         });
         var restoredState = await new JsonUserLibraryStateStore().LoadAsync();
         Check(
@@ -740,8 +745,9 @@ try
             restoredState.WindowWidth == 1280
             && restoredState.WindowHeight == 760,
             "Die Fenstergröße wird portabel und persistent gespeichert");
-        Check(restoredState.TileWidth == 232 && restoredState.HomeTileWidth == 248 && restoredState.CollectionTileWidth == 184,
-            "Die Kachelgrößen der drei Bereiche werden portabel und unabhängig gespeichert");
+        Check(restoredState.TileWidth == 232 && restoredState.HomeTileWidth == 248 &&
+            restoredState.CollectionTileWidth == 184 && restoredState.CollectionDetailTileWidth == 216,
+            "Die Kachelgrößen für Home, Library, Collection-Übersicht und Collection-Details werden unabhängig gespeichert");
     }
     finally
     {

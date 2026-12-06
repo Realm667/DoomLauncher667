@@ -62,6 +62,7 @@ public sealed partial class MainPage : Page
             TileLayout.SetWidth(tileWidth);
         HomeTileLayout.SetWidth(_app.InitialUserState.HomeTileWidth ?? TileLayout.CardWidth);
         CollectionTileLayout.SetWidth(_app.InitialUserState.CollectionTileWidth ?? TileLayout.CardWidth);
+        CollectionDetailTileLayout.SetWidth(_app.InitialUserState.CollectionDetailTileWidth ?? CollectionTileLayout.CardWidth);
         ConfigureLibraryReconciliation();
         ConfigureKeyboardNavigation();
         _statusDismissTimer.Interval = TimeSpan.FromSeconds(5);
@@ -108,9 +109,11 @@ public sealed partial class MainPage : Page
     private TileLayout TileLayout => (TileLayout)Resources[nameof(TileLayout)];
     private TileLayout HomeTileLayout => (TileLayout)Resources[nameof(HomeTileLayout)];
     private TileLayout CollectionTileLayout => (TileLayout)Resources[nameof(CollectionTileLayout)];
+    private TileLayout CollectionDetailTileLayout => (TileLayout)Resources[nameof(CollectionDetailTileLayout)];
     internal double TileWidth => TileLayout.CardWidth;
     internal double HomeTileWidth => HomeTileLayout.CardWidth;
     internal double CollectionTileWidth => CollectionTileLayout.CardWidth;
+    internal double CollectionDetailTileWidth => CollectionDetailTileLayout.CardWidth;
     internal CancellationToken LoadToken => _loadCancellation.Token;
     internal bool StartupCancelled => LoadToken.IsCancellationRequested;
     private readonly Dictionary<ComboBoxItem, string> _generatorChoiceKeys = [];
@@ -2104,6 +2107,7 @@ public sealed partial class MainPage : Page
         {
             nameof(HomeTileSizeSlider) => HomeTileLayout,
             nameof(CollectionTileSizeSlider) => CollectionTileLayout,
+            nameof(CollectionDetailTileSizeSlider) => CollectionDetailTileLayout,
             _ => TileLayout,
         };
         if (Math.Abs(layout.CardWidth - args.NewValue) < 0.5)

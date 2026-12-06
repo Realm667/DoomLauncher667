@@ -31,10 +31,7 @@ public sealed partial class MainPage
                     ? Strings["ObsidianDetected"]
                     : _obsidianInstallation.DisplayVersion
                 : Strings["ObsidianNotDetected"];
-            ObsidianStatusIcon.Foreground = (Brush)Application.Current.Resources[
-                _obsidianInstallation.IsAvailable
-                    ? "DoomSuccessBrush"
-                    : "DoomAccentBrush"];
+            UpdateObsidianStatusIcon(_obsidianInstallation.IsAvailable);
             GenerateObsidianButton.IsEnabled = _obsidianInstallation.IsAvailable
                 && _obsidianGenerationCancellation is null;
             ViewModel.SetGenerateSummary(_obsidianInstallation.IsAvailable
@@ -49,9 +46,16 @@ public sealed partial class MainPage
         catch (Exception exception)
         {
             ObsidianVersionText.Text = Strings["ObsidianNotDetected"];
+            UpdateObsidianStatusIcon(false);
             GenerateObsidianButton.IsEnabled = false;
             ViewModel.SetGenerateSummary(exception.Message);
         }
+    }
+
+    private void UpdateObsidianStatusIcon(bool ready)
+    {
+        ObsidianStatusIcon.Glyph = ready ? "\uE73E" : "\uE7BA";
+        ObsidianStatusIcon.Foreground = (Brush)Application.Current.Resources[ready ? "DoomSuccessBrush" : "DoomAccentBrush"];
     }
 
     private async void RefreshObsidianButton_Click(

@@ -29,16 +29,19 @@ public sealed partial class MainPage
     {
         foreach (var item in ((MenuFlyout)sender).Items.OfType<MenuFlyoutItem>().Where(item => item.Tag is string))
             item.Text = Strings[item.Tag.ToString()!];
-        HideTrashMenuItem.IsChecked = ViewModel.HideTrash;
+        UpdateLibraryTrashAction();
         HideTrashMenuItem.Visibility = ViewModel.ActiveSection is LibrarySection.Home or LibrarySection.Collections
             || ViewModel.LibraryVisibility == Visibility.Visible ? Visibility.Visible : Visibility.Collapsed;
     }
 
     private async void HideTrash_Click(object sender, RoutedEventArgs args)
     {
-        await ApplyTrashChangeAsync(() => ViewModel.SetHideTrashAsync(HideTrashMenuItem.IsChecked, _loadCancellation.Token));
-        HideTrashMenuItem.IsChecked = ViewModel.HideTrash;
+        await ApplyTrashChangeAsync(() => ViewModel.SetHideTrashAsync(!ViewModel.HideTrash, _loadCancellation.Token));
+        UpdateLibraryTrashAction();
     }
+
+    private void UpdateLibraryTrashAction() =>
+        HideTrashMenuItem.Text = Strings[ViewModel.HideTrash ? "ShowTrash" : "HideTrash"];
 
     private async void HomeEmptyAction_Click(object sender, RoutedEventArgs args)
     {

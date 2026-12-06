@@ -58,21 +58,29 @@ public sealed partial class MainPage
             await Navigate(LibrarySection.Collections);
             Check(CollectionOverviewHost.Visibility == Visibility.Visible && CollectionGridHost.Visibility == Visibility.Visible
                 && CollectionListHost.Visibility == Visibility.Collapsed, "Collections open in the grid view by default");
+            Check(CollectionOverviewActions.Visibility == Visibility.Visible && CollectionActionToolbar.Visibility == Visibility.Collapsed
+                && CollectionSortOrderBox.Visibility == Visibility.Collapsed && CollectionTileSizeSlider.Visibility == Visibility.Visible
+                && CollectionDetailTileSizeSlider.Visibility == Visibility.Collapsed,
+                "The collection overview shows creation and its own display controls");
             await Navigate(LibrarySection.Library);
-            var originalTileWidths = (Library: TileWidth, Home: HomeTileWidth, Collections: CollectionTileWidth);
+            var originalTileWidths = (Library: TileWidth, Home: HomeTileWidth, Collections: CollectionTileWidth, CollectionDetail: CollectionDetailTileWidth);
             var savedTileWidths = _app.InitialUserState;
             Check((savedTileWidths.HomeTileWidth ?? savedTileWidths.TileWidth) is not { } homeWidth || HomeTileSizeSlider.Value == homeWidth,
                 "Home restores its recorded tile size with the legacy size as fallback");
+            Check(CollectionDetailTileSizeSlider.Value == (savedTileWidths.CollectionDetailTileWidth ?? CollectionTileWidth),
+                "Collection details restore their own tile size or inherit the previous collection size");
             HomeTileSizeSlider.Value = 232;
             LibraryTileSizeSlider.Value = 216;
             CollectionTileSizeSlider.Value = 248;
-            Check(TileWidth == 216 && HomeTileWidth == 232 && CollectionTileWidth == 248
+            CollectionDetailTileSizeSlider.Value = 192;
+            Check(TileWidth == 216 && HomeTileWidth == 232 && CollectionTileWidth == 248 && CollectionDetailTileWidth == 192
                 && LibraryTileSizeSlider.Value == TileWidth && HomeTileSizeSlider.Value == HomeTileWidth
-                && CollectionTileSizeSlider.Value == CollectionTileWidth,
-                "Home, Library and Collections retain independent tile widths");
+                && CollectionTileSizeSlider.Value == CollectionTileWidth && CollectionDetailTileSizeSlider.Value == CollectionDetailTileWidth,
+                "Collection overview and detail sliders retain independent tile widths");
             HomeTileSizeSlider.Value = originalTileWidths.Home;
             LibraryTileSizeSlider.Value = originalTileWidths.Library;
             CollectionTileSizeSlider.Value = originalTileWidths.Collections;
+            CollectionDetailTileSizeSlider.Value = originalTileWidths.CollectionDetail;
             var originalVersionTestSection = ViewModel.ActiveSection;
             var originalVersionTestSelection = ViewModel.SelectedGame.GameFileId;
             var iwadInput = Path.Combine(root, "ui-version-iwad.wad");

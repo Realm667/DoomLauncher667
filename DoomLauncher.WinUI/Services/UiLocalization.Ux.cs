@@ -11,6 +11,7 @@ public sealed partial class UiLocalization
             ["OfflineCollectionCatalog", "Local catalog · /idgames", "Lokaler Katalog · /idgames", "Catalogue local · /idgames", "Catálogo local · /idgames"],
             ["RefreshPackagesText", "Refresh packages", "Packages aktualisieren", "Actualiser les paquets", "Actualizar paquetes"],
             ["DownloadCollection", "Download Collection", "Collection herunterladen", "Télécharger une collection", "Descargar colección"],
+            ["CollectionActions", "Collection actions", "Collection-Aktionen", "Actions de la collection", "Acciones de la colección"],
             ["CollectionEntryCount", "{0} collection entries", "{0} Collection-Einträge", "{0} collections disponibles", "{0} colecciones disponibles"],
             ["OneCollectionEntry", "1 collection entry", "1 Collection-Eintrag", "1 collection disponible", "1 colección disponible"],
             ["CheckingPackages", "Checking installed archives…", "Installierte Archive werden geprüft …", "Vérification des archives installées…", "Comprobando los archivos instalados…"],

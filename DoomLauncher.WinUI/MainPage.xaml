@@ -50,6 +50,7 @@
         <models:TileLayout x:Key="TileLayout" />
         <models:TileLayout x:Key="HomeTileLayout" />
         <models:TileLayout x:Key="CollectionTileLayout" />
+        <models:TileLayout x:Key="CollectionDetailTileLayout" />
         <MenuFlyout
             x:Key="CollectionContextMenu"
             Opening="CollectionContextMenu_Opening">
@@ -269,8 +270,8 @@
                 IsTabStop="False" ToolTipService.ToolTip="{x:Bind Title}" />
         </DataTemplate>
         <DataTemplate x:Key="CollectionModTileTemplate" x:DataType="models:LibraryItem">
-            <ContentControl Width="{Binding CardWidth, Source={StaticResource CollectionTileLayout}}"
-                Height="{Binding CardHeight, Source={StaticResource CollectionTileLayout}}"
+            <ContentControl Width="{Binding CardWidth, Source={StaticResource CollectionDetailTileLayout}}"
+                Height="{Binding CardHeight, Source={StaticResource CollectionDetailTileLayout}}"
                 ContextRequested="LibraryItem_ContextRequested"
                 Content="{x:Bind Self}" ContentTemplate="{StaticResource ModTileContentTemplate}"
                 HorizontalContentAlignment="Stretch" VerticalContentAlignment="Stretch"
@@ -571,8 +572,9 @@
                                 <MenuFlyoutItem.Icon><FontIcon Glyph="&#xE71C;" /></MenuFlyoutItem.Icon>
                             </MenuFlyoutItem>
                             <MenuFlyoutSeparator />
-                            <ToggleMenuFlyoutItem x:Name="HideTrashMenuItem" Tag="HideTrash" Click="HideTrash_Click" />
-                            <MenuFlyoutSeparator />
+                            <MenuFlyoutItem x:Name="HideTrashMenuItem" Tag="HideTrash" Click="HideTrash_Click">
+                                <MenuFlyoutItem.Icon><FontIcon Glyph="&#xE74D;" /></MenuFlyoutItem.Icon>
+                            </MenuFlyoutItem>
                             <MenuFlyoutItem Tag="RandomMod" Click="LibraryTool_Click" />
                             <MenuFlyoutItem Tag="PlayLater" Click="LibraryTool_Click" />
                             <MenuFlyoutItem Tag="BulkEdit" Click="LibraryTool_Click" />
@@ -711,15 +713,23 @@
                 </StackPanel>
             </Grid>
 
-            <Grid
-                Grid.Row="1"
-                HorizontalAlignment="Right"
+            <Grid x:Name="CollectionToolbarHost"
+                Grid.Row="1" ColumnSpacing="14" RowSpacing="8" SizeChanged="CollectionToolbarHost_SizeChanged"
                 Visibility="{x:Bind ViewModel.CollectionsVisibility, Mode=OneWay}">
-                <local:WrapPanel x:Name="CollectionsViewTools" Spacing="8">
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="Auto" />
+                </Grid.RowDefinitions>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
+                <local:WrapPanel x:Name="CollectionOverviewActions" Spacing="8" VerticalAlignment="Center">
                     <Button
                         x:Name="NewCollectionButton"
                         Height="40"
                         Padding="14,6"
+                        Style="{StaticResource AccentButtonStyle}"
                         AutomationProperties.Name="{Binding NewCollection}"
                         Click="NewCollectionButton_Click"
                         ToolTipService.ToolTip="{Binding NewCollection}">
@@ -735,78 +745,135 @@
                         AutomationProperties.Name="{Binding CollapseAllCollections}"
                         Click="CollapseAllCollectionsButton_Click"
                         Content="{Binding CollapseAllCollections}"
-                        ToolTipService.ToolTip="{Binding CollapseAllCollections}" />
-                    <ComboBox
-                        x:Name="CollectionSortOrderBox"
-                        Width="170"
-                        Height="40"
-                        AutomationProperties.Name="{Binding SortLibrary}"
-                        PlaceholderText="{Binding SortOrderPlaceholder}"
-                        SelectedIndex="-1"
-                        SelectionChanged="CollectionSortOrderBox_SelectionChanged">
-                        <ComboBoxItem Content="{Binding Title}" Tag="Title" />
-                        <ComboBoxItem Content="{Binding Author}" Tag="Author" />
-                        <ComboBoxItem Content="{Binding ReleaseDate}" Tag="ReleaseDate" />
-                        <ComboBoxItem Content="{Binding Maps}" Tag="Maps" />
-                        <ComboBoxItem Content="{Binding Rating}" Tag="Rating" />
-                        <ComboBoxItem Content="{Binding Downloaded}" Tag="Downloaded" />
-                        <ComboBoxItem Content="{Binding Playtime}" Tag="Playtime" />
-                        <ComboBoxItem Content="{Binding Finished}" Tag="Finished" />
-                    </ComboBox>
-                    <DropDownButton
-                        x:Name="CollectionColumnsButton"
-                        Width="58"
-                        Height="40"
-                        Padding="9,0"
-                        AutomationProperties.Name="{Binding Columns}"
-                        ToolTipService.ToolTip="{Binding Columns}">
-                        <FontIcon
-                            FontFamily="Segoe Fluent Icons"
-                            FontSize="17"
-                            Glyph="&#xE8A9;" />
-                        <DropDownButton.Flyout>
-                            <MenuFlyout>
-                                <ToggleMenuFlyoutItem x:Name="CollectionArtworkColumnItem" Click="CollectionColumnToggle_Click" IsChecked="True" Tag="Artwork" Text="{Binding Artwork}" />
-                                <ToggleMenuFlyoutItem x:Name="CollectionTitleColumnItem" Click="CollectionColumnToggle_Click" IsChecked="True" Tag="Title" Text="{Binding Title}" />
-                                <ToggleMenuFlyoutItem x:Name="CollectionAuthorColumnItem" Click="CollectionColumnToggle_Click" IsChecked="True" Tag="Author" Text="{Binding Author}" />
-                                <ToggleMenuFlyoutItem x:Name="CollectionReleaseDateColumnItem" Click="CollectionColumnToggle_Click" IsChecked="True" Tag="ReleaseDate" Text="{Binding ReleaseDate}" />
-                                <ToggleMenuFlyoutItem x:Name="CollectionMapsColumnItem" Click="CollectionColumnToggle_Click" IsChecked="True" Tag="Maps" Text="{Binding Maps}" />
-                                <ToggleMenuFlyoutItem x:Name="CollectionRatingColumnItem" Click="CollectionColumnToggle_Click" IsChecked="True" Tag="Rating" Text="{Binding Rating}" />
-                                <ToggleMenuFlyoutItem x:Name="CollectionDownloadedColumnItem" Click="CollectionColumnToggle_Click" IsChecked="True" Tag="Downloaded" Text="{Binding Downloaded}" />
-                                <ToggleMenuFlyoutItem x:Name="CollectionSourcePortColumnItem" Click="CollectionColumnToggle_Click" IsChecked="True" Tag="SourcePort" Text="{Binding SourcePort}" />
-                                <ToggleMenuFlyoutItem x:Name="CollectionPlaytimeColumnItem" Click="CollectionColumnToggle_Click" IsChecked="True" Tag="Playtime" Text="{Binding Playtime}" />
-                                <ToggleMenuFlyoutItem x:Name="CollectionFinishedColumnItem" Click="CollectionColumnToggle_Click" IsChecked="True" Tag="Finished" Text="{Binding Finished}" />
-                                <ToggleMenuFlyoutItem x:Name="CollectionFavoritesColumnItem" Click="CollectionColumnToggle_Click" IsChecked="True" Tag="Favorites" Text="{Binding Favorites}" />
-                            </MenuFlyout>
-                        </DropDownButton.Flyout>
-                    </DropDownButton>
-                    <Button
-                        x:Name="CollectionsViewModeButton"
-                        Width="44"
-                        AutomationProperties.Name="{Binding GridActivation}"
-                        Background="Transparent"
-                        BorderThickness="0"
-                        Click="CollectionsViewModeButton_Click"
-                        ToolTipService.ToolTip="{Binding GridActivation}">
-                        <Button.Resources>
-                            <SolidColorBrush x:Key="ButtonBackgroundPointerOver" Color="Transparent" />
-                            <SolidColorBrush x:Key="ButtonBackgroundPressed" Color="Transparent" />
-                        </Button.Resources>
-                        <FontIcon
-                            x:Name="CollectionsViewModeIcon"
-                            FontFamily="Segoe Fluent Icons"
-                            Glyph="&#xE8FD;" />
+                        ToolTipService.ToolTip="{Binding CollapseAllCollections}" Visibility="Collapsed" />
+                </local:WrapPanel>
+                <Grid x:Name="CollectionDetailHeading" ColumnSpacing="12" VerticalAlignment="Center" Visibility="Collapsed">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto" />
+                        <ColumnDefinition Width="*" />
+                    </Grid.ColumnDefinitions>
+                    <Button Width="42" Height="40" Padding="0" Click="CollectionBackButton_Click"
+                        AutomationProperties.Name="{Binding Collections}" ToolTipService.ToolTip="{Binding Collections}">
+                        <FontIcon Glyph="&#xE72B;" />
                     </Button>
-                    <Slider
-                        x:Name="CollectionTileSizeSlider"
-                        Width="120"
-                        AutomationProperties.Name="{Binding TileSize}"
-                        Maximum="280"
-                        Minimum="144"
-                        StepFrequency="8"
-                        ToolTipService.ToolTip="{Binding TileSize}"
-                        Value="{Binding CardWidth, Source={StaticResource CollectionTileLayout}, Mode=OneWay}"
-                        ValueChanged="TileSizeSlider_ValueChanged" />
+                    <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                        <TextBlock x:Name="CollectionDetailTitle" FontSize="22" Style="{StaticResource CardTitleStyle}"
+                            FontFamily="{Binding Source={StaticResource DoomThemeAppearance}, Path=HeadlineFont}" />
+                        <TextBlock x:Name="CollectionDetailProgress" Style="{StaticResource MetaTextStyle}"
+                            FontFamily="{Binding Source={StaticResource DoomThemeAppearance}, Path=BodyFont}" TextWrapping="Wrap" />
+                    </StackPanel>
+                </Grid>
+                <local:WrapPanel x:Name="CollectionToolbarTrailing" Grid.Column="1" Spacing="12"
+                    HorizontalAlignment="Right" VerticalAlignment="Center">
+                    <local:WrapPanel x:Name="CollectionActionToolbar" Spacing="8" Visibility="Collapsed">
+                        <Button x:Name="CompactCollectionDetailsButton" Height="40" Content="{Binding Details}"
+                            Click="CompactDetails_Click" Visibility="Collapsed" />
+                        <Button x:Name="CollectionDetailAddModsButton" Height="40" Padding="12,6"
+                            Style="{StaticResource AccentButtonStyle}" Click="CollectionDetailAddModsButton_Click"
+                            AutomationProperties.Name="{Binding AddModsToCollection}" ToolTipService.ToolTip="{Binding AddModsToCollection}">
+                            <StackPanel Orientation="Horizontal" Spacing="8">
+                                <FontIcon FontSize="15" Glyph="&#xE710;" />
+                                <TextBlock Text="{Binding AddModsToCollection}" />
+                            </StackPanel>
+                        </Button>
+                        <DropDownButton x:Name="CollectionManagementButton" Width="62" Height="40" Padding="9,0"
+                            AutomationProperties.Name="{Binding CollectionActions}" ToolTipService.ToolTip="{Binding CollectionActions}">
+                            <FontIcon Glyph="&#xE712;" FontSize="18" />
+                            <DropDownButton.Flyout>
+                                <MenuFlyout Placement="BottomEdgeAlignedRight">
+                                    <MenuFlyoutItem Text="{Binding ChooseCollectionArtwork}" Click="CollectionDetailArtworkButton_Click">
+                                        <MenuFlyoutItem.Icon><FontIcon Glyph="&#xE91B;" /></MenuFlyoutItem.Icon>
+                                    </MenuFlyoutItem>
+                                    <MenuFlyoutItem x:Name="CollectionDetailRemoveArtworkButton" Text="{Binding RemoveCollectionArtwork}"
+                                        Click="CollectionDetailRemoveArtworkButton_Click" Visibility="Collapsed">
+                                        <MenuFlyoutItem.Icon><FontIcon Glyph="&#xE74D;" /></MenuFlyoutItem.Icon>
+                                    </MenuFlyoutItem>
+                                    <MenuFlyoutSeparator />
+                                    <MenuFlyoutItem Text="{Binding DeleteCollection}" Click="CollectionDetailDeleteButton_Click">
+                                        <MenuFlyoutItem.Icon><FontIcon Glyph="&#xE74D;" /></MenuFlyoutItem.Icon>
+                                    </MenuFlyoutItem>
+                                </MenuFlyout>
+                            </DropDownButton.Flyout>
+                        </DropDownButton>
+                    </local:WrapPanel>
+                    <local:WrapPanel x:Name="CollectionsViewTools" Spacing="8">
+                        <ComboBox
+                            x:Name="CollectionSortOrderBox"
+                            Width="170"
+                            Height="40"
+                            AutomationProperties.Name="{Binding SortLibrary}"
+                            PlaceholderText="{Binding SortOrderPlaceholder}"
+                            SelectedIndex="-1"
+                            SelectionChanged="CollectionSortOrderBox_SelectionChanged" Visibility="Collapsed">
+                            <ComboBoxItem Content="{Binding Title}" Tag="Title" />
+                            <ComboBoxItem Content="{Binding Author}" Tag="Author" />
+                            <ComboBoxItem Content="{Binding ReleaseDate}" Tag="ReleaseDate" />
+                            <ComboBoxItem Content="{Binding Maps}" Tag="Maps" />
+                            <ComboBoxItem Content="{Binding Rating}" Tag="Rating" />
+                            <ComboBoxItem Content="{Binding Downloaded}" Tag="Downloaded" />
+                            <ComboBoxItem Content="{Binding Playtime}" Tag="Playtime" />
+                            <ComboBoxItem Content="{Binding Finished}" Tag="Finished" />
+                        </ComboBox>
+                        <DropDownButton
+                            x:Name="CollectionColumnsButton"
+                            Width="58"
+                            Height="40"
+                            Padding="9,0"
+                            AutomationProperties.Name="{Binding Columns}"
+                            ToolTipService.ToolTip="{Binding Columns}" Visibility="Collapsed">
+                            <FontIcon
+                                FontFamily="Segoe Fluent Icons"
+                                FontSize="17"
+                                Glyph="&#xE8A9;" />
+                            <DropDownButton.Flyout>
+                                <MenuFlyout>
+                                    <ToggleMenuFlyoutItem x:Name="CollectionArtworkColumnItem" Click="CollectionColumnToggle_Click" IsChecked="True" Tag="Artwork" Text="{Binding Artwork}" />
+                                    <ToggleMenuFlyoutItem x:Name="CollectionTitleColumnItem" Click="CollectionColumnToggle_Click" IsChecked="True" Tag="Title" Text="{Binding Title}" />
+                                    <ToggleMenuFlyoutItem x:Name="CollectionAuthorColumnItem" Click="CollectionColumnToggle_Click" IsChecked="True" Tag="Author" Text="{Binding Author}" />
+                                    <ToggleMenuFlyoutItem x:Name="CollectionReleaseDateColumnItem" Click="CollectionColumnToggle_Click" IsChecked="True" Tag="ReleaseDate" Text="{Binding ReleaseDate}" />
+                                    <ToggleMenuFlyoutItem x:Name="CollectionMapsColumnItem" Click="CollectionColumnToggle_Click" IsChecked="True" Tag="Maps" Text="{Binding Maps}" />
+                                    <ToggleMenuFlyoutItem x:Name="CollectionRatingColumnItem" Click="CollectionColumnToggle_Click" IsChecked="True" Tag="Rating" Text="{Binding Rating}" />
+                                    <ToggleMenuFlyoutItem x:Name="CollectionDownloadedColumnItem" Click="CollectionColumnToggle_Click" IsChecked="True" Tag="Downloaded" Text="{Binding Downloaded}" />
+                                    <ToggleMenuFlyoutItem x:Name="CollectionSourcePortColumnItem" Click="CollectionColumnToggle_Click" IsChecked="True" Tag="SourcePort" Text="{Binding SourcePort}" />
+                                    <ToggleMenuFlyoutItem x:Name="CollectionPlaytimeColumnItem" Click="CollectionColumnToggle_Click" IsChecked="True" Tag="Playtime" Text="{Binding Playtime}" />
+                                    <ToggleMenuFlyoutItem x:Name="CollectionFinishedColumnItem" Click="CollectionColumnToggle_Click" IsChecked="True" Tag="Finished" Text="{Binding Finished}" />
+                                    <ToggleMenuFlyoutItem x:Name="CollectionFavoritesColumnItem" Click="CollectionColumnToggle_Click" IsChecked="True" Tag="Favorites" Text="{Binding Favorites}" />
+                                </MenuFlyout>
+                            </DropDownButton.Flyout>
+                        </DropDownButton>
+                        <Button
+                            x:Name="CollectionsViewModeButton"
+                            Width="44"
+                            AutomationProperties.Name="{Binding GridActivation}"
+                            Background="Transparent"
+                            BorderThickness="0"
+                            Click="CollectionsViewModeButton_Click"
+                            ToolTipService.ToolTip="{Binding GridActivation}">
+                            <Button.Resources>
+                                <SolidColorBrush x:Key="ButtonBackgroundPointerOver" Color="Transparent" />
+                                <SolidColorBrush x:Key="ButtonBackgroundPressed" Color="Transparent" />
+                            </Button.Resources>
+                            <FontIcon
+                                x:Name="CollectionsViewModeIcon"
+                                FontFamily="Segoe Fluent Icons"
+                                Glyph="&#xE8FD;" />
+                        </Button>
+                        <Slider
+                            x:Name="CollectionTileSizeSlider"
+                            Width="120"
+                            AutomationProperties.Name="{Binding TileSize}"
+                            Maximum="280"
+                            Minimum="144"
+                            StepFrequency="8"
+                            ToolTipService.ToolTip="{Binding TileSize}"
+                            Value="{Binding CardWidth, Source={StaticResource CollectionTileLayout}, Mode=OneWay}"
+                            ValueChanged="TileSizeSlider_ValueChanged" />
+                        <Slider x:Name="CollectionDetailTileSizeSlider" Width="120" Visibility="Collapsed"
+                            AutomationProperties.Name="{Binding TileSize}" ToolTipService.ToolTip="{Binding TileSize}"
+                            Maximum="280" Minimum="144" StepFrequency="8"
+                            Value="{Binding CardWidth, Source={StaticResource CollectionDetailTileLayout}, Mode=OneWay}"
+                            ValueChanged="TileSizeSlider_ValueChanged" />
+                    </local:WrapPanel>
                 </local:WrapPanel>
             </Grid>
 
@@ -1366,90 +1433,7 @@
                     <Grid
                         x:Name="CollectionDetailHost"
                         Visibility="Collapsed">
-                        <Grid.RowDefinitions>
-                            <RowDefinition Height="Auto" />
-                            <RowDefinition Height="*" />
-                        </Grid.RowDefinitions>
-                        <Grid x:Name="CollectionEntryHeader" Margin="0,0,0,14" ColumnSpacing="12" RowSpacing="8">
-                            <Grid.RowDefinitions><RowDefinition Height="Auto" /><RowDefinition Height="Auto" /></Grid.RowDefinitions>
-                            <Grid.ColumnDefinitions>
-                                <ColumnDefinition Width="Auto" />
-                                <ColumnDefinition Width="*" />
-                                <ColumnDefinition Width="Auto" />
-                            </Grid.ColumnDefinitions>
-                            <Button
-                                Width="42"
-                                Height="42"
-                                Padding="0"
-                                AutomationProperties.Name="{Binding Collections}"
-                                Click="CollectionBackButton_Click"
-                                ToolTipService.ToolTip="{Binding Collections}">
-                                <FontIcon Glyph="&#xE72B;" />
-                            </Button>
-                            <StackPanel Grid.Column="1" VerticalAlignment="Center">
-                                <TextBlock
-                                    x:Name="CollectionDetailTitle"
-                                    FontFamily="{Binding Source={StaticResource DoomThemeAppearance}, Path=HeadlineFont}"
-                                    FontSize="22"
-                                    FontWeight="SemiBold" />
-                                <TextBlock
-                                    x:Name="CollectionDetailProgress"
-                                    Style="{StaticResource MetaTextStyle}" FontFamily="{Binding Source={StaticResource DoomThemeAppearance}, Path=BodyFont}" />
-                            </StackPanel>
-                            <local:WrapPanel x:Name="CollectionActionToolbar"
-                                Grid.Column="2"
-                                Spacing="8">
-<Button x:Name="CompactCollectionDetailsButton" Content="{Binding Details}" Click="CompactDetails_Click" Visibility="Collapsed" />
-                                <Button
-                                    Height="40"
-                                    Padding="12,6"
-                                    AutomationProperties.Name="{Binding AddModsToCollection}"
-                                    Click="CollectionDetailAddModsButton_Click"
-                                    ToolTipService.ToolTip="{Binding AddModsToCollection}">
-                                    <StackPanel Orientation="Horizontal" Spacing="8">
-                                        <FontIcon FontSize="15" Glyph="&#xE710;" />
-                                        <TextBlock Text="{Binding AddModsToCollection}" />
-                                    </StackPanel>
-                                </Button>
-                                <Button
-                                    Height="40"
-                                    Padding="12,6"
-                                    AutomationProperties.Name="{Binding ChooseCollectionArtwork}"
-                                    Click="CollectionDetailArtworkButton_Click"
-                                    ToolTipService.ToolTip="{Binding ChooseCollectionArtwork}">
-                                    <StackPanel Orientation="Horizontal" Spacing="8">
-                                        <FontIcon FontSize="15" Glyph="&#xE91B;" />
-                                        <TextBlock Text="{Binding ChooseCollectionArtwork}" />
-                                    </StackPanel>
-                                </Button>
-                                <Button
-                                    x:Name="CollectionDetailRemoveArtworkButton"
-                                    Height="40"
-                                    Padding="12,6"
-                                    AutomationProperties.Name="{Binding RemoveCollectionArtwork}"
-                                    Click="CollectionDetailRemoveArtworkButton_Click"
-                                    ToolTipService.ToolTip="{Binding RemoveCollectionArtwork}"
-                                    Visibility="Collapsed">
-                                    <StackPanel Orientation="Horizontal" Spacing="8">
-                                        <FontIcon FontSize="15" Glyph="&#xE74D;" />
-                                        <TextBlock Text="{Binding RemoveCollectionArtwork}" />
-                                    </StackPanel>
-                                </Button>
-                                <Button
-                                    Height="40"
-                                    Padding="12,6"
-                                    AutomationProperties.Name="{Binding DeleteCollection}"
-                                    Click="CollectionDetailDeleteButton_Click"
-                                    ToolTipService.ToolTip="{Binding DeleteCollection}">
-                                    <StackPanel Orientation="Horizontal" Spacing="8">
-                                        <FontIcon FontSize="15" Glyph="&#xE74D;" />
-                                        <TextBlock Text="{Binding DeleteCollection}" />
-                                    </StackPanel>
-                                </Button>
-                            </local:WrapPanel>
-                        </Grid>
-
-                        <Grid Grid.Row="1">
+                        <Grid>
                             <Grid
                                 x:Name="CollectionDetailGridHost"
                                 ColumnSpacing="20">
@@ -1468,8 +1452,8 @@
                                     <GridView.ItemsPanel>
                                         <ItemsPanelTemplate>
                                             <ItemsWrapGrid
-                                                ItemHeight="{Binding PanelItemHeight, Source={StaticResource CollectionTileLayout}}"
-                                                ItemWidth="{Binding PanelItemWidth, Source={StaticResource CollectionTileLayout}}"
+                                                ItemHeight="{Binding PanelItemHeight, Source={StaticResource CollectionDetailTileLayout}}"
+                                                ItemWidth="{Binding PanelItemWidth, Source={StaticResource CollectionDetailTileLayout}}"
                                                 Orientation="Horizontal" />
                                         </ItemsPanelTemplate>
                                     </GridView.ItemsPanel>

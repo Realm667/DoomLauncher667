@@ -64,14 +64,23 @@ public sealed partial class MainPage
                 CollectionListDetailsColumn.Width = LibraryDetailsColumn.Width;
                 CompactCollectionDetailsButton.Visibility = CompactDetailsButton.Visibility;
                 CompactCollectionDetailsButton.IsEnabled = CompactDetailsButton.IsEnabled;
-                Grid.SetRow(CollectionActionToolbar, profile.StackedHeader ? 1 : 0);
-                Grid.SetColumn(CollectionActionToolbar, profile.StackedHeader ? 0 : 2);
-                Grid.SetColumnSpan(CollectionActionToolbar, profile.StackedHeader ? 3 : 1);
-                CollectionActionToolbar.MaxWidth = Math.Max(240, ContentLayout.ActualWidth - 60);
             }
-            CollectionsViewTools.MaxWidth = Math.Max(240, ContentLayout.ActualWidth - 60);
         }
         finally { _arrangingResponsiveLayout = false; }
+    }
+
+    private void CollectionToolbarHost_SizeChanged(object sender, SizeChangedEventArgs args) =>
+        LayoutCollectionToolbar(args.NewSize.Width);
+
+    private void LayoutCollectionToolbar(double width)
+    {
+        if (width <= 0 || CollectionToolbarTrailing is null) return;
+        var stacked = width < (_selectedCollectionGroup is null ? 720 : 980);
+        Grid.SetRow(CollectionToolbarTrailing, stacked ? 1 : 0);
+        Grid.SetColumn(CollectionToolbarTrailing, stacked ? 0 : 1);
+        Grid.SetColumnSpan(CollectionToolbarTrailing, stacked ? 2 : 1);
+        CollectionToolbarTrailing.HorizontalAlignment = stacked ? HorizontalAlignment.Left : HorizontalAlignment.Right;
+        CollectionToolbarTrailing.MaxWidth = width;
     }
 
     private void LibraryTable_SizeChanged(object sender, SizeChangedEventArgs args) =>

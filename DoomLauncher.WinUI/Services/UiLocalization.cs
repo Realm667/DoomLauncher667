@@ -1483,6 +1483,7 @@ public sealed class UiText(UiLocalization localization)
     public string PackageFullyInstalled => this[nameof(PackageFullyInstalled)];
     public string RefreshPackagesText => this[nameof(RefreshPackagesText)];
     public string DownloadCollection => this[nameof(DownloadCollection)];
+    public string CollectionActions => this[nameof(CollectionActions)];
     public string ImportAction => this[nameof(ImportAction)];
     public string BulkMetadataTitle => this[nameof(BulkMetadataTitle)];
     public string Details => this[nameof(Details)];

@@ -143,6 +143,7 @@ public sealed partial class MainWindow : Window
                     TileWidth = (RootFrame.Content as MainPage)?.TileWidth ?? latestState.TileWidth,
                     HomeTileWidth = (RootFrame.Content as MainPage)?.HomeTileWidth ?? latestState.HomeTileWidth,
                     CollectionTileWidth = (RootFrame.Content as MainPage)?.CollectionTileWidth ?? latestState.CollectionTileWidth,
+                    CollectionDetailTileWidth = (RootFrame.Content as MainPage)?.CollectionDetailTileWidth ?? latestState.CollectionDetailTileWidth,
                 },
                 CancellationToken.None);
         }
