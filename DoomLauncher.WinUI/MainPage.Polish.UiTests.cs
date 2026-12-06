@@ -1495,6 +1495,7 @@ public sealed partial class MainPage
         finally
         {
             ViewModel.SetSection(section);
+            RestoreActiveNavigationSelection();
             await layout();
         }
     }
@@ -1633,18 +1634,24 @@ public sealed partial class MainPage
     private async Task VerifyOpenInstalledCollectionAsync(Action<bool, string> check, Func<Task> layout)
     {
         const string title = "Discover navigation fixture";
-        var (_, archives) = await LoadPackageLibraryArchivesAsync(default);
-        var archive = archives.First(item => File.Exists(item.Path));
-        var data = await File.ReadAllBytesAsync(archive.Path);
-        var crc = new SharpCompress.Compressors.Deflate.CRC32();
-        crc.SlurpBlock(data, 0, data.Length);
-        var entry = new DiscoverEntry("Fixture", "", new(1, "fixture.zip", new string('0', 64), data.Length, unchecked((uint)crc.Crc32Result)));
-        var collection = new DiscoverCollection("navigation-fixture", title, [entry]);
-        var option = CreatePackageOption(collection);
-        PackageSelector.ItemsSource = new[] { option };
-        PackageSelector.SelectedItem = option;
+        var inputs = Path.Combine(GetPortableRoot(), "UIInputs");
+        var source = Path.Combine(inputs, "discover-navigation-fixture.zip");
+        File.Copy(Path.Combine(inputs, "ui-alpha.zip"), source);
+        var imported = await _app.NativeLibraryService.ImportAsync(source);
         try
         {
+            ViewModel.SetSection(LibrarySection.Collections);
+            await ViewModel.RefreshAsync();
+            var (_, archives) = await LoadPackageLibraryArchivesAsync(default);
+            var archive = archives.Single(item => item.GameFileId == imported.GameFileId);
+            var data = await File.ReadAllBytesAsync(archive.Path);
+            var crc = new SharpCompress.Compressors.Deflate.CRC32();
+            crc.SlurpBlock(data, 0, data.Length);
+            var entry = new DiscoverEntry("Fixture", "", new(1, "fixture.zip", new string('0', 64), data.Length, unchecked((uint)crc.Crc32Result)));
+            var option = CreatePackageOption(new("navigation-fixture", title, [entry]));
+            ViewModel.SetSection(LibrarySection.Discover);
+            PackageSelector.ItemsSource = new[] { option };
+            PackageSelector.SelectedItem = option;
             _installedPackageFiles.Installed([archive.Path], new HashSet<long> { data.Length }, default);
             ApplyInstalledCounts([option]);
             check(Equals(RepositoryPackageAction.Content, Strings["ShowInLibrary"]),
@@ -1664,9 +1671,13 @@ public sealed partial class MainPage
         }
         finally
         {
-            var existing = await _app.NativeLibraryService.LoadGameCollectionsAsync(archive.GameFileId);
+            ViewModel.SetSection(LibrarySection.Collections);
+            var existing = await _app.NativeLibraryService.LoadGameCollectionsAsync(imported.GameFileId);
             var tag = existing.Collections.FirstOrDefault(item => item.Name == title);
             if (tag is not null) await ViewModel.DeleteCollectionAsync(tag.TagId);
+            await _app.NativeLibraryService.DeleteGameAsync(imported.GameFileId, deletePhysicalFiles: true);
+            File.Delete(source);
+            await ViewModel.RefreshAsync();
             _checkedArchiveRevision = null;
             ViewModel.SetSection(LibrarySection.Discover);
         }
