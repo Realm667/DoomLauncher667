@@ -306,7 +306,7 @@
         </DataTemplate>
         <DataTemplate x:Key="CollectionListRowTemplate" x:DataType="models:LibraryItem">
             <Grid
-                local:TableRowHover.IsEnabled="True"
+                Style="{StaticResource DataTableRowContentStyle}"
                 MinHeight="{Binding RowMinHeight, Source={StaticResource ListDensityLayout}}"
                 Padding="{Binding LibraryRowPadding, Source={StaticResource ListDensityLayout}}"
                 ContextRequested="LibraryItem_ContextRequested"
@@ -970,7 +970,7 @@
                             <ListView.ItemTemplate>
                                 <DataTemplate x:DataType="models:LibraryItem">
                                     <Grid
-                                        local:TableRowHover.IsEnabled="True"
+                                        Style="{StaticResource DataTableRowContentStyle}"
                                         MinHeight="{Binding RowMinHeight, Source={StaticResource ListDensityLayout}}"
                                         Padding="{Binding LibraryRowPadding, Source={StaticResource ListDensityLayout}}"
                                         ContextRequested="LibraryItem_ContextRequested"
@@ -1874,7 +1874,7 @@
                                 ItemsSource="{x:Bind ViewModel.GeneratedMods, Mode=OneWay}" ScrollViewer.HorizontalScrollBarVisibility="Disabled">
                                 <ListView.ItemTemplate>
                                     <DataTemplate x:DataType="models:LibraryItem">
-                                        <Grid MinHeight="42" Padding="{StaticResource DataTableHorizontalPadding}" Opacity="{x:Bind TableRowOpacity, Mode=OneWay}" local:TableRowHover.IsEnabled="True"
+                                        <Grid MinHeight="42" Padding="{StaticResource DataTableHorizontalPadding}" Opacity="{x:Bind TableRowOpacity, Mode=OneWay}" Style="{StaticResource DataTableRowContentStyle}"
                                             local:TableColumns.Layout="{StaticResource GeneratedTableColumnLayout}">
                                             <Border Width="40" Height="30" CornerRadius="{Binding Source={StaticResource DoomThemeAppearance}, Path=SquareCorners, Converter={StaticResource DoomThemeCornerRadiusConverter}, ConverterParameter='5'}" Background="{ThemeResource DoomSurfaceBrush}" HorizontalAlignment="Center">
                                                 <local:ArtworkViewport Source="{x:Bind Artwork, Mode=OneWay}" CorrectDoomPixels="{x:Bind CorrectTitlePixelAspect}" />

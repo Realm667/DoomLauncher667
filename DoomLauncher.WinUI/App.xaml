@@ -3,7 +3,8 @@
     x:Class="DoomLauncher.WinUI.App"
     xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-    xmlns:services="using:DoomLauncher.WinUI.Services">
+    xmlns:services="using:DoomLauncher.WinUI.Services"
+    xmlns:local="using:DoomLauncher.WinUI">
     <Application.Resources>
         <ResourceDictionary>
             <ResourceDictionary.MergedDictionaries>
@@ -191,6 +192,7 @@
             </Style>
             <Style x:Key="DataTableHeaderSurfaceStyle" TargetType="Border">
                 <Setter Property="Margin" Value="4,0" />
+                <Setter Property="CornerRadius" Value="{ThemeResource ControlCornerRadius}" />
                 <Setter Property="Background" Value="{ThemeResource DoomSurfaceElevatedBrush}" />
                 <Setter Property="BorderBrush" Value="{ThemeResource DoomSubtleStrokeBrush}" />
                 <Setter Property="BorderThickness" Value="0,0,0,1" />
@@ -254,6 +256,10 @@
                 <Setter Property="FontWeight" Value="SemiBold" />
             </Style>
 
+            <Style x:Key="DataTableRowContentStyle" TargetType="Grid">
+                <Setter Property="CornerRadius" Value="{ThemeResource ControlCornerRadius}" />
+                <Setter Property="local:TableRowHover.IsEnabled" Value="True" />
+            </Style>
             <Style x:Key="DataTableRowStyle" TargetType="ListViewItem">
                 <Setter Property="HorizontalContentAlignment" Value="Stretch" />
                 <Setter Property="MinHeight" Value="0" />
@@ -267,7 +273,7 @@
                                 ContentTemplate="{TemplateBinding ContentTemplate}"
                                 ContentTransitions="{TemplateBinding ContentTransitions}"
                                 ContentMargin="0"
-                                CornerRadius="0"
+                                CornerRadius="{ThemeResource ControlCornerRadius}"
                                 HorizontalContentAlignment="Stretch"
                                 PointerOverBackground="Transparent"
                                 PressedBackground="{ThemeResource ListViewItemBackgroundPressed}"

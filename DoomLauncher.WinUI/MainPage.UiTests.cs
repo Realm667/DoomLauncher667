@@ -506,6 +506,9 @@ public sealed partial class MainPage
                 "Native server search and occupancy filters display translated labels");
             Check(table.HeaderButtons.Count == 9 && table.Rows.Items.Count == 2
                 && table.Rows.ContainerFromIndex(0) is not null, "Native multiplayer table renders nine labeled columns and server rows");
+            var serverRow = FindDescendants<Grid>(table.Rows, "").First(grid => TableRowHover.GetIsEnabled(grid));
+            Check(UsesButtonCorners((Grid)table.FindName("Headers"), serverRow),
+                "Multiplayer uses button corners for the table header and row highlights");
             table.SelectAddress(fixtureServers[0].AddressText); table.SortBy(ServerSortColumn.Ping); await Layout();
             Check(((MultiplayerServer)table.Rows.Items[0]).Ping == 15 && table.SelectedServer?.Name == "Alpha",
                 "Server table sorts ping numerically and retains selection");

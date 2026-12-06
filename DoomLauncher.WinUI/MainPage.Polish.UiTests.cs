@@ -535,6 +535,9 @@ public sealed partial class MainPage
                 && !GeneratedModsList.Items.OfType<LibraryItem>().Any(item => item.GameFileId == mapEntry.GameFileId)
                 && GeneratedModsHeaders.ColumnDefinitions.Count == 5 && GeneratedModsList.IsItemClickEnabled,
                 "Generate shows earlier generated mods in the shared table style with Library navigation");
+            var generatedRow = FindDescendants<Grid>(GeneratedModsList, "").First(grid => TableRowHover.GetIsEnabled(grid));
+            check(UsesButtonCorners(GeneratedModsHeaders, generatedRow),
+                "Generated mods use button corners for the table header and row highlights");
             await CapturePolishAsync(Path.Combine(screenshots, "generate-history.png"), 1);
 
             var generatedName = ObsidianService.GeneratedCollectionName;
@@ -1389,7 +1392,23 @@ public sealed partial class MainPage
                 && header.ColumnDefinitions.Zip(row.ColumnDefinitions).All(columns =>
                     Math.Abs(columns.First.ActualWidth - columns.Second.ActualWidth) <= tolerance),
                 $"{section} header and row share the same column boundaries at {width} DIP, {XamlRoot.RasterizationScale:P0}, {theme}");
+            check((LibraryToolsButton.CornerRadius.TopLeft > 0) == (theme != "windows-3.11")
+                && UsesButtonCorners(header, row),
+                $"{section} uses button corners for the table header and row highlights in {theme}");
         }
+    }
+
+    private bool UsesButtonCorners(Grid header, Grid row)
+    {
+        var radius = LibraryToolsButton.CornerRadius;
+        var surface = (header.Parent as Grid)?.Children.OfType<Border>().SingleOrDefault();
+        for (var parent = VisualTreeHelper.GetParent(row); parent is not null; parent = VisualTreeHelper.GetParent(parent))
+        {
+            if (parent is Microsoft.UI.Xaml.Controls.Primitives.ListViewItemPresenter presenter)
+                return surface?.CornerRadius == radius && row.CornerRadius == radius
+                    && presenter.CornerRadius == radius && TableRowHover.GetIsEnabled(row);
+        }
+        return false;
     }
 
     private async Task VerifyLibraryTableAppearanceAsync(string screenshots, Action<bool,string> check, Func<Task> layout)

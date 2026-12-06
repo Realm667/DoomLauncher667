@@ -45,7 +45,7 @@
                     ItemContainerStyle="{StaticResource DataTableRowStyle}">
                     <ListView.ItemTemplate>
                         <DataTemplate>
-                            <Grid Padding="10,8,18,8" MinHeight="38" ColumnSpacing="8" local:TableRowHover.IsEnabled="True" Loaded="ServerRow_Loaded" Unloaded="ServerRow_Unloaded" DataContextChanged="ServerRow_DataContextChanged"
+                            <Grid Padding="10,8,18,8" MinHeight="38" ColumnSpacing="8" Style="{StaticResource DataTableRowContentStyle}" Loaded="ServerRow_Loaded" Unloaded="ServerRow_Unloaded" DataContextChanged="ServerRow_DataContextChanged"
                                 ActualThemeChanged="ServerRow_ThemeChanged" AutomationProperties.Name="{Binding Label}">
                                 <TextBlock Text="{Binding Name}" TextTrimming="CharacterEllipsis" FontWeight="SemiBold" ToolTipService.ToolTip="{Binding Name}" />
                                 <TextBlock x:Name="PlayerCountText" Grid.Column="1" Text="{Binding PlayersText}" TextAlignment="Right" />
