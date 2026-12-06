@@ -38,7 +38,7 @@ public sealed partial class MainPage
             && byKey["exploration.4"].Goal == 10 && byKey["combat.5"].Artwork == AchievementArtworkAssets.PickupFlask
             && byKey["library.5"].Artwork == AchievementArtworkAssets.TeleportFog && byKey["progress.4"].Goal == 5,
             "All 18 additional milestones have unique stable keys and preserve the existing achievement keys");
-        await VerifyGameMenuLogosAsync(root, check);
+        await VerifyGameMenuLogosAsync(root, check, layout);
         check(ViewModel.AchievementSummary.Select(card => card.Artwork).SequenceEqual(new[]
             {
                 AchievementArtworkAssets.AccessCard, AchievementArtworkAssets.Hourglass, AchievementArtworkAssets.ExitSign,
@@ -127,7 +127,7 @@ public sealed partial class MainPage
         await SwitchStyleAsync(false);
     }
 
-    private static async Task VerifyGameMenuLogosAsync(string root, Action<bool, string> check)
+    private async Task VerifyGameMenuLogosAsync(string root, Action<bool, string> check, Func<Task> layout)
     {
         var imagePath = Path.Combine(root, "UIInputs", "sample-menu-logo.png");
         WriteArtwork(imagePath, 64, 24);
@@ -159,6 +159,29 @@ public sealed partial class MainPage
                 && Math.Abs((double)stylized.Width / stylized.Height - 64d / 24) < .02
                 && original.GetPixel(10, 10).ToArgb() != stylized.GetPixel(40, 35).ToArgb(),
                 "The statistics logo has native pixels and a distinct high-resolution launcher palette");
+        }
+        var view = new GameMenuLogo { Game = new IwadLibraryStatistic("Fixture game", 1, 1, wadPath, "logo-test.wad") };
+        AchievementBoard.Children.Add(view);
+        try
+        {
+            var image = FindDescendant<Image>(view)!;
+            foreach (var original in new[] { false, true })
+            {
+                view.UseOriginal = original;
+                bool ShowsRequestedAsset() => view.Visibility == Visibility.Visible
+                    && image.Source is BitmapImage { PixelWidth: > 0 } source
+                    && (source.PixelWidth == 64) == original;
+                for (var attempt = 0; attempt < 40 && !ShowsRequestedAsset(); attempt++)
+                {
+                    await Task.Delay(25);
+                    await layout();
+                }
+                check(ShowsRequestedAsset(), $"Game statistics shows the {(original ? "original" : "stylized")} logo in its artwork mode");
+            }
+        }
+        finally
+        {
+            AchievementBoard.Children.Remove(view);
         }
     }
 

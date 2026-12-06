@@ -2244,14 +2244,12 @@
                     <ItemsControl ItemsSource="{Binding ViewModel.IwadStatistics, ElementName=RootPage}">
                         <ItemsControl.ItemsPanel>
                             <ItemsPanelTemplate>
-                                <ItemsWrapGrid Orientation="Horizontal" />
+                                <local:AchievementCardsPanel MinimumCardHeight="118" />
                             </ItemsPanelTemplate>
                         </ItemsControl.ItemsPanel>
                         <ItemsControl.ItemTemplate>
                             <DataTemplate>
                                 <Border
-                                    Width="320"
-                                    Margin="0,0,14,14"
                                     Padding="16"
                                     Style="{StaticResource SurfaceCardStyle}"
                                     CornerRadius="{Binding Source={StaticResource DoomThemeAppearance}, Path=SquareCorners, Converter={StaticResource DoomThemeCornerRadiusConverter}, ConverterParameter='10'}">
