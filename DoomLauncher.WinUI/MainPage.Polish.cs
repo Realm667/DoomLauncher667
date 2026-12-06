@@ -117,14 +117,6 @@ public sealed partial class MainPage
         DiscoverScrollViewer.HorizontalScrollMode = ScrollMode.Disabled;
     }
 
-    private void AchievementSummaryCards_SizeChanged(object sender, SizeChangedEventArgs args)
-    {
-        var layout = (UniformGridLayout)((ItemsRepeater)sender).Layout;
-        var availableColumns = (args.NewSize.Width + layout.MinColumnSpacing) / (layout.MinItemWidth + layout.MinColumnSpacing);
-        // The six summary cards should always finish with a complete row.
-        layout.MaximumRowsOrColumns = availableColumns >= 6 ? 6 : availableColumns >= 3 ? 3 : availableColumns >= 2 ? 2 : 1;
-    }
-
     private void ApplyHeaderLayout(UiLayoutProfile profile)
     {
         var isHome = ViewModel.ActiveSection == LibrarySection.Home;

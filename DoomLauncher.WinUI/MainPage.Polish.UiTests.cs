@@ -1018,18 +1018,6 @@ public sealed partial class MainPage
                     && BrushColor("DoomSurfaceElevatedBrush") != BrushColor("DoomPageBackgroundBrush"),
                     "Generate uses the shared card surface and outline");
                 if (columns != 2) await CapturePolishAsync(Path.Combine(screenshots, $"generate-responsive-{width}.png"), 1);
-                await ShowAsync(LibrarySection.Achievements, width);
-                var summaryLayout = (UniformGridLayout)AchievementSummaryCards.Layout;
-                var summaryCards = Enumerable.Range(0, ViewModel.AchievementSummary.Count)
-                    .Select(index => (Border)AchievementSummaryCards.GetOrCreateElement(index)).ToArray();
-                await layout();
-                var rows = summaryCards.Chunk(summaryLayout.MaximumRowsOrColumns);
-                check(summaryLayout.MaximumRowsOrColumns == (width == 1920 ? 6 : 3)
-                    && rows.All(row => row.All(HasSharedCardSurface) && Math.Abs(row[0].ActualWidth - row[^1].ActualWidth) <= 1
-                        && Math.Abs(row[^1].TransformToVisual(AchievementSummaryCards).TransformPoint(default).X
-                            + row[^1].ActualWidth - AchievementSummaryCards.ActualWidth) <= 2),
-                    $"Achievement summary cards fill every row at {width} DIP");
-                await CapturePolishAsync(Path.Combine(screenshots, $"achievement-cards-{width}.png"), 1, AchievementSummaryCards);
             }
             await ShowAsync(LibrarySection.Home, 520);
             CheckHomeChrome(520);

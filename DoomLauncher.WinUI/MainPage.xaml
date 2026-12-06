@@ -2121,16 +2121,16 @@
                 x:Name="AchievementsScrollViewer"
                 Visibility="{Binding ViewModel.AchievementsVisibility, ElementName=RootPage}">
                     <StackPanel x:Name="AchievementBoard" x:Load="False" Spacing="24">
-                    <ItemsRepeater x:Name="AchievementSummaryCards"
-                        ItemsSource="{Binding ViewModel.AchievementSummary, ElementName=RootPage}"
-                        SizeChanged="AchievementSummaryCards_SizeChanged">
-                        <ItemsRepeater.Layout>
-                            <UniformGridLayout MinItemWidth="180" MinItemHeight="112"
-                                MinColumnSpacing="14" MinRowSpacing="14" MaximumRowsOrColumns="6" ItemsStretch="Fill" />
-                        </ItemsRepeater.Layout>
-                        <ItemsRepeater.ItemTemplate>
+                    <ItemsControl x:Name="AchievementSummaryCards"
+                        ItemsSource="{Binding ViewModel.AchievementSummary, ElementName=RootPage}">
+                        <ItemsControl.ItemsPanel>
+                            <ItemsPanelTemplate>
+                                <local:AchievementCardsPanel MinimumCardWidth="180" MinimumCardHeight="112" CompleteRows="True" />
+                            </ItemsPanelTemplate>
+                        </ItemsControl.ItemsPanel>
+                        <ItemsControl.ItemTemplate>
                             <DataTemplate>
-                                <Border
+                                <Border x:Name="AchievementSummaryCard"
                                     Padding="18,15"
                                     Style="{StaticResource SurfaceCardStyle}"
                                     CornerRadius="{Binding Source={StaticResource DoomThemeAppearance}, Path=SquareCorners, Converter={StaticResource DoomThemeCornerRadiusConverter}, ConverterParameter='12'}">
@@ -2160,8 +2160,8 @@
                                     </Grid>
                                 </Border>
                             </DataTemplate>
-                        </ItemsRepeater.ItemTemplate>
-                    </ItemsRepeater>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
                     <ItemsControl ItemsSource="{Binding ViewModel.AchievementGroups, ElementName=RootPage}">
                         <ItemsControl.ItemTemplate>
                             <DataTemplate>
@@ -2169,12 +2169,13 @@
                                     <TextBlock
                                         Style="{StaticResource SectionTitleStyle}" FontFamily="{Binding Source={StaticResource DoomThemeAppearance}, Path=HeadlineFont}"
                                         Text="{Binding Title}" />
-                                    <ItemsRepeater ItemsSource="{Binding Items}">
-                                        <ItemsRepeater.Layout>
-                                            <UniformGridLayout MinItemWidth="285" MinItemHeight="198"
-                                                MinColumnSpacing="14" MinRowSpacing="14" ItemsStretch="Fill" />
-                                        </ItemsRepeater.Layout>
-                                        <ItemsRepeater.ItemTemplate>
+                                    <ItemsControl ItemsSource="{Binding Items}">
+                                        <ItemsControl.ItemsPanel>
+                                            <ItemsPanelTemplate>
+                                                <local:AchievementCardsPanel />
+                                            </ItemsPanelTemplate>
+                                        </ItemsControl.ItemsPanel>
+                                        <ItemsControl.ItemTemplate>
                                             <DataTemplate>
                                                 <Border
                                                     Padding="18"
@@ -2226,8 +2227,8 @@
                                                     </Grid>
                                                 </Border>
                                             </DataTemplate>
-                                        </ItemsRepeater.ItemTemplate>
-                                    </ItemsRepeater>
+                                        </ItemsControl.ItemTemplate>
+                                    </ItemsControl>
                                 </StackPanel>
                             </DataTemplate>
                         </ItemsControl.ItemTemplate>

@@ -38,6 +38,7 @@ public sealed partial class MainPage
         check(HasDecodedArtwork<StatisticCardItem>() && HasDecodedArtwork<AchievementItem>(),
             "Native achievement cards and statistics display the Hi-Res images");
         await CapturePolishAsync(Path.Combine(screenshots, "achievement-artwork-hi-res.png"), 1, AchievementsScrollViewer);
+        await VerifyAchievementCardWidthsAsync(screenshots, check, layout);
 
         if (!AchievementArtworkAssets.OriginalsAvailable)
         {
@@ -97,5 +98,44 @@ public sealed partial class MainPage
         await CapturePolishAsync(Path.Combine(screenshots, "achievement-artwork-low-res.png"), 1, AchievementsScrollViewer);
         await CapturePolishAsync(Path.Combine(screenshots, "achievement-artwork-toolbar-low-res.png"), 1, PageHeader);
         await SwitchStyleAsync(false);
+    }
+
+    private async Task VerifyAchievementCardWidthsAsync(string screenshots, Action<bool, string> check, Func<Task> layout)
+    {
+        var window = _app.MainWindow!.AppWindow;
+        var originalSize = window.Size;
+        var originalWidth = Width;
+        var scale = XamlRoot.RasterizationScale;
+        try
+        {
+            foreach (var (width, columns) in new[] { (1920, 6), (1000, 3), (670, 3), (520, 2) })
+            {
+                window.Resize(new Windows.Graphics.SizeInt32((int)Math.Ceiling(width * scale), originalSize.Height));
+                Width = width;
+                await layout();
+                ApplyResponsiveLayout();
+                await layout();
+                var cards = FindDescendants<Border>(AchievementSummaryCards, "AchievementSummaryCard").ToArray();
+                var rows = cards.GroupBy(card => Math.Round(
+                    card.TransformToVisual(AchievementSummaryCards).TransformPoint(default).Y)).ToArray();
+                var rightEdges = rows.Select(row => row.Max(card =>
+                    card.TransformToVisual(AchievementSummaryCards).TransformPoint(default).X + card.ActualWidth)).ToArray();
+                await CapturePolishAsync(Path.Combine(screenshots, $"achievement-cards-{width}.png"), 1, AchievementSummaryCards);
+                check(cards.Length == 6 && cards.All(HasSharedCardSurface)
+                    && rows.All(row => row.Count() == columns
+                        && row.Max(card => card.ActualWidth) - row.Min(card => card.ActualWidth) <= 1 / scale + 0.1)
+                    && rightEdges.All(right => Math.Abs(right - AchievementSummaryCards.ActualWidth) <= 1 / scale + 0.1),
+                    $"Achievement summary cards fill every row at {width} DIP ({string.Join(", ", rows.Select(row => row.Count()))} columns; "
+                    + $"right edges {string.Join(", ", rightEdges.Select(right => $"{right:F1}"))} of {AchievementSummaryCards.ActualWidth:F1} DIP)");
+            }
+        }
+        finally
+        {
+            Width = originalWidth;
+            window.Resize(originalSize);
+            await layout();
+            ApplyResponsiveLayout();
+            await layout();
+        }
     }
 }
