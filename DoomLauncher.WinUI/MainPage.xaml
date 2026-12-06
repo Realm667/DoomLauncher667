@@ -1871,7 +1871,8 @@
                             </Grid>
                             <ListView x:Name="GeneratedModsList" Grid.Row="1" MaxHeight="384" ItemContainerStyle="{StaticResource DataTableRowStyle}"
                                 AutomationProperties.Name="{Binding GeneratedMods}" SelectionMode="None" IsItemClickEnabled="True" ItemClick="OverviewGrid_ItemClick"
-                                ItemsSource="{x:Bind ViewModel.GeneratedMods, Mode=OneWay}" ScrollViewer.HorizontalScrollBarVisibility="Disabled">
+                                ItemsSource="{x:Bind ViewModel.GeneratedMods, Mode=OneWay}" HorizontalContentAlignment="Stretch"
+                                ScrollViewer.HorizontalScrollBarVisibility="Disabled" ScrollViewer.HorizontalScrollMode="Disabled">
                                 <ListView.ItemTemplate>
                                     <DataTemplate x:DataType="models:LibraryItem">
                                         <Grid MinHeight="42" Padding="{StaticResource DataTableHorizontalPadding}" Opacity="{x:Bind TableRowOpacity, Mode=OneWay}" Style="{StaticResource DataTableRowContentStyle}"

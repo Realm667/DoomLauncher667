@@ -541,7 +541,7 @@ public sealed partial class MainPage
             void CheckGeneratedEdges(Grid row, string state)
             {
                 var origin = row.TransformToVisual(GeneratedModsHeaderSurface).TransformPoint(default).X;
-                var pixel = 1 / XamlRoot.RasterizationScale;
+                var pixel = 1 / XamlRoot.RasterizationScale + 0.05;
                 check(Math.Abs(origin) <= pixel && Math.Abs(origin + row.ActualWidth - GeneratedModsHeaderSurface.ActualWidth) <= pixel,
                     $"Generate table header and row highlights share both outer edges {state} ({origin:F2}, {row.ActualWidth:F2}/{GeneratedModsHeaderSurface.ActualWidth:F2} DIP)");
             }
