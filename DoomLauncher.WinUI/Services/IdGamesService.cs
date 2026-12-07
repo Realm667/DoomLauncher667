@@ -189,37 +189,17 @@ public sealed class IdGamesService : IIdGamesService, IDisposable
         CancellationToken cancellationToken = default)
     {
         var settings = await LoadSettingsAsync(cancellationToken);
-        var relativePath =
-            $"{item.Directory.Trim('/', '\\')}/{item.FileName}".Replace('\\', '/');
-        var uri = new Uri(new Uri(settings.MirrorUrl), relativePath);
+        var directory = item.Directory.Replace('\\', '/').Trim('/');
+        var segments = directory.Split('/', StringSplitOptions.RemoveEmptyEntries).Append(item.FileName);
+        if (segments.Any(segment => segment.Length == 0 || segment is "." or ".." || segment.Contains('/') || segment.Contains('\\')))
+            throw new InvalidDataException("Invalid /idgames archive path.");
 
-        using var response = await _httpClient.GetAsync(
-            uri,
-            HttpCompletionOption.ResponseHeadersRead,
-            cancellationToken);
-        response.EnsureSuccessStatusCode();
-        var total = response.Content.Headers.ContentLength;
-        await using var source = await response.Content.ReadAsStreamAsync(cancellationToken);
-        await using var destination = new FileStream(
-            destinationPath,
-            FileMode.Create,
-            FileAccess.Write,
-            FileShare.None,
-            1024 * 1024,
-            FileOptions.Asynchronous | FileOptions.SequentialScan);
-        var buffer = new byte[1024 * 1024];
-        long written = 0;
-        while (true)
-        {
-            var read = await source.ReadAsync(buffer, cancellationToken);
-            if (read == 0)
-                break;
-            await destination.WriteAsync(buffer.AsMemory(0, read), cancellationToken);
-            written += read;
-            if (total > 0)
-                progress?.Report(written * 100d / total.Value);
-        }
-        progress?.Report(100);
+        var relativePath = string.Join('/', segments.Select(Uri.EscapeDataString));
+        var path = await UrlArchiveDownload.DownloadIdGamesAsync(
+            _httpClient, relativePath, Path.GetDirectoryName(Path.GetFullPath(destinationPath))!,
+            progress, cancellationToken, new Uri(settings.MirrorUrl), destinationPath);
+        if (path is null)
+            throw new HttpRequestException("The /idgames mirrors did not provide the requested archive.");
     }
 
     internal async Task<Uri> GetMirrorAsync(CancellationToken token) => new((await LoadSettingsAsync(token)).MirrorUrl);

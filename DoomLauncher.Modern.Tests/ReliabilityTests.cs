@@ -5,6 +5,7 @@ using System.IO.Compression;
 using System.Net;
 using System.Net.Http.Headers;
 using System.Text.Json;
+using DoomLauncher.WinUI.Models;
 using DoomLauncher.WinUI.Services;
 using Microsoft.Data.Sqlite;
 
@@ -84,6 +85,7 @@ internal static class ReliabilityTests
             await VerifyStartupMapBackfillAsync(root);
             await VerifyBulkCatalogArtworkAsync(root);
             await VerifyUrlArchiveAsync(root);
+            await VerifyIdGamesDownloadAsync(root);
         }
         finally { SqliteConnection.ClearAllPools(); Directory.Delete(root, true); }
     }
@@ -213,11 +215,12 @@ internal static class ReliabilityTests
 
         var requests = new List<Uri>();
         var firstMirror = new Uri("https://mirror.invalid/pub/idgames/");
+        var validZip = await File.ReadAllBytesAsync(MakeArchive(root, "detail-archive", "Detail Archive"));
         using var mirror = new HttpClient(new ArchiveResponse(request =>
         {
             requests.Add(request.RequestUri!);
             return new HttpResponseMessage(request.RequestUri!.Host == firstMirror.Host ? HttpStatusCode.NotFound : HttpStatusCode.OK)
-                { RequestMessage = request, Content = new ByteArrayContent(zip) };
+                { RequestMessage = request, Content = new ByteArrayContent(validZip) };
         }));
         var idgames = new Uri("https://www.doomworld.com/idgames/levels/doom2/Ports/j-l/ka_bor2024");
         var mirrorFile = await UrlArchiveDownload.DownloadAsync(mirror, idgames, staging, null, default, firstMirror);
@@ -226,6 +229,114 @@ internal static class ReliabilityTests
             && requests.SequenceEqual([new Uri(firstMirror, relative), new Uri(new Uri(UrlArchiveDownload.DefaultIdGamesMirror), relative)])
             && UrlArchiveDownload.TryGetIdGamesPath(new Uri("https://www.doomworld.com/idgames/levels/%2Foutside/anything")) is null,
             "Doomworld /idgames detail URLs resolve through the configured mirror and a public fallback");
+    }
+
+    private static async Task VerifyIdGamesDownloadAsync(string root)
+    {
+        var fixture = Path.Combine(root, "idgames-download");
+        Directory.CreateDirectory(fixture);
+        var database = Path.Combine(fixture, "DoomLauncher.sqlite");
+        File.Copy(Path.Combine(AppContext.BaseDirectory, "Assets", "DoomLauncher.Empty.sqlite"), database);
+        var locator = new Locator(database);
+        var library = new SqliteNativeLibraryService(locator);
+        await new FirstSetupService(locator, library).EnsureManagedLayoutAsync();
+
+        const string archivePath = "levels/doom2/m-o/nuts.zip";
+        var quaddicted = new Uri("https://www.quaddicted.com/files/idgames/" + archivePath);
+        var standard = new Uri(UrlArchiveDownload.DefaultIdGamesMirror + archivePath);
+        var berlin = new Uri("https://ftp.fu-berlin.de/pc/games/idgames/" + archivePath);
+        var custom = new Uri("https://mirror.invalid/custom/" + archivePath);
+        var requests = new List<Uri>();
+        var archive = await File.ReadAllBytesAsync(MakeArchive(fixture, "archive-fixture", "Mirror fixture"));
+        var destination = Path.Combine(fixture, "nuts.zip");
+        var item = new IdGamesItem
+        {
+            Id = 11402, Title = "Mirror fixture", Author = "Tester", Description = "",
+            FileName = "nuts.zip", Directory = "levels/doom2/m-o/"
+        };
+        var mirror = "https://www.quaddicted.com/files/idgames/";
+        await SetMirrorAsync(mirror);
+
+        using (var service = Open(uri => uri == quaddicted ? new(HttpStatusCode.NotFound) : Success(archive)))
+            await service.DownloadAsync(item, destination);
+        var imported = await library.ImportIdGamesAsync(item, destination);
+        var catalog = await new SqliteLibraryCatalog(locator, new UiLocalization()).LoadAsync();
+        Check(requests.SequenceEqual([quaddicted, standard])
+            && catalog.Entries.Any(entry => entry.GameFileId == imported.GameFileId && entry.Title == item.Title)
+            && await ReadMirrorAsync() == mirror,
+            "The migrated Quaddicted 404 falls back to the default mirror and the archive imports without changing settings");
+
+        requests.Clear();
+        await SetMirrorAsync("https://mirror.invalid/custom/");
+        using (var service = Open(_ => Success(archive)))
+            await service.DownloadAsync(item, destination);
+        Check(requests.SequenceEqual([custom]) && (await File.ReadAllBytesAsync(destination)).SequenceEqual(archive),
+            "A working custom /idgames mirror is used without contacting any fallback");
+
+        requests.Clear();
+        using (var service = Open(uri => uri == custom ? throw new HttpRequestException("Network fixture")
+                   : Success(uri == standard ? "Invalid ZIP"u8.ToArray() : archive)))
+            await service.DownloadAsync(item, destination);
+        Check(requests.SequenceEqual([custom, standard, berlin]) && (await File.ReadAllBytesAsync(destination)).SequenceEqual(archive),
+            "/idgames tries the next mirror after network failure and an invalid ZIP");
+
+        requests.Clear();
+        using (var service = Open(_ => new(HttpStatusCode.NotFound)))
+        {
+            try
+            {
+                await service.DownloadAsync(item, destination);
+                throw new InvalidOperationException("The missing archive was reported as downloaded.");
+            }
+            catch (HttpRequestException error) when (error.InnerException is HttpRequestException { StatusCode: HttpStatusCode.NotFound }) { }
+        }
+        Check(requests.SequenceEqual([custom, standard, berlin]) && (await File.ReadAllBytesAsync(destination)).SequenceEqual(archive)
+            && !Directory.EnumerateFiles(fixture, "*.partial").Any(),
+            "When every mirror fails, /idgames reports failure and preserves the existing destination");
+
+        requests.Clear();
+        using (var service = Open(_ => Success(archive)))
+            await RejectAsync(() => service.DownloadAsync(item, Path.Combine(fixture, "missing-directory", "nuts.zip")),
+                "A local /idgames write error reaches the caller");
+        Check(requests.SequenceEqual([custom]), "A local write error does not try another mirror");
+
+        requests.Clear();
+        using var cancellation = new CancellationTokenSource();
+        using (var service = Open(_ =>
+        {
+            cancellation.Cancel();
+            return new(HttpStatusCode.NotFound);
+        }))
+            await RejectAsync(() => service.DownloadAsync(item, destination, cancellationToken: cancellation.Token),
+                "An /idgames download can be cancelled");
+        Check(requests.SequenceEqual([custom]), "Cancellation stops /idgames fallback before the next request");
+
+        IdGamesService Open(Func<Uri, HttpResponseMessage> response) => new(locator, new HttpClient(new ArchiveResponse(request =>
+        {
+            requests.Add(request.RequestUri!);
+            return response(request.RequestUri!);
+        })));
+
+        static HttpResponseMessage Success(byte[] data) => new(HttpStatusCode.OK) { Content = new ByteArrayContent(data) };
+
+        async Task SetMirrorAsync(string value)
+        {
+            await using var connection = new SqliteConnection($"Data Source={database}");
+            await connection.OpenAsync();
+            await using var command = connection.CreateCommand();
+            command.CommandText = "UPDATE Configuration SET Value = $value WHERE Name = 'MirrorUrl'";
+            command.Parameters.AddWithValue("$value", value);
+            Check(await command.ExecuteNonQueryAsync() == 1, "The fixture contains a persisted /idgames mirror");
+        }
+
+        async Task<string?> ReadMirrorAsync()
+        {
+            await using var connection = new SqliteConnection($"Data Source={database}");
+            await connection.OpenAsync();
+            await using var command = connection.CreateCommand();
+            command.CommandText = "SELECT Value FROM Configuration WHERE Name = 'MirrorUrl'";
+            return (string?)await command.ExecuteScalarAsync();
+        }
     }
 
     private static void VerifyFeaturedSelection()

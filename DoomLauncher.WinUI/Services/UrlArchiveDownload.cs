@@ -1,3 +1,4 @@
+using System.IO.Compression;
 using System.Net;
 using System.Net.Http;
 
@@ -13,25 +14,37 @@ internal static class UrlArchiveDownload
         IProgress<double>? progress, CancellationToken token, Uri? idGamesMirror = null)
     {
         if (!IsHttpUrl(uri)) throw new ArgumentException("An HTTP or HTTPS URL is required.", nameof(uri));
-        if (TryGetIdGamesPath(uri) is { } relativePath)
+        return TryGetIdGamesPath(uri) is { } relativePath
+            ? await DownloadIdGamesAsync(client, relativePath, directory, progress, token, idGamesMirror)
+            : await DownloadDirectAsync(client, uri, directory, progress, token);
+    }
+
+    internal static async Task<string?> DownloadIdGamesAsync(HttpClient client, string relativePath, string directory,
+        IProgress<double>? progress, CancellationToken token, Uri? preferredMirror, string? destinationPath = null)
+    {
+        var mirrors = new[] { preferredMirror, new Uri(DefaultIdGamesMirror), new Uri("https://ftp.fu-berlin.de/pc/games/idgames/") };
+        var verifyZip = relativePath.EndsWith(".zip", StringComparison.OrdinalIgnoreCase);
+        Exception? failure = null;
+        foreach (var mirror in mirrors.OfType<Uri>().Where(IsHttpUrl).Distinct())
         {
-            var mirrors = new[] { idGamesMirror, new Uri(DefaultIdGamesMirror), new Uri("https://ftp.fu-berlin.de/pc/games/idgames/") };
-            Exception? failure = null;
-            foreach (var mirror in mirrors.OfType<Uri>().Distinct())
+            token.ThrowIfCancellationRequested();
+            try
             {
-                try
-                {
-                    var path = await DownloadDirectAsync(client, new Uri(mirror, relativePath), directory, progress, token);
-                    if (path is not null) return path;
-                }
-                catch (Exception error) when (error is HttpRequestException or EndOfStreamException
-                    || error is TaskCanceledException && !token.IsCancellationRequested)
-                { failure = error; }
+                var path = await DownloadDirectAsync(client, new Uri(mirror, relativePath), directory, progress, token,
+                    verifyZip, destinationPath);
+                if (path is not null) return path;
             }
-            if (failure is not null) throw new HttpRequestException("The /idgames mirrors did not provide the requested archive.", failure);
-            return null;
+            catch (Exception error) when (error is HttpRequestException or HttpIOException or EndOfStreamException or InvalidDataException
+                || error is OperationCanceledException && !token.IsCancellationRequested)
+            {
+                failure = error;
+            }
         }
-        return await DownloadDirectAsync(client, uri, directory, progress, token);
+
+        token.ThrowIfCancellationRequested();
+        if (failure is not null)
+            throw new HttpRequestException("The /idgames mirrors did not provide the requested archive.", failure);
+        return null;
     }
 
     internal static string? TryGetIdGamesPath(Uri uri)
@@ -55,9 +68,12 @@ internal static class UrlArchiveDownload
             .Select(item => item[3..]).FirstOrDefault(id => id.Length is > 0 and <= 16 && id.All(char.IsAsciiDigit)) : null;
 
     private static async Task<string?> DownloadDirectAsync(HttpClient client, Uri uri, string directory,
-        IProgress<double>? progress, CancellationToken token)
+        IProgress<double>? progress, CancellationToken token, bool verifyZip = false, string? destinationPath = null)
     {
-        using var response = await client.GetAsync(uri, HttpCompletionOption.ResponseHeadersRead, token);
+        using var request = new HttpRequestMessage(HttpMethod.Get, uri);
+        if (destinationPath is not null)
+            request.Headers.Accept.ParseAdd("application/zip, application/octet-stream, */*");
+        using var response = await client.SendAsync(request, HttpCompletionOption.ResponseHeadersRead, token);
         var mediaType = response.Content.Headers.ContentType?.MediaType;
         var id = AttachmentId(uri);
         var markup = string.Equals(mediaType, "text/html", StringComparison.OrdinalIgnoreCase)
@@ -69,7 +85,7 @@ internal static class UrlArchiveDownload
         var finalUri = response.RequestMessage?.RequestUri ?? uri;
         var names = new[] { disposition?.FileNameStar, disposition?.FileName,
             Uri.UnescapeDataString(finalUri.AbsolutePath), Uri.UnescapeDataString(uri.AbsolutePath) };
-        var fileName = names.OfType<string>().Select(name => Path.GetFileName(name.Trim('"')))
+        var fileName = destinationPath is not null ? Path.GetFileName(destinationPath) : names.OfType<string>().Select(name => Path.GetFileName(name.Trim('"')))
             .FirstOrDefault(name => name.Length > 0 && name.IndexOfAny(Path.GetInvalidFileNameChars()) < 0
                 && ModImportBatch.SupportedExtensions.Contains(Path.GetExtension(name), StringComparer.OrdinalIgnoreCase));
         if (markup || fileName is null && id is null)
@@ -85,14 +101,21 @@ internal static class UrlArchiveDownload
             fileName = $"doomworld-attachment-{id}{extension}";
         }
         if (prefixLength == 0) return null;
-        Directory.CreateDirectory(directory);
-        var path = Path.Combine(directory, fileName);
+        if (destinationPath is null)
+            Directory.CreateDirectory(directory);
+        var path = destinationPath ?? Path.Combine(directory, fileName);
         var partial = path + "." + Guid.NewGuid().ToString("N") + ".partial";
         try
         {
             await using (var destination = new FileStream(partial, FileMode.CreateNew, FileAccess.Write, FileShare.None, 65536, FileOptions.Asynchronous))
                 await CopyArchiveAsync(response, source, destination, buffer, prefixLength, progress, token);
-            File.Move(partial, path);
+            if (verifyZip)
+            {
+                using var archive = ZipFile.OpenRead(partial);
+                _ = archive.Entries.Count;
+            }
+            token.ThrowIfCancellationRequested();
+            File.Move(partial, path, overwrite: destinationPath is not null);
         }
         finally { File.Delete(partial); }
         progress?.Report(100);
