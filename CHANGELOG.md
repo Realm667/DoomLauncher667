@@ -11,6 +11,10 @@
 - Keep existing Collection groups when navigating back to them; rebuild them when their data or sort order changes.
 - Add opt-in synthetic native performance checks covering startup, filtering, sorting, collection navigation, import, metadata/artwork refresh and view-state retention.
 
+## 1.4.1 - 2026-12-07
+
+- Fixed /idgames downloads in Discover after importing a classic configuration with an unavailable mirror. Discover tries the saved mirror first and falls back to public mirrors if the archive is unavailable or its ZIP directory cannot be read.
+
 ## 1.1.7
 
 - Add illustrated achievement artwork and a higher-contrast style for locally supplied original sprites.
