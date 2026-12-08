@@ -2,6 +2,7 @@ using DoomLauncher.WinUI.ViewModels;
 using DoomLauncher.WinUI.Services;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
+using Microsoft.UI.Xaml.Data;
 
 namespace DoomLauncher.WinUI;
 
@@ -36,10 +37,25 @@ public sealed partial class GameDetailsPane : UserControl
         _deleteScreenshot.Click += DeleteScreenshot_Click;
         _deleteScreenshots.Click += DeleteScreenshots_Click;
         InitializeComponent();
+        FooterAddModButton.RegisterPropertyChangedCallback(VisibilityProperty, (_, _) => UpdatePrimaryLaunchSplit());
+        UpdatePrimaryLaunchSplit();
         SizeChanged += (_, _) =>
         {
             LaunchOptionsContent.Width = Math.Clamp((XamlRoot?.Size.Width ?? 420) - 80, 220, 340);
         };
+    }
+
+    private void UpdatePrimaryLaunchSplit()
+    {
+        var split = FooterAddModButton.Visibility == Visibility.Visible;
+        Grid.SetColumnSpan(PrimaryPlayButton, split ? 1 : 2);
+        PrimaryPlayButton.SetBinding(Control.CornerRadiusProperty, new Binding
+        {
+            Source = ThemeManager.Appearance,
+            Path = new PropertyPath(nameof(LauncherThemeAppearance.SquareCorners)),
+            Converter = (IValueConverter)Application.Current.Resources["DoomThemeCornerRadiusConverter"],
+            ConverterParameter = split ? "6,0,0,6" : "6",
+        });
     }
 
     public MainViewModel? ViewModel

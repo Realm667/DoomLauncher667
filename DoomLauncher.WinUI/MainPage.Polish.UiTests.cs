@@ -53,6 +53,7 @@ public sealed partial class MainPage
 
             var footer = (Border)LibraryDetailsPane.FindName("LaunchFooter");
             var launchRow = (Grid)LibraryDetailsPane.FindName("PrimaryLaunchRow");
+            var splitGroup = (Grid)LibraryDetailsPane.FindName("PlaySplitGroup");
             var detailsScroll = (ScrollViewer)LibraryDetailsPane.FindName("DetailsScroll");
             var play = (Button)LibraryDetailsPane.FindName("PrimaryPlayButton");
             var addMod = (Button)LibraryDetailsPane.FindName("FooterAddModButton");
@@ -65,23 +66,43 @@ public sealed partial class MainPage
             var onePixel = 1 / XamlRoot.RasterizationScale + 0.001;
             check(Grid.GetRow(footer) == 1 && Math.Abs(footerPosition - footerY) <= onePixel,
                 $"The launch footer stays fixed while details scroll ({footerY:F2} → {footerPosition:F2} DIP)");
+            check(footer.Background is SolidColorBrush footerBrush && footerBrush.Color == BrushColor("DoomInsetCardBrush")
+                && footerBrush.Color != BrushColor("DoomSurfaceElevatedBrush"),
+                "The fixed launch footer is visually separated by its own themed surface");
             check(play.ActualHeight >= 44 - onePixel
                 && Math.Abs(play.ActualHeight - addMod.ActualHeight) <= onePixel
                 && Math.Abs(play.ActualHeight - launchOptions.ActualHeight) <= onePixel
                 && Math.Abs(play.ActualHeight - tools.ActualHeight) <= onePixel,
                 "Play, Add mod, Launch Options and Tools have equal height");
-            var addModLeft = addMod.TransformToVisual(launchRow).TransformPoint(default).X;
-            check(addMod.Content?.ToString() == Strings["AddMod"] && addMod.IsEnabled
-                && Math.Abs(addModLeft - play.ActualWidth - launchRow.ColumnSpacing) <= onePixel
-                && Math.Abs(launchOptions.ActualWidth - tools.ActualWidth) <= onePixel,
-                "Add mod appears directly beside Play, before the launch options and tools");
+            var addModLeft = addMod.TransformToVisual(splitGroup).TransformPoint(default).X;
+            check(addMod.Content is FontIcon { Glyph: "\uE710" } && addMod.IsEnabled
+                && Equals(ToolTipService.GetToolTip(addMod), Strings["AddMod"])
+                && Math.Abs(addModLeft - play.ActualWidth) <= onePixel
+                && Math.Abs(play.ActualWidth - splitGroup.ActualWidth * 0.75) <= onePixel
+                && Math.Abs(addMod.ActualWidth - splitGroup.ActualWidth * 0.25) <= onePixel
+                && Grid.GetColumn(launchOptions) == 1 && Grid.GetColumn(tools) == 2,
+                "Play and the Add mod plus share one control in a 3:1 ratio with a localized tooltip");
+            bool ShowsIconAndChevron(DropDownButton button)
+            {
+                if (button.Content is not FontIcon glyph || FindDescendant<FrameworkElement>(button, "ChevronIcon") is not { } chevron)
+                    return false;
+                var glyphLeft = glyph.TransformToVisual(button).TransformPoint(default).X;
+                var chevronLeft = chevron.TransformToVisual(button).TransformPoint(default).X;
+                return glyph.ActualWidth >= glyph.FontSize - onePixel && glyphLeft >= button.Padding.Left - onePixel
+                    && glyphLeft + glyph.ActualWidth <= chevronLeft + onePixel
+                    && chevron.ActualWidth >= 12 - onePixel
+                    && button.ActualWidth - chevronLeft - chevron.ActualWidth >= button.Padding.Right - onePixel;
+            }
+            check(ShowsIconAndChevron(launchOptions) && ShowsIconAndChevron(tools),
+                "Both sidebar dropdowns fit the complete glyph and chevron inside their padding");
+            await CapturePolishAsync(Path.Combine(screenshots, "sidebar-launch-footer.png"), 1, footer);
             var addOn = ViewModel.CatalogItems.First(item => item.Category == "Mod" && item.GameFileId != selection);
             ViewModel.SetModLoadOrder(selection, [selection, addOn.GameFileId]);
             try
             {
                 var (modDialog, modOrder) = CreateModLoadOrderDialog(ViewModel.SelectedGame);
                 await layout();
-                check(addMod.Content?.ToString() == _app.Localization.Format("AddModCount", 1)
+                check(Equals(ToolTipService.GetToolTip(addMod), _app.Localization.Format("AddModCount", 1))
                     && modOrder.SequenceEqual(new[] { selection, addOn.GameFileId })
                     && modDialog.PrimaryButtonText == Strings["Apply"],
                     "Add mod shows the active count and reopens the existing order with Apply");

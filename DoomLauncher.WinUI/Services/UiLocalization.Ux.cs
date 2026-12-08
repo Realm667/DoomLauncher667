@@ -319,7 +319,7 @@ public sealed partial class UiLocalization
             ["MoveUp", "Move up", "Nach oben", "Monter", "Subir"],
             ["MoveDown", "Move down", "Nach unten", "Descendre", "Bajar"],
             ["AddMod", "Add mod", "Mod hinzufügen", "Ajouter un mod", "Añadir mod"],
-            ["AddModCount", "Add mod ({0})", "Mods ({0})", "Mods ({0})", "Mods ({0})"],
+            ["AddModCount", "Add mod ({0})", "Mod hinzufügen ({0})", "Ajouter un mod ({0})", "Añadir mod ({0})"],
             ["ModLoadOrder", "Load order", "Ladereihenfolge", "Ordre de chargement", "Orden de carga"],
             ["UseAsDefaultSourcePort", "Use as default source port", "Als Standard-Source-Port verwenden", "Utiliser comme port source par défaut", "Usar como puerto fuente predeterminado"],
             ["UseAsDefaultIwad", "Use as default game", "Als Standardspiel verwenden", "Utiliser comme jeu par défaut", "Usar como juego predeterminado"],

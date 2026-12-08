@@ -313,51 +313,62 @@
                 </StackPanel>
             </StackPanel>
         </ScrollViewer>
-        <Border x:Name="LaunchFooter" Grid.Row="1" Padding="16,12" BorderThickness="0,1,0,0" BorderBrush="{ThemeResource DoomStrokeBrush}" Background="{ThemeResource DoomSurfaceBrush}">
-                <Grid x:Name="PrimaryLaunchRow" ColumnSpacing="6">
+        <Border x:Name="LaunchFooter" Grid.Row="1" Padding="16,12" BorderThickness="0,1,0,0"
+            BorderBrush="{ThemeResource DoomSubtleStrokeBrush}" Background="{ThemeResource DoomInsetCardBrush}"
+            CornerRadius="{Binding Source={StaticResource DoomThemeAppearance}, Path=SquareCorners, Converter={StaticResource DoomThemeCornerRadiusConverter}, ConverterParameter='0,0,14,14'}">
+                <Grid x:Name="PrimaryLaunchRow" ColumnSpacing="8">
                     <Grid.ColumnDefinitions>
                         <ColumnDefinition Width="*" />
                         <ColumnDefinition Width="Auto" />
-                        <ColumnDefinition Width="52" />
-                        <ColumnDefinition Width="52" />
+                        <ColumnDefinition Width="Auto" />
                     </Grid.ColumnDefinitions>
-                    <Button
-                        HorizontalAlignment="Stretch"
-                        AutomationProperties.Name="{Binding ViewModel.LaunchButtonText, ElementName=DetailsRoot}"
-                        Click="PlayButton_Click"
-                        IsEnabled="{Binding ViewModel.CanLaunch, ElementName=DetailsRoot}"
-                        x:Name="PrimaryPlayButton" MinWidth="0" MinHeight="44" Padding="6,0" Style="{StaticResource AccentButtonStyle}">
-                        <Grid ColumnSpacing="6">
-                            <Grid.ColumnDefinitions>
-                                <ColumnDefinition Width="Auto" />
-                                <ColumnDefinition Width="*" />
-                            </Grid.ColumnDefinitions>
-                            <StackPanel Orientation="Horizontal" Spacing="6">
-                                <FontIcon FontSize="14" Glyph="&#xE768;" Foreground="{StaticResource DoomFilledButtonTextBrush}" />
-                                <ProgressRing Width="14" Height="14"
-                                    IsActive="{Binding ViewModel.IsLaunching, ElementName=DetailsRoot}"
-                                    Visibility="{Binding ViewModel.LaunchingVisibility, ElementName=DetailsRoot}" />
-                            </StackPanel>
-                            <TextBlock x:Name="PrimaryPlayLabel" Grid.Column="1" Text="{Binding ViewModel.LaunchButtonText, ElementName=DetailsRoot}"
-                                TextTrimming="CharacterEllipsis" Foreground="{StaticResource DoomFilledButtonTextBrush}" />
-                        </Grid>
-                    </Button>
-                    <Button x:Name="FooterAddModButton" Grid.Column="1" MinHeight="44" Padding="8,0"
-                        HorizontalAlignment="Stretch" VerticalAlignment="Stretch" Click="AddModButton_Click"
-                        Content="{Binding ViewModel.AddModButtonText, ElementName=DetailsRoot}"
-                        AutomationProperties.Name="{Binding ViewModel.AddModButtonText, ElementName=DetailsRoot}"
-                        ToolTipService.ToolTip="{Binding ModLoadOrder}"
-                        IsEnabled="{Binding ViewModel.CanLaunch, ElementName=DetailsRoot}"
-                        Visibility="{Binding ViewModel.AddModVisibility, ElementName=DetailsRoot}" />
-                    <DropDownButton x:Name="FooterLaunchOptionsButton" MinHeight="44" Padding="10,0"
+                    <Grid x:Name="PlaySplitGroup">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="3*" />
+                            <ColumnDefinition Width="*" />
+                        </Grid.ColumnDefinitions>
+                        <Button x:Name="PrimaryPlayButton" Grid.ColumnSpan="2" MinWidth="0" MinHeight="44" Padding="6,0"
+                            HorizontalAlignment="Stretch" VerticalAlignment="Stretch" Style="{StaticResource AccentButtonStyle}"
+                            Click="PlayButton_Click" AutomationProperties.Name="{Binding ViewModel.LaunchButtonText, ElementName=DetailsRoot}"
+                            IsEnabled="{Binding ViewModel.CanLaunch, ElementName=DetailsRoot}">
+                            <Grid ColumnSpacing="6">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="Auto" />
+                                    <ColumnDefinition Width="*" />
+                                </Grid.ColumnDefinitions>
+                                <StackPanel Orientation="Horizontal" Spacing="6">
+                                    <FontIcon FontSize="14" Glyph="&#xE768;" Foreground="{StaticResource DoomFilledButtonTextBrush}" />
+                                    <ProgressRing Width="14" Height="14"
+                                        IsActive="{Binding ViewModel.IsLaunching, ElementName=DetailsRoot}"
+                                        Visibility="{Binding ViewModel.LaunchingVisibility, ElementName=DetailsRoot}" />
+                                </StackPanel>
+                                <TextBlock x:Name="PrimaryPlayLabel" Grid.Column="1" Text="{Binding ViewModel.LaunchButtonText, ElementName=DetailsRoot}"
+                                    TextTrimming="CharacterEllipsis" Foreground="{StaticResource DoomFilledButtonTextBrush}" />
+                            </Grid>
+                        </Button>
+                        <Button x:Name="FooterAddModButton" Grid.Column="1" MinWidth="0" MinHeight="44" Padding="4,0"
+                            HorizontalAlignment="Stretch" VerticalAlignment="Stretch" HorizontalContentAlignment="Center"
+                            Style="{StaticResource AccentButtonStyle}" Click="AddModButton_Click"
+                            CornerRadius="{Binding Source={StaticResource DoomThemeAppearance}, Path=SquareCorners, Converter={StaticResource DoomThemeCornerRadiusConverter}, ConverterParameter='0,6,6,0'}"
+                            AutomationProperties.Name="{Binding ViewModel.AddModButtonText, ElementName=DetailsRoot}"
+                            ToolTipService.ToolTip="{Binding ViewModel.AddModButtonText, ElementName=DetailsRoot}"
+                            IsEnabled="{Binding ViewModel.CanLaunch, ElementName=DetailsRoot}"
+                            Visibility="{Binding ViewModel.AddModVisibility, ElementName=DetailsRoot}">
+                            <FontIcon Glyph="&#xE710;" FontSize="16" Foreground="{StaticResource DoomFilledButtonTextBrush}" />
+                        </Button>
+                        <Border Grid.Column="1" Width="1" Margin="0,10,0,10" HorizontalAlignment="Left"
+                            Background="{StaticResource DoomFilledButtonTextBrush}" Opacity="0.28" IsHitTestVisible="False"
+                            Visibility="{Binding ViewModel.AddModVisibility, ElementName=DetailsRoot}" />
+                    </Grid>
+                    <DropDownButton x:Name="FooterLaunchOptionsButton" MinWidth="64" MinHeight="44" Padding="10,0"
                         HorizontalAlignment="Stretch" VerticalAlignment="Stretch" HorizontalContentAlignment="Center"
-                        Grid.Column="2"
+                        Grid.Column="1"
                         AutomationProperties.Name="{Binding LaunchOptions}"
                         Click="LaunchOptionsButton_Click"
                         IsEnabled="{Binding ViewModel.CanLaunch, ElementName=DetailsRoot}"
                         ToolTipService.ToolTip="{Binding LaunchOptions}">
                         <DropDownButton.Content>
-                            <FontIcon Glyph="&#xE713;" />
+                            <FontIcon Glyph="&#xE713;" FontSize="18" />
                         </DropDownButton.Content>
                         <DropDownButton.Flyout>
                             <Flyout x:Name="LaunchOptionsFlyout">
@@ -431,11 +442,11 @@
                             </Flyout>
                         </DropDownButton.Flyout>
                     </DropDownButton>
-                    <DropDownButton x:Name="FooterToolsButton" Grid.Column="3" MinHeight="44" Padding="10,0"
+                    <DropDownButton x:Name="FooterToolsButton" Grid.Column="2" MinWidth="64" MinHeight="44" Padding="10,0"
                         HorizontalAlignment="Stretch" VerticalAlignment="Stretch" HorizontalContentAlignment="Center"
                         AutomationProperties.Name="{Binding EntryTools}" ToolTipService.ToolTip="{Binding EntryTools}"
                         IsEnabled="{Binding ViewModel.CanLaunch, ElementName=DetailsRoot}">
-                        <FontIcon Glyph="&#xE90F;" />
+                        <FontIcon Glyph="&#xE90F;" FontSize="18" />
                         <DropDownButton.Flyout>
                             <MenuFlyout>
                                 <MenuFlyoutItem Text="{Binding EditEntry}" Click="EditButton_Click" />
