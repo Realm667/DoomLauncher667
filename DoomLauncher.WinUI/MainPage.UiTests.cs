@@ -23,6 +23,17 @@ public sealed partial class MainPage
             throw new InvalidOperationException("Native UI tests require an isolated marked installation.");
         var checks = new List<string>(); string? failure = null;
         void Check(bool condition, string label) { if (!condition) throw new InvalidOperationException(label); checks.Add(label); }
+        if (Environment.GetEnvironmentVariable("DOOMLAUNCHER_UI_TEST_SCENARIO") == "discover-browser")
+        {
+            try
+            {
+                for (var attempt = 0; attempt < 10; attempt++)
+                    await CheckIdGamesBrowserAsync(root, Check);
+            }
+            catch (Exception error) { failure = error.ToString(); }
+            await FinishNativeUiChecksAsync(root, checks, failure);
+            return;
+        }
         async Task Layout()
         {
             for (var index = 0; index < 3; index++)
@@ -584,6 +595,11 @@ public sealed partial class MainPage
             await CheckIdGamesBrowserAsync(root, Check);
         }
         catch (Exception error) { failure = error.ToString(); }
+        await FinishNativeUiChecksAsync(root, checks, failure);
+    }
+
+    private async Task FinishNativeUiChecksAsync(string root, List<string> checks, string? failure)
+    {
         var report = Path.Combine(root, "ui-test-report.json");
         await File.WriteAllTextAsync(report + ".tmp", JsonSerializer.Serialize(new { Passed = failure is null, Checks = checks, Error = failure }));
         File.Move(report + ".tmp", report);
