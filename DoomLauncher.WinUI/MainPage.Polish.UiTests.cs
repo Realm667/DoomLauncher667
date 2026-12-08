@@ -107,7 +107,7 @@ public sealed partial class MainPage
             await layout();
             check(play.Focus(FocusState.Keyboard) && play.UseSystemFocusVisuals,
                 "The primary action accepts keyboard focus and exposes a system focus outline");
-            check(((StackPanel)play.Content).Children.OfType<TextBlock>().Single().Foreground is SolidColorBrush playText
+            check(LibraryDetailsPane.FindName("PrimaryPlayLabel") is TextBlock { Foreground: SolidColorBrush playText }
                 && playText.Color == Microsoft.UI.Colors.White, "The rendered Play button label is white");
             detailsScroll.ChangeView(null,0,null,true);
             ShowFeedback("Fixture", "Saved successfully"); await layout();
