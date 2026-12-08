@@ -1,6 +1,6 @@
 <Project>
   <PropertyGroup>
-    <DoomLauncher667VersionPrefix>1.4.1</DoomLauncher667VersionPrefix>
+    <DoomLauncher667VersionPrefix>1.4.2</DoomLauncher667VersionPrefix>
     <DoomLauncher667VersionSuffix></DoomLauncher667VersionSuffix>
     <DoomLauncher667Version>$(DoomLauncher667VersionPrefix)</DoomLauncher667Version>
     <DoomLauncher667Version Condition="'$(DoomLauncher667VersionSuffix)' != ''">$(DoomLauncher667VersionPrefix)-$(DoomLauncher667VersionSuffix)</DoomLauncher667Version>
