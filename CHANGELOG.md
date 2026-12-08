@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+- Retry blocked Doomworld /idgames API requests in an embedded browser. If Doomworld requests verification, complete it in the launcher to resume Discover and metadata lookup.
+- Center the launcher within the display's usable area when it opens.
+- Let Setup save a source port or game as the launch default.
+- Assign new mods to a collection during batch import and filter the collection picker to unassigned mods.
+- Save screenshots and title artwork in older databases that require a source-port value on media rows.
+
 - Identify main-mod text by its declared archive filename or known title, rather than importing a more complete readme belonging to a bundled add-on.
 - Refresh metadata, maps and TITLEPIC directly from replaced local archives without requiring an /idgames match; retain metadata locks and personal data.
 - Read single-PK3 ZIP containers through bounded temporary files, including payloads above 256 MB, instead of silently missing maps and title artwork.

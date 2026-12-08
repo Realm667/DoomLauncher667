@@ -36,11 +36,63 @@ internal static class DiscoverLoadingTests
             Check(withTimeout[0].FileName == "two.zip" && withTimeout[1].Title == "Slow title"
                 && withTimeout[1].FileName.Length == 0 && handler.DetailIds.SequenceEqual([2, 4]),
                 "A stalled Discover detail request falls back to the original listing");
+            await VerifyBrowserFallbackAsync(path);
         }
         finally
         {
             SqliteConnection.ClearAllPools();
             File.Delete(path);
+        }
+    }
+
+    private static async Task VerifyBrowserFallbackAsync(string path)
+    {
+        var requests = new List<(string Query, bool Interactive)>();
+        var blocked = new BlockedApiHandler();
+        using var service = new IdGamesService(new Locator(path), new HttpClient(blocked), (uri, interactive, _) =>
+        {
+            requests.Add((uri.Query, interactive));
+            const string item = """{"id":42,"title":"Fixture map","filename":"fixture.zip","dir":"levels/doom2/","rating":4.5,"date":"2026-04-03"}""";
+            return Task.FromResult<string?>(uri.Query.Contains("action=get", StringComparison.Ordinal)
+                ? """{"content":""" + item + "}"
+                : """{"content":{"file":""" + item + "}}");
+        });
+
+        var latest = await service.GetLatestAsync(2);
+        var matches = await service.FindMatchesAsync("fixture.zip", "Fixture map");
+        var detail = await service.RefreshByIdAsync(42);
+        Check(latest.Single().Id == 42 && matches.Single().Id == 42 && detail?.FileName == "fixture.zip"
+            && requests.Count == 4 && requests.All(request => request.Interactive) && blocked.Requests == 1,
+            "A 403 switches Discover and metadata queries to the same verified browser session");
+
+        var challenged = new BlockedApiHandler(HttpStatusCode.ServiceUnavailable);
+        using var cancelled = new IdGamesService(new Locator(path), new HttpClient(challenged), (_, _, token) =>
+        {
+            token.ThrowIfCancellationRequested();
+            return Task.FromResult<string?>(null);
+        });
+        try
+        {
+            await cancelled.GetLatestAsync(1);
+            throw new InvalidOperationException("The refused browser verification was treated as a successful response.");
+        }
+        catch (HttpRequestException exception) when (exception.StatusCode == HttpStatusCode.ServiceUnavailable)
+        {
+            Check(challenged.Requests == 1, "A declined challenge reports the original HTTP failure");
+        }
+    }
+
+    private sealed class BlockedApiHandler(HttpStatusCode status = HttpStatusCode.Forbidden) : HttpMessageHandler
+    {
+        public int Requests { get; private set; }
+
+        protected override Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken token)
+        {
+            Requests++;
+            var response = new HttpResponseMessage(status);
+            if (status == HttpStatusCode.ServiceUnavailable)
+                response.Headers.Add("cf-mitigated", "challenge");
+            return Task.FromResult(response);
         }
     }
 

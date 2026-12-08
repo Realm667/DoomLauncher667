@@ -637,7 +637,8 @@ public sealed partial class SqliteNativeLibraryService(
         string collectionName,
         IReadOnlySet<int> gameFileIds,
         CancellationToken cancellationToken = default,
-        bool createOnly = false)
+        bool createOnly = false,
+        bool createIfMissing = false)
     {
         var normalizedName = DatabaseTextSanitizer.SingleLine(collectionName);
         if (normalizedName.Length == 0 || gameFileIds.Count == 0)
@@ -661,7 +662,7 @@ public sealed partial class SqliteNativeLibraryService(
             }
             else
             {
-                if (!createOnly)
+                if (!createOnly && !createIfMissing)
                     throw new InvalidOperationException("The collection was not found.");
                 tag.CommandText = "INSERT INTO Tags (Name, HasTab) VALUES ($name, 0) RETURNING TagID;";
                 tagId = Convert.ToInt32(await tag.ExecuteScalarAsync(cancellationToken), CultureInfo.InvariantCulture);
@@ -1098,14 +1099,18 @@ public sealed partial class SqliteNativeLibraryService(
         return true;
     }
 
+    // Classic databases used -1 for media that was not captured by a source port.
+    private const string UnassignedFileSourcePort =
+        "CASE (SELECT [notnull] FROM pragma_table_info('Files') WHERE name='SourcePortID') WHEN 1 THEN -1 END";
+
     private static async Task InsertTitlePicAsync(SqliteConnection connection, SqliteTransaction transaction,
         int gameFileId, string fileName, long order, CancellationToken token)
     {
         await using var insert = connection.CreateCommand();
         insert.Transaction = transaction;
-        insert.CommandText = """
-            INSERT INTO Files (GameFileID, FileName, DateCreated, FileTypeID, FileOrder)
-            VALUES ($gameFileId, $fileName, $created, 6, $order);
+        insert.CommandText = $"""
+            INSERT INTO Files (GameFileID, FileName, DateCreated, FileTypeID, FileOrder, SourcePortID)
+            VALUES ($gameFileId, $fileName, $created, 6, $order, {UnassignedFileSourcePort});
             """;
         insert.Parameters.AddWithValue("$gameFileId", gameFileId);
         insert.Parameters.AddWithValue("$fileName", fileName);

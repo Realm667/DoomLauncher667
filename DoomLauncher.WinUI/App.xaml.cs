@@ -11,6 +11,7 @@ public partial class App : Application
     private Window? _window;
     private SplashWindow? _splashWindow;
     private InstallationLease? _installationLease;
+    private readonly IdGamesBrowser _idGamesBrowser;
     private readonly Stopwatch? _startupClock;
     internal ConcurrentDictionary<string, double> StartupTimings { get; } = new();
 
@@ -44,7 +45,8 @@ public partial class App : Application
             NativeLibraryService,
             Localization,
             ObsidianService);
-        IdGamesService = new IdGamesService(databaseLocator);
+        _idGamesBrowser = new IdGamesBrowser(() => _window, Localization);
+        IdGamesService = new IdGamesService(databaseLocator, new HttpClient(), _idGamesBrowser.GetJsonAsync);
         UserLibraryStateStore = new JsonUserLibraryStateStore();
     }
 
@@ -96,6 +98,7 @@ public partial class App : Application
             {
                 var main = new MainWindow();
                 _window = main;
+                main.Closed += (_, _) => _idGamesBrowser.Dispose();
                 using var unloaded = main.Page.LoadToken.Register(cancellation.Cancel);
                 MarkStartup("window-created");
                 await main.Page.ApplyStartupPreferencesAsync();

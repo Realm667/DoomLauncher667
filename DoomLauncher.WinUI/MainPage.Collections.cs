@@ -347,10 +347,7 @@ public sealed partial class MainPage
             .ToHashSet();
         var selectedIds = new HashSet<int>();
         var candidates = ViewModel.CatalogItems
-            .Where(item => string.Equals(
-                item.Category,
-                "Mod",
-                StringComparison.OrdinalIgnoreCase))
+            .Where(item => item.Category == "Mod" && !existingIds.Contains(item.GameFileId))
             .OrderBy(item => item.Title, StringComparer.CurrentCultureIgnoreCase)
             .ToArray();
         var filter = new TextBox
@@ -359,43 +356,56 @@ public sealed partial class MainPage
             HorizontalAlignment = HorizontalAlignment.Stretch,
         };
         AutomationProperties.SetName(filter, Strings["FilterMods"]);
-        var entries = new StackPanel { Spacing = 2 };
+        var unassignedOnly = new CheckBox
+        {
+            Name = "CollectionUnassignedOnly",
+            Content = Strings["CollectionUnassignedOnly"],
+        };
+        var empty = new TextBlock { Text = Strings["NoMatchingMods"] };
+        var entries = new ListView
+        {
+            Name = "CollectionAddCandidates",
+            SelectionMode = ListViewSelectionMode.Multiple,
+            DisplayMemberPath = nameof(LibraryItem.Title),
+            MaxHeight = 440,
+        };
+        AutomationProperties.SetName(entries, Strings["AddModsToCollection"]);
+        var replacingItems = false;
+        entries.SelectionChanged += (_, args) =>
+        {
+            if (replacingItems)
+                return;
+            foreach (var item in args.RemovedItems.OfType<LibraryItem>())
+                selectedIds.Remove(item.GameFileId);
+            foreach (var item in args.AddedItems.OfType<LibraryItem>())
+                selectedIds.Add(item.GameFileId);
+        };
 
         void RebuildEntries()
         {
-            entries.Children.Clear();
             var query = filter.Text.Trim();
-            foreach (var item in candidates.Where(item =>
-                         query.Length == 0
-                         || item.Title.Contains(
-                             query,
-                             StringComparison.CurrentCultureIgnoreCase)))
+            var matches = candidates.Where(item =>
+                (unassignedOnly.IsChecked != true || item.Tags.Count == 0)
+                && (item.Title.Contains(query, StringComparison.CurrentCultureIgnoreCase)
+                    || item.FileName.Contains(query, StringComparison.OrdinalIgnoreCase))).ToArray();
+            replacingItems = true;
+            try
             {
-                var alreadyAssigned = existingIds.Contains(item.GameFileId);
-                var checkBox = new CheckBox
-                {
-                    Content = item.Title,
-                    IsChecked = alreadyAssigned || selectedIds.Contains(item.GameFileId),
-                    IsEnabled = !alreadyAssigned,
-                    Tag = item.GameFileId,
-                    HorizontalAlignment = HorizontalAlignment.Stretch,
-                };
-                CheckBoxAppearance.SetRole(checkBox, CheckBoxRole.Selection);
-                checkBox.Checked += (_, _) => selectedIds.Add(item.GameFileId);
-                checkBox.Unchecked += (_, _) => selectedIds.Remove(item.GameFileId);
-                entries.Children.Add(checkBox);
+                entries.ItemsSource = matches;
+                foreach (var item in matches.Where(item => selectedIds.Contains(item.GameFileId)))
+                    entries.SelectedItems.Add(item);
             }
-            if (entries.Children.Count == 0)
+            finally
             {
-                entries.Children.Add(new TextBlock
-                {
-                    Text = Strings["NoMatchingMods"],
-                    Margin = new Thickness(4, 10, 4, 10),
-                });
+                replacingItems = false;
             }
+            empty.Visibility = matches.Length == 0 ? Visibility.Visible : Visibility.Collapsed;
+            entries.Visibility = matches.Length == 0 ? Visibility.Collapsed : Visibility.Visible;
         }
 
         filter.TextChanged += (_, _) => RebuildEntries();
+        unassignedOnly.Checked += (_, _) => RebuildEntries();
+        unassignedOnly.Unchecked += (_, _) => RebuildEntries();
         RebuildEntries();
         var content = new StackPanel
         {
@@ -404,12 +414,9 @@ public sealed partial class MainPage
             Children =
             {
                 filter,
-                new ScrollViewer
-                {
-                    MaxHeight = 520,
-                    VerticalScrollBarVisibility = ScrollBarVisibility.Auto,
-                    Content = entries,
-                },
+                unassignedOnly,
+                entries,
+                empty,
             },
         };
         var dialog = new ContentDialog

@@ -120,7 +120,8 @@ public sealed partial class SqliteNativeLibraryService
 
     public async Task SaveSourcePortAsync(
         NativeSourcePortDefinition definition,
-        CancellationToken cancellationToken = default)
+        CancellationToken cancellationToken = default,
+        bool? useAsDefault = null)
     {
         var name = DatabaseTextSanitizer.SingleLine(definition.Name);
         if (name.Length == 0
@@ -229,6 +230,8 @@ public sealed partial class SqliteNativeLibraryService
             "$saveGameExtensions",
             DatabaseTextSanitizer.SingleLine(definition.SaveGameExtensions));
         await capability.ExecuteNonQueryAsync(cancellationToken);
+        await UpdateDefinitionDefaultAsync(connection, transaction, "DefaultSourcePort", sourcePortId.Value,
+            useAsDefault, cancellationToken);
         await transaction.CommitAsync(cancellationToken);
     }
 
@@ -280,7 +283,7 @@ public sealed partial class SqliteNativeLibraryService
         foreach (var sql in new[]
                  {
                      "UPDATE GameFiles SET SourcePortID=NULL WHERE SourcePortID=$id;",
-                     "UPDATE Files SET SourcePortID=NULL WHERE SourcePortID=$id;",
+                     $"UPDATE Files SET SourcePortID={UnassignedFileSourcePort} WHERE SourcePortID=$id;",
                      """
                      UPDATE Configuration
                      SET Value=''
@@ -330,7 +333,8 @@ public sealed partial class SqliteNativeLibraryService
 
     public async Task SaveIwadAsync(
         NativeIwadDefinition definition,
-        CancellationToken cancellationToken = default)
+        CancellationToken cancellationToken = default,
+        bool? useAsDefault = null)
     {
         var name = DatabaseTextSanitizer.SingleLine(definition.Name);
         var archive = DatabaseTextSanitizer.SingleLine(definition.ArchiveFileName);
@@ -386,7 +390,29 @@ public sealed partial class SqliteNativeLibraryService
                 CultureInfo.InvariantCulture);
         }
         await WriteIwadMetadataAsync(connection, transaction, iwadId.Value, definition, cancellationToken);
+        await UpdateDefinitionDefaultAsync(connection, transaction, "DefaultIWad", iwadId.Value,
+            useAsDefault, cancellationToken);
         await transaction.CommitAsync(cancellationToken);
+    }
+
+    private static async Task UpdateDefinitionDefaultAsync(SqliteConnection connection, SqliteTransaction transaction,
+        string setting, int definitionId, bool? useAsDefault, CancellationToken token)
+    {
+        if (useAsDefault is null)
+            return;
+        if (useAsDefault.Value)
+        {
+            await UpsertConfigurationAsync(connection, transaction, setting,
+                definitionId.ToString(CultureInfo.InvariantCulture), token);
+            return;
+        }
+
+        await using var command = connection.CreateCommand();
+        command.Transaction = transaction;
+        command.CommandText = "UPDATE Configuration SET Value='' WHERE Name=$setting AND CAST(Value AS INTEGER)=$id;";
+        command.Parameters.AddWithValue("$setting", setting);
+        command.Parameters.AddWithValue("$id", definitionId);
+        await command.ExecuteNonQueryAsync(token);
     }
 
     private static async Task WriteIwadMetadataAsync(SqliteConnection connection, SqliteTransaction transaction, int iwadId, NativeIwadDefinition definition, CancellationToken cancellationToken)

@@ -66,7 +66,8 @@ public interface INativeLibraryService
         string collectionName,
         IReadOnlySet<int> gameFileIds,
         CancellationToken cancellationToken = default,
-        bool createOnly = false);
+        bool createOnly = false,
+        bool createIfMissing = false);
 
     Task CreateCollectionAsync(
         string name,
@@ -164,7 +165,8 @@ public interface INativeLibraryService
 
     Task SaveSourcePortAsync(
         NativeSourcePortDefinition definition,
-        CancellationToken cancellationToken = default);
+        CancellationToken cancellationToken = default,
+        bool? useAsDefault = null);
 
     Task DeleteSourcePortAsync(
         int sourcePortId,
@@ -173,7 +175,8 @@ public interface INativeLibraryService
 
     Task SaveIwadAsync(
         NativeIwadDefinition definition,
-        CancellationToken cancellationToken = default);
+        CancellationToken cancellationToken = default,
+        bool? useAsDefault = null);
 
     Task DeleteIwadAsync(
         int iwadId,

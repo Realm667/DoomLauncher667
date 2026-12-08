@@ -72,6 +72,7 @@ public sealed partial class MainPage
 
     private async Task CheckExternalDefinitionSaveAsync(string root, Action<bool, string> check, Func<Task> layout)
     {
+        var originalDefault = (await _app.NativeLibraryService.LoadSettingsAsync()).DefaultSourcePortId;
         var external = Path.Combine(Path.GetTempPath(), "DL667-external-port-" + Guid.NewGuid().ToString("N"));
         Directory.CreateDirectory(external);
         await File.WriteAllTextAsync(Path.Combine(external, "fixture.exe"), "Synthetic fixture; never executed.");
@@ -94,6 +95,7 @@ public sealed partial class MainPage
             var version=Control<TextBox>("DefinitionSourcePortVersion");
             Control<TextBox>("DefinitionSourcePortDirectory").Text=external;
             Control<TextBox>("DefinitionSourcePortExecutable").Text=Path.Combine(external,"fixture.exe");
+            Control<CheckBox>("DefinitionSourcePortDefault").IsChecked = true;
             var save=Control<Button>("DefinitionSaveButton");
             var status=Control<InfoBar>("DefinitionSaveStatus");
             foreach (var revision in new[] { "1.2", "2.0" })
@@ -107,6 +109,8 @@ public sealed partial class MainPage
                 var saved=(await _app.NativeLibraryService.LoadLauncherDefinitionsAsync()).SourcePorts.Single(p=>p.Name==name.Text);
                 check(saved.Version==revision && Path.GetFullPath(saved.Directory)==external,
                     "External source-port name, version and directory persist: " + revision);
+                check((await _app.NativeLibraryService.LoadSettingsAsync()).DefaultSourcePortId == saved.SourcePortId,
+                    "Setup's default source port checkbox changes the effective launch setting");
             }
             check(Control<InfoBar>("DefinitionPortableWarning").IsOpen,
                 "External references retain an inline portability warning, without a nested ContentDialog");
@@ -114,6 +118,8 @@ public sealed partial class MainPage
         finally
         {
             dialog?.Hide(); await showing;
+            var settings = await _app.NativeLibraryService.LoadSettingsAsync();
+            await _app.NativeLibraryService.UpdateSettingsAsync(settings with { DefaultSourcePortId = originalDefault });
             File.Delete(Path.Combine(external,"fixture.exe")); Directory.Delete(external);
         }
     }
@@ -187,6 +193,28 @@ public sealed partial class MainPage
                 Check(CollectionDetailGameGrid.ContainerFromIndex(group.Items.Count-1) is not null,"Large collection tile view reaches its last mod");
                 CollectionBackButton_Click(this,new RoutedEventArgs());_showCollectionList=false;UpdateCollectionsViewControls();await Layout();
                 Check(CollectionOverviewHost.Visibility==Visibility.Visible,"Collection overview remains usable after repeated table/tile navigation");
+
+                var pickerTask = ShowAddModsToCollectionDialogAsync(group);
+                for (var attempt = 0; attempt < 100 && _activeThemedDialog is null && !pickerTask.IsCompleted; attempt++)
+                    await Task.Delay(50);
+                if (pickerTask.IsFaulted)
+                    await pickerTask;
+                var picker = _activeThemedDialog ?? throw new InvalidOperationException("The migrated collection picker did not open.");
+                try
+                {
+                    await Layout();
+                    var candidates = VisualDescendants<ListView>(picker).Single(list => list.Name == "CollectionAddCandidates");
+                    var realized = Enumerable.Range(0, candidates.Items.Count).Count(index => candidates.ContainerFromIndex(index) is not null);
+                    Check(candidates.Items.Count == expected - group.Items.Count && realized is > 0 and < 200,
+                        "The collection picker recycles candidates after migration and excludes the current members");
+                    VisualDescendants<CheckBox>(picker).Single(box => box.Name == "CollectionUnassignedOnly").IsChecked = true;
+                    Check(candidates.Items.Count == 0, "The unassigned-only filter excludes mods that already belong to other collections");
+                }
+                finally
+                {
+                    picker.Hide();
+                    await pickerTask;
+                }
             }
             using var process=Process.GetCurrentProcess();
             string[] runtimeFiles = ["Microsoft.WindowsAppRuntime.dll", "Microsoft.UI.Xaml.dll"];

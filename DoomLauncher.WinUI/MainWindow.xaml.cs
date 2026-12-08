@@ -53,9 +53,9 @@ public sealed partial class MainWindow : Window
             {
                 var width=Math.Clamp(size.Width,minWidth,area.WorkArea.Width);
                 var height=Math.Clamp(size.Height,minHeight,area.WorkArea.Height);
-                var x=Math.Clamp(AppWindow.Position.X,area.WorkArea.X,area.WorkArea.X+area.WorkArea.Width-width);
-                var y=Math.Clamp(AppWindow.Position.Y,area.WorkArea.Y,area.WorkArea.Y+area.WorkArea.Height-height);
-                AppWindow.MoveAndResize(new RectInt32(x,y,width,height));
+                var x=Math.Clamp(AppWindow.Position.X-area.OuterBounds.X,area.WorkArea.X,area.WorkArea.X+area.WorkArea.Width-width);
+                var y=Math.Clamp(AppWindow.Position.Y-area.OuterBounds.Y,area.WorkArea.Y,area.WorkArea.Y+area.WorkArea.Height-height);
+                AppWindow.MoveAndResize(new RectInt32(x,y,width,height), area);
                 return;
             }
             if (size.Width < minWidth || size.Height < minHeight)
@@ -112,14 +112,20 @@ public sealed partial class MainWindow : Window
             DisplayAreaFallback.Primary);
         if (displayArea is not null)
         {
+            var workArea = displayArea.WorkArea;
             width = Math.Clamp(
                 width,
-                Math.Min(MinimumWindowWidth, displayArea.WorkArea.Width),
-                displayArea.WorkArea.Width);
+                Math.Min(MinimumWindowWidth, workArea.Width),
+                workArea.Width);
             height = Math.Clamp(
                 height,
-                Math.Min(MinimumWindowHeight, displayArea.WorkArea.Height),
-                displayArea.WorkArea.Height);
+                Math.Min(MinimumWindowHeight, workArea.Height),
+                workArea.Height);
+            AppWindow.MoveAndResize(new RectInt32(
+                workArea.X + (workArea.Width - width) / 2,
+                workArea.Y + (workArea.Height - height) / 2,
+                width, height), displayArea);
+            return;
         }
 
         AppWindow.Resize(new SizeInt32(width, height));

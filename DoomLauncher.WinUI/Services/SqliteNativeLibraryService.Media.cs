@@ -219,11 +219,11 @@ public sealed partial class SqliteNativeLibraryService
             {
                 insert.Transaction = transaction;
                 insert.CommandText =
-                    """
+                    $"""
                     INSERT INTO Files
-                        (GameFileID, FileName, DateCreated, FileTypeID, FileOrder, IsMain)
+                        (GameFileID, FileName, DateCreated, FileTypeID, FileOrder, IsMain, SourcePortID)
                     VALUES
-                        ($gameFileId, $fileName, $created, 6, 0, 1);
+                        ($gameFileId, $fileName, $created, 6, 0, 1, {UnassignedFileSourcePort});
                     """;
                 insert.Parameters.AddWithValue("$gameFileId", gameFileId);
                 insert.Parameters.AddWithValue("$fileName", fileName);
@@ -384,13 +384,13 @@ public sealed partial class SqliteNativeLibraryService
                 await using var insert = connection.CreateCommand();
                 insert.Transaction = transaction;
                 insert.CommandText =
-                    """
+                    $"""
                     INSERT INTO Files
                         (GameFileID, FileName, DateCreated, FileTypeID,
-                         OriginalFileName, OriginalFilePath, FileOrder, IsMain)
+                         OriginalFileName, OriginalFilePath, FileOrder, IsMain, SourcePortID)
                     VALUES
                         ($gameFileId, $fileName, $created, 1,
-                         $originalName, $originalPath, $order, 0);
+                         $originalName, $originalPath, $order, 0, {UnassignedFileSourcePort});
                     """;
                 insert.Parameters.AddWithValue("$gameFileId", gameFileId);
                 insert.Parameters.AddWithValue("$fileName", item.Name);

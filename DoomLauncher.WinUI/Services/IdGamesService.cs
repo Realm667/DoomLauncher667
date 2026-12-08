@@ -1,6 +1,7 @@
 using System.Collections.Concurrent;
 using System.Diagnostics;
 using System.Globalization;
+using System.Net;
 using System.Net.Http.Headers;
 using System.Text.Json;
 using System.Text.RegularExpressions;
@@ -16,16 +17,20 @@ public sealed class IdGamesService : IIdGamesService, IDisposable
     private static readonly TimeSpan DiscoverDetailBudget = TimeSpan.FromSeconds(8);
     private readonly IDoomLauncherDatabaseLocator _databaseLocator;
     private readonly HttpClient _httpClient;
+    private readonly Func<Uri, bool, CancellationToken, Task<string?>>? _browserRequest;
+    private readonly ConcurrentDictionary<string, byte> _browserHosts = new(StringComparer.OrdinalIgnoreCase);
     private readonly ConcurrentDictionary<int, IdGamesItem> _detailCache = new();
 
     public IdGamesService(IDoomLauncherDatabaseLocator databaseLocator) : this(databaseLocator, new HttpClient())
     {
     }
 
-    internal IdGamesService(IDoomLauncherDatabaseLocator databaseLocator, HttpClient httpClient)
+    internal IdGamesService(IDoomLauncherDatabaseLocator databaseLocator, HttpClient httpClient,
+        Func<Uri, bool, CancellationToken, Task<string?>>? browserRequest = null)
     {
         _databaseLocator = databaseLocator;
         _httpClient = httpClient;
+        _browserRequest = browserRequest;
         _httpClient.Timeout = TimeSpan.FromSeconds(30);
         _httpClient.DefaultRequestHeaders.UserAgent.Add(
             new ProductInfoHeaderValue(
@@ -71,15 +76,11 @@ public sealed class IdGamesService : IIdGamesService, IDisposable
     private async Task<IdGamesItem?> GetDetailedItemAsync(
         string apiUrl,
         int id,
-        CancellationToken cancellationToken)
+        CancellationToken cancellationToken,
+        bool interactive = true)
     {
         var requestUri = $"{apiUrl}?action=get&id={id}&out=json";
-        using var response = await _httpClient.GetAsync(requestUri, cancellationToken);
-        response.EnsureSuccessStatusCode();
-        await using var stream = await response.Content.ReadAsStreamAsync(cancellationToken);
-        using var document = await JsonDocument.ParseAsync(
-            stream,
-            cancellationToken: cancellationToken);
+        using var document = await GetApiDocumentAsync(requestUri, interactive, cancellationToken);
         if (!document.RootElement.TryGetProperty("content", out var content))
             return null;
 
@@ -225,12 +226,7 @@ public sealed class IdGamesService : IIdGamesService, IDisposable
     {
         var settings = await LoadSettingsAsync(cancellationToken);
         var requestUri = $"{settings.ApiUrl}?{query}";
-        using var response = await _httpClient.GetAsync(requestUri, cancellationToken);
-        response.EnsureSuccessStatusCode();
-        await using var stream = await response.Content.ReadAsStreamAsync(cancellationToken);
-        using var document = await JsonDocument.ParseAsync(
-            stream,
-            cancellationToken: cancellationToken);
+        using var document = await GetApiDocumentAsync(requestUri, interactive: true, cancellationToken);
 
         if (!document.RootElement.TryGetProperty("content", out var content)
             || !content.TryGetProperty("file", out var files))
@@ -258,6 +254,43 @@ public sealed class IdGamesService : IIdGamesService, IDisposable
                 .ToArray();
         return (selected, settings.ApiUrl);
     }
+
+    private async Task<JsonDocument> GetApiDocumentAsync(string url, bool interactive, CancellationToken token)
+    {
+        var uri = new Uri(url);
+        var browserRequest = IsDoomworldApi(uri) ? _browserRequest : null;
+        var preferBrowser = _browserHosts.ContainsKey(uri.Host);
+        if (browserRequest is not null && preferBrowser)
+        {
+            var json = await browserRequest(uri, interactive, token);
+            if (json is not null)
+                return JsonDocument.Parse(json);
+        }
+
+        using var response = await _httpClient.GetAsync(uri, token);
+        if (browserRequest is not null && !preferBrowser
+            && (response.StatusCode == HttpStatusCode.Forbidden
+                || response.Headers.TryGetValues("cf-mitigated", out var mitigations)
+                    && mitigations.Contains("challenge", StringComparer.OrdinalIgnoreCase)))
+        {
+            var json = await browserRequest(uri, interactive, token);
+            if (json is not null)
+            {
+                var document = JsonDocument.Parse(json);
+                _browserHosts.TryAdd(uri.Host, 0);
+                return document;
+            }
+        }
+
+        response.EnsureSuccessStatusCode();
+        await using var stream = await response.Content.ReadAsStreamAsync(token);
+        return await JsonDocument.ParseAsync(stream, cancellationToken: token);
+    }
+
+    private static bool IsDoomworldApi(Uri uri) =>
+        uri.Scheme == Uri.UriSchemeHttps && uri.IsDefaultPort && uri.UserInfo.Length == 0
+        && uri.Host is "www.doomworld.com" or "doomworld.com"
+        && uri.AbsolutePath == "/idgames/api/api.php";
 
     public async Task<IReadOnlyList<IdGamesItem>> EnrichDiscoverAsync(
         IReadOnlyList<IdGamesItem> items,
@@ -344,7 +377,7 @@ public sealed class IdGamesService : IIdGamesService, IDisposable
             return cached;
         try
         {
-            var detailed = await GetDetailedItemAsync(apiUrl, item.Id, cancellationToken);
+            var detailed = await GetDetailedItemAsync(apiUrl, item.Id, cancellationToken, interactive: false);
             if (detailed is null)
                 return item;
             _detailCache[item.Id] = detailed;

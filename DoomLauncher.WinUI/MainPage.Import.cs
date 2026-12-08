@@ -82,13 +82,33 @@ public sealed partial class MainPage
         _isImporting = true;
         try
         {
+            var importingIwads = ViewModel.CurrentCategoryFilter == ViewModels.LibraryCategoryFilter.Iwads;
+            string? collection = null;
+            if (!importingIwads && paths.Count > 1)
+            {
+                var choice = new ComboBox
+                {
+                    Header = Strings["ImportModsIntoCollection"],
+                    ItemsSource = ViewModel.CollectionGroups.Select(group => group.Title).ToArray(),
+                    PlaceholderText = Strings["NoCollectionAssignment"],
+                    HorizontalAlignment = HorizontalAlignment.Stretch,
+                    IsEditable = true,
+                };
+                var dialog = FeatureDialog(Strings["ImportBatchTitle"], new StackPanel
+                {
+                    Width = 480,
+                    Children = { choice },
+                }, Strings["ImportAction"]);
+                if (await dialog.ShowAsync() != ContentDialogResult.Primary)
+                    return;
+                collection = string.IsNullOrWhiteSpace(choice.Text) ? choice.SelectedItem as string : choice.Text.Trim();
+            }
             var requests = new List<ModImportRequest>();
             var conflictBatch = paths.Count > 1 ? new ImportConflictBatch() : null;
             var seen = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
             foreach (var path in paths)
             {
                 var name = Path.GetFileName(path);
-                var importingIwads = ViewModel.CurrentCategoryFilter == ViewModels.LibraryCategoryFilter.Iwads;
                 var conflict = importingIwads ? null : await ViewModel.FindImportConflictAsync(name, _loadCancellation.Token);
                 var resolution = ImportFileConflictResolution.Fail;
                 if (!importingIwads && (conflict is not null || !seen.Add(name)))
@@ -104,7 +124,7 @@ public sealed partial class MainPage
                 {
                     status = $"{update.Completed + (update.Completed < update.Total ? 1 : 0)} / {update.Total} · {update.FileName}";
                     progress.Report(update.Total == 0 ? 100 : 100d * update.Completed / update.Total);
-                }), cancellation.Token), () => status, cancellation);
+                }), cancellation.Token, collection), () => status, cancellation);
             SyncSelection();
             var message = _app.Localization.Format("ImportBatchSummary", result.Imported, result.Updated, result.Skipped, result.Failures.Count);
             if (result.Cancelled) message += Environment.NewLine + Strings["ImportBatchCancelled"];

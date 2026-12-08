@@ -265,10 +265,10 @@ internal static class ExpansionTests
     {
         var iwadPath = Path.Combine(a.Root, "base.wad"); await File.WriteAllBytesAsync(iwadPath, Wad(("TITLEPIC", [])));
         var iwad = await a.Library.ImportAsync(iwadPath);
-        await a.Library.SaveIwadAsync(new(null, "Fixture base", iwad.FileName, "DOOM2.WAD"));
+        await a.Library.SaveIwadAsync(new(null, "Fixture base", iwad.FileName, "DOOM2.WAD"), useAsDefault: true);
         var portDirectory = Path.Combine(a.Root, "Data", "Sourceports", "gzdoom"); Directory.CreateDirectory(portDirectory);
         await File.WriteAllTextAsync(Path.Combine(portDirectory, "gzdoom.exe"), "fixture; never executed");
-        await a.Library.SaveSourcePortAsync(new(null, "Fixture GZDoom", portDirectory, "gzdoom.exe", ".wad,.pk3", "-file", "+exec unwanted.cfg", ScreenshotSupport: "None"));
+        await a.Library.SaveSourcePortAsync(new(null, "Fixture GZDoom", portDirectory, "gzdoom.exe", ".wad,.pk3", "-file", "+exec unwanted.cfg", ScreenshotSupport: "None"), useAsDefault: true);
         var definitions = await a.Library.LoadLauncherDefinitionsAsync(); var sp = definitions.SourcePorts.Single(); var iw = definitions.Iwads.Single();
         var starter = new Starter(); var launcher = new NativeGameLaunchService(new Locator(a.Store.DatabasePath), starter);
         await a.Library.UpdateGameAsync((await a.Library.LoadGameAsync(a.Mod.GameFileId)) with { SourcePortId = sp.SourcePortId });
@@ -282,7 +282,9 @@ internal static class ExpansionTests
         Check((await MapTrackingService.LoadCompatibleGameIdsAsync(a.Store.DatabasePath)).Contains(a.Mod.GameFileId),
             "Tracking UI includes a compatible assigned engine");
         await a.Library.UpdateGameAsync((await a.Library.LoadGameAsync(a.Mod.GameFileId)) with { SourcePortId = null });
-        await a.Library.UpdateSettingsAsync((await a.Library.LoadSettingsAsync()) with { DefaultSourcePortId = sp.SourcePortId });
+        var defaults = await a.Library.LoadSettingsAsync();
+        Check(defaults.DefaultSourcePortId == sp.SourcePortId && defaults.DefaultIwadId == iw.IwadId,
+            "Setup can persist the default source port and game as part of saving each definition");
         var catalog = await new SqliteLibraryCatalog(new Locator(a.Store.DatabasePath), new UiLocalization()).LoadAsync();
         Check(catalog.Entries.Single(entry => entry.GameFileId == a.Mod.GameFileId).SourcePort.Contains("Default"),
             "Catalog distinguishes an effective default source port from a missing assignment");
@@ -298,7 +300,7 @@ internal static class ExpansionTests
             command.Parameters.AddWithValue("$id", a.Mod.GameFileId); await command.ExecuteNonQueryAsync();
         }
         Check((await a.Store.LoadAsync())[a.Mod.GameFileId].CompletedMaps.Count == 0, "Legacy manual map flags are retained but never counted as automatically validated");
-        var launched = await launcher.LaunchAsync(new(a.Mod.GameFileId, "Fixture", SourcePortId: sp.SourcePortId, IwadId: iw.IwadId, Map: "MAP01"));
+        var launched = await launcher.LaunchAsync(new(a.Mod.GameFileId, "Fixture", Map: "MAP01"));
         Check(starter.Info!.ArgumentList.Contains("-savedir") && starter.Info.ArgumentList.Contains("-warp"), "Native launch applies managed saves and explicit map selection");
         var arguments = starter.Info.ArgumentList.ToList(); var logPath = arguments[arguments.IndexOf("+logfile") + 1];
         var sessionToken = arguments[arguments.IndexOf("dl667_track_session") + 1];

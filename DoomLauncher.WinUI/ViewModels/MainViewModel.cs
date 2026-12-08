@@ -1002,13 +1002,22 @@ public sealed partial class MainViewModel(
     }
 
     public async Task<ModImportSummary> ImportFilesAsync(IReadOnlyList<ModImportRequest> requests,
-        IProgress<ModImportProgress>? progress, CancellationToken cancellationToken)
+        IProgress<ModImportProgress>? progress, CancellationToken cancellationToken, string? collection = null)
     {
         var iwads = _categoryFilter == LibraryCategoryFilter.Iwads;
         var summary = await new ModImportBatch(nativeLibraryService).RunAsync(requests, progress, cancellationToken, iwads);
         if (summary.HasChanges)
         {
-            await LoadCatalogAsync(true, null, CancellationToken.None);
+            try
+            {
+                if (!iwads && !string.IsNullOrWhiteSpace(collection) && summary.NewModIds.Count > 0)
+                    await nativeLibraryService.AddGamesToCollectionAsync(collection, summary.NewModIds.ToHashSet(),
+                        CancellationToken.None, createIfMissing: true);
+            }
+            finally
+            {
+                await LoadCatalogAsync(true, null, CancellationToken.None);
+            }
             if (!iwads) ShowLatestImports();
         }
         return summary;

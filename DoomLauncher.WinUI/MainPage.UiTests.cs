@@ -41,6 +41,13 @@ public sealed partial class MainPage
         }
         try
         {
+            var appWindow = _app.MainWindow!.AppWindow;
+            var display = Microsoft.UI.Windowing.DisplayArea.GetFromWindowId(
+                appWindow.Id, Microsoft.UI.Windowing.DisplayAreaFallback.Primary);
+            var workArea = display.WorkArea;
+            Check(Math.Abs(appWindow.Position.X - display.OuterBounds.X - workArea.X - (workArea.Width - appWindow.Size.Width) / 2) <= 1
+                && Math.Abs(appWindow.Position.Y - display.OuterBounds.Y - workArea.Y - (workArea.Height - appWindow.Size.Height) / 2) <= 1,
+                "The first launcher window is centered in the active display work area");
             var nativeTestScale = XamlRoot.RasterizationScale;
             _app.MainWindow!.AppWindow.Resize(new Windows.Graphics.SizeInt32((int)(1440*nativeTestScale),(int)(950*nativeTestScale)));
             await Layout();
@@ -246,10 +253,14 @@ public sealed partial class MainPage
                 $"Navigation restores list scroll position ({LibraryOffset():F1} of {offset:F1} DIP, saved {_sectionScrollOffsets.GetValueOrDefault(LibrarySection.Library):F1} DIP)");
             var result = await ViewModel.ImportFilesAsync(new[] {
                 new ModImportRequest(Path.Combine(root, "UIInputs", "ui-alpha.zip"), ImportFileConflictResolution.Fail),
-                new ModImportRequest(Path.Combine(root, "UIInputs", "ui-beta.zip"), ImportFileConflictResolution.Fail) }, null, default);
+                new ModImportRequest(Path.Combine(root, "UIInputs", "ui-beta.zip"), ImportFileConflictResolution.Fail) }, null, default,
+                collection: "Batch import fixture");
             await Layout();
             Check(result.Imported == 2 && ViewModel.ActiveSection == LibrarySection.Downloads && SearchBox.Text.Length == 0,
                 "Batch import reveals Latest and clears hiding filters");
+            Check(ViewModel.CollectionGroups.Single(group => group.Title == "Batch import fixture")
+                .Items.Select(item => item.GameFileId).ToHashSet().SetEquals(result.NewModIds),
+                "Both mods in a batch can be assigned to one collection during import");
             Check(ViewModel.Games[0].Title == "UI Beta" && ViewModel.SelectedGame.GameFileId == ViewModel.Games[0].GameFileId
                 && (FindDescendant<ScrollViewer>(GameList)?.VerticalOffset ?? 0) < 1, "Latest selects newest entry and scrolls to top");
             Check(ViewModel.Games[0].NewBadgeVisibility == Visibility.Visible && ViewModel.Games[0].ImportedOnText.Length > 0,
@@ -570,6 +581,7 @@ public sealed partial class MainPage
             await CheckExternalDefinitionSaveAsync(root, Check, Layout);
             await RunPolishUiChecksAsync(root, Check, Layout);
             await RunTrashUiChecksAsync(root, Check, Layout);
+            await CheckIdGamesBrowserAsync(root, Check);
         }
         catch (Exception error) { failure = error.ToString(); }
         var report = Path.Combine(root, "ui-test-report.json");

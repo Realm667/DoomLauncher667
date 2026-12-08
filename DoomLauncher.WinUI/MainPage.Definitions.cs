@@ -23,6 +23,7 @@ public sealed partial class MainPage
     {
         var data = await _app.NativeLibraryService.LoadLauncherDefinitionsAsync(
             _loadCancellation.Token);
+        var defaults = await _app.NativeLibraryService.LoadSettingsAsync(_loadCancellation.Token);
         var acknowledgedExternalPaths = new HashSet<string>(
             StringComparer.OrdinalIgnoreCase);
         var portableWarning = new InfoBar
@@ -66,6 +67,18 @@ public sealed partial class MainPage
         sourcePortExecutable.Name = "DefinitionSourcePortExecutable";
         var sourcePortExtensions = CreateDefinitionTextBox(Strings["Extensions"]);
         var sourcePortExtra = CreateDefinitionTextBox(Strings["ExtraParameters"]);
+        var sourcePortDefault = new CheckBox
+        {
+            Name = "DefinitionSourcePortDefault",
+            Content = Strings["UseAsDefaultSourcePort"],
+            IsChecked = defaults.DefaultSourcePortId is null,
+        };
+        var iwadDefault = new CheckBox
+        {
+            Name = "DefinitionGameDefault",
+            Content = Strings["UseAsDefaultIwad"],
+            IsChecked = defaults.DefaultIwadId is null,
+        };
         var screenshotSupportOptions = new[]
         {
             new DefinitionOption("Auto", Strings["ScreenshotSupportAuto"]),
@@ -259,6 +272,7 @@ public sealed partial class MainPage
             sourcePortExecutable.Text = value.Executable;
             sourcePortExtensions.Text = value.SupportedExtensions;
             sourcePortExtra.Text = value.ExtraParameters;
+            sourcePortDefault.IsChecked = value.SourcePortId == defaults.DefaultSourcePortId;
             screenshotSupportBox.SelectedItem = screenshotSupportOptions.First(
                 item => item.Code.Equals(
                     value.ScreenshotSupport,
@@ -386,6 +400,7 @@ public sealed partial class MainPage
             iwadVersion.Text = value.Version;
             iwadArchive.Text = value.ArchiveFileName;
             iwadInternal.Text = value.InternalFileName;
+            iwadDefault.IsChecked = value.IwadId == defaults.DefaultIwadId;
             iwadMd5 = value.Md5;
             iwadFileSize = value.FileSize;
             iwadCatalogLabel = value.CatalogLabel;
@@ -435,7 +450,8 @@ public sealed partial class MainPage
             CreateDefinitionSection(
                 Strings["BasicInformation"],
                 sourcePortName,
-                sourcePortVersionField),
+                sourcePortVersionField,
+                sourcePortDefault),
             CreateDefinitionSection(
                 Strings["PathsAndArguments"],
                 sourcePortDirectoryField,
@@ -465,7 +481,8 @@ public sealed partial class MainPage
             CreateDefinitionSection(
                 Strings["BasicInformation"],
                 iwadName,
-                iwadVersionField),
+                iwadVersionField,
+                iwadDefault),
             CreateDefinitionSection(
                 Strings["PathsAndArguments"],
                 iwadArchiveField,
@@ -575,6 +592,7 @@ public sealed partial class MainPage
                     selected.SourcePortId.Value,
                     deleteSourcePortFiles.IsChecked == true,
                     _loadCancellation.Token);
+                defaults = await _app.NativeLibraryService.LoadSettingsAsync(_loadCancellation.Token);
                 data = await _app.NativeLibraryService.LoadLauncherDefinitionsAsync(
                     _loadCancellation.Token);
                 sourcePortChoice.ItemsSource =
@@ -645,6 +663,7 @@ public sealed partial class MainPage
                     selected.IwadId.Value,
                     deleteIwadFiles.IsChecked == true,
                     _loadCancellation.Token);
+                defaults = await _app.NativeLibraryService.LoadSettingsAsync(_loadCancellation.Token);
                 data = await _app.NativeLibraryService.LoadLauncherDefinitionsAsync(
                     _loadCancellation.Token);
                 iwadChoice.ItemsSource =
@@ -676,6 +695,7 @@ public sealed partial class MainPage
                 _app.FirstSetupService.ScanSourcePortsAsync,
                 async () =>
                 {
+                    defaults = await _app.NativeLibraryService.LoadSettingsAsync(_loadCancellation.Token);
                     data = await _app.NativeLibraryService.LoadLauncherDefinitionsAsync(
                         _loadCancellation.Token);
                     sourcePortChoice.ItemsSource =
@@ -691,6 +711,7 @@ public sealed partial class MainPage
                 _app.FirstSetupService.ScanIwadsAsync,
                 async () =>
                 {
+                    defaults = await _app.NativeLibraryService.LoadSettingsAsync(_loadCancellation.Token);
                     data = await _app.NativeLibraryService.LoadLauncherDefinitionsAsync(
                         _loadCancellation.Token);
                     iwadChoice.ItemsSource =
@@ -785,7 +806,8 @@ public sealed partial class MainPage
                             StatisticsDirectories = statisticsDirectories.Text,
                             SaveGameExtensions = saveGameExtensions.Text,
                         },
-                        _loadCancellation.Token);
+                        _loadCancellation.Token, useAsDefault: sourcePortDefault.IsChecked);
+                    defaults = await _app.NativeLibraryService.LoadSettingsAsync(_loadCancellation.Token);
                     data = await _app.NativeLibraryService.LoadLauncherDefinitionsAsync(
                         _loadCancellation.Token);
                     sourcePortChoice.ItemsSource =
@@ -816,7 +838,8 @@ public sealed partial class MainPage
                             FileSize = iwadFileSize,
                             CatalogLabel = iwadCatalogLabel,
                         },
-                        _loadCancellation.Token);
+                        _loadCancellation.Token, useAsDefault: iwadDefault.IsChecked);
+                    defaults = await _app.NativeLibraryService.LoadSettingsAsync(_loadCancellation.Token);
                     data = await _app.NativeLibraryService.LoadLauncherDefinitionsAsync(
                         _loadCancellation.Token);
                     iwadChoice.ItemsSource =
@@ -862,6 +885,7 @@ public sealed partial class MainPage
                 sourcePortExecutable.Text = selected.Executable;
                 sourcePortExtensions.Text = selected.SupportedExtensions;
                 sourcePortExtra.Text = selected.ExtraParameters;
+                sourcePortDefault.IsChecked = selected.SourcePortId == defaults.DefaultSourcePortId;
                 screenshotSupportBox.SelectedItem = screenshotSupportOptions.First(
                     item => item.Code.Equals(
                         selected.ScreenshotSupport,
@@ -883,6 +907,7 @@ public sealed partial class MainPage
                 iwadVersion.Text = selected.Version;
                 iwadArchive.Text = selected.ArchiveFileName;
                 iwadInternal.Text = selected.InternalFileName;
+                iwadDefault.IsChecked = selected.IwadId == defaults.DefaultIwadId;
                 iwadMd5 = selected.Md5;
                 iwadFileSize = selected.FileSize;
                 iwadCatalogLabel = selected.CatalogLabel;

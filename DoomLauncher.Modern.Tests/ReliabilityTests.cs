@@ -84,10 +84,43 @@ internal static class ReliabilityTests
             await VerifyBackupsAndDuplicatesAsync(root);
             await VerifyStartupMapBackfillAsync(root);
             await VerifyBulkCatalogArtworkAsync(root);
+            await VerifyClassicMediaWritesAsync(root);
             await VerifyUrlArchiveAsync(root);
             await VerifyIdGamesDownloadAsync(root);
         }
         finally { SqliteConnection.ClearAllPools(); Directory.Delete(root, true); }
+    }
+
+    private static async Task VerifyClassicMediaWritesAsync(string root)
+    {
+        var fixture = Path.Combine(root, "classic-media");
+        await PrepareUiAsync(fixture, count: 1);
+        var database = Path.Combine(fixture, "DoomLauncher.sqlite");
+        var library = new SqliteNativeLibraryService(new Locator(database));
+        await using var connection = new SqliteConnection($"Data Source={database}");
+        await connection.OpenAsync();
+        await using var command = connection.CreateCommand();
+        command.CommandText = """
+            DROP TABLE Files;
+            CREATE TABLE Files (
+                FileID INTEGER PRIMARY KEY AUTOINCREMENT, GameFileID INTEGER NOT NULL,
+                FileName TEXT NOT NULL, DateCreated TEXT NOT NULL, FileTypeID INTEGER NOT NULL,
+                SourcePortID INTEGER NOT NULL, Description TEXT, OriginalFileName TEXT, OriginalFilePath TEXT,
+                FileOrder INTEGER NOT NULL DEFAULT 0, UserTitle TEXT, UserDescription TEXT, Map TEXT,
+                DerivedFromFileID INTEGER, IsMain INTEGER NOT NULL DEFAULT 0
+            );
+            SELECT GameFileID FROM GameFiles;
+            """;
+        var gameId = Convert.ToInt32(await command.ExecuteScalarAsync());
+        var picture = Path.Combine(fixture, "Data", "AchievementArtwork", "Originals", "ykeya0.png");
+        await library.AddScreenshotsAsync(gameId, [picture]);
+        var screenshot = (await library.LoadGameMediaAsync(gameId)).Screenshots.Single();
+        await library.SetScreenshotAsTitleArtworkAsync(gameId, screenshot.FileId);
+        var media = await library.LoadGameMediaAsync(gameId);
+        command.CommandText = "SELECT SourcePortID FROM Files WHERE FileTypeID=6;";
+        Check(media.TitleArtwork is not null && File.Exists(media.TitleArtwork.FullPath) && media.Screenshots.Count == 0
+            && Convert.ToInt32(await command.ExecuteScalarAsync()) == -1,
+            "Classic NOT NULL Files.SourcePortID permits adding and promoting a screenshot to title artwork");
     }
 
     private static async Task VerifyBulkCatalogArtworkAsync(string root)
