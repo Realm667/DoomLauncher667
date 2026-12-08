@@ -313,10 +313,10 @@
                 </StackPanel>
             </StackPanel>
         </ScrollViewer>
-        <Border x:Name="LaunchFooter" Grid.Row="1" Padding="16,12" BorderThickness="0,1,0,0"
+        <Border x:Name="LaunchFooter" Grid.Row="1" Padding="14,12" BorderThickness="0,1,0,0"
             BorderBrush="{ThemeResource DoomSubtleStrokeBrush}" Background="{ThemeResource DoomInsetCardBrush}"
             CornerRadius="{Binding Source={StaticResource DoomThemeAppearance}, Path=SquareCorners, Converter={StaticResource DoomThemeCornerRadiusConverter}, ConverterParameter='0,0,14,14'}">
-                <Grid x:Name="PrimaryLaunchRow" ColumnSpacing="8">
+                <Grid x:Name="PrimaryLaunchRow" ColumnSpacing="6">
                     <Grid.ColumnDefinitions>
                         <ColumnDefinition Width="*" />
                         <ColumnDefinition Width="Auto" />
@@ -346,7 +346,7 @@
                                     TextTrimming="CharacterEllipsis" Foreground="{StaticResource DoomFilledButtonTextBrush}" />
                             </Grid>
                         </Button>
-                        <Button x:Name="FooterAddModButton" Grid.Column="1" MinWidth="0" MinHeight="44" Padding="4,0"
+                        <Button x:Name="FooterAddModButton" Grid.Column="1" MinWidth="0" MinHeight="44" Padding="0"
                             HorizontalAlignment="Stretch" VerticalAlignment="Stretch" HorizontalContentAlignment="Center"
                             Style="{StaticResource AccentButtonStyle}" Click="AddModButton_Click"
                             CornerRadius="{Binding Source={StaticResource DoomThemeAppearance}, Path=SquareCorners, Converter={StaticResource DoomThemeCornerRadiusConverter}, ConverterParameter='0,6,6,0'}"
