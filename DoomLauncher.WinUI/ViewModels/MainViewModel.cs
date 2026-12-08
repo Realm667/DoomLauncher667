@@ -137,6 +137,8 @@ public sealed partial class MainViewModel(
             ResetLaunchOptions();
             OnPropertyChanged();
             OnPropertyChanged(nameof(CanLaunch));
+            OnPropertyChanged(nameof(AddModVisibility));
+            OnPropertyChanged(nameof(AddModButtonText));
             OnPropertyChanged(nameof(CanRefreshModMetadata));
             OnPropertyChanged(nameof(ModUpdateVisibility));
             OnPropertyChanged(nameof(IsSelectedFavorite));
@@ -304,6 +306,9 @@ public sealed partial class MainViewModel(
 
     public bool IsEmpty => _isInitialized && !IsLoading && !HasError && _filteredCount == 0;
     public bool CanLaunch => !SelectedGame.IsPlaceholder && !IsLaunching && !IsGameRunning;
+    public Visibility AddModVisibility => SelectedGame.Category == "Mod" ? Visibility.Visible : Visibility.Collapsed;
+    public string AddModButtonText => GetModLoadOrder(SelectedGame.GameFileId) is { } order
+        ? localization.Format("AddModCount", order.Count - 1) : localization.Get("AddMod");
     public bool CanRefreshModMetadata => CanLaunch && SelectedGame.Category != "IWAD";
     public Visibility ModUpdateVisibility => SelectedGame.Category == "Mod" ? Visibility.Visible : Visibility.Collapsed;
     public bool IsSelectedFavorite =>
@@ -1235,6 +1240,7 @@ public sealed partial class MainViewModel(
         OnPropertyChanged(nameof(FavoriteButtonText));
         OnPropertyChanged(nameof(TrashButtonText));
         OnPropertyChanged(nameof(LaunchButtonText));
+        OnPropertyChanged(nameof(AddModButtonText));
         OnPropertyChanged(nameof(FinishedButtonText));
         OnPropertyChanged(nameof(SearchPlaceholder));
     }
@@ -1407,6 +1413,8 @@ public sealed partial class MainViewModel(
 
         try
         {
+            if (request.Multiplayer is null && request.ModLoadOrder is null)
+                request = request with { ModLoadOrder = GetModLoadOrder(request.GameFileId) };
             var result = await launchService.LaunchAsync(request, cancellationToken);
 
             if (string.Equals(

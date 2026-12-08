@@ -55,6 +55,7 @@ public sealed partial class MainPage
             var launchRow = (Grid)LibraryDetailsPane.FindName("PrimaryLaunchRow");
             var detailsScroll = (ScrollViewer)LibraryDetailsPane.FindName("DetailsScroll");
             var play = (Button)LibraryDetailsPane.FindName("PrimaryPlayButton");
+            var addMod = (Button)LibraryDetailsPane.FindName("FooterAddModButton");
             var launchOptions = (DropDownButton)LibraryDetailsPane.FindName("FooterLaunchOptionsButton");
             var tools = (DropDownButton)LibraryDetailsPane.FindName("FooterToolsButton");
             await layout();
@@ -62,17 +63,30 @@ public sealed partial class MainPage
             detailsScroll.ChangeView(null,10000,null,true); await layout();
             var footerPosition = footer.TransformToVisual(LibraryDetailsPane).TransformPoint(new Windows.Foundation.Point()).Y;
             var onePixel = 1 / XamlRoot.RasterizationScale + 0.001;
-            var quarterWidth = (launchRow.ActualWidth - 2 * launchRow.ColumnSpacing) / 4;
             check(Grid.GetRow(footer) == 1 && Math.Abs(footerPosition - footerY) <= onePixel,
                 $"The launch footer stays fixed while details scroll ({footerY:F2} → {footerPosition:F2} DIP)");
             check(play.ActualHeight >= 44 - onePixel
+                && Math.Abs(play.ActualHeight - addMod.ActualHeight) <= onePixel
                 && Math.Abs(play.ActualHeight - launchOptions.ActualHeight) <= onePixel
                 && Math.Abs(play.ActualHeight - tools.ActualHeight) <= onePixel,
-                $"The three launch actions have equal height ({play.ActualHeight:F2}, {launchOptions.ActualHeight:F2}, {tools.ActualHeight:F2} DIP)");
-            check(quarterWidth > 0 && Math.Abs(play.ActualWidth - 2 * quarterWidth) <= onePixel
-                && Math.Abs(launchOptions.ActualWidth - quarterWidth) <= onePixel
-                && Math.Abs(tools.ActualWidth - quarterWidth) <= onePixel,
-                $"Play, Launch Options and Tools use a 2:1:1 split ({play.ActualWidth:F2}, {launchOptions.ActualWidth:F2}, {tools.ActualWidth:F2} DIP, quarter {quarterWidth:F2} DIP)");
+                "Play, Add mod, Launch Options and Tools have equal height");
+            var addModLeft = addMod.TransformToVisual(launchRow).TransformPoint(default).X;
+            check(addMod.Content?.ToString() == Strings["AddMod"] && addMod.IsEnabled
+                && Math.Abs(addModLeft - play.ActualWidth - launchRow.ColumnSpacing) <= onePixel
+                && Math.Abs(launchOptions.ActualWidth - tools.ActualWidth) <= onePixel,
+                "Add mod appears directly beside Play, before the launch options and tools");
+            var addOn = ViewModel.CatalogItems.First(item => item.Category == "Mod" && item.GameFileId != selection);
+            ViewModel.SetModLoadOrder(selection, [selection, addOn.GameFileId]);
+            try
+            {
+                var (modDialog, modOrder) = CreateModLoadOrderDialog(ViewModel.SelectedGame);
+                await layout();
+                check(addMod.Content?.ToString() == _app.Localization.Format("AddModCount", 1)
+                    && modOrder.SequenceEqual(new[] { selection, addOn.GameFileId })
+                    && modDialog.PrimaryButtonText == Strings["Apply"],
+                    "Add mod shows the active count and reopens the existing order with Apply");
+            }
+            finally { ViewModel.SetModLoadOrder(selection, [selection]); }
             tools.Flyout.ShowAt(tools);
             await layout();
             var toolsItems = ((MenuFlyout)tools.Flyout).Items;

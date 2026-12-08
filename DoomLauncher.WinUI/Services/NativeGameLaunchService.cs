@@ -179,6 +179,14 @@ public sealed class NativeGameLaunchService(
                 Skill = request.Skill ?? storedSettings.Skill,
             };
             if (request.Multiplayer is not null) settings = settings with { Map = request.Map, Skill = request.Skill, Files = null, FilesIwad = null, FilesSourcePort = null, SpecificFiles = null, ExtraParameters = null, ExtraParametersOnly = false };
+            var modLoadOrder = capturePreviews || request.Multiplayer is not null ? null : request.ModLoadOrder;
+            if (modLoadOrder is not null)
+            {
+                if (settings.ExtraParametersOnly)
+                    throw new MissingLaunchDefinitionException("ModLoadOrderExtraParametersOnly");
+                if (!modLoadOrder.Contains(game.GameFileId) || modLoadOrder.Count != modLoadOrder.Distinct().Count())
+                    throw new MissingLaunchDefinitionException("ModLoadOrderInvalid");
+            }
             var launchFiles = new List<string>();
             if (hasBaseDependency)
             {
@@ -189,17 +197,29 @@ public sealed class NativeGameLaunchService(
                     selectedIwad,
                     cancellationToken));
             }
-            if (game.GameFileId != selectedIwad.GameFileId && request.Multiplayer is null)
+            if (request.Multiplayer is null)
             {
-                var gameArchive = Path.Combine(gameDirectory, game.FileName);
-                var specificFiles = SplitValues(settings.SpecificFiles);
-                launchFiles.AddRange(await PrepareGameArchiveAsync(
-                    gameArchive,
-                    sessionDirectory,
-                    supportedExtensions,
-                    specificFiles,
-                    cancellationToken, archive => PrepareReferencedModIwadAsync(connection, gameDirectory, sessionDirectory,
-                        archive, specificFiles, cancellationToken)));
+                foreach (var id in modLoadOrder ?? [game.GameFileId])
+                {
+                    if (id == selectedIwad.GameFileId)
+                        continue;
+
+                    if (id == game.GameFileId)
+                    {
+                        var specificFiles = SplitValues(settings.SpecificFiles);
+                        launchFiles.AddRange(await PrepareGameArchiveAsync(
+                            Path.Combine(gameDirectory, game.FileName), sessionDirectory, supportedExtensions,
+                            specificFiles, cancellationToken, archive => PrepareReferencedModIwadAsync(connection,
+                                gameDirectory, sessionDirectory, archive, specificFiles, cancellationToken)));
+                        continue;
+                    }
+
+                    var mod = await LoadGameAsync(connection, id, cancellationToken);
+                    if (mod.IsRegisteredGame)
+                        throw new MissingLaunchDefinitionException("ModLoadOrderInvalid");
+                    launchFiles.AddRange(await PrepareGameArchiveAsync(Path.Combine(gameDirectory, mod.FileName),
+                        sessionDirectory, supportedExtensions, SplitValues(mod.SpecificFiles), cancellationToken));
+                }
             }
 
             if (request.Multiplayer?.Mods is { } networkFiles)
@@ -222,7 +242,8 @@ public sealed class NativeGameLaunchService(
                     connection,
                     additionalName,
                     cancellationToken);
-                if (additional is null || additional.GameFileId == game.GameFileId)
+                if (additional is null || additional.GameFileId == game.GameFileId
+                    || modLoadOrder?.Contains(additional.GameFileId) == true)
                     continue;
                 launchFiles.AddRange(await PrepareGameArchiveAsync(
                     Path.Combine(gameDirectory, additional.FileName),
@@ -1116,7 +1137,8 @@ public sealed class NativeGameLaunchService(
             SELECT GameFileID, FileName, SourcePortID, IWadID,
                    SettingsMap, SettingsSkill, SettingsExtraParams, SettingsFiles,
                    SettingsFilesSourcePort, SettingsFilesIWAD, SettingsSpecificFiles,
-                   COALESCE(SettingsExtraParamsOnly, 0)
+                   COALESCE(SettingsExtraParamsOnly, 0),
+                   EXISTS (SELECT 1 FROM IWads WHERE IWads.GameFileID = GameFiles.GameFileID)
             FROM GameFiles WHERE GameFileID = $id;
             """;
         command.Parameters.AddWithValue("$id", gameFileId);
@@ -1135,7 +1157,8 @@ public sealed class NativeGameLaunchService(
             NullableString(reader, 8),
             NullableString(reader, 9),
             NullableString(reader, 10),
-            reader.GetInt32(11) != 0);
+            reader.GetInt32(11) != 0,
+            reader.GetBoolean(12));
     }
 
     private static async Task<SourcePortRow> LoadSourcePortAsync(
@@ -1278,7 +1301,8 @@ public sealed class NativeGameLaunchService(
         string? FilesSourcePort,
         string? FilesIwad,
         string? SpecificFiles,
-        bool ExtraParametersOnly);
+        bool ExtraParametersOnly,
+        bool IsRegisteredGame);
 
     private sealed record SourcePortRow(
         int SourcePortId,

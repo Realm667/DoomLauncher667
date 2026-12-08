@@ -171,6 +171,14 @@ public sealed partial class MainPage
             Width = UiLayoutPolicy.DialogWidth(XamlRoot.Size.Width, 440), Height = UiLayoutPolicy.DialogHeight(XamlRoot.Size.Height) - 40 };
         var flyout = new Flyout { Content = pane };
         pane.PlayRequested += (_,e) => { flyout.Hide(); PlayButton_Click(this,e); }; pane.LaunchOptionsRequested += LaunchOptionsButton_Click;
+        pane.AddModRequested += async (_, _) =>
+        {
+            var game = ViewModel.SelectedGame;
+            flyout.Hide();
+            await ShowModLoadOrderAsync(game);
+            if (ViewModel.SelectedGame.GameFileId == game.GameFileId && sender is FrameworkElement { IsLoaded: true } anchor)
+                flyout.ShowAt(anchor);
+        };
         pane.LaunchWithOptionsRequested += LaunchWithOptionsButton_Click;
         pane.FavoriteRequested += FavoriteButton_Click; pane.FinishedRequested += FinishedButton_Click;
         pane.TrashRequested += (_, e) => { if (ViewModel.HideTrash) flyout.Hide(); TrashButton_Click(pane, e); };

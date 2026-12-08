@@ -9,7 +9,8 @@ public sealed record GameLaunchRequest(
     string? Skill = null,
     string? SaveGamePath = null,
     bool AllowUnverifiedSave = false,
-    MultiplayerLaunchRequest? Multiplayer = null);
+    MultiplayerLaunchRequest? Multiplayer = null,
+    IReadOnlyList<int>? ModLoadOrder = null);
 
 public sealed record MultiplayerLaunchRequest(string Mode, string? Address, int Port = 10666, int Players = 2,
     string GameMode = "coop", IReadOnlyList<MultiplayerModFile>? Mods = null);

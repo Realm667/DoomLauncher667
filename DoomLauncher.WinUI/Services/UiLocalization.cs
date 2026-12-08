@@ -1592,6 +1592,7 @@ public sealed class UiText(UiLocalization localization)
     public string Date => this[nameof(Date)];
     public string Play => this[nameof(Play)]; public string LaunchOptions => this[nameof(LaunchOptions)];
     public string LaunchWithSelection => this[nameof(LaunchWithSelection)];
+    public string ModLoadOrder => this[nameof(ModLoadOrder)];
     public string LibraryLoadFailed => this[nameof(LibraryLoadFailed)]; public string LaunchFailed => this[nameof(LaunchFailed)];
     public string GameSession => this[nameof(GameSession)]; public string Settings => this[nameof(Settings)];
     public string LauncherDefinitions => this[nameof(LauncherDefinitions)];

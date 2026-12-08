@@ -338,6 +338,38 @@ internal static class ExpansionTests
         Check(!starter.Info.ArgumentList.Any(value => value.EndsWith("dl667-map-tracker-v1.pk3")), "Multiplayer never injects a single-player completion tracker");
         await launched.Session.WaitForExitAsync();
         await VerifyZDoomSessionStatisticsAsync(a, launcher, starter, sp, iw.IwadId!.Value, portDirectory);
+        await VerifyModLoadOrderAsync(a, launcher, starter, sp.SourcePortId!.Value, iw.IwadId.Value);
+    }
+
+    private static async Task VerifyModLoadOrderAsync(Fixture a, NativeGameLaunchService launcher, Starter starter, int portId, int iwadId)
+    {
+        var resourcesPath = Path.Combine(a.Root, "resource-addon.wad");
+        var patchPath = Path.Combine(a.Root, "graphics-addon.zip");
+        await File.WriteAllBytesAsync(resourcesPath, Wad(("TEXTURE1", [1])));
+        using (var zip = ZipFile.Open(patchPath, ZipArchiveMode.Create))
+        using (var entry = zip.CreateEntry("graphics-addon.wad").Open())
+            entry.Write(Wad(("TITLEPIC", [2])));
+        var resources = await a.Library.ImportAsync(resourcesPath);
+        var patch = await a.Library.ImportAsync(patchPath);
+        await using (var connection = await a.Store.OpenAsync())
+        await using (var command = connection.CreateCommand())
+        {
+            command.CommandText = "UPDATE GameFiles SET SettingsFiles = $file WHERE GameFileID = $id;";
+            command.Parameters.AddWithValue("$file", patch.FileName);
+            command.Parameters.AddWithValue("$id", a.Mod.GameFileId);
+            await command.ExecuteNonQueryAsync();
+        }
+
+        var request = new GameLaunchRequest(a.Mod.GameFileId, "Fixture stack", portId, iwadId,
+            ModLoadOrder: [resources.GameFileId, a.Mod.GameFileId, patch.GameFileId]);
+        var launched = await launcher.LaunchAsync(request);
+        var wadOrder = starter.Info!.ArgumentList.Where(path => path.EndsWith(".wad", StringComparison.OrdinalIgnoreCase))
+            .Select(Path.GetFileName).ToArray();
+        Check(wadOrder.SequenceEqual(new[] { "base.wad", "resource-addon.wad", "map.wad", "graphics-addon.wad" }),
+            "Native launch respects the staged order around the main mod and loads a configured add-on only once");
+        await launched.Session.WaitForExitAsync();
+        await Reject(() => launcher.LaunchAsync(request with { ModLoadOrder = [a.Mod.GameFileId, patch.GameFileId, patch.GameFileId] }),
+            "Native launch rejects duplicate mod IDs in a staged load order");
     }
 
     private static async Task VerifyZDoomSessionStatisticsAsync(Fixture a, NativeGameLaunchService launcher, Starter starter,

@@ -57,6 +57,7 @@ public sealed partial class GameDetailsPane : UserControl
     }
 
     public event RoutedEventHandler? PlayRequested;
+    public event RoutedEventHandler? AddModRequested;
     public event RoutedEventHandler? LaunchOptionsRequested;
     public event RoutedEventHandler? LaunchWithOptionsRequested;
     public event RoutedEventHandler? FavoriteRequested;
@@ -213,6 +214,9 @@ public sealed partial class GameDetailsPane : UserControl
 
     private void PlayButton_Click(object sender, RoutedEventArgs args) =>
         PlayRequested?.Invoke(this, args);
+
+    private void AddModButton_Click(object sender, RoutedEventArgs args) =>
+        AddModRequested?.Invoke(this, args);
 
     private void LaunchOptionsButton_Click(
         object sender,
