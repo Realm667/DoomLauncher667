@@ -1498,6 +1498,8 @@ public sealed partial class MainPage
                     $"Collection actions and view controls stay grouped and inside the toolbar at {width} DIP");
                 if (width == 760 || width == 1600)
                     await CapturePolishAsync(Path.Combine(screenshots, $"collection-toolbar-{width}.png"), 1);
+                if (width == 1600)
+                    await VerifyCollectionAddModAsync(CollectionGridDetailsPane, "tiles");
                 _showCollectionDetailList = true;
                 OpenCollectionGroup(collection);
                 ApplyResponsiveLayout();
@@ -1506,6 +1508,8 @@ public sealed partial class MainPage
                     grid.Tag is "CollectionColumnGrid" && grid.Children.OfType<TextBlock>().Any(label => label.Text == Strings["Artwork"]));
                 var row = FindDescendants<Grid>(CollectionDetailGameList, "").First(grid => grid.Tag is "CollectionColumnGrid");
                 CheckColumns(header, row, "Collections", width, theme);
+                if (width == 1600)
+                    await VerifyCollectionAddModAsync(CollectionListDetailsPane, "list");
                 await CapturePolishAsync(Path.Combine(screenshots, $"collections-table-{theme}-{width}.png"), 1);
             }
         }
@@ -1523,6 +1527,27 @@ public sealed partial class MainPage
             SyncSelection();
             ApplyResponsiveLayout();
             await layout();
+        }
+
+        async Task VerifyCollectionAddModAsync(GameDetailsPane pane, string view)
+        {
+            var selection = ViewModel.SelectedGame.GameFileId;
+            var button = (Button)pane.FindName("FooterAddModButton");
+            ((IInvokeProvider)new ButtonAutomationPeer(button).GetPattern(PatternInterface.Invoke)).Invoke();
+            for (var attempt = 0; attempt < 80 && _activeThemedDialog is null; attempt++)
+                await Task.Delay(25);
+            var dialog = _activeThemedDialog;
+            try
+            {
+                var order = dialog is null ? null : FindDescendant<ListView>(dialog, "ModLoadOrderList");
+                check(order?.Items.OfType<LaunchModRow>().Any(row => row.Id == selection) == true,
+                    $"Add mod in collection {view} opens the selected mod's load order");
+            }
+            finally
+            {
+                dialog?.Hide();
+                await layout();
+            }
         }
 
         void CheckColumns(Grid header, Grid row, string section, int width, string theme)
