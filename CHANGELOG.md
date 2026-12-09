@@ -11,6 +11,10 @@
 - Keep existing Collection groups when navigating back to them; rebuild them when their data or sort order changes.
 - Add opt-in synthetic native performance checks covering startup, filtering, sorting, collection navigation, import, metadata/artwork refresh and view-state retention.
 
+## 1.4.3
+
+- Fix the **Add mod** button beside **Play** in Collection details. It opens the selected mod's load order in both tile and list views.
+
 ## 1.4.2
 
 - Retry blocked Doomworld /idgames API requests in an embedded browser. Complete any Doomworld verification in the launcher to resume Discover and metadata lookup.
