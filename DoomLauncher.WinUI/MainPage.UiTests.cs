@@ -23,12 +23,16 @@ public sealed partial class MainPage
             throw new InvalidOperationException("Native UI tests require an isolated marked installation.");
         var checks = new List<string>(); string? failure = null;
         void Check(bool condition, string label) { if (!condition) throw new InvalidOperationException(label); checks.Add(label); }
-        if (Environment.GetEnvironmentVariable("DOOMLAUNCHER_UI_TEST_SCENARIO") == "discover-browser")
+        var scenario = Environment.GetEnvironmentVariable("DOOMLAUNCHER_UI_TEST_SCENARIO");
+        if (scenario is "discover-browser" or "maintenance")
         {
             try
             {
-                for (var attempt = 0; attempt < 10; attempt++)
-                    await CheckIdGamesBrowserAsync(root, Check);
+                if (scenario == "maintenance")
+                    await CheckMaintenanceAsync(root, Check);
+                else
+                    for (var attempt = 0; attempt < 10; attempt++)
+                        await CheckIdGamesBrowserAsync(root, Check);
             }
             catch (Exception error) { failure = error.ToString(); }
             await FinishNativeUiChecksAsync(root, checks, failure);
@@ -59,6 +63,7 @@ public sealed partial class MainPage
             Check(Math.Abs(appWindow.Position.X - display.OuterBounds.X - workArea.X - (workArea.Width - appWindow.Size.Width) / 2) <= 1
                 && Math.Abs(appWindow.Position.Y - display.OuterBounds.Y - workArea.Y - (workArea.Height - appWindow.Size.Height) / 2) <= 1,
                 "The first launcher window is centered in the active display work area");
+            await CheckMaintenanceAsync(root, Check);
             var nativeTestScale = XamlRoot.RasterizationScale;
             _app.MainWindow!.AppWindow.Resize(new Windows.Graphics.SizeInt32((int)(1440*nativeTestScale),(int)(950*nativeTestScale)));
             await Layout();

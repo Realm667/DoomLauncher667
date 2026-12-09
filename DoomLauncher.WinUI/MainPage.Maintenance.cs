@@ -53,7 +53,7 @@ public sealed partial class MainPage
         {
             await Task.Run(() => new InstallationBackupService().CreateAsync(GetPortableRoot(), file.Path, includeMods, progress, cancellation.Token));
             return true;
-        }, cancellation: cancellation);
+        }, cancellation: cancellation, showBackupTimeEstimate: true);
         await ShowActionMessageAsync(Strings["CreateBackup"], Strings["BackupReady"] + Environment.NewLine + file.Path, Strings["Close"]);
     }
 
@@ -81,7 +81,7 @@ public sealed partial class MainPage
     private async Task ShowDuplicateModsAsync()
     {
         var settings = await ViewModel.LoadNativeSettingsAsync(_loadCancellation.Token);
-        var mods = Path.Combine(settings.GameFileDirectory, "Mods");
+        var mods = Path.Combine(PortableInstallation.ResolveDataDirectory(GetPortableRoot(), settings.GameFileDirectory), "Mods");
         using var cancellation = CancellationTokenSource.CreateLinkedTokenSource(_loadCancellation.Token);
         var groups = await RunProgressDialogAsync(Strings["FindDuplicates"], mods, progress =>
             Task.Run(() => new DuplicateModService().FindAsync(mods, progress, cancellation.Token)), cancellation: cancellation);

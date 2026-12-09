@@ -522,6 +522,16 @@ internal static class ReliabilityTests
 
     private static async Task VerifyBackupsAndDuplicatesAsync(string root)
     {
+        var estimate = new BackupTimeEstimate();
+        Check(estimate.Observe(.5, TimeSpan.Zero) is null
+            && estimate.Observe(1, TimeSpan.FromSeconds(1)) is null
+            && estimate.Observe(2.5, TimeSpan.FromSeconds(2)) == TimeSpan.FromSeconds(97.5),
+            "Backup ETA waits for measurable progress and estimates the total remaining time");
+        Check(estimate.Observe(80, TimeSpan.FromSeconds(25)) is null
+            && estimate.Observe(84, TimeSpan.FromSeconds(27)) == TimeSpan.FromSeconds(8)
+            && estimate.Observe(100, TimeSpan.FromSeconds(35)) is null,
+            "Backup ETA is recalculated at verification speed and clears at completion");
+
         var installation = Path.Combine(root, "installation");
         Directory.CreateDirectory(Path.Combine(installation, "WinUI"));
         await File.WriteAllTextAsync(Path.Combine(installation, "DoomLauncher667.exe"), "fixture launcher");

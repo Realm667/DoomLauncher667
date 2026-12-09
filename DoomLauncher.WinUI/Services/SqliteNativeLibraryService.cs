@@ -1956,15 +1956,9 @@ public sealed partial class SqliteNativeLibraryService(
 
     private static string ResolveGameFileDirectory(
         string databasePath,
-        IReadOnlyDictionary<string, string> values)
-    {
-        var configured = Environment.ExpandEnvironmentVariables(
+        IReadOnlyDictionary<string, string> values) =>
+        PortableInstallation.ResolveDataDirectory(Path.GetDirectoryName(databasePath)!,
             values.GetValueOrDefault("GameFileDirectory", "Data\\"));
-        return Path.GetFullPath(
-            Path.IsPathFullyQualified(configured)
-                ? configured
-                : Path.Combine(Path.GetDirectoryName(databasePath)!, configured));
-    }
 
     private static void DeleteIfExists(string path)
     {

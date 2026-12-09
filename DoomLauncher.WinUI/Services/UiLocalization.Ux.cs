@@ -355,6 +355,7 @@ public sealed partial class UiLocalization
             ["MissingIwadAction", "No game is assigned. Select a game in the details pane, or register one in Setup.", "Kein Game zugeordnet. Wähle in der Detailansicht ein Game aus oder registriere eines im Setup.", "Aucun jeu n’est associé. Sélectionnez-en un dans les détails ou enregistrez-le dans la configuration.", "No hay ningún juego asignado. Selecciónalo en los detalles o regístralo en Configuración."],
             ["Maintenance", "Backup, restore & duplicates", "Sicherung, Wiederherstellung und Dubletten", "Sauvegarde, restauration et doublons", "Copias, restauración y duplicados"],
             ["CreateBackup", "Back up installation", "Installation sichern", "Sauvegarder l’installation", "Crear copia de la instalación"],
+            ["BackupTimeRemaining", "{0:0}% · about {1} left", "{0:0}% · noch ca. {1}", "{0:0}% · environ {1} restantes", "{0:0}% · quedan unos {1}"],
             ["IncludeModArchives", "Include mod archives (recommended for a complete backup)", "Modarchive einschließen (für vollständige Sicherung empfohlen)", "Inclure les archives de mods (recommandé)", "Incluir archivos de mods (recomendado)"],
             ["RestoreBackup", "Restore backup into an empty folder", "Sicherung in leeren Ordner wiederherstellen", "Restaurer dans un dossier vide", "Restaurar en una carpeta vacía"],
             ["BackupReady", "Backup created and verified.", "Sicherung erstellt und geprüft.", "Sauvegarde créée et vérifiée.", "Copia creada y verificada."],

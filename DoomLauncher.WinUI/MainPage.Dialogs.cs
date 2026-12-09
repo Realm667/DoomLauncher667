@@ -68,7 +68,8 @@ public sealed partial class MainPage
         string status,
         Func<IProgress<double>, Task<T>> operation,
         Func<string>? currentStatus = null,
-        CancellationTokenSource? cancellation = null)
+        CancellationTokenSource? cancellation = null,
+        bool showBackupTimeEstimate = false)
     {
         var progressBar = new ProgressBar
         {
@@ -113,11 +114,15 @@ public sealed partial class MainPage
         dialog.Closing += (_, args) => args.Cancel = !completion.Task.IsCompleted;
         dialog.Opened += async (_, _) =>
         {
+            var timer = showBackupTimeEstimate ? Stopwatch.StartNew() : null;
+            var estimate = showBackupTimeEstimate ? new BackupTimeEstimate() : null;
             var progress = new Progress<double>(value =>
             {
                 var normalized = Math.Clamp(value, 0, 100);
                 progressBar.Value = normalized;
-                percentage.Text = $"{normalized:0}%";
+                percentage.Text = timer is not null && estimate?.Observe(normalized, timer.Elapsed) is { } remaining
+                    ? _app.Localization.Format("BackupTimeRemaining", normalized, FormatBackupDuration(remaining))
+                    : $"{normalized:0}%";
                 if (currentStatus is not null) statusText.Text = currentStatus();
             });
             try
@@ -135,6 +140,15 @@ public sealed partial class MainPage
         };
         await dialog.ShowAsync();
         return await completion.Task;
+    }
+
+    private static string FormatBackupDuration(TimeSpan remaining)
+    {
+        var seconds = Math.Max(1, Math.Ceiling(remaining.TotalSeconds));
+        var duration = TimeSpan.FromSeconds(seconds >= 15 ? Math.Ceiling(seconds / 5) * 5 : seconds);
+        if (duration.TotalHours >= 1)
+            return $"{(int)duration.TotalHours} h {duration.Minutes:00} min";
+        return duration.Minutes > 0 ? $"{duration.Minutes} min {duration.Seconds:00} s" : $"{duration.Seconds} s";
     }
 
     private async Task<ModScanPreflight>

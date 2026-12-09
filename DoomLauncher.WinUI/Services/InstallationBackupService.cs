@@ -1,3 +1,4 @@
+using System.Diagnostics;
 using System.IO.Compression;
 using System.Security.Cryptography;
 using System.Text.Json;
@@ -9,9 +10,38 @@ public sealed record BackupFile(string Path, long Length, string Sha256);
 public sealed record InstallationBackupManifest(int Format, string LauncherVersion, DateTimeOffset CreatedUtc,
     bool IncludesMods, IReadOnlyList<BackupFile> Files, string SourceRoot = "");
 
+internal sealed class BackupTimeEstimate
+{
+    private TimeSpan? _sampleStart;
+    private double _sampleProgress;
+    private bool _verifying;
+
+    internal TimeSpan? Observe(double percent, TimeSpan elapsed)
+    {
+        if (percent is <= 0 or >= 100)
+            return null;
+
+        var verifying = percent >= InstallationBackupService.ArchiveCreationProgress;
+        if (_sampleStart is null || verifying != _verifying)
+        {
+            _sampleStart = elapsed;
+            _sampleProgress = percent;
+            _verifying = verifying;
+            return null;
+        }
+
+        var sampleSeconds = (elapsed - _sampleStart.Value).TotalSeconds;
+        var measuredProgress = percent - _sampleProgress;
+        return sampleSeconds >= 2 && measuredProgress >= .25
+            ? TimeSpan.FromSeconds(sampleSeconds * (100 - percent) / measuredProgress)
+            : null;
+    }
+}
+
 public sealed class InstallationBackupService
 {
     private const string ManifestName = "dl667-backup.json";
+    internal const double ArchiveCreationProgress = 80;
 
     public async Task CreateAsync(string root, string destination, bool includeMods,
         IProgress<double>? progress, CancellationToken cancellationToken)
@@ -28,6 +58,17 @@ public sealed class InstallationBackupService
         var temporaryArchive = destination + "." + Guid.NewGuid().ToString("N") + ".partial";
         try
         {
+            var clock = Stopwatch.StartNew();
+            var lastProgress = TimeSpan.FromSeconds(-1);
+            void ReportProgress(double value, bool force = false)
+            {
+                var elapsed = clock.Elapsed;
+                if (progress is null || (!force && elapsed - lastProgress < TimeSpan.FromMilliseconds(250)))
+                    return;
+                lastProgress = elapsed;
+                progress.Report(value);
+            }
+
             var snapshot = Path.Combine(staging, "DoomLauncher.sqlite");
             await using (var source = new SqliteConnection(new SqliteConnectionStringBuilder
                 { DataSource = Path.Combine(root, "DoomLauncher.sqlite"), Mode = SqliteOpenMode.ReadOnly, Pooling = false, DefaultTimeout = 5 }.ToString()))
@@ -52,7 +93,8 @@ public sealed class InstallationBackupService
                     var entry = archive.CreateEntry(relative, CompressionLevel.Fastest);
                     await using var input = new FileStream(actual, FileMode.Open, FileAccess.Read, FileShare.Read, 131072, true);
                     await using var output = entry.Open();
-                    var digest = await TransferAsync(input, output, cancellationToken, count => progress?.Report(80d * (copied + count) / total));
+                    var digest = await TransferAsync(input, output, cancellationToken,
+                        count => ReportProgress(Math.Min(ArchiveCreationProgress - .1, ArchiveCreationProgress * (copied + count) / total)));
                     before.Refresh();
                     if (before.Length != length || before.LastWriteTimeUtc != modified)
                         throw new IOException($"File changed during backup: {relative}. Please retry when the installation is idle.");
@@ -63,12 +105,13 @@ public sealed class InstallationBackupService
                 await JsonSerializer.SerializeAsync(manifest,
                     new InstallationBackupManifest(1, AppVersion.Current, DateTimeOffset.UtcNow, includeMods, records, root), cancellationToken: cancellationToken);
             }
+            ReportProgress(ArchiveCreationProgress, force: true);
             using (var archive = ZipFile.OpenRead(temporaryArchive))
                 await VerifyAsync(archive, await ReadManifestAsync(archive, cancellationToken),
-                    new ForwardProgress(value => progress?.Report(80 + value * .2)), cancellationToken);
+                    new ForwardProgress(value => ReportProgress(ArchiveCreationProgress + value * .19)), cancellationToken);
             cancellationToken.ThrowIfCancellationRequested();
             File.Move(temporaryArchive, destination, overwrite: true);
-            progress?.Report(100);
+            ReportProgress(100, force: true);
         }
         finally
         {
@@ -166,9 +209,10 @@ public sealed class InstallationBackupService
         foreach (var file in manifest.Files)
         {
             await using var stream = archive.GetEntry(file.Path)!.Open();
-            var digest = await TransferAsync(stream, Stream.Null, token);
+            var digest = await TransferAsync(stream, Stream.Null, token,
+                count => progress?.Report(100d * (verified + count) / total));
             if (!digest.Equals(file.Sha256, StringComparison.OrdinalIgnoreCase)) throw new InvalidDataException($"Backup verification failed: {file.Path}");
-            verified += file.Length; progress?.Report(100d * verified / total);
+            verified += file.Length;
         }
     }
 

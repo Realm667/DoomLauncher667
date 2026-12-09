@@ -2,6 +2,12 @@ namespace DoomLauncher.WinUI.Services;
 
 internal static class PortableInstallation
 {
+    internal static string ResolveDataDirectory(string root, string configuredPath)
+    {
+        var path = Environment.ExpandEnvironmentVariables(configuredPath);
+        return Path.GetFullPath(Path.IsPathFullyQualified(path) ? path : Path.Combine(root, path));
+    }
+
     // In a self-extracting publish AppContext.BaseDirectory contains the runtime,
     // while Environment.ProcessPath still points to the executable on the share.
     internal static string ProgramDirectory
