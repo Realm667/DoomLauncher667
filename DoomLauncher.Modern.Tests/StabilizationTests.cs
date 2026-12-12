@@ -86,6 +86,22 @@ internal static class StabilizationTests
             }
             Require(await File.ReadAllTextAsync(file) == "original" && !File.Exists(file + ".new"),
                 "Cancelled file transaction restores replacements and removes new files");
+            var locked = Path.Combine(root, "locked.txt");
+            await File.WriteAllTextAsync(locked, "recover me");
+            var interrupted = new FileChangeJournal();
+            interrupted.Track(file);
+            await File.WriteAllTextAsync(file, "replacement");
+            interrupted.Track(locked);
+            await File.WriteAllTextAsync(locked, "in use");
+            Exception? failure = null;
+            using (File.Open(locked, FileMode.Open, FileAccess.Read, FileShare.None))
+            {
+                try { interrupted.Dispose(); }
+                catch (Exception error) when (error is IOException or UnauthorizedAccessException) { failure = error; }
+            }
+            Require(failure is not null && await File.ReadAllTextAsync(file) == "original"
+                && File.ReadAllText(Directory.GetFiles(root, "locked.txt.rollback-*").Single()) == "recover me",
+                "A locked target preserves its recovery copy and does not prevent independent rollbacks");
             VerifyMatcher();
             VerifyGenerator();
             VerifyLocalization();

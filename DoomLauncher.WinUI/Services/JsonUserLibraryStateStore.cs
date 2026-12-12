@@ -93,7 +93,7 @@ public sealed class JsonUserLibraryStateStore : IUserLibraryStateStore
             NormalizeWindowDimension(state.WindowWidth),
             NormalizeWindowDimension(state.WindowHeight),
             state.GroupIwadVersions ?? true,
-            new HashSet<string>((state.ExpandedIwadVersionGroups ?? []).Where(key => key.Length is > 0 and <= 256), StringComparer.OrdinalIgnoreCase),
+            new HashSet<string>((state.ExpandedIwadVersionGroups ?? []).Where(key => key is { Length: > 0 and <= 256 }), StringComparer.OrdinalIgnoreCase),
             NormalizeIwadGroupingOverrides(state.IwadGroupingOverrides),
             NormalizeAchievementQueue(state.PendingAchievementPopups ?? state.UnseenAchievementKeys),
             state.TileWidth,

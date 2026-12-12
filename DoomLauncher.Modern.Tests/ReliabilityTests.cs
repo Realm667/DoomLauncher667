@@ -460,6 +460,10 @@ internal static class ReliabilityTests
             var store = new JsonUserLibraryStateStore();
             var original = UserLibraryState.Empty with { Language = "de-DE" };
             Directory.CreateDirectory(Path.GetDirectoryName(path)!);
+            await File.WriteAllTextAsync(path, """{"Language":"es-ES","ExpandedIwadVersionGroups":[null,"doom","","DOOM"]}""");
+            var mixed = await store.LoadAsync();
+            Check(mixed.Language == "es-ES" && mixed.ExpandedIwadVersionGroups?.SetEquals(["doom"]) == true,
+                "Null or empty version group keys do not block loading other preferences");
             await File.WriteAllTextAsync(path, "{\"UnseenAchievementKeys\":[\"first\",\"second\"]}");
             var migrated = await store.LoadAsync();
             Check(migrated.PendingAchievementPopups!.SequenceEqual(new[] { "first", "second" }),

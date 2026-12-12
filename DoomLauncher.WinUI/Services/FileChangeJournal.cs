@@ -38,21 +38,31 @@ internal sealed class FileChangeJournal : IDisposable
 
     public void Dispose()
     {
+        List<Exception>? failures = null;
         foreach (var change in changes.AsEnumerable().Reverse())
         {
-            if (!committed)
+            try
             {
-                if (change.Backup is not null)
+                if (committed)
+                {
+                    if (change.Backup is not null)
+                        File.Delete(change.Backup);
+                }
+                else if (change.Backup is not null)
                     File.Move(change.Backup, change.Path, overwrite: true);
                 else if (File.Exists(change.Path))
                     File.Delete(change.Path);
             }
-            else if (change.Backup is not null)
+            catch (Exception error) when (error is IOException or UnauthorizedAccessException)
             {
-                try { File.Delete(change.Backup); }
-                catch (IOException) { /* Retain the recovery copy if still in use. */ }
-                catch (UnauthorizedAccessException) { }
+                // Cleanup after commit is best effort. During rollback, keep the
+                // recovery copy and finish restoring other paths before reporting.
+                if (!committed)
+                    (failures ??= []).Add(new IOException($"Rollback failed: {change.Path}", error));
             }
         }
+        if (failures is not null)
+            throw new IOException(string.Join(Environment.NewLine, failures.Select(e => e.Message)),
+                new AggregateException(failures));
     }
 }
