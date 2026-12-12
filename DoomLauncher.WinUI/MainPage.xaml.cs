@@ -256,6 +256,7 @@ public sealed partial class MainPage : Page
                 $"User state: {Environment.GetEnvironmentVariable(JsonUserLibraryStateStore.StateEnvironmentVariable)}",
                 "Command line: --debug");
         }
+        await ShowRecoveryAsync(onlyIfPending: true);
         _ = CheckForLauncherUpdatesAsync();
     }
 
@@ -1289,10 +1290,7 @@ public sealed partial class MainPage : Page
             if (result.Imported > 0)
                 ViewModel.ShowLatestImports();
             SyncSelection();
-            await ShowActionMessageAsync(
-                Strings["LibraryRefreshComplete"],
-                FormatSetupScanResult(result),
-                Strings["Close"]);
+            await ShowScanReportAsync(result, wizard: false);
         }
         catch (Exception exception)
         {
@@ -2031,24 +2029,65 @@ public sealed partial class MainPage : Page
                 return;
             }
         }
-        var originalFileName = await ViewModel.ResolveIdGamesArchiveFileNameAsync(
-            item,
-            _loadCancellation.Token);
-        var conflict = string.IsNullOrWhiteSpace(originalFileName)
-            ? null
-            : await ViewModel.FindImportConflictAsync(
-                originalFileName,
-                _loadCancellation.Token);
-        var resolution = conflict is null
-            ? ImportFileConflictResolution.Fail
-            : await AskImportConflictResolutionAsync(conflict.OriginalFileName);
-        var newMod = await ViewModel.DownloadIdGamesItemAsync(
-            item,
-            resolution,
-            _loadCancellation.Token);
-        SyncSelection();
-        if (newMod.HasValue) await OfferMapPreviewsAsync([newMod.Value]);
+        if (!item.CanDownload || _discoverDownloadActive) return;
+        _discoverDownloadActive = true;
+        try
+        {
+            var alternate = false;
+            while (item.CanDownload)
+            {
+                using var cancellation = CancellationTokenSource.CreateLinkedTokenSource(_loadCancellation.Token);
+                var activity = StartActivity(item.Title, Strings["DownloadingArchive"], cancellation);
+                var importing = false;
+                int? newMod;
+                try
+                {
+                    var originalFileName = await ViewModel.ResolveIdGamesArchiveFileNameAsync(
+                        item,
+                        cancellation.Token);
+                    var conflict = string.IsNullOrWhiteSpace(originalFileName)
+                        ? null
+                        : await ViewModel.FindImportConflictAsync(
+                            originalFileName,
+                            cancellation.Token);
+                    var resolution = conflict is null
+                        ? ImportFileConflictResolution.Fail
+                        : await AskImportConflictResolutionAsync(conflict.OriginalFileName);
+                    cancellation.Token.ThrowIfCancellationRequested();
+                    newMod = await ViewModel.DownloadIdGamesItemAsync(item, resolution, cancellation.Token, alternate,
+                        value => activity.Report(value, Strings["DownloadingArchive"]),
+                        () => { importing = true; activity.BeginCommit(); });
+                    activity.Finish("UxDone", ViewModel.IdGamesStatus);
+                }
+                catch (OperationCanceledException) when (cancellation.IsCancellationRequested)
+                {
+                    activity.Finish("Cancelled");
+                    ViewModel.SetDownloadStatus(Strings["Cancelled"]);
+                    return;
+                }
+                catch (Exception error)
+                {
+                    var message = Strings[UrlArchiveDownload.FailureKey(error, importing)];
+                    activity.Finish("UxFailed", message);
+                    ViewModel.SetDownloadStatus($"{item.Title} · {message}");
+                    if (_activeThemedDialog is not null || _loadCancellation.IsCancellationRequested) return;
+                    _taskFlyout?.Hide();
+                    var answer = await DownloadFailureAsync(item.Title, error, true, importing);
+                    if (answer == ContentDialogResult.None) return;
+                    alternate = answer == ContentDialogResult.Secondary;
+                    continue;
+                }
+                SyncSelection();
+                if (newMod.HasValue && _activeThemedDialog is null) await OfferMapPreviewsAsync([newMod.Value]);
+                break;
+            }
+        }
+        catch (OperationCanceledException) when (_loadCancellation.IsCancellationRequested) { }
+        catch (Exception e) { await ShowErrorAsync(item.Title, e.Message); }
+        finally { _discoverDownloadActive = false; }
     }
+
+    private bool _discoverDownloadActive;
 
     private async void LoadMoreDiscoverButton_Click(
         object sender,
@@ -2725,9 +2764,9 @@ public sealed partial class MainPage : Page
             content.Children.Add(releaseDateBox);
             content.Children.Add(validationText);
             content.Children.Add(descriptionBox);
-            content.Children.Add(sourcePortBox);
+            AddDefinitionChoice(content, sourcePortBox);
             if (iwadBox is not null)
-                content.Children.Add(iwadBox);
+                AddDefinitionChoice(content, iwadBox);
             else if (game.RequiredIwad.Length > 0)
                 content.Children.Add(new TextBlock { Text = $"{Strings.Iwad}: {game.RequiredIwad}", TextWrapping = TextWrapping.Wrap });
             var collectionsExpander = new Expander
@@ -3123,11 +3162,7 @@ public sealed partial class MainPage : Page
                     _loadCancellation.Token,
                     progress,
                     modScanPreflight));
-            var details = FormatSetupScanResult(scanResult, "RemovedDefinitions");
-            await ShowActionMessageAsync(
-                Strings["ScanComplete"],
-                details,
-                Strings["Next"]);
+            await ShowScanReportAsync(scanResult, wizard: true);
             return true;
         }
         catch (Exception exception)
@@ -3135,6 +3170,60 @@ public sealed partial class MainPage : Page
             await ShowErrorAsync(Strings["ScanFailed"], exception.Message);
             return false;
         }
+    }
+
+    private async Task ShowScanReportAsync(SetupScanResult result, bool wizard)
+    {
+        var title = Strings[wizard ? "ScanComplete" : "LibraryRefreshComplete"];
+        var summary = FormatSetupScanResult(result, wizard ? "RemovedDefinitions" : "RemovedLibraryEntries");
+        if (result.Warnings.Count == 0)
+        {
+            await ShowActionMessageAsync(title, summary, Strings[wizard ? "Next" : "Close"]);
+            return;
+        }
+        var body = new StackPanel { Spacing = 12, Width = UiLayoutPolicy.DialogWidth(XamlRoot.Size.Width, 520) };
+        body.Children.Add(new TextBlock { Text = summary, TextWrapping = TextWrapping.Wrap });
+        body.Children.Add(WarningReport(result.Warnings));
+        var dialog = FeatureDialog(title, new ScrollViewer
+        {
+            MaxHeight = UiLayoutPolicy.DialogHeight(XamlRoot.Size.Height), Content = body,
+        }, wizard ? Strings["Next"] : null);
+        if (wizard)
+        {
+            dialog.CloseButtonText = "";
+            dialog.DefaultButton = ContentDialogButton.Primary;
+        }
+        await dialog.ShowAsync();
+    }
+
+    private Expander WarningReport(IReadOnlyList<string> warnings)
+    {
+        var report = string.Join(Environment.NewLine, warnings.Select((warning, index) => $"{index + 1}. {warning}"));
+        var copy = new Button { Content = Strings["CopyReport"] };
+        copy.Click += (_, _) =>
+        {
+            try
+            {
+                var data = new Windows.ApplicationModel.DataTransfer.DataPackage();
+                data.SetText(report);
+                Windows.ApplicationModel.DataTransfer.Clipboard.SetContent(data);
+                copy.Content = Strings["ReportCopied"];
+            }
+            catch (Exception error) { copy.Content = error.Message; }
+        };
+        return new Expander
+        {
+            Header = _app.Localization.Format("WarningList", warnings.Count),
+            HorizontalAlignment = HorizontalAlignment.Stretch, HorizontalContentAlignment = HorizontalAlignment.Stretch,
+            Content = new StackPanel { Spacing = 6, Children =
+            {
+                copy,
+                new ScrollViewer { MaxHeight = 180, Content = new TextBlock
+                {
+                    Name = "ScanWarnings", Text = report, IsTextSelectionEnabled = true, TextWrapping = TextWrapping.Wrap,
+                } },
+            } },
+        };
     }
 
     private string FormatSetupScanResult(SetupScanResult scanResult, string removedKey = "RemovedLibraryEntries")

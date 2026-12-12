@@ -55,13 +55,15 @@ public sealed partial class MainViewModel
     public async Task<int?> DownloadIdGamesItemAsync(
         IdGamesItem item,
         ImportFileConflictResolution conflictResolution = ImportFileConflictResolution.Fail,
-        CancellationToken cancellationToken = default)
+        CancellationToken cancellationToken = default, bool alternateMirror = false,
+        Action<double>? report = null, Action? beginImport = null)
     {
         if (!item.CanDownload)
             return null;
 
         string? temporaryDirectory = null;
         string? temporaryPath = null;
+        var receiving = true;
         item.IsDownloading = true;
         IdGamesStatus = localization.Format("IdGamesDownloading", item.Title);
         try
@@ -99,6 +101,8 @@ public sealed partial class MainViewModel
                 Path.GetFileName(downloadItem.FileName));
             var progress = new Progress<double>(value =>
             {
+                if (!receiving) return;
+                report?.Invoke(value);
                 IdGamesStatus = localization.Format(
                     "IdGamesDownloadProgress",
                     item.Title,
@@ -108,7 +112,11 @@ public sealed partial class MainViewModel
                 downloadItem,
                 temporaryPath,
                 progress,
-                cancellationToken);
+                cancellationToken, alternateMirror);
+            receiving = false;
+            cancellationToken.ThrowIfCancellationRequested();
+            beginImport?.Invoke();
+            IdGamesStatus = localization.Get("UxCommit");
             var imported = await nativeLibraryService.ImportIdGamesAsync(
                 downloadItem,
                 temporaryPath,
@@ -129,28 +137,23 @@ public sealed partial class MainViewModel
                 forceRefresh: true,
                 imported.GameFileId,
                 cancellationToken);
-            ShowLatestImports();
+            if (ActiveSection == LibrarySection.Discover) ShowLatestImports();
             return imported.ReusedExisting ? null : imported.GameFileId;
-        }
-        catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
-        {
-            IdGamesStatus = string.Empty;
-        }
-        catch (Exception exception)
-        {
-            IdGamesStatus = localization.Format(
-                "IdGamesDownloadFailed",
-                GetInnermostMessage(exception));
         }
         finally
         {
+            receiving = false;
             item.IsDownloading = false;
             if (!string.IsNullOrWhiteSpace(temporaryDirectory)
                 && Directory.Exists(temporaryDirectory))
-                Directory.Delete(temporaryDirectory, recursive: true);
+            {
+                try { Directory.Delete(temporaryDirectory, recursive: true); }
+                catch (Exception e) when (e is IOException or UnauthorizedAccessException) { System.Diagnostics.Trace.TraceWarning(e.Message); }
+            }
         }
-        return null;
     }
+
+    internal void SetDownloadStatus(string text) => IdGamesStatus = text;
 
     public Task<NativeImportConflict?> FindImportConflictAsync(
         string originalFileName,

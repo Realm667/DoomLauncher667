@@ -19,7 +19,7 @@ namespace DoomLauncher.WinUI;
 
 public sealed partial class MainPage
 {
-    private async Task ShowLauncherDefinitionsDialogAsync()
+    internal async Task ShowLauncherDefinitionsDialogAsync()
     {
         var data = await _app.NativeLibraryService.LoadLauncherDefinitionsAsync(
             _loadCancellation.Token);
@@ -925,8 +925,10 @@ public sealed partial class MainPage
         Func<Task> reload,
         InfoBar status)
     {
+        var activity = StartActivity(Strings["Scanning"], Strings["ScanningDirectories"]);
         try
         {
+            status.Content = null;
             status.Title = Strings["Scanning"];
             status.Message = Strings["ScanningDirectories"];
             status.Severity = InfoBarSeverity.Informational;
@@ -950,6 +952,7 @@ public sealed partial class MainPage
             }
             if (result.Warnings.Count > 0)
             {
+                status.Content = WarningReport(result.Warnings);
                 status.Message += " "
                     + _app.Localization.Format(
                         "FirstSetupWarnings",
@@ -962,9 +965,11 @@ public sealed partial class MainPage
                     ? InfoBarSeverity.Warning
                     : InfoBarSeverity.Success;
             }
+            activity.Finish(status.Severity == InfoBarSeverity.Warning ? "UxIssues" : "UxDone", status.Message);
         }
         catch (Exception exception)
         {
+            activity.Finish("UxFailed", exception.Message);
             status.Title = Strings["ScanFailed"];
             status.Message = exception.Message;
             status.Severity = InfoBarSeverity.Error;

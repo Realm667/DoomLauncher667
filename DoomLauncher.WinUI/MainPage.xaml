@@ -366,6 +366,7 @@
         PaneDisplayMode="Left"
         FontFamily="{Binding Source={StaticResource DoomThemeAppearance}, Path=BodyFont}"
         FontWeight="Normal"
+        ItemInvoked="ShellNavigation_ItemInvoked"
         SelectionChanged="ShellNavigation_SelectionChanged">
 
         <NavigationView.PaneHeader>
@@ -477,6 +478,10 @@
                     <FontIcon Glyph="&#xEBE8;" />
                 </NavigationViewItem.Icon>
             </NavigationViewItem>
+            <NavigationViewItem x:Name="TasksNavigationItem" Content="{Binding UxTasks}" SelectsOnInvoked="False">
+                <NavigationViewItem.Icon><FontIcon Glyph="&#xE9D5;" /></NavigationViewItem.Icon>
+                <NavigationViewItem.InfoBadge><InfoBadge x:Name="TaskCountBadge" Visibility="Collapsed" /></NavigationViewItem.InfoBadge>
+            </NavigationViewItem>
             <NavigationViewItem Content="{Binding Settings}" Icon="Setting" Tag="Settings" />
             <NavigationViewItem
                 Content="{Binding LauncherDefinitions}"
@@ -562,6 +567,7 @@
                     <DropDownButton x:Name="LibraryToolsButton" AutomationProperties.Name="{Binding LibraryTools}" ToolTipService.ToolTip="{Binding LibraryTools}">
                         <FontIcon Glyph="&#xE713;" />
                         <DropDownButton.Flyout><MenuFlyout Opening="LibraryTools_Opening">
+                            <MenuFlyoutItem x:Name="FullEntryMenu" Tag="FullEntry" KeyboardAcceleratorTextOverride="Ctrl+D" Click="FullEntry_Click" />
                             <MenuFlyoutSubItem x:Name="LibraryImportMenu" Text="{Binding ImportMenu}">
                                 <MenuFlyoutSubItem.Icon><FontIcon Glyph="&#xE8E5;" /></MenuFlyoutSubItem.Icon>
                                 <MenuFlyoutItem Text="{Binding ImportLocalArchive}" Click="ImportButton_Click" />
@@ -1842,7 +1848,7 @@
                                 <TextBlock x:Name="ObsidianProgressText" Text="{Binding GenerationReady}" TextWrapping="Wrap" />
                                 <ProgressBar x:Name="ObsidianProgressBar" Maximum="100" />
                             </StackPanel>
-                            <Button Grid.Column="1" Click="CancelObsidianGenerationButton_Click" Content="{Binding CancelGeneration}" />
+                            <Button Grid.Column="1" x:Name="CancelGenerator" Click="CancelObsidianGenerationButton_Click" Content="{Binding CancelGeneration}" />
                         </Grid>
                     </Border>
                     <StackPanel HorizontalAlignment="Right" Orientation="Horizontal" Spacing="10">

@@ -1,4 +1,6 @@
 using DoomLauncher.WinUI.ViewModels;
+using DoomLauncher.WinUI.Models;
+using DoomLauncher.WinUI.Services;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Input;
@@ -78,6 +80,27 @@ public sealed partial class MainPage
 
     private void ConfigureKeyboardNavigation()
     {
+        var details = new KeyboardAccelerator { Key = VirtualKey.D, Modifiers = VirtualKeyModifiers.Control };
+        details.Invoked += async (_, args) =>
+        {
+            if (_isImporting || _isRescraping || ViewModel.IsLoading || _activeThemedDialog is not null ||
+                (ViewModel.LibraryVisibility != Visibility.Visible && ViewModel.ActiveSection != LibrarySection.Collections)) return;
+            var entry = ViewModel.SelectedGame;
+            for (var element = FocusManager.GetFocusedElement(XamlRoot) as DependencyObject;
+                 element is not null; element = VisualTreeHelper.GetParent(element))
+            {
+                if (element is TextBox or RichEditBox or ComboBox) return;
+                if (element is ListViewItem { Content: LibraryItem focused })
+                {
+                    entry = focused;
+                    break;
+                }
+            }
+            if (entry.IsPlaceholder) return;
+            args.Handled = true;
+            await ShowFullEntryAsync(entry);
+        };
+        KeyboardAccelerators.Add(details);
         var import = new KeyboardAccelerator { Key = VirtualKey.I, Modifiers = VirtualKeyModifiers.Control };
         import.Invoked += (_, args) =>
         {
@@ -146,5 +169,17 @@ public sealed partial class MainPage
         _navigatingBack = true;
         ShellNavigation.SelectedItem = item;
         return true;
+    }
+
+    private async void FullEntry_Click(object sender, RoutedEventArgs args) => await ShowFullEntryAsync(ViewModel.SelectedGame);
+
+    private async Task ShowFullEntryAsync(LibraryItem entry)
+    {
+        await FeatureDialog(Strings["FullEntry"], new ScrollViewer
+        {
+            MaxHeight = UiLayoutPolicy.DialogHeight(XamlRoot.Size.Height),
+            Content = new TextBlock { Width = UiLayoutPolicy.DialogWidth(XamlRoot.Size.Width, 480),
+                Text = entry.FullEntryText, IsTextSelectionEnabled = true, TextWrapping = TextWrapping.Wrap },
+        }).ShowAsync();
     }
 }

@@ -10,6 +10,43 @@ public sealed partial class MainPage
     private async Task CheckMaintenanceAsync(string root, Action<bool, string> check)
     {
         await CheckDuplicateModsAsync(root, check);
+        var target = Path.Combine(root, "Data", "interrupted.wad");
+        var copy = target + ".rollback-" + Guid.NewGuid().ToString("N");
+        await File.WriteAllTextAsync(copy, "backup");
+        using (var pending = new Services.RecoveryLog(root, "UxMigration"))
+        {
+            pending.Write(new("ready", target, copy, Services.RecoveryLog.Hash(copy)));
+            pending.Dispose();
+            var preview = ShowRecoveryAsync(onlyIfPending: true);
+            for (var attempt = 0; attempt < 200 && _activeThemedDialog is null && !preview.IsCompleted; attempt++)
+                await Task.Delay(25);
+            var report = _activeThemedDialog ?? throw new InvalidOperationException("No recovery preview");
+            check(report.Content is ScrollViewer { Content: StackPanel entries }
+                && entries.Children.OfType<TextBlock>().Any(label => label.Text.Contains(copy))
+                && entries.Children.OfType<Button>().Any(button => Equals(button.Content, Strings["UxRecover"])),
+                "Recovery preview shows a verified backup and an explicit restore action");
+            report.Hide();
+            await preview.WaitAsync(TimeSpan.FromSeconds(5));
+            check(File.Exists(pending.FileName) && File.Exists(copy) && !File.Exists(target),
+                "Later preserves the report and makes no repairs");
+            pending.Complete();
+        }
+        File.Delete(copy);
+        using var cancellable = new CancellationTokenSource();
+        var operation = StartActivity("Check", "Working", cancellable);
+        operation.Report(25, "Working");
+        check(TaskCountBadge.Value == 1 && operation.CanCancel, "Task status exposes running work");
+        var signal = new Services.OperationProgress<double>(new Progress<double>(), operation.BeginCommit);
+        await Task.Run(() => Services.OperationProgress<double>.BeforeCommitAsync(signal, cancellable.Token));
+        operation.Cancel();
+        check(!operation.CanCancel && !operation.Stop.IsEnabled && !cancellable.IsCancellationRequested,
+            "Commit phase disables cancellation");
+        operation.Finish("UxDone");
+        var other = StartActivity("Check", "Working", cancellable);
+        other.Cancel();
+        other.Finish("Cancelled");
+        check(cancellable.IsCancellationRequested && TaskCountBadge.Visibility == Visibility.Collapsed,
+            "Cancellation reaches only an active task and clears its badge");
 
         var measured = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
         var finish = new TaskCompletionSource<bool>(TaskCreationOptions.RunContinuationsAsynchronously);

@@ -177,8 +177,8 @@ public sealed partial class MainPage
                 Spacing = 12,
             };
             generalPrimarySettings.Children.Add(directoryBox);
-            generalPrimarySettings.Children.Add(sourcePortBox);
-            generalPrimarySettings.Children.Add(iwadBox);
+            AddDefinitionChoice(generalPrimarySettings, sourcePortBox);
+            AddDefinitionChoice(generalPrimarySettings, iwadBox);
             var generalBehaviorSettings = new StackPanel
             {
                 Spacing = 12,
@@ -287,13 +287,52 @@ public sealed partial class MainPage
                 CloseButtonText = Strings["Cancel"],
                 DefaultButton = ContentDialogButton.Primary,
             };
+            // Compare actual values, including controls on the hidden tab.
+            object Draft() => (directoryBox.Text, sourcePortBox.SelectedItem, iwadBox.SelectedItem,
+                playDialogSwitch.IsOn, screenshotSwitch.IsOn, pageSizeBox.Value, homeItemsBox.Value,
+                themeBox.SelectedIndex, languageBox.SelectedIndex, densityBox.SelectedIndex,
+                accordionDensityBox.SelectedIndex, placeholderArtworkBox.SelectedIndex);
+            var initial = Draft();
+            var asking = false;
+            var openMaintenance = false;
+            void ConfirmMaintenance(bool show)
+            {
+                asking = show;
+                dialog.Content = show ? new TextBlock
+                {
+                    Name = "MaintenancePrompt", Text = Strings["DraftPrompt"],
+                    Width = contentWidth, TextWrapping = TextWrapping.Wrap,
+                } : content;
+                dialog.SecondaryButtonText = Strings[show ? "DraftDiscard" : "MaintenanceAction"];
+                dialog.CloseButtonText = Strings[show ? "DraftBack" : "Cancel"];
+                dialog.DefaultButton = show ? ContentDialogButton.Close : ContentDialogButton.Primary;
+            }
+            dialog.SecondaryButtonClick += (_, args) =>
+            {
+                if (asking || initial.Equals(Draft())) return;
+                args.Cancel = true;
+                ConfirmMaintenance(true);
+            };
+            dialog.Closing += (_, args) =>
+            {
+                if (asking && args.Result == ContentDialogResult.None && !_loadCancellation.IsCancellationRequested)
+                {
+                    args.Cancel = true;
+                    ConfirmMaintenance(false);
+                }
+            };
             Control? invalid = null;
             dialog.PrimaryButtonClick += (_, args) =>
             {
                 invalid = string.IsNullOrWhiteSpace(directoryBox.Text) ? directoryBox
                     : !double.IsFinite(pageSizeBox.Value) ? pageSizeBox
                     : !double.IsFinite(homeItemsBox.Value) ? homeItemsBox : null;
-                if (invalid is null) return;
+                if (invalid is null)
+                {
+                    openMaintenance = asking;
+                    return;
+                }
+                if (asking) ConfirmMaintenance(false);
 
                 args.Cancel = true;
                 SelectSettingsTab(generalTab, generalContent);
@@ -374,6 +413,7 @@ public sealed partial class MainPage
             await ViewModel.RefreshLocalizationAsync(_loadCancellation.Token);
             SyncSelection();
             UpdateSortHeaders();
+            if (openMaintenance) await ShowMaintenanceDialogAsync();
         }
         catch (OperationCanceledException) when (_loadCancellation.IsCancellationRequested)
         {
@@ -382,6 +422,21 @@ public sealed partial class MainPage
         {
             await ShowErrorAsync(_app.Localization.Get("SettingsSaveFailed"), exception.Message);
         }
+    }
+
+    private void AddDefinitionChoice(StackPanel panel, ComboBox box)
+    {
+        panel.Children.Add(box);
+        if (box.Tag is not int id) return;
+        var hint = new TextBlock
+        {
+            Text = _app.Localization.Format("MissingLink", box.Header.ToString()!, id),
+            TextWrapping = TextWrapping.Wrap,
+        };
+        panel.Children.Add(hint);
+        box.SelectionChanged += (_, _) => hint.Visibility =
+            (box.SelectedItem as NativeChoice)?.Id == id ? Visibility.Visible : Visibility.Collapsed;
+        AutomationProperties.SetHelpText(box, hint.Text);
     }
 
     private ComboBox CreateChoiceBox(
@@ -393,9 +448,11 @@ public sealed partial class MainPage
         // discard a reference that is temporarily unavailable.
         var options = new List<NativeChoice> { new(null, Strings["NotSet"]) };
         options.AddRange(choices.Where(choice => choice.Id.HasValue));
+        int? boxMissingId = null;
         var selected = options.FirstOrDefault(choice => choice.Id == selectedId);
         if (selected is null)
         {
+            boxMissingId = selectedId;
             selected = new NativeChoice(selectedId, Strings["KeepExisting"]);
             options.Add(selected);
         }
@@ -404,6 +461,7 @@ public sealed partial class MainPage
             Header = header,
             HorizontalAlignment = HorizontalAlignment.Stretch,
             DisplayMemberPath = nameof(NativeChoice.Name),
+            Tag = boxMissingId,
             ItemsSource = options,
             SelectedItem = selected,
         };

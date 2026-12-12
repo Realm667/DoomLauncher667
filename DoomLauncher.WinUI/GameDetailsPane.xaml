@@ -97,11 +97,14 @@
                             FontFamily="{Binding Source={StaticResource DoomThemeAppearance}, Path=HeadlineFont}"
                             FontSize="21"
                             Style="{StaticResource CardTitleStyle}" TextTrimming="None"
-                            ToolTipService.ToolTip="{Binding ViewModel.SelectedGame.Title, ElementName=DetailsRoot}" Text="{Binding ViewModel.SelectedGame.Title, ElementName=DetailsRoot}"
+                            ToolTipService.ToolTip="{Binding ViewModel.SelectedGame.FullEntryText, ElementName=DetailsRoot}" Text="{Binding ViewModel.SelectedGame.Title, ElementName=DetailsRoot}"
                             TextWrapping="Wrap" />
                         <TextBlock
                             Style="{StaticResource CardAuthorStyle}" TextTrimming="None"
                             Text="{Binding ViewModel.SelectedGame.Subtitle, ElementName=DetailsRoot}" TextWrapping="Wrap" />
+                        <TextBlock Text="{Binding ViewModel.SelectedGame.DisplayVersion, ElementName=DetailsRoot}"
+                            FontSize="13" TextWrapping="Wrap" IsTextSelectionEnabled="True"
+                            Visibility="{x:Bind VersionVisibility(ViewModel.SelectedGame.DisplayVersion), Mode=OneWay}" />
                     </StackPanel>
                     <Border Margin="16,10,16,0" MinHeight="34" Style="{StaticResource CardFooterStyle}">
                         <Grid x:Name="DetailsCardMetadata" ColumnSpacing="9">
@@ -309,6 +312,15 @@
                             <TextBlock Text="{Binding ReadMore}" Foreground="{StaticResource DoomFilledButtonTextBrush}" />
                         </Button>
                     </StackPanel>
+                    <Expander x:Name="LaunchSummary" HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch"
+                        Header="{Binding UxPreview}" Expanding="LaunchSummary_Expanding" Collapsed="LaunchSummary_Collapsed">
+                        <StackPanel Spacing="8">
+                            <TextBlock x:Name="LaunchSummaryText" TextWrapping="Wrap" IsTextSelectionEnabled="True" />
+                            <Button x:Name="PreviewPlaySelection" Content="{Binding LaunchWithSelection}" Visibility="Collapsed"
+                                Click="LaunchWithOptionsButton_Click" IsEnabled="{x:Bind ViewModel.CanLaunchWithOptions, Mode=OneWay}" />
+                            <Button Content="{Binding LaunchOptions}" Click="OpenPreviewOptions_Click" />
+                        </StackPanel>
+                    </Expander>
                     <TextBlock x:Name="MapProgressSummary" Text="{Binding ViewModel.SelectedMapProgressText, ElementName=DetailsRoot}" Visibility="{Binding ViewModel.MapProgressVisibility, ElementName=DetailsRoot}" Style="{StaticResource MetaTextStyle}" FontFamily="{Binding Source={StaticResource DoomThemeAppearance}, Path=BodyFont}" />
                 </StackPanel>
             </StackPanel>
@@ -372,6 +384,7 @@
                         </DropDownButton.Content>
                         <DropDownButton.Flyout>
                             <Flyout x:Name="LaunchOptionsFlyout">
+                                <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
                                 <StackPanel x:Name="LaunchOptionsContent" Width="340" Spacing="12">
                                     <Grid>
                                         <TextBlock
@@ -421,6 +434,8 @@
                                             ItemsSource="{x:Bind ViewModel.SkillOptions, Mode=OneWay}"
                                             SelectedItem="{x:Bind ViewModel.SelectedSkillOption, Mode=TwoWay}" />
                                     </Grid>
+                                    <Button Content="{Binding UxPreview}" HorizontalAlignment="Stretch"
+                                        Click="PreviewOptions_Click" IsEnabled="{x:Bind ViewModel.CanLaunchWithOptions, Mode=OneWay}" />
                                     <Border Height="1" Background="{ThemeResource DoomSubtleStrokeBrush}" />
                                     <Button
                                         HorizontalAlignment="Stretch"
@@ -439,6 +454,7 @@
                                         </StackPanel>
                                     </Button>
                                 </StackPanel>
+                                </ScrollViewer>
                             </Flyout>
                         </DropDownButton.Flyout>
                     </DropDownButton>

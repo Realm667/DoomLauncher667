@@ -69,7 +69,9 @@ public sealed partial class MainPage
         Func<IProgress<double>, Task<T>> operation,
         Func<string>? currentStatus = null,
         CancellationTokenSource? cancellation = null,
-        bool showBackupTimeEstimate = false)
+        bool showBackupTimeEstimate = false,
+        Func<T, string>? outcome = null,
+        double progressScale = 1)
     {
         var progressBar = new ProgressBar
         {
@@ -105,7 +107,14 @@ public sealed partial class MainPage
             Content = content,
             CloseButtonText = cancellation is null ? string.Empty : Strings["Cancel"],
         };
-        dialog.CloseButtonClick += (_, _) => cancellation?.Cancel();
+        LauncherActivity? task = null;
+        dialog.CloseButtonClick += (_, _) =>
+        {
+            if (task?.CanCancel != true) return;
+            task.Cancel();
+            statusText.Text = Strings["UxStopping"];
+            dialog.CloseButtonText = string.Empty;
+        };
         ApplyDialogTheme(dialog);
         FitDialogToViewport(dialog);
 
@@ -114,23 +123,45 @@ public sealed partial class MainPage
         dialog.Closing += (_, args) => args.Cancel = !completion.Task.IsCompleted;
         dialog.Opened += async (_, _) =>
         {
+            task = StartActivity(title, status, cancellation);
             var timer = showBackupTimeEstimate ? Stopwatch.StartNew() : null;
             var estimate = showBackupTimeEstimate ? new BackupTimeEstimate() : null;
-            var progress = new Progress<double>(value =>
+            void Committing()
             {
-                var normalized = Math.Clamp(value, 0, 100);
+                if (!task.Active || cancellation?.IsCancellationRequested == true) return;
+                task.BeginCommit();
+                dialog.CloseButtonText = string.Empty;
+                statusText.Text = Strings["UxCommit"];
+            }
+            var progress = new OperationProgress<double>(new Progress<double>(value =>
+            {
+                if (!task.Active || task.Finishing || cancellation?.IsCancellationRequested == true) return;
+                var normalized = Math.Clamp(value * progressScale, 0, 100);
                 progressBar.Value = normalized;
                 percentage.Text = timer is not null && estimate?.Observe(normalized, timer.Elapsed) is { } remaining
                     ? _app.Localization.Format("BackupTimeRemaining", normalized, FormatBackupDuration(remaining))
                     : $"{normalized:0}%";
                 if (currentStatus is not null) statusText.Text = currentStatus();
-            });
+                task.Report(normalized, statusText.Text);
+                if (normalized >= 100 && cancellation is not null) Committing();
+            }), Committing);
             try
             {
-                completion.TrySetResult(await operation(progress));
+                var result = await operation(progress);
+                var state = result switch
+                {
+                    ModImportSummary { Cancelled: true } or BulkMetadataApplyResult { Cancelled: true } => "Cancelled",
+                    ModImportSummary { Failures.Count: > 0 } or BulkMetadataApplyResult { Failed.Count: > 0 }
+                        or SetupScanResult { Warnings.Count: > 0 } => "UxIssues",
+                    _ => outcome?.Invoke(result) ?? "UxDone",
+                };
+                task.Finish(state, currentStatus?.Invoke());
+                completion.TrySetResult(result);
             }
             catch (Exception exception)
             {
+                var cancelled = exception is OperationCanceledException && cancellation?.IsCancellationRequested == true;
+                task.Finish(cancelled ? "Cancelled" : "UxFailed", cancelled ? null : exception.Message);
                 completion.TrySetException(exception);
             }
             finally
@@ -237,6 +268,7 @@ public sealed partial class MainPage
         };
         ApplyDialogTheme(dialog);
         await dialog.ShowAsync();
+        if (message.Contains(".pending", StringComparison.OrdinalIgnoreCase)) await ShowRecoveryAsync(onlyIfPending: true);
     }
 
     private async Task ShowMessageAsync(string title, string message)

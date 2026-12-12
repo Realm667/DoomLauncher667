@@ -20,6 +20,9 @@ public sealed partial class GameDetailsPane : UserControl
     private readonly MenuFlyoutItem _deleteScreenshot = new() { Icon = new FontIcon { Glyph = "\uE74D" } };
     private readonly MenuFlyoutItem _deleteScreenshots = new() { Icon = new FontIcon { Glyph = "\uE74D" } };
     private bool _choosingLaunchDefinition;
+    private Visibility VersionVisibility(string? value) =>
+        string.IsNullOrWhiteSpace(value) ? Visibility.Collapsed : Visibility.Visible;
+
     private UiText Strings => DataContext as UiText ?? ((App)Application.Current).Localization.Text;
 
     public static readonly DependencyProperty ViewModelProperty =
@@ -39,10 +42,101 @@ public sealed partial class GameDetailsPane : UserControl
         InitializeComponent();
         FooterAddModButton.RegisterPropertyChangedCallback(VisibilityProperty, (_, _) => UpdatePrimaryLaunchSplit());
         UpdatePrimaryLaunchSplit();
+        Loaded += (_, _) =>
+        {
+            if (ViewModel is not null) ViewModel.PropertyChanged += InvalidateSummary;
+        };
+        Unloaded += (_, _) =>
+        {
+            if (ViewModel is not null) ViewModel.PropertyChanged -= InvalidateSummary;
+            LaunchSummary.IsExpanded = false;
+            _summaryRequest?.Cancel();
+        };
         SizeChanged += (_, _) =>
         {
             LaunchOptionsContent.Width = Math.Clamp((XamlRoot?.Size.Width ?? 420) - 80, 220, 340);
         };
+    }
+
+    private CancellationTokenSource? _summaryRequest;
+
+    private void InvalidateSummary(object? sender, System.ComponentModel.PropertyChangedEventArgs args)
+    {
+        if (args.PropertyName is nameof(MainViewModel.SelectedGame) or nameof(MainViewModel.AddModButtonText)
+            or nameof(MainViewModel.IsLoading) or nameof(MainViewModel.ActiveSection)
+            or nameof(MainViewModel.SelectedMapOption) or nameof(MainViewModel.SelectedSkillOption)
+            or nameof(MainViewModel.SelectedSourcePortOption) or nameof(MainViewModel.SelectedIwadOption))
+        {
+            _summaryRequest?.Cancel();
+            LaunchSummary.IsExpanded = false;
+        }
+    }
+
+    private void LaunchSummary_Collapsed(Expander sender, ExpanderCollapsedEventArgs args) => _summaryRequest?.Cancel();
+
+    private async void LaunchSummary_Expanding(Expander sender, ExpanderExpandingEventArgs args) =>
+        await RenderLaunchSummaryAsync(false);
+
+    private void OpenPreviewOptions_Click(object sender, RoutedEventArgs args)
+    {
+        LaunchOptionsRequested?.Invoke(this, args);
+        LaunchOptionsFlyout.ShowAt(FooterLaunchOptionsButton);
+    }
+
+    private async void PreviewOptions_Click(object sender, RoutedEventArgs args)
+    {
+        LaunchOptionsFlyout.Hide();
+        if (!LaunchSummary.IsExpanded)
+        {
+            _previewOptions = true;
+            LaunchSummary.IsExpanded = true;
+        }
+        else await RenderLaunchSummaryAsync(true);
+        LaunchSummary.StartBringIntoView();
+    }
+
+    private bool _previewOptions;
+    private async Task RenderLaunchSummaryAsync(bool withOptions)
+    {
+        withOptions |= _previewOptions;
+        _previewOptions = false;
+        _summaryRequest?.Cancel();
+        if (ViewModel is not { } vm || vm.SelectedGame.IsPlaceholder) return;
+        using var request = new CancellationTokenSource();
+        _summaryRequest = request;
+        PreviewPlaySelection.Visibility = Visibility.Collapsed;
+        LaunchSummaryText.Text = Strings["UxPreviewWait"];
+        try
+        {
+            var app = (App)Application.Current;
+            var plan = await app.LaunchService.PreviewAsync(vm.SelectedRequest(withOptions), request.Token);
+            if (request.IsCancellationRequested) return;
+            var lines = new List<string>
+            {
+                withOptions ? Strings["LaunchWithSelection"] : vm.LaunchButtonText,
+                $"{Strings.SourcePort} · {plan.Port}",
+            };
+            if (plan.CustomOnly) lines.Add(Strings["UxCustom"]);
+            else
+            {
+                string Value(string? value) => string.IsNullOrWhiteSpace(value) ? Strings["Automatic"] : value;
+                lines.Add($"{Strings.Iwad} · {plan.Game}");
+                lines.Add($"{Strings["Map"]} · {Value(plan.Map)}");
+                lines.Add($"{Strings["Difficulty"]} · {vm.SkillOptions.FirstOrDefault(o => o.Value == plan.Skill)?.Name ?? Value(plan.Skill)}");
+                if (plan.Files.Count != 0) lines.Add(Strings["UxOrder"]);
+                lines.AddRange(plan.Files.Select((name, i) => $"{i + 1}. {name}"));
+                if (plan.HasExtra) lines.Add(Strings["UxExtra"]);
+            }
+            LaunchSummaryText.Text = string.Join(Environment.NewLine, lines);
+            PreviewPlaySelection.Visibility = withOptions ? Visibility.Visible : Visibility.Collapsed;
+            LaunchSummaryText.StartBringIntoView();
+        }
+        catch (Exception error)
+        {
+            if (!request.IsCancellationRequested) LaunchSummaryText.Text =
+                error is MissingLaunchDefinitionException missing ? Strings[missing.LocalizationKey] : error.Message;
+        }
+        finally { if (ReferenceEquals(_summaryRequest, request)) _summaryRequest = null; }
     }
 
     private void UpdatePrimaryLaunchSplit()
@@ -175,7 +269,7 @@ public sealed partial class GameDetailsPane : UserControl
             {
                 ItemsSource = choices,
                 DisplayMemberPath = nameof(LaunchOptionChoice.Name),
-                SelectedItem = choices.FirstOrDefault(choice => choice.Id == assigned) ?? choices.FirstOrDefault(),
+                SelectedItem = choices.FirstOrDefault(choice => choice.Id == assigned),
                 HorizontalAlignment = HorizontalAlignment.Stretch,
             };
             Microsoft.UI.Xaml.Automation.AutomationProperties.SetName(choiceBox, title);
@@ -184,7 +278,19 @@ public sealed partial class GameDetailsPane : UserControl
                 XamlRoot = root, Title = title, Content = choiceBox, RequestedTheme = ActualTheme,
                 PrimaryButtonText = Strings["Save"], CloseButtonText = Strings["Cancel"],
             };
-            if (await dialog.ShowAsync() == ContentDialogResult.Primary
+            if (assigned is int id && choiceBox.SelectedItem is null)
+            {
+                dialog.Content = new StackPanel { Spacing = 8, Children =
+                {
+                    new TextBlock { Text = ((App)Application.Current).Localization.Format("MissingLink", title, id),
+                        TextWrapping = TextWrapping.Wrap }, choiceBox,
+                } };
+                dialog.SecondaryButtonText = Strings["LauncherDefinitions"];
+            }
+            var result = await dialog.ShowAsync();
+            if (result == ContentDialogResult.Secondary && ((App)Application.Current).MainWindow is MainWindow window)
+                await window.Page.ShowLauncherDefinitionsDialogAsync();
+            if (result == ContentDialogResult.Primary
                 && choiceBox.SelectedItem is LaunchOptionChoice choice && choice.Id != assigned)
                 await viewModel.SaveSidebarLaunchChoiceAsync(gameId, editGame, choice.Id);
         }

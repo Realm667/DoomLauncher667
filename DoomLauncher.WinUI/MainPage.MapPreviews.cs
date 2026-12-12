@@ -172,7 +172,7 @@ public sealed partial class MainPage
                     finally { acceptingProgress = false; }
                 }
                 return completedGames;
-            }, () => status, cancellation);
+            }, () => status, cancellation, outcome: n => n == games.Count ? "UxDone" : "UxIssues");
         }
         catch (OperationCanceledException) when (token.IsCancellationRequested) { }
         catch (MissingLaunchDefinitionException error) when (error.LocalizationKey == "MapCaptureMissingUZDoom")

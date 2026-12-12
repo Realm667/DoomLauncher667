@@ -138,10 +138,19 @@ public sealed partial class MainPage
         ObsidianProgressPanel.Visibility = Visibility.Visible;
         ObsidianProgressBar.Value = 0;
         ObsidianProgressText.Text = Strings["GenerationReady"];
-        var progress = new Progress<ObsidianGenerationProgress>(update =>
+        CancelGenerator.IsEnabled = true;
+        var activity = StartActivity(Strings["GenerateLevel"], ObsidianProgressText.Text, _obsidianGenerationCancellation);
+        var progress = new OperationProgress<ObsidianGenerationProgress>(new Progress<ObsidianGenerationProgress>(update =>
         {
+            if (!activity.Active) return;
+            activity.Report(update.Value * 100, update.Status);
             ObsidianProgressBar.Value = Math.Clamp(update.Value, 0, 1) * 100;
-            ObsidianProgressText.Text = update.Status;
+            ObsidianProgressText.Text = activity.Finishing ? Strings["UxCommit"] : update.Status;
+        }), () =>
+        {
+            activity.BeginCommit();
+            CancelGenerator.IsEnabled = false;
+            ObsidianProgressText.Text = Strings["UxCommit"];
         });
         try
         {
@@ -155,14 +164,17 @@ public sealed partial class MainPage
             ObsidianProgressText.Text = _app.Localization.Format(
                 "GenerationCompleted",
                 result.FileName);
-            ViewModel.ShowLatestImports();
+            activity.Finish("UxDone", result.FileName);
+            if (ViewModel.ActiveSection == ViewModels.LibrarySection.Generate) ViewModel.ShowLatestImports();
         }
         catch (OperationCanceledException)
         {
-            ObsidianProgressText.Text = Strings["CancelGeneration"];
+            activity.Finish("Cancelled");
+            ObsidianProgressText.Text = Strings["Cancelled"];
         }
         catch (Exception exception)
         {
+            activity.Finish("UxFailed", exception.Message);
             ObsidianProgressText.Text = exception.Message;
             await ShowErrorAsync(Strings["GenerationFailed"], exception.Message);
         }

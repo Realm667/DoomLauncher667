@@ -1025,7 +1025,7 @@ public sealed partial class MainViewModel(
         IProgress<ModImportProgress>? progress, CancellationToken cancellationToken, string? collection = null)
     {
         var iwads = _categoryFilter == LibraryCategoryFilter.Iwads;
-        var summary = await new ModImportBatch(nativeLibraryService).RunAsync(requests, progress, cancellationToken, iwads);
+        var summary = await new ModImportBatch(nativeLibraryService, GetPortableRoot()).RunAsync(requests, progress, cancellationToken, iwads);
         if (summary.HasChanges)
         {
             try
@@ -1322,15 +1322,18 @@ public sealed partial class MainViewModel(
         if (!CanLaunch)
             return;
 
-        var selectedGame = SelectedGame;
-        await LaunchAsync(
-            selectedGame,
-            new GameLaunchRequest(
-                selectedGame.GameFileId,
-                selectedGame.Title,
-                Map: string.Empty,
-                Skill: string.Empty),
-            cancellationToken);
+        await LaunchAsync(SelectedGame, SelectedRequest(false), cancellationToken);
+    }
+
+    internal GameLaunchRequest SelectedRequest(bool withOptions)
+    {
+        var game = SelectedGame;
+        return new GameLaunchRequest(game.GameFileId, game.Title,
+            withOptions ? SelectedSourcePortOption?.Id : null,
+            withOptions ? SelectedIwadOption?.Id : null,
+            withOptions ? SelectedMapOption?.Value : string.Empty,
+            withOptions ? SelectedSkillOption?.Value : string.Empty,
+            ModLoadOrder: GetModLoadOrder(game.GameFileId));
     }
 
     public async Task LoadLaunchOptionsAsync(CancellationToken cancellationToken = default)
@@ -1353,9 +1356,14 @@ public sealed partial class MainViewModel(
             if (SelectedGame.GameFileId != gameFileId)
                 return;
 
-            ReplaceItems(SourcePortOptions, result.SourcePorts);
+            IEnumerable<LaunchOptionChoice> PreserveMissing(IEnumerable<LaunchOptionChoice> choices, int? assigned, string key) =>
+                assigned is int id && !choices.Any(c => c.Id == id)
+                    ? choices.Prepend(new LaunchOptionChoice(id, localization.Format("MissingLink", localization.Get(key), id)))
+                    : choices;
+            ReplaceItems(SourcePortOptions, PreserveMissing(result.SourcePorts, definitions.SourcePortId, "SourcePort"));
             var iwads = ModIwadChoices(result.Iwads.Select(choice => new NativeChoice(choice.Id, choice.Name)).ToArray(), definitions.IwadId);
-            ReplaceItems(IwadOptions, iwads.Select(choice => new LaunchOptionChoice(choice.Id, choice.Name)));
+            ReplaceItems(IwadOptions, PreserveMissing(iwads.Select(choice => new LaunchOptionChoice(choice.Id, choice.Name)),
+                definitions.IwadId, "Iwad"));
             ReplaceItems(MapOptions, result.Maps);
             ReplaceItems(SkillOptions, result.Skills);
             _launchOptionsGameFileId = gameFileId;
@@ -1418,17 +1426,7 @@ public sealed partial class MainViewModel(
         if (!CanLaunchWithOptions)
             return;
 
-        var selectedGame = SelectedGame;
-        await LaunchAsync(
-            selectedGame,
-            new GameLaunchRequest(
-                selectedGame.GameFileId,
-                selectedGame.Title,
-                SelectedSourcePortOption?.Id,
-                SelectedIwadOption?.Id,
-                SelectedMapOption?.Value,
-                SelectedSkillOption?.Value),
-            cancellationToken);
+        await LaunchAsync(SelectedGame, SelectedRequest(true), cancellationToken);
     }
 
     private async Task LaunchAsync(

@@ -9,7 +9,7 @@ public sealed partial class MainPage
 {
     private async Task ShowMaintenanceDialogAsync()
     {
-        if (ViewModel.IsGameRunning || _obsidianGenerationCancellation is not null || _isImporting || _isRescraping)
+        if (ViewModel.IsGameRunning || _obsidianGenerationCancellation is not null || _isImporting || _discoverDownloadActive || _isRescraping)
         {
             await ShowActionMessageAsync(Strings["Maintenance"], Strings["CloseGamesFirst"], Strings["Close"]);
             return;
@@ -21,18 +21,20 @@ public sealed partial class MainPage
         content.Children.Add(includeMods);
         string? action = null;
         var dialog = new ContentDialog { XamlRoot = XamlRoot, Title = Strings["Maintenance"], Content = content, CloseButtonText = Strings["Close"] };
-        foreach (var key in new[] { "CreateBackup", "RestoreBackup", "FindDuplicates" })
+        foreach (var key in new[] { "CreateBackup", "RestoreBackup", "FindDuplicates", "UxRecovery" })
         {
             var button = new Button { Content = Strings[key], HorizontalAlignment = HorizontalAlignment.Stretch };
             button.Click += (_, _) => { action = key; dialog.Hide(); };
             content.Children.Add(button);
         }
         ApplyDialogTheme(dialog);
+        FitDialogToViewport(dialog);
         await dialog.ShowAsync();
         try
         {
             if (action == "CreateBackup") await CreateInstallationBackupAsync(includeMods.IsChecked == true);
             else if (action == "RestoreBackup") await RestoreInstallationBackupAsync();
+            else if (action == "UxRecovery") await ShowRecoveryAsync();
             else if (action == "FindDuplicates") await ShowDuplicateModsAsync();
         }
         catch (OperationCanceledException) { }

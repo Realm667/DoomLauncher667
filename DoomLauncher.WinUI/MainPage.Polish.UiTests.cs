@@ -727,6 +727,20 @@ public sealed partial class MainPage
                             && error.Visibility == Visibility.Visible && error.Text.Contains(sizeBox.Header.ToString()!),
                             "A cleared number keeps unrelated settings edits available");
                         sizeBox.Value = previousSize;
+                        directory.Text = "UnsavedDraft";
+                        ((IInvokeProvider)new ButtonAutomationPeer(FindDescendant<Button>(settingsDialog, "SecondaryButton")!)
+                            .GetPattern(PatternInterface.Invoke)).Invoke();
+                        await layout();
+                        check(settingsDialog.Content is TextBlock { Name: "MaintenancePrompt" }, "Maintenance confirms unsaved settings");
+                        ((IInvokeProvider)new ButtonAutomationPeer(FindDescendant<Button>(settingsDialog, "CloseButton")!)
+                            .GetPattern(PatternInterface.Invoke)).Invoke();
+                        await layout();
+                        check(!settingsTask.IsCompleted && FindDescendant<TextBox>(settingsDialog, "SettingsDirectory")?.Text == "UnsavedDraft",
+                            "Keep editing preserves the pending path");
+                        var warnings = WarningReport(Enumerable.Range(1, 8).Select(i => $"File-{i}").ToArray());
+                        check(warnings.Content is StackPanel report && report.Children.Last() is ScrollViewer
+                            { Content: TextBlock { IsTextSelectionEnabled: true } list } && list.Text.Contains("8. File-8"),
+                            "Full selectable scan report includes warnings beyond the first five");
                         settingsDialog.Hide();
                         await settingsTask;
                         await layout();

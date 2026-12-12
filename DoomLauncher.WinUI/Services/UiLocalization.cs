@@ -1479,6 +1479,8 @@ public sealed partial class UiLocalization
 
 public sealed class UiText(UiLocalization localization)
 {
+    public string UxPreview => this[nameof(UxPreview)];
+    public string UxTasks => this[nameof(UxTasks)];
     public string RepositoryPackages => this[nameof(RepositoryPackages)];
     public string PackageFullyInstalled => this[nameof(PackageFullyInstalled)];
     public string RefreshPackagesText => this[nameof(RefreshPackagesText)];

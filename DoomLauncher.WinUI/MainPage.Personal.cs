@@ -30,6 +30,7 @@ public sealed partial class MainPage
         foreach (var item in ((MenuFlyout)sender).Items.OfType<MenuFlyoutItem>().Where(item => item.Tag is string))
             item.Text = Strings[item.Tag.ToString()!];
         UpdateLibraryTrashAction();
+        FullEntryMenu.Visibility = ViewModel.SelectedGame.IsPlaceholder ? Visibility.Collapsed : Visibility.Visible;
         HideTrashMenuItem.Visibility = ViewModel.ActiveSection is LibrarySection.Home or LibrarySection.Collections
             || ViewModel.LibraryVisibility == Visibility.Visible ? Visibility.Visible : Visibility.Collapsed;
     }

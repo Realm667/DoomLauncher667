@@ -112,7 +112,7 @@ public sealed partial class MainPage
         var keep = choice == ContentDialogResult.Primary;
         using var cancellation = CancellationTokenSource.CreateLinkedTokenSource(_loadCancellation.Token);
         var updated = await RunProgressDialogAsync(title, game.Title, progress => ViewModel.UpdateModArchiveAsync(
-            game.GameFileId, path, keep, new Progress<double>(value => progress.Report(100 * value)), cancellation.Token), cancellation: cancellation);
+            game.GameFileId, path, keep, progress, cancellation.Token), cancellation: cancellation, progressScale: 100);
         if (updated is null)
         {
             ShowFeedback(title, Strings["ModUpdateRefreshNeeded"], InfoBarSeverity.Warning);

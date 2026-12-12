@@ -207,6 +207,12 @@ public sealed partial class MainPage
             var missingPort = CreateChoiceBox(Strings.SourcePort, editChoices.SourcePorts, int.MaxValue);
             Check(missingPort.SelectedItem is NativeChoice { Id: int.MaxValue } kept && kept.Name == Strings["KeepExisting"],
                 "An unavailable source port assignment survives unrelated edits");
+            var missingPanel = new StackPanel();
+            AddDefinitionChoice(missingPanel, missingPort);
+            Check(missingPanel.Children.Last() is TextBlock hint && hint.Text.Contains(int.MaxValue.ToString())
+                && hint.Text.Contains(Strings.SourcePort), "Missing port guidance includes the original ID");
+            missingPort.SelectedIndex = 0;
+            Check(missingPanel.Children.Last().Visibility == Visibility.Collapsed, "Replacing a missing reference clears its warning");
             Check(editChoices.Iwads.Any(choice => choice.Id == versionTestIwad.IwadId && choice.Name == "My Doom · Doom (Registered) 1.9"),
                 "Edit Entry uses the same exact edition labels and stable IWAD IDs");
             ViewModel.SelectGame(editionItem.GameFileId);
@@ -450,7 +456,7 @@ public sealed partial class MainPage
                 "Library tools are visible and all feature actions are labeled");
             LibraryToolsButton.Flyout.Hide();
             Check(((MenuFlyout)LibraryToolsButton.Flyout).Items.OfType<MenuFlyoutItem>().Select(item => item.Tag?.ToString())
-                .OfType<string>().ToHashSet(StringComparer.Ordinal).SetEquals(new[] { "HideTrash", "RandomMod", "BulkEdit", "PlayLater" })
+                .OfType<string>().ToHashSet(StringComparer.Ordinal).SetEquals(new[] { "HideTrash", "RandomMod", "BulkEdit", "PlayLater", "FullEntry" })
                 && typeof(MainPage).Assembly.GetType("DoomLauncher.WinUI.Services.PersonalSyncService") is null,
                 "Retired synchronization is absent from native tools and compiled application");
             Check(Strings["ImportBatchTitle"] != "ImportBatchTitle" && Strings["Maintenance"] != "Maintenance", "New workflow labels resolve");
