@@ -11,6 +11,16 @@
 - Keep existing Collection groups when navigating back to them; rebuild them when their data or sort order changes.
 - Add opt-in synthetic native performance checks covering startup, filtering, sorting, collection navigation, import, metadata/artwork refresh and view-state retention.
 
+## 1.4.4
+
+- Protect unsaved settings on the way to Maintenance and identify missing game and source port assignments by ID.
+- Show full entry details with Ctrl+D and preview the resolved launch configuration and mod order before playing.
+- Make all scan warnings available to copy, retry failed imports separately and distinguish network errors from local write failures.
+- Track work in Tasks and disable cancellation while final changes are being committed.
+- Report interrupted file operations on startup. Restore verified backups of missing data files only after confirmation and keep existing files intact.
+- Fix duplicate scans with relative portable paths, estimate backup time and protect shared media when removing screenshots.
+- Add the Cacowards 2026 collection to Discover.
+
 ## 1.4.3
 
 - Fix the **Add mod** button beside **Play** in Collection details. It opens the selected mod's load order in both tile and list views.
