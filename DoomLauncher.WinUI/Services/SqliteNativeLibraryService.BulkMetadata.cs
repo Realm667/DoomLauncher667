@@ -28,7 +28,7 @@ public sealed partial class SqliteNativeLibraryService
         IProgress<BulkMetadataProgress>? progress, CancellationToken token)
     {
         await using var connection = await OpenConnectionAsync(token);
-        var root = ResolveGameFileDirectory(connection.DataSource, await LoadConfigurationAsync(connection, token));
+        var root = ResolveGameFileDirectory(connection.DataSource, await LibraryConfiguration.ReadAsync(connection, token));
         var library = await ReadBulkMetadataEntriesAsync(connection, null, null, token);
         var targets = library.Where(entry => ids.Contains(entry.Id) && !entry.IsIwad).ToArray();
         var inspectDependencies = options.Dependencies || options.ApplyDependencies;
@@ -105,7 +105,7 @@ public sealed partial class SqliteNativeLibraryService
         IProgress<BulkMetadataProgress>? progress, CancellationToken token)
     {
         await using var connection = await OpenConnectionAsync(token);
-        var root = ResolveGameFileDirectory(connection.DataSource, await LoadConfigurationAsync(connection, token));
+        var root = ResolveGameFileDirectory(connection.DataSource, await LibraryConfiguration.ReadAsync(connection, token));
         var updated = 0;
         var artwork = 0;
         var skipped = 0;

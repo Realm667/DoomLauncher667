@@ -75,7 +75,7 @@ public sealed class NativeGameLaunchService(
         var databasePath = databaseLocator.FindDatabase();
         var databaseDirectory = Path.GetDirectoryName(databasePath)!;
         await using var connection = await OpenAsync(databasePath, readOnly: true, cancellationToken);
-        var configuration = await LoadConfigurationAsync(connection, cancellationToken);
+        var configuration = await LibraryConfiguration.ReadAsync(connection, cancellationToken);
         var game = await LoadGameAsync(connection, request.GameFileId, cancellationToken);
 
         var sourcePortId = request.SourcePortId
@@ -1111,19 +1111,6 @@ public sealed class NativeGameLaunchService(
         }.ToString());
         await connection.OpenAsync(cancellationToken);
         return connection;
-    }
-
-    private static async Task<Dictionary<string, string>> LoadConfigurationAsync(
-        SqliteConnection connection,
-        CancellationToken cancellationToken)
-    {
-        var result = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
-        await using var command = connection.CreateCommand();
-        command.CommandText = "SELECT Name, Value FROM Configuration;";
-        await using var reader = await command.ExecuteReaderAsync(cancellationToken);
-        while (await reader.ReadAsync(cancellationToken))
-            result[reader.GetString(0)] = reader.IsDBNull(1) ? string.Empty : reader.GetString(1);
-        return result;
     }
 
     private static async Task<GameRow> LoadGameAsync(

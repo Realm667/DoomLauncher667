@@ -55,6 +55,9 @@
     </Compile>
     <Compile Include="..\DoomLauncher.WinUI\Services\DoomLauncherDatabaseLocator.cs" Link="Services\DoomLauncherDatabaseLocator.cs" />
     <Compile Include="..\DoomLauncher.WinUI\Services\PortableInstallation.cs" Link="Services\PortableInstallation.cs" />
+    <Compile Include="..\DoomLauncher.WinUI\Services\LibraryConfiguration.cs" Link="Services\LibraryConfiguration.cs" />
+    <Compile Include="..\DoomLauncher.WinUI\Services\ILaunchOptionsCatalog.cs" Link="Services\ILaunchOptionsCatalog.cs" />
+    <Compile Include="..\DoomLauncher.WinUI\Services\SqliteLaunchOptionsCatalog.cs" Link="Services\SqliteLaunchOptionsCatalog.cs" />
     <Compile Include="..\DoomLauncher.WinUI\Services\DatabaseTextSanitizer.cs" Link="Services\DatabaseTextSanitizer.cs" />
     <Compile Include="..\DoomLauncher.WinUI\Services\UiLocalization.cs" Link="Services\UiLocalization.cs" />
     <Compile Include="..\DoomLauncher.WinUI\Services\AppVersion.cs" Link="Services\AppVersion.cs" />

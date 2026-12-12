@@ -61,17 +61,10 @@ public sealed class LegacyInstallationMigrationService(
             cancellationToken);
         progress?.Report(3);
 
-        var sourceGameDirectory = await ReadConfiguredPathAsync(
-            sourceDatabase,
-            legacyDirectory,
-            "GameFileDirectory",
-            "GameFiles",
-            cancellationToken);
         var destinationGameDirectory = Path.Combine(destinationRoot, "Data");
         var sources = await BuildMigrationSourcesAsync(
             sourceDatabase,
             legacyDirectory,
-            sourceGameDirectory,
             destinationGameDirectory,
             cancellationToken);
         var files = EnumerateMigrationFiles(sources).ToArray();
@@ -165,10 +158,19 @@ public sealed class LegacyInstallationMigrationService(
     private static async Task<IReadOnlyList<MigrationSource>> BuildMigrationSourcesAsync(
         string database,
         string legacyRoot,
-        string gameDirectory,
         string destinationData,
         CancellationToken cancellationToken)
     {
+        await using var connection = new SqliteConnection(
+            new SqliteConnectionStringBuilder
+            {
+                DataSource = database,
+                Mode = SqliteOpenMode.ReadOnly,
+                Pooling = false,
+            }.ToString());
+        await connection.OpenAsync(cancellationToken);
+        var gameDirectory = await ReadConfiguredPathAsync(
+            connection, legacyRoot, "GameFileDirectory", "GameFiles", cancellationToken);
         var sources = new List<MigrationSource>();
         AddMigrationSource(sources, gameDirectory, destinationData, true);
 
@@ -183,7 +185,7 @@ public sealed class LegacyInstallationMigrationService(
         foreach (var (name, fallback, target) in configured)
         {
             var source = await ReadConfiguredPathAsync(
-                database,
+                connection,
                 legacyRoot,
                 name,
                 fallback,
@@ -214,7 +216,7 @@ public sealed class LegacyInstallationMigrationService(
         }
 
         foreach (var sourcePortDirectory in await ReadSourcePortDirectoriesAsync(
-                     database,
+                     connection,
                      legacyRoot,
                      cancellationToken))
         {
@@ -232,19 +234,11 @@ public sealed class LegacyInstallationMigrationService(
     }
 
     private static async Task<IReadOnlyList<string>> ReadSourcePortDirectoriesAsync(
-        string database,
+        SqliteConnection connection,
         string legacyRoot,
         CancellationToken cancellationToken)
     {
         var directories = new List<string>();
-        await using var connection = new SqliteConnection(
-            new SqliteConnectionStringBuilder
-            {
-                DataSource = database,
-                Mode = SqliteOpenMode.ReadOnly,
-                Pooling = false,
-            }.ToString());
-        await connection.OpenAsync(cancellationToken);
         await using var command = connection.CreateCommand();
         command.CommandText =
             "SELECT DISTINCT Directory FROM SourcePorts " +
@@ -258,7 +252,7 @@ public sealed class LegacyInstallationMigrationService(
                     ? value
                     : Path.Combine(legacyRoot, value));
             if (Directory.Exists(full)
-                && IsWithinDirectory(full, legacyRoot))
+                && PortableInstallation.IsPathWithin(full, legacyRoot))
                 directories.Add(full);
         }
         return directories;
@@ -274,7 +268,7 @@ public sealed class LegacyInstallationMigrationService(
             return;
         source = Path.GetFullPath(source).TrimEnd(Path.DirectorySeparatorChar);
         if (sources.Any(existing =>
-                IsWithinDirectory(source, existing.SourceDirectory)))
+                PortableInstallation.IsPathWithin(source, existing.SourceDirectory)))
         {
             return;
         }
@@ -344,20 +338,12 @@ public sealed class LegacyInstallationMigrationService(
     }
 
     private static async Task<string> ReadConfiguredPathAsync(
-        string database,
+        SqliteConnection connection,
         string root,
         string name,
         string fallback,
         CancellationToken cancellationToken)
     {
-        await using var connection = new SqliteConnection(
-            new SqliteConnectionStringBuilder
-            {
-                DataSource = database,
-                Mode = SqliteOpenMode.ReadOnly,
-                Pooling = false,
-            }.ToString());
-        await connection.OpenAsync(cancellationToken);
         await using var command = connection.CreateCommand();
         command.CommandText =
             "SELECT Value FROM Configuration WHERE Name=$name LIMIT 1;";
@@ -366,9 +352,7 @@ public sealed class LegacyInstallationMigrationService(
             await command.ExecuteScalarAsync(cancellationToken));
         if (string.IsNullOrWhiteSpace(value))
             value = fallback;
-        value = Environment.ExpandEnvironmentVariables(value);
-        return Path.GetFullPath(
-            Path.IsPathFullyQualified(value) ? value : Path.Combine(root, value));
+        return PortableInstallation.ResolveDataDirectory(root, value);
     }
 
     private static async Task RewritePathsAsync(
@@ -473,7 +457,7 @@ public sealed class LegacyInstallationMigrationService(
             destinationData,
             "Sourceports");
         var sourcePortSources = sources
-            .Where(source => IsWithinDirectory(
+            .Where(source => PortableInstallation.IsPathWithin(
                 source.TargetDirectory,
                 destinationSourcePorts))
             .ToArray();
@@ -493,7 +477,7 @@ public sealed class LegacyInstallationMigrationService(
                     ? expanded
                     : Path.Combine(legacyRoot, expanded));
             var matchingSource = sourcePortSources.FirstOrDefault(source =>
-                IsWithinDirectory(full, source.SourceDirectory));
+                PortableInstallation.IsPathWithin(full, source.SourceDirectory));
             if (matchingSource is null)
                 continue;
             var relative = Path.GetRelativePath(
@@ -514,20 +498,6 @@ public sealed class LegacyInstallationMigrationService(
             update.Parameters.AddWithValue("$id", row.Id);
             await update.ExecuteNonQueryAsync(cancellationToken);
         }
-    }
-
-    private static bool IsWithinDirectory(string path, string directory)
-    {
-        var normalizedPath = Path.GetFullPath(path)
-            .TrimEnd(Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar);
-        var normalizedDirectory = Path.GetFullPath(directory)
-            .TrimEnd(Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar);
-        return normalizedPath.Equals(
-                   normalizedDirectory,
-                   StringComparison.OrdinalIgnoreCase)
-               || normalizedPath.StartsWith(
-                   normalizedDirectory + Path.DirectorySeparatorChar,
-                   StringComparison.OrdinalIgnoreCase);
     }
 
     private static async Task UpgradeSchemaAsync(

@@ -22,27 +22,13 @@ public sealed class SqliteLaunchOptionsCatalog(
         await using var connection = new SqliteConnection(connectionString);
         await connection.OpenAsync(cancellationToken);
 
-        await EnsureGameExistsAsync(connection, gameFileId, cancellationToken);
-        var sourcePorts = await LoadChoicesAsync(
-            connection,
-            """
-            SELECT source.SourcePortID,
-                   source.Name || CASE
-                       WHEN NULLIF(TRIM(capability.Version), '') IS NULL THEN ''
-                       ELSE ' · ' || TRIM(capability.Version)
-                   END AS Name
-            FROM SourcePorts source
-            LEFT JOIN WinUI_SourcePortCapabilities capability
-                ON capability.SourcePortID = source.SourcePortID
-            WHERE COALESCE(source.Archived, 0) = 0
-            ORDER BY source.Name COLLATE NOCASE;
-            """,
-            "SourcePortID",
-            cancellationToken);
+        var maps = await LoadMapsAsync(connection, gameFileId, cancellationToken);
+        var sourcePorts = (await SqliteNativeLibraryService.LoadSourcePortChoicesAsync(
+            connection, includeArchived: false, cancellationToken))
+            .Select(choice => new LaunchOptionChoice(choice.Id, choice.Name)).ToList();
         var iwads = (await SqliteNativeLibraryService.LoadIwadChoicesAsync(connection, cancellationToken))
             .Select(choice => new LaunchOptionChoice(choice.Id, choice.Name)).ToList();
 
-        var maps = await LoadMapsAsync(connection, gameFileId, cancellationToken);
         sourcePorts.Insert(0, new LaunchOptionChoice(null, localization.Get("Automatic")));
         iwads.Insert(0, new LaunchOptionChoice(null, localization.Get("Automatic")));
         maps.Insert(0, new LaunchValueChoice(null, localization.Get("Automatic")));
@@ -58,44 +44,6 @@ public sealed class SqliteLaunchOptionsCatalog(
         return new LaunchOptionsResult(sourcePorts, iwads, maps, skills);
     }
 
-    private static async Task EnsureGameExistsAsync(
-        SqliteConnection connection,
-        int gameFileId,
-        CancellationToken cancellationToken)
-    {
-        await using var command = connection.CreateCommand();
-        command.CommandText =
-            "SELECT COUNT(*) FROM GameFiles WHERE GameFileID = $gameFileId;";
-        command.Parameters.AddWithValue("$gameFileId", gameFileId);
-        var count = Convert.ToInt32(
-            await command.ExecuteScalarAsync(cancellationToken),
-            CultureInfo.InvariantCulture);
-        if (count == 0)
-            throw new InvalidOperationException(
-                $"Der Bibliothekseintrag {gameFileId} wurde nicht gefunden.");
-    }
-
-    private static async Task<List<LaunchOptionChoice>> LoadChoicesAsync(
-        SqliteConnection connection,
-        string query,
-        string idColumn,
-        CancellationToken cancellationToken)
-    {
-        await using var command = connection.CreateCommand();
-        command.CommandText = query;
-
-        var choices = new List<LaunchOptionChoice>();
-        await using var reader = await command.ExecuteReaderAsync(cancellationToken);
-        while (await reader.ReadAsync(cancellationToken))
-        {
-            choices.Add(new LaunchOptionChoice(
-                GetNullableInt32(reader, idColumn),
-                GetString(reader, "Name")));
-        }
-
-        return choices;
-    }
-
     private static async Task<List<LaunchValueChoice>> LoadMapsAsync(
         SqliteConnection connection,
         int gameFileId,
@@ -105,27 +53,13 @@ public sealed class SqliteLaunchOptionsCatalog(
         command.CommandText =
             "SELECT Map FROM GameFiles WHERE GameFileID = $gameFileId;";
         command.Parameters.AddWithValue("$gameFileId", gameFileId);
-        var value = Convert.ToString(
-            await command.ExecuteScalarAsync(cancellationToken),
-            CultureInfo.InvariantCulture);
+        // ExecuteScalar distinguishes a missing row from a stored SQL NULL.
+        var stored = await command.ExecuteScalarAsync(cancellationToken)
+            ?? throw new InvalidOperationException(
+                $"Der Bibliothekseintrag {gameFileId} wurde nicht gefunden.");
+        var value = Convert.ToString(stored, CultureInfo.InvariantCulture);
         return MapNameExtractor.ParseStored(value)
             .Select(map => new LaunchValueChoice(map, map))
             .ToList();
-    }
-
-    private static int? GetNullableInt32(SqliteDataReader reader, string column)
-    {
-        var ordinal = reader.GetOrdinal(column);
-        return reader.IsDBNull(ordinal)
-            ? null
-            : Convert.ToInt32(reader.GetValue(ordinal), CultureInfo.InvariantCulture);
-    }
-
-    private static string GetString(SqliteDataReader reader, string column)
-    {
-        var ordinal = reader.GetOrdinal(column);
-        return reader.IsDBNull(ordinal)
-            ? string.Empty
-            : Convert.ToString(reader.GetValue(ordinal), CultureInfo.CurrentCulture) ?? string.Empty;
     }
 }

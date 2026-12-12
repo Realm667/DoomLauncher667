@@ -84,11 +84,45 @@ internal static class ReliabilityTests
             await VerifyBackupsAndDuplicatesAsync(root);
             await VerifyStartupMapBackfillAsync(root);
             await VerifyBulkCatalogArtworkAsync(root);
+            await VerifyLaunchChoicesAsync(root);
             await VerifyClassicMediaWritesAsync(root);
             await VerifyUrlArchiveAsync(root);
             await VerifyIdGamesDownloadAsync(root);
         }
         finally { SqliteConnection.ClearAllPools(); Directory.Delete(root, true); }
+    }
+
+    private static async Task VerifyLaunchChoicesAsync(string root)
+    {
+        var fixture = Path.Combine(root, "launch-choices");
+        await PrepareUiAsync(fixture, count: 1);
+        var database = Path.Combine(fixture, "DoomLauncher.sqlite");
+        var locator = new Locator(database);
+        var library = new SqliteNativeLibraryService(locator);
+        var catalog = new SqliteLaunchOptionsCatalog(locator, new UiLocalization());
+        await using var connection = new SqliteConnection($"Data Source={database}");
+        await connection.OpenAsync();
+        await using var command = connection.CreateCommand();
+        command.CommandText = """
+            INSERT INTO SourcePorts (Name, Directory, Executable, SupportedExtensions, FileOption, ExtraParameters, Archived, LaunchType)
+            VALUES ('Hidden port', '.', 'hidden.exe', '.wad', '-file', '', 1, 0),
+                   ('Active port', '.', 'active.exe', '.wad', '-file', '', 0, 0);
+            UPDATE GameFiles SET Map = NULL;
+            SELECT GameFileID FROM GameFiles LIMIT 1;
+            """;
+        var id = Convert.ToInt32(await command.ExecuteScalarAsync());
+        var launch = await catalog.LoadAsync(id);
+        var settings = await library.LoadSettingsAsync();
+        var edit = await library.LoadGameAsync(id);
+        Check(launch.Maps.Count == 1 && launch.Maps[0].Value is null,
+            "An entry without stored maps still offers automatic launch");
+        Check(launch.SourcePorts.Count(port => port.Id is null) == 1
+            && launch.SourcePorts.Any(port => port.Name == "Active port")
+            && launch.SourcePorts.All(port => port.Name != "Hidden port")
+            && settings.SourcePorts.Any(port => port.Name == "Hidden port")
+            && edit.SourcePorts.Any(port => port.Name == "Hidden port"),
+            "Archived ports remain editable and are excluded from launch");
+        await RejectAsync(() => catalog.LoadAsync(-1), "A missing game is distinct from a missing map list");
     }
 
     private static async Task VerifyClassicMediaWritesAsync(string root)

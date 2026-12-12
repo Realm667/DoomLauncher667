@@ -261,7 +261,7 @@ public sealed class FirstSetupService(
                 await command.ExecuteNonQueryAsync(cancellationToken);
             }
             foreach (var (name, value) in configuration)
-                await UpsertConfigurationAsync(connection, transaction, name, value, cancellationToken);
+                await LibraryConfiguration.UpsertAsync(connection, transaction, name, value, cancellationToken);
             if (hasLegacyPorts)
             {
                 await using var sourcePortPaths = connection.CreateCommand();
@@ -1647,43 +1647,6 @@ public sealed class FirstSetupService(
                 Path.GetFullPath(Path.Combine(gameFilesRoot, expanded)),
             ];
         return candidates.FirstOrDefault(candidate =>
-            IsPathWithin(candidate, managedDirectory));
-    }
-
-    private static bool IsPathWithin(string path, string directory)
-    {
-        var fullPath = Path.GetFullPath(path).TrimEnd('\\', '/');
-        var fullDirectory = Path.GetFullPath(directory).TrimEnd('\\', '/');
-        return fullPath.Equals(fullDirectory, StringComparison.OrdinalIgnoreCase)
-            || fullPath.StartsWith(
-                fullDirectory + Path.DirectorySeparatorChar,
-                StringComparison.OrdinalIgnoreCase);
-    }
-
-    private static async Task UpsertConfigurationAsync(
-        SqliteConnection connection,
-        SqliteTransaction transaction,
-        string name,
-        string value,
-        CancellationToken cancellationToken)
-    {
-        await using var command = connection.CreateCommand();
-        command.Transaction = transaction;
-        command.CommandText =
-            """
-            UPDATE Configuration
-            SET Value=$value
-            WHERE Name=$name;
-            """;
-        command.Parameters.AddWithValue("$name", name);
-        command.Parameters.AddWithValue("$value", value);
-        if (await command.ExecuteNonQueryAsync(cancellationToken) > 0)
-            return;
-        command.CommandText =
-            """
-            INSERT INTO Configuration (Name, Value, AvailableValues, UserCanModify)
-            VALUES ($name, $value, '', 1);
-            """;
-        await command.ExecuteNonQueryAsync(cancellationToken);
+            PortableInstallation.IsPathWithin(candidate, managedDirectory));
     }
 }

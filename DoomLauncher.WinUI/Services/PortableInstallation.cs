@@ -2,6 +2,16 @@ namespace DoomLauncher.WinUI.Services;
 
 internal static class PortableInstallation
 {
+    internal static bool IsPathWithin(string path, string directory)
+    {
+        var fullPath = Path.GetFullPath(path).TrimEnd('\\', '/');
+        var fullDirectory = Path.GetFullPath(directory).TrimEnd('\\', '/');
+        return fullPath.Equals(fullDirectory, StringComparison.OrdinalIgnoreCase)
+            || fullPath.StartsWith(
+                fullDirectory + Path.DirectorySeparatorChar,
+                StringComparison.OrdinalIgnoreCase);
+    }
+
     internal static string ResolveDataDirectory(string root, string configuredPath)
     {
         var path = Environment.ExpandEnvironmentVariables(configuredPath);

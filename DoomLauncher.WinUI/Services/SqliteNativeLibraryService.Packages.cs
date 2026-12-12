@@ -849,7 +849,7 @@ public sealed partial class SqliteNativeLibraryService
         int gameFileId,
         CancellationToken cancellationToken)
     {
-        var configuration = await LoadConfigurationAsync(connection, cancellationToken);
+        var configuration = await LibraryConfiguration.ReadAsync(connection, cancellationToken);
         var root = ResolveGameFileDirectory(databasePath, configuration);
         var files = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
         await using (var game = connection.CreateCommand())
@@ -867,7 +867,7 @@ public sealed partial class SqliteNativeLibraryService
                 Path.IsPathFullyQualified(reference)
                     ? reference
                     : Path.Combine(root, reference));
-            if (!IsPathWithin(path, root))
+            if (!PortableInstallation.IsPathWithin(path, root))
             {
                 throw new InvalidOperationException(
                     "Die physische Datei liegt außerhalb des portablen " +
@@ -902,7 +902,7 @@ public sealed partial class SqliteNativeLibraryService
                 root,
                 directory,
                 reader.GetString(0)));
-            if (IsPathWithin(path, Path.Combine(root, directory)))
+            if (PortableInstallation.IsPathWithin(path, Path.Combine(root, directory)))
                 files.Add(path);
         }
         return files.ToArray();
@@ -991,15 +991,4 @@ public sealed partial class SqliteNativeLibraryService
                 "Dieses Verzeichnis ist als physisches Löschziel nicht zulässig.");
         }
     }
-
-    private static bool IsPathWithin(string path, string directory)
-    {
-        var fullPath = Path.GetFullPath(path).TrimEnd('\\', '/');
-        var fullDirectory = Path.GetFullPath(directory).TrimEnd('\\', '/');
-        return fullPath.Equals(fullDirectory, StringComparison.OrdinalIgnoreCase)
-            || fullPath.StartsWith(
-                fullDirectory + Path.DirectorySeparatorChar,
-                StringComparison.OrdinalIgnoreCase);
-    }
-
 }

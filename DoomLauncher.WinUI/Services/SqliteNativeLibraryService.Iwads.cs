@@ -26,7 +26,7 @@ public sealed partial class SqliteNativeLibraryService
         var candidate = candidates[0];
         var database = databaseLocator.FindDatabase();
         await using var connection = await OpenConnectionAsync(cancellationToken);
-        var configuration = await LoadConfigurationAsync(connection, cancellationToken);
+        var configuration = await LibraryConfiguration.ReadAsync(connection, cancellationToken);
         var gameRoot = ResolveGameFileDirectory(database, configuration);
         var definitions = await LoadLauncherDefinitionsAsync(cancellationToken);
         foreach (var definition in definitions.Iwads)

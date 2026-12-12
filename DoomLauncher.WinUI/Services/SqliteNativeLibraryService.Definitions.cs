@@ -267,7 +267,7 @@ public sealed partial class SqliteNativeLibraryService
                 sourcePortId,
                 physicalDirectory,
                 cancellationToken);
-            var configuration = await LoadConfigurationAsync(
+            var configuration = await LibraryConfiguration.ReadAsync(
                 connection,
                 cancellationToken);
             ValidateDirectoryDeletionTarget(
@@ -402,7 +402,7 @@ public sealed partial class SqliteNativeLibraryService
             return;
         if (useAsDefault.Value)
         {
-            await UpsertConfigurationAsync(connection, transaction, setting,
+            await LibraryConfiguration.UpsertAsync(connection, transaction, setting,
                 definitionId.ToString(CultureInfo.InvariantCulture), token);
             return;
         }

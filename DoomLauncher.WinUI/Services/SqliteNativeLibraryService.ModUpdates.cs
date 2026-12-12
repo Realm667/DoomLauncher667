@@ -59,7 +59,7 @@ public sealed partial class SqliteNativeLibraryService
             throw new NotSupportedException("Select a supported WAD, PK3 or mod archive.");
 
         await using var connection = await OpenConnectionAsync(token);
-        var settings = await LoadConfigurationAsync(connection, token);
+        var settings = await LibraryConfiguration.ReadAsync(connection, token);
         var dataRoot = Path.GetFullPath(ResolveGameFileDirectory(connection.DataSource, settings));
         var staging = Path.Combine(dataRoot, ".mod-update-" + Guid.NewGuid().ToString("N"));
         Directory.CreateDirectory(staging);

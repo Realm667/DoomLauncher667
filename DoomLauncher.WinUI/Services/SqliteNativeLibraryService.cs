@@ -21,20 +21,7 @@ public sealed partial class SqliteNativeLibraryService(
         CancellationToken cancellationToken = default)
     {
         await using var connection = await OpenConnectionAsync(cancellationToken);
-        var sourcePorts = await LoadChoicesAsync(
-            connection,
-            """
-            SELECT source.SourcePortID,
-                   source.Name || CASE
-                       WHEN NULLIF(TRIM(capability.Version), '') IS NULL THEN ''
-                       ELSE ' · ' || TRIM(capability.Version)
-                   END
-            FROM SourcePorts source
-            LEFT JOIN WinUI_SourcePortCapabilities capability
-                ON capability.SourcePortID = source.SourcePortID
-            ORDER BY source.Name COLLATE NOCASE;
-            """,
-            cancellationToken);
+        var sourcePorts = await LoadSourcePortChoicesAsync(connection, includeArchived: true, cancellationToken);
         var iwads = await LoadIwadChoicesAsync(connection, cancellationToken);
 
         await using var command = connection.CreateCommand();
@@ -142,21 +129,8 @@ public sealed partial class SqliteNativeLibraryService(
         CancellationToken cancellationToken = default)
     {
         await using var connection = await OpenConnectionAsync(cancellationToken);
-        var values = await LoadConfigurationAsync(connection, cancellationToken);
-        var sourcePorts = await LoadChoicesAsync(
-            connection,
-            """
-            SELECT source.SourcePortID,
-                   source.Name || CASE
-                       WHEN NULLIF(TRIM(capability.Version), '') IS NULL THEN ''
-                       ELSE ' · ' || TRIM(capability.Version)
-                   END
-            FROM SourcePorts source
-            LEFT JOIN WinUI_SourcePortCapabilities capability
-                ON capability.SourcePortID = source.SourcePortID
-            ORDER BY source.Name COLLATE NOCASE;
-            """,
-            cancellationToken);
+        var values = await LibraryConfiguration.ReadAsync(connection, cancellationToken);
+        var sourcePorts = await LoadSourcePortChoicesAsync(connection, includeArchived: true, cancellationToken);
         var iwads = await LoadIwadChoicesAsync(connection, cancellationToken);
 
         return new LauncherSettingsData(
@@ -186,55 +160,55 @@ public sealed partial class SqliteNativeLibraryService(
         await using var connection = await OpenConnectionAsync(cancellationToken);
         await using var transaction =
             (SqliteTransaction)await connection.BeginTransactionAsync(cancellationToken);
-        await UpsertConfigurationAsync(
+        await LibraryConfiguration.UpsertAsync(
             connection,
             transaction,
             "GameFileDirectory",
             settings.GameFileDirectory.Trim(),
             cancellationToken);
-        await UpsertConfigurationAsync(
+        await LibraryConfiguration.UpsertAsync(
             connection,
             transaction,
             "DefaultSourcePort",
             settings.DefaultSourcePortId?.ToString(CultureInfo.InvariantCulture) ?? string.Empty,
             cancellationToken);
-        await UpsertConfigurationAsync(
+        await LibraryConfiguration.UpsertAsync(
             connection,
             transaction,
             "DefaultIWad",
             settings.DefaultIwadId?.ToString(CultureInfo.InvariantCulture) ?? string.Empty,
             cancellationToken);
-        await UpsertConfigurationAsync(
+        await LibraryConfiguration.UpsertAsync(
             connection,
             transaction,
             "ShowPlayDialog",
             settings.ShowPlayDialog.ToString().ToLowerInvariant(),
             cancellationToken);
-        await UpsertConfigurationAsync(
+        await LibraryConfiguration.UpsertAsync(
             connection,
             transaction,
             "ImportScreenshots",
             settings.ImportScreenshots.ToString().ToLowerInvariant(),
             cancellationToken);
-        await UpsertConfigurationAsync(
+        await LibraryConfiguration.UpsertAsync(
             connection,
             transaction,
             "ItemsPerPage",
             Math.Clamp(settings.ItemsPerPage, 20, 250).ToString(CultureInfo.InvariantCulture),
             cancellationToken);
-        await UpsertConfigurationAsync(
+        await LibraryConfiguration.UpsertAsync(
             connection,
             transaction,
             "HomeItemsPerGroup",
             Math.Clamp(settings.HomeItemsPerGroup, 1, 20).ToString(CultureInfo.InvariantCulture),
             cancellationToken);
-        await UpsertConfigurationAsync(
+        await LibraryConfiguration.UpsertAsync(
             connection,
             transaction,
             "ColorThemeType",
             settings.ColorTheme,
             cancellationToken);
-        await UpsertConfigurationAsync(
+        await LibraryConfiguration.UpsertAsync(
             connection,
             transaction,
             "PlaceholderArtworkStyle",
@@ -292,7 +266,7 @@ public sealed partial class SqliteNativeLibraryService(
 
         var databasePath = databaseLocator.FindDatabase();
         await using var connection = await OpenConnectionAsync(cancellationToken);
-        var values = await LoadConfigurationAsync(connection, cancellationToken);
+        var values = await LibraryConfiguration.ReadAsync(connection, cancellationToken);
         var gameFileDirectory = ResolveGameFileDirectory(databasePath, values);
         var modsDirectory = Path.Combine(gameFileDirectory, "Mods");
         Directory.CreateDirectory(modsDirectory);
@@ -310,24 +284,8 @@ public sealed partial class SqliteNativeLibraryService(
         var destinationPath = sourceIsManaged
             ? sourcePath
             : Path.Combine(modsDirectory, relativeModFile);
-        int? existingGameFileId = null;
-        await using (var duplicate = connection.CreateCommand())
-        {
-            duplicate.CommandText =
-                """
-                SELECT GameFileID
-                FROM GameFiles
-                WHERE FileName=$file COLLATE NOCASE
-                   OR FileName=$bare COLLATE NOCASE
-                ORDER BY GameFileID
-                LIMIT 1;
-                """;
-            duplicate.Parameters.AddWithValue("$file", destinationFileName);
-            duplicate.Parameters.AddWithValue("$bare", relativeModFile);
-            var value = await duplicate.ExecuteScalarAsync(cancellationToken);
-            if (value is not null && value != DBNull.Value)
-                existingGameFileId = Convert.ToInt32(value, CultureInfo.InvariantCulture);
-        }
+        var existingGameFileId = await FindImportedGameIdAsync(
+            connection, destinationFileName, relativeModFile, cancellationToken);
         var hasConflict = existingGameFileId.HasValue
             || (!sourceIsManaged && File.Exists(destinationPath));
         if (hasConflict)
@@ -525,26 +483,10 @@ public sealed partial class SqliteNativeLibraryService(
             throw new ArgumentException("A file name is required.", nameof(originalFileName));
         var databasePath = databaseLocator.FindDatabase();
         await using var connection = await OpenConnectionAsync(cancellationToken);
-        var configuration = await LoadConfigurationAsync(connection, cancellationToken);
+        var configuration = await LibraryConfiguration.ReadAsync(connection, cancellationToken);
         var destinationReference = Path.Combine("Mods", safeName);
-        int? existingGameFileId = null;
-        await using (var command = connection.CreateCommand())
-        {
-            command.CommandText =
-                """
-                SELECT GameFileID
-                FROM GameFiles
-                WHERE FileName=$file COLLATE NOCASE
-                   OR FileName=$bare COLLATE NOCASE
-                ORDER BY GameFileID
-                LIMIT 1;
-                """;
-            command.Parameters.AddWithValue("$file", destinationReference);
-            command.Parameters.AddWithValue("$bare", safeName);
-            var value = await command.ExecuteScalarAsync(cancellationToken);
-            if (value is not null && value != DBNull.Value)
-                existingGameFileId = Convert.ToInt32(value, CultureInfo.InvariantCulture);
-        }
+        var existingGameFileId = await FindImportedGameIdAsync(
+            connection, destinationReference, safeName, cancellationToken);
         var destination = Path.Combine(
             ResolveGameFileDirectory(databasePath, configuration),
             destinationReference);
@@ -978,7 +920,7 @@ public sealed partial class SqliteNativeLibraryService(
     {
         var databasePath = databaseLocator.FindDatabase();
         await using var connection = await OpenConnectionAsync(cancellationToken);
-        var values = await LoadConfigurationAsync(connection, cancellationToken);
+        var values = await LibraryConfiguration.ReadAsync(connection, cancellationToken);
         await using var command = connection.CreateCommand();
         command.CommandText =
             "SELECT FileName FROM GameFiles WHERE GameFileID = $gameFileId;";
@@ -1028,7 +970,7 @@ public sealed partial class SqliteNativeLibraryService(
             return false;
         var databasePath = databaseLocator.FindDatabase();
         await using var connection = await OpenConnectionAsync(cancellationToken);
-        var values = await LoadConfigurationAsync(connection, cancellationToken);
+        var values = await LibraryConfiguration.ReadAsync(connection, cancellationToken);
         var gameFileDirectory = ResolveGameFileDirectory(databasePath, values);
         var titlePicDirectory = Path.Combine(gameFileDirectory, "TitlePics");
         Directory.CreateDirectory(titlePicDirectory);
@@ -1124,7 +1066,7 @@ public sealed partial class SqliteNativeLibraryService(
 
         var byIwad = new List<IwadLibraryStatistic>();
         var statisticDataRoot = ResolveGameFileDirectory(databaseLocator.FindDatabase(),
-            await LoadConfigurationAsync(connection, cancellationToken));
+            await LibraryConfiguration.ReadAsync(connection, cancellationToken));
         await using (var command = connection.CreateCommand())
         {
             command.CommandText =
@@ -1220,7 +1162,7 @@ public sealed partial class SqliteNativeLibraryService(
             }
         }
 
-        var values = await LoadConfigurationAsync(connection, cancellationToken);
+        var values = await LibraryConfiguration.ReadAsync(connection, cancellationToken);
         var gameFileDirectory = ResolveGameFileDirectory(databasePath, values);
         var entries = new List<(
             int Id,
@@ -1350,7 +1292,7 @@ public sealed partial class SqliteNativeLibraryService(
         var definitions = await LoadLauncherDefinitionsAsync(cancellationToken);
         var databasePath = databaseLocator.FindDatabase();
         await using var connection = await OpenConnectionAsync(cancellationToken);
-        var values = await LoadConfigurationAsync(connection, cancellationToken);
+        var values = await LibraryConfiguration.ReadAsync(connection, cancellationToken);
         var gameFileDirectory = ResolveGameFileDirectory(databasePath, values);
         var entries = new List<(int Id, string FileName, int? SourcePortId, int? IwadId)>();
         await using (var command = connection.CreateCommand())
@@ -1473,7 +1415,7 @@ public sealed partial class SqliteNativeLibraryService(
             WHERE g.GameFileID IS NULL OR t.TagID IS NULL;
             """,
             cancellationToken);
-        var values = await LoadConfigurationAsync(connection, cancellationToken);
+        var values = await LibraryConfiguration.ReadAsync(connection, cancellationToken);
         var gameDirectory = ResolveGameFileDirectory(databasePath, values);
         var missingManagedFiles = 0;
         await using (var command = connection.CreateCommand())
@@ -1624,7 +1566,7 @@ public sealed partial class SqliteNativeLibraryService(
                 duplicate.Row.Id,
                 cancellationToken));
         }
-        var configuration = await LoadConfigurationAsync(connection, cancellationToken);
+        var configuration = await LibraryConfiguration.ReadAsync(connection, cancellationToken);
         var managedRoot = ResolveGameFileDirectory(databasePath, configuration);
         var renamePlans = new List<(
             int Id,
@@ -1647,8 +1589,8 @@ public sealed partial class SqliteNativeLibraryService(
             var destination = Path.GetFullPath(Path.Combine(
                 managedRoot,
                 canonicalReference));
-            if (!IsPathWithin(source, managedRoot)
-                || !IsPathWithin(destination, managedRoot)
+            if (!PortableInstallation.IsPathWithin(source, managedRoot)
+                || !PortableInstallation.IsPathWithin(destination, managedRoot)
                 || (!File.Exists(source) && !File.Exists(destination)))
                 continue;
             renamePlans.Add((
@@ -1768,64 +1710,43 @@ public sealed partial class SqliteNativeLibraryService(
         }
     }
 
-    private static async Task<IReadOnlyList<NativeChoice>> LoadChoicesAsync(
-        SqliteConnection connection,
-        string sql,
-        CancellationToken cancellationToken)
+    internal static async Task<List<NativeChoice>> LoadSourcePortChoicesAsync(
+        SqliteConnection connection, bool includeArchived, CancellationToken cancellationToken)
     {
-        var result = new List<NativeChoice>
-        {
-            new(null, "Nicht festgelegt"),
-        };
         await using var command = connection.CreateCommand();
-        command.CommandText = sql;
+        command.CommandText = """
+            SELECT source.SourcePortID,
+                   source.Name || CASE
+                       WHEN NULLIF(TRIM(capability.Version), '') IS NULL THEN ''
+                       ELSE ' · ' || TRIM(capability.Version)
+                   END
+            FROM SourcePorts source
+            LEFT JOIN WinUI_SourcePortCapabilities capability
+                ON capability.SourcePortID = source.SourcePortID
+            WHERE $includeArchived OR COALESCE(source.Archived, 0) = 0
+            ORDER BY source.Name COLLATE NOCASE;
+            """;
+        command.Parameters.AddWithValue("$includeArchived", includeArchived);
+        var choices = new List<NativeChoice>();
         await using var reader = await command.ExecuteReaderAsync(cancellationToken);
         while (await reader.ReadAsync(cancellationToken))
-            result.Add(new NativeChoice(reader.GetInt32(0), reader.GetString(1)));
-        return result;
+            choices.Add(new NativeChoice(reader.GetInt32(0), GetNullableString(reader, 1) ?? string.Empty));
+        return choices;
     }
 
-    private static async Task<Dictionary<string, string>> LoadConfigurationAsync(
-        SqliteConnection connection,
-        CancellationToken cancellationToken)
-    {
-        var result = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
-        await using var command = connection.CreateCommand();
-        command.CommandText = "SELECT Name, Value FROM Configuration;";
-        await using var reader = await command.ExecuteReaderAsync(cancellationToken);
-        while (await reader.ReadAsync(cancellationToken))
-            result[reader.GetString(0)] = GetNullableString(reader, 1) ?? string.Empty;
-        return result;
-    }
-
-    private static async Task UpsertConfigurationAsync(
-        SqliteConnection connection,
-        SqliteTransaction transaction,
-        string name,
-        string value,
-        CancellationToken cancellationToken)
+    private static async Task<int?> FindImportedGameIdAsync(
+        SqliteConnection connection, string destination, string relativeFile, CancellationToken token)
     {
         await using var command = connection.CreateCommand();
-        command.Transaction = transaction;
-        command.CommandText =
-            """
-            UPDATE Configuration
-            SET Value = $value
-            WHERE Name = $name;
+        command.CommandText = """
+            SELECT GameFileID FROM GameFiles
+            WHERE FileName=$file COLLATE NOCASE OR FileName=$bare COLLATE NOCASE
+            ORDER BY GameFileID LIMIT 1;
             """;
-        command.Parameters.AddWithValue("$name", name);
-        command.Parameters.AddWithValue("$value", value);
-        if (await command.ExecuteNonQueryAsync(cancellationToken) > 0)
-            return;
-
-        command.CommandText =
-            """
-            INSERT INTO Configuration
-                (Name, Value, AvailableValues, UserCanModify)
-            VALUES
-                ($name, $value, '', 1);
-            """;
-        await command.ExecuteNonQueryAsync(cancellationToken);
+        command.Parameters.AddWithValue("$file", destination);
+        command.Parameters.AddWithValue("$bare", relativeFile);
+        var value = await command.ExecuteScalarAsync(token);
+        return value is null or DBNull ? null : Convert.ToInt32(value, CultureInfo.InvariantCulture);
     }
 
     private static string FindAvailableFileName(string directory, string fileName)
@@ -1888,7 +1809,7 @@ public sealed partial class SqliteNativeLibraryService(
             return direct;
 
         await using var connection = await OpenConnectionAsync(cancellationToken);
-        var configuration = await LoadConfigurationAsync(connection, cancellationToken);
+        var configuration = await LibraryConfiguration.ReadAsync(connection, cancellationToken);
         var managed = Path.Combine(
             ResolveGameFileDirectory(databasePath, configuration),
             expanded.TrimStart('\\', '/'));

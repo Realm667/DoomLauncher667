@@ -16,7 +16,7 @@ public sealed partial class SqliteNativeLibraryService
     {
         var databasePath = databaseLocator.FindDatabase();
         await using var connection = await OpenConnectionAsync(cancellationToken);
-        var values = await LoadConfigurationAsync(connection, cancellationToken);
+        var values = await LibraryConfiguration.ReadAsync(connection, cancellationToken);
         var gameFileDirectory = ResolveGameFileDirectory(databasePath, values);
         var candidates = new List<(int ThumbnailId, string ThumbnailName,
             int OriginalId, string OriginalName, int OriginalType)>();
@@ -127,7 +127,7 @@ public sealed partial class SqliteNativeLibraryService
     {
         var databasePath = databaseLocator.FindDatabase();
         await using var connection = await OpenConnectionAsync(cancellationToken);
-        var values = await LoadConfigurationAsync(connection, cancellationToken);
+        var values = await LibraryConfiguration.ReadAsync(connection, cancellationToken);
         var gameFileDirectory = ResolveGameFileDirectory(databasePath, values);
         return await ReadGameMediaAsync(connection, null, gameFileDirectory, gameFileId, cancellationToken);
     }
@@ -188,7 +188,7 @@ public sealed partial class SqliteNativeLibraryService
         ValidateImageFile(sourcePath);
         var databasePath = databaseLocator.FindDatabase();
         await using var connection = await OpenConnectionAsync(cancellationToken);
-        var values = await LoadConfigurationAsync(connection, cancellationToken);
+        var values = await LibraryConfiguration.ReadAsync(connection, cancellationToken);
         var gameFileDirectory = ResolveGameFileDirectory(databasePath, values);
         var titlePicDirectory = Path.Combine(gameFileDirectory, "TitlePics");
         Directory.CreateDirectory(titlePicDirectory);
@@ -239,7 +239,7 @@ public sealed partial class SqliteNativeLibraryService
     {
         var databasePath = databaseLocator.FindDatabase();
         await using var connection = await OpenConnectionAsync(cancellationToken);
-        var values = await LoadConfigurationAsync(connection, cancellationToken);
+        var values = await LibraryConfiguration.ReadAsync(connection, cancellationToken);
         var gameFileDirectory = ResolveGameFileDirectory(databasePath, values);
         await using var transaction =
             (SqliteTransaction)await connection.BeginTransactionAsync(cancellationToken);
@@ -340,7 +340,7 @@ public sealed partial class SqliteNativeLibraryService
             .ToArray();
         if (uniqueSources.Length == 0)
             return;
-        var values = await LoadConfigurationAsync(connection, cancellationToken);
+        var values = await LibraryConfiguration.ReadAsync(connection, cancellationToken);
         var gameFileDirectory = ResolveGameFileDirectory(databasePath, values);
         var screenshotDirectory = Path.Combine(gameFileDirectory, "Screenshots");
         Directory.CreateDirectory(screenshotDirectory);
@@ -426,7 +426,7 @@ public sealed partial class SqliteNativeLibraryService
 
         var databasePath = databaseLocator.FindDatabase();
         await using var connection = await OpenConnectionAsync(cancellationToken);
-        var values = await LoadConfigurationAsync(connection, cancellationToken);
+        var values = await LibraryConfiguration.ReadAsync(connection, cancellationToken);
         var gameFileDirectory = ResolveGameFileDirectory(databasePath, values);
         using var files = new FileChangeJournal();
         await using var transaction = (SqliteTransaction)await connection.BeginTransactionAsync(cancellationToken);
