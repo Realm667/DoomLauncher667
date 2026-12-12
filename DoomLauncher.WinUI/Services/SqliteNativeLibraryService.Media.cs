@@ -43,10 +43,16 @@ public sealed partial class SqliteNativeLibraryService
             }
         }
 
+        if (candidates.Count == 0) return 0;
+        var shared = await SharedMediaNamesAsync(connection, cancellationToken);
         var removed = 0;
         foreach (var candidate in candidates)
         {
             cancellationToken.ThrowIfCancellationRequested();
+            if (!IsManagedMediaName(candidate.ThumbnailName) || !IsManagedMediaName(candidate.OriginalName)
+                || shared.Contains(candidate.ThumbnailName)
+                || (candidate.OriginalType == 1 && shared.Contains(candidate.OriginalName)))
+                continue;
             var thumbnailPath = Path.Combine(
                 gameFileDirectory,
                 "Thumbnails",
@@ -170,10 +176,14 @@ public sealed partial class SqliteNativeLibraryService
         return new GameMediaData(titleArtwork, screenshots);
     }
 
-    public async Task SetTitleArtworkAsync(
+    public Task SetTitleArtworkAsync(
         int gameFileId,
         string sourcePath,
-        CancellationToken cancellationToken = default)
+        CancellationToken cancellationToken = default) =>
+        ReplaceArtworkAsync(gameFileId, sourcePath, null, cancellationToken);
+
+    private async Task ReplaceArtworkAsync(
+        int gameFileId, string sourcePath, int? screenshotId, CancellationToken cancellationToken)
     {
         ValidateImageFile(sourcePath);
         var databasePath = databaseLocator.FindDatabase();
@@ -184,37 +194,14 @@ public sealed partial class SqliteNativeLibraryService
         Directory.CreateDirectory(titlePicDirectory);
         var fileName = $"{Guid.NewGuid():N}{Path.GetExtension(sourcePath).ToLowerInvariant()}";
         var destinationPath = Path.Combine(titlePicDirectory, fileName);
+        using var files = new FileChangeJournal();
         File.Copy(sourcePath, destinationPath, overwrite: false);
-        var oldFiles = new List<(int Type, string Name)>();
+        IReadOnlyList<string> oldFiles;
         try
         {
             await using var transaction =
                 (SqliteTransaction)await connection.BeginTransactionAsync(cancellationToken);
-            await using (var existing = connection.CreateCommand())
-            {
-                existing.Transaction = transaction;
-                existing.CommandText =
-                    """
-                    SELECT FileTypeID, FileName
-                    FROM Files
-                    WHERE GameFileID=$gameFileId AND FileTypeID IN (4, 6);
-                    """;
-                existing.Parameters.AddWithValue("$gameFileId", gameFileId);
-                await using var reader = await existing.ExecuteReaderAsync(cancellationToken);
-                while (await reader.ReadAsync(cancellationToken))
-                    oldFiles.Add((reader.GetInt32(0), reader.GetString(1)));
-            }
-            await using (var delete = connection.CreateCommand())
-            {
-                delete.Transaction = transaction;
-                delete.CommandText =
-                    """
-                    DELETE FROM Files
-                    WHERE GameFileID=$gameFileId AND FileTypeID IN (4, 6);
-                    """;
-                delete.Parameters.AddWithValue("$gameFileId", gameFileId);
-                await delete.ExecuteNonQueryAsync(cancellationToken);
-            }
+            oldFiles = await DetachArtworkAsync(connection, transaction, gameFileDirectory, gameFileId, cancellationToken);
             await using (var insert = connection.CreateCommand())
             {
                 insert.Transaction = transaction;
@@ -232,23 +219,18 @@ public sealed partial class SqliteNativeLibraryService
                     DateTime.Now.ToString("O", CultureInfo.InvariantCulture));
                 await insert.ExecuteNonQueryAsync(cancellationToken);
             }
+            if (screenshotId is int id)
+                await DeleteScreenshotsAsync(connection, transaction, files, gameFileDirectory, gameFileId, [id], cancellationToken);
             await transaction.CommitAsync(cancellationToken);
+            files.Commit();
         }
         catch
         {
             DeleteIfExists(destinationPath);
             throw;
         }
-        foreach (var oldFile in oldFiles)
-        {
-            if (!oldFile.Name.Equals(fileName, StringComparison.OrdinalIgnoreCase))
-            {
-                DeleteIfExists(Path.Combine(
-                    gameFileDirectory,
-                    oldFile.Type == 4 ? "Thumbnails" : "TitlePics",
-                    oldFile.Name));
-            }
-        }
+        foreach (var path in oldFiles)
+            DeleteIfExists(path);
     }
 
     public async Task RemoveTitleArtworkAsync(
@@ -259,42 +241,53 @@ public sealed partial class SqliteNativeLibraryService
         await using var connection = await OpenConnectionAsync(cancellationToken);
         var values = await LoadConfigurationAsync(connection, cancellationToken);
         var gameFileDirectory = ResolveGameFileDirectory(databasePath, values);
-        var oldFiles = new List<(int Type, string Name)>();
         await using var transaction =
             (SqliteTransaction)await connection.BeginTransactionAsync(cancellationToken);
-        await using (var existing = connection.CreateCommand())
-        {
-            existing.Transaction = transaction;
-            existing.CommandText =
-                """
-                SELECT FileTypeID, FileName
-                FROM Files
-                WHERE GameFileID=$gameFileId AND FileTypeID IN (4, 6);
-                """;
-            existing.Parameters.AddWithValue("$gameFileId", gameFileId);
-            await using var reader = await existing.ExecuteReaderAsync(cancellationToken);
-            while (await reader.ReadAsync(cancellationToken))
-                oldFiles.Add((reader.GetInt32(0), reader.GetString(1)));
-        }
-        await using (var delete = connection.CreateCommand())
-        {
-            delete.Transaction = transaction;
-            delete.CommandText =
-                """
-                DELETE FROM Files
-                WHERE GameFileID=$gameFileId AND FileTypeID IN (4, 6);
-                """;
-            delete.Parameters.AddWithValue("$gameFileId", gameFileId);
-            await delete.ExecuteNonQueryAsync(cancellationToken);
-        }
+        var oldFiles = await DetachArtworkAsync(connection, transaction, gameFileDirectory, gameFileId, cancellationToken);
         await transaction.CommitAsync(cancellationToken);
-        foreach (var oldFile in oldFiles)
+        foreach (var path in oldFiles)
+            DeleteIfExists(path);
+    }
+
+    // Classic installations can share one physical image across entries. Only
+    // consider managed filenames for cleanup, and delete them after commit.
+    private static async Task<IReadOnlyList<string>> DetachArtworkAsync(
+        SqliteConnection connection, SqliteTransaction transaction, string directory,
+        int gameFileId, CancellationToken token)
+    {
+        var candidates = new List<string>();
+        await using var command = connection.CreateCommand();
+        command.Transaction = transaction;
+        command.CommandText = """
+            DELETE FROM Files WHERE GameFileID=$game AND FileTypeID IN (4, 6)
+            RETURNING FileTypeID, FileName;
+            """;
+        command.Parameters.AddWithValue("$game", gameFileId);
+        await using (var deleted = await command.ExecuteReaderAsync(token))
         {
-            DeleteIfExists(Path.Combine(
-                gameFileDirectory,
-                oldFile.Type == 4 ? "Thumbnails" : "TitlePics",
-                oldFile.Name));
+            while (await deleted.ReadAsync(token))
+            {
+                var name = deleted.GetString(1);
+                if (IsManagedMediaName(name))
+                    candidates.Add(Path.Combine(directory, deleted.GetInt32(0) == 4 ? "Thumbnails" : "TitlePics", name));
+            }
         }
+        if (candidates.Count == 0) return [];
+
+        return await UnreferencedMediaAsync(connection, transaction, candidates, token);
+    }
+
+    private static async Task<IReadOnlyList<string>> UnreferencedMediaAsync(
+        SqliteConnection connection, SqliteTransaction transaction, IEnumerable<string> paths, CancellationToken token)
+    {
+        var candidates = paths.Distinct(StringComparer.OrdinalIgnoreCase).ToArray();
+        var names = candidates.Select(path => Path.GetFileName(path)).ToHashSet(StringComparer.OrdinalIgnoreCase);
+        await foreach (var name in MediaNamesAsync(connection, transaction, token))
+        {
+            names.Remove(name);
+            if (names.Count == 0) break;
+        }
+        return candidates.Where(path => names.Contains(Path.GetFileName(path))).ToArray();
     }
 
     public async Task AddScreenshotsAsync(
@@ -435,9 +428,18 @@ public sealed partial class SqliteNativeLibraryService
         await using var connection = await OpenConnectionAsync(cancellationToken);
         var values = await LoadConfigurationAsync(connection, cancellationToken);
         var gameFileDirectory = ResolveGameFileDirectory(databasePath, values);
-        var screenshotDirectory = Path.Combine(gameFileDirectory, "Screenshots");
         using var files = new FileChangeJournal();
         await using var transaction = (SqliteTransaction)await connection.BeginTransactionAsync(cancellationToken);
+        await DeleteScreenshotsAsync(connection, transaction, files, gameFileDirectory, gameFileId, selectedIds, cancellationToken);
+        await transaction.CommitAsync(cancellationToken);
+        files.Commit();
+    }
+
+    private static async Task DeleteScreenshotsAsync(
+        SqliteConnection connection, SqliteTransaction transaction, FileChangeJournal files,
+        string gameFileDirectory, int gameFileId, HashSet<int> selectedIds, CancellationToken cancellationToken)
+    {
+        var screenshotDirectory = Path.Combine(gameFileDirectory, "Screenshots");
         var media = await ReadGameMediaAsync(connection, transaction, gameFileDirectory, gameFileId, cancellationToken);
         var selected = media.Screenshots.Where(item => selectedIds.Contains(item.FileId)).ToArray();
         if (selected.Length != selectedIds.Count)
@@ -461,28 +463,19 @@ public sealed partial class SqliteNativeLibraryService
             }
         }
 
-        await using (var references = connection.CreateCommand())
+        var paths = selected.Select(screenshot => screenshot.FullPath).ToArray();
+        foreach (var path in paths)
         {
-            references.Transaction = transaction;
-            references.CommandText = "SELECT 1 FROM Files WHERE FileTypeID=1 AND FileName=$name COLLATE NOCASE LIMIT 1;";
-            var filename = references.Parameters.Add("$name", SqliteType.Text);
-            foreach (var screenshot in selected.DistinctBy(item => item.FullPath, StringComparer.OrdinalIgnoreCase))
-            {
-                var relative = Path.GetRelativePath(screenshotDirectory, screenshot.FullPath);
-                if (Path.IsPathRooted(relative) || relative == ".."
-                    || relative.StartsWith(".." + Path.DirectorySeparatorChar, StringComparison.Ordinal))
-                    throw new InvalidOperationException("Die Screenshot-Datei liegt außerhalb des verwalteten Ordners.");
-
-                filename.Value = screenshot.FileName;
-                if (await references.ExecuteScalarAsync(cancellationToken) is null)
-                    files.Delete(screenshot.FullPath);
-            }
+            var relative = Path.GetRelativePath(screenshotDirectory, path);
+            if (Path.IsPathRooted(relative) || relative == ".."
+                || relative.StartsWith(".." + Path.DirectorySeparatorChar, StringComparison.Ordinal))
+                throw new InvalidOperationException("Die Screenshot-Datei liegt außerhalb des verwalteten Ordners.");
         }
+        foreach (var path in await UnreferencedMediaAsync(connection, transaction, paths, cancellationToken))
+            files.Delete(path);
 
         var remaining = media.Screenshots.Where(item => !selectedIds.Contains(item.FileId)).Select(item => item.FileId).ToArray();
         await UpdateScreenshotOrderAsync(connection, transaction, gameFileId, remaining, cancellationToken);
-        await transaction.CommitAsync(cancellationToken);
-        files.Commit();
     }
 
     public async Task SetScreenshotOrderAsync(
@@ -531,18 +524,33 @@ public sealed partial class SqliteNativeLibraryService
         var screenshot = media.Screenshots.FirstOrDefault(
             item => item.FileId == screenshotFileId)
             ?? throw new InvalidOperationException("Der Screenshot wurde nicht gefunden.");
-        await SetTitleArtworkAsync(gameFileId, screenshot.FullPath, cancellationToken);
-        await using var connection = await OpenConnectionAsync(cancellationToken);
+        await ReplaceArtworkAsync(gameFileId, screenshot.FullPath, screenshotFileId, cancellationToken);
+    }
+
+    private static bool IsManagedMediaName(string name) =>
+        name.Length > 0 && name != "." && name != ".." && name.IndexOfAny(Path.GetInvalidFileNameChars()) < 0;
+
+    // Be conservative for legacy absolute references. Windows also folds
+    // non-ASCII case pairs that SQLite's built-in NOCASE does not cover.
+    private static async Task<HashSet<string>> SharedMediaNamesAsync(SqliteConnection connection, CancellationToken token)
+    {
+        var seen = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+        var shared = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+        await foreach (var name in MediaNamesAsync(connection, null, token))
+            if (!seen.Add(name)) shared.Add(name);
+        return shared;
+    }
+
+    private static async IAsyncEnumerable<string> MediaNamesAsync(
+        SqliteConnection connection, SqliteTransaction? transaction,
+        [System.Runtime.CompilerServices.EnumeratorCancellation] CancellationToken token)
+    {
         await using var command = connection.CreateCommand();
-        command.CommandText =
-            """
-            DELETE FROM Files
-            WHERE FileID=$fileId AND GameFileID=$gameFileId AND FileTypeID=1;
-            """;
-        command.Parameters.AddWithValue("$fileId", screenshotFileId);
-        command.Parameters.AddWithValue("$gameFileId", gameFileId);
-        if (await command.ExecuteNonQueryAsync(cancellationToken) == 1)
-            DeleteIfExists(screenshot.FullPath);
+        command.Transaction = transaction;
+        command.CommandText = "SELECT FileName FROM Files WHERE FileTypeID IN (1, 4, 6) AND FileName IS NOT NULL;";
+        await using var reader = await command.ExecuteReaderAsync(token);
+        while (await reader.ReadAsync(token))
+            yield return Path.GetFileName(reader.GetString(0));
     }
 
     private static bool IsHigherResolution(string originalPath, string thumbnailPath)

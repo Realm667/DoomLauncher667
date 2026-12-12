@@ -1036,7 +1036,7 @@ public sealed partial class SqliteNativeLibraryService(
         var titlePicName = $"{Guid.NewGuid():N}.png";
         var titlePicPath = Path.Combine(titlePicDirectory, titlePicName);
         var titlePicTemporary = titlePicPath + ".importing";
-        var oldFiles = new List<(int Type, string Name)>();
+        IReadOnlyList<string> oldFiles;
         try
         {
             await File.WriteAllBytesAsync(
@@ -1048,34 +1048,7 @@ public sealed partial class SqliteNativeLibraryService(
             await using var transaction =
                 (SqliteTransaction)await connection.BeginTransactionAsync(
                     cancellationToken);
-            await using (var existing = connection.CreateCommand())
-            {
-                existing.Transaction = transaction;
-                existing.CommandText =
-                    """
-                    SELECT FileTypeID, FileName
-                    FROM Files
-                    WHERE GameFileID = $gameFileId
-                      AND FileTypeID IN (4, 6);
-                    """;
-                existing.Parameters.AddWithValue("$gameFileId", gameFileId);
-                await using var reader =
-                    await existing.ExecuteReaderAsync(cancellationToken);
-                while (await reader.ReadAsync(cancellationToken))
-                    oldFiles.Add((reader.GetInt32(0), reader.GetString(1)));
-            }
-            await using (var delete = connection.CreateCommand())
-            {
-                delete.Transaction = transaction;
-                delete.CommandText =
-                    """
-                    DELETE FROM Files
-                    WHERE GameFileID = $gameFileId
-                      AND FileTypeID IN (4, 6);
-                    """;
-                delete.Parameters.AddWithValue("$gameFileId", gameFileId);
-                await delete.ExecuteNonQueryAsync(cancellationToken);
-            }
+            oldFiles = await DetachArtworkAsync(connection, transaction, gameFileDirectory, gameFileId, cancellationToken);
             await InsertTitlePicAsync(connection, transaction, gameFileId, titlePicName, 0, cancellationToken);
             await transaction.CommitAsync(cancellationToken);
         }
@@ -1089,13 +1062,8 @@ public sealed partial class SqliteNativeLibraryService(
             DeleteIfExists(titlePicTemporary);
         }
 
-        foreach (var oldFile in oldFiles)
-        {
-            var directory = oldFile.Type == 6
-                ? titlePicDirectory
-                : Path.Combine(gameFileDirectory, "Thumbnails");
-            DeleteIfExists(Path.Combine(directory, oldFile.Name));
-        }
+        foreach (var path in oldFiles)
+            DeleteIfExists(path);
         return true;
     }
 

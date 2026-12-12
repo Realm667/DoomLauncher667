@@ -94,7 +94,7 @@ internal static class ReliabilityTests
     private static async Task VerifyClassicMediaWritesAsync(string root)
     {
         var fixture = Path.Combine(root, "classic-media");
-        await PrepareUiAsync(fixture, count: 1);
+        await PrepareUiAsync(fixture, count: 2);
         var database = Path.Combine(fixture, "DoomLauncher.sqlite");
         var library = new SqliteNativeLibraryService(new Locator(database));
         await using var connection = new SqliteConnection($"Data Source={database}");
@@ -109,7 +109,7 @@ internal static class ReliabilityTests
                 FileOrder INTEGER NOT NULL DEFAULT 0, UserTitle TEXT, UserDescription TEXT, Map TEXT,
                 DerivedFromFileID INTEGER, IsMain INTEGER NOT NULL DEFAULT 0
             );
-            SELECT GameFileID FROM GameFiles;
+            SELECT MIN(GameFileID) FROM GameFiles;
             """;
         var gameId = Convert.ToInt32(await command.ExecuteScalarAsync());
         var picture = Path.Combine(fixture, "Data", "AchievementArtwork", "Originals", "ykeya0.png");
@@ -121,6 +121,46 @@ internal static class ReliabilityTests
         Check(media.TitleArtwork is not null && File.Exists(media.TitleArtwork.FullPath) && media.Screenshots.Count == 0
             && Convert.ToInt32(await command.ExecuteScalarAsync()) == -1,
             "Classic NOT NULL Files.SourcePortID permits adding and promoting a screenshot to title artwork");
+        command.CommandText = "SELECT MAX(GameFileID) FROM GameFiles;";
+        var otherId = Convert.ToInt32(await command.ExecuteScalarAsync());
+        await library.AddScreenshotsAsync(gameId, [picture]);
+        var shared = (await library.LoadGameMediaAsync(gameId)).Screenshots.Single();
+        command.CommandText = """
+            INSERT INTO Files(GameFileID, FileName, DateCreated, FileTypeID, SourcePortID)
+                SELECT $other, FileName, DateCreated, FileTypeID, SourcePortID FROM Files WHERE GameFileID=$game;
+            INSERT INTO Files(GameFileID, FileName, DateCreated, FileTypeID, SourcePortID)
+                VALUES ($game, $external, '2026-01-01', 4, -1);
+            """;
+        command.Parameters.AddWithValue("$other", otherId);
+        command.Parameters.AddWithValue("$game", gameId);
+        command.Parameters.AddWithValue("$external", picture);
+        await command.ExecuteNonQueryAsync();
+        command.CommandText = """
+            CREATE TRIGGER abort_promotion BEFORE DELETE ON Files WHEN OLD.FileTypeID=1
+            BEGIN SELECT RAISE(ABORT, 'simulated screenshot failure'); END;
+            """;
+        await command.ExecuteNonQueryAsync();
+        try
+        {
+            await library.SetScreenshotAsTitleArtworkAsync(gameId, shared.FileId);
+            throw new InvalidOperationException("The failing screenshot trigger did not run.");
+        }
+        catch (SqliteException error) when (error.Message.Contains("simulated screenshot failure")) { }
+        var rolledBack = await library.LoadGameMediaAsync(gameId);
+        Check(rolledBack.TitleArtwork?.FullPath == media.TitleArtwork!.FullPath
+            && rolledBack.Screenshots.Single().FileId == shared.FileId && File.Exists(picture),
+            "Failed screenshot promotion rolls back both media changes together");
+        command.CommandText = "DROP TRIGGER abort_promotion;";
+        await command.ExecuteNonQueryAsync();
+        await library.SetScreenshotAsTitleArtworkAsync(gameId, shared.FileId);
+        var remaining = await library.LoadGameMediaAsync(otherId);
+        Check(File.Exists(picture) && remaining.TitleArtwork?.FullPath == media.TitleArtwork!.FullPath
+            && remaining.Screenshots.SingleOrDefault()?.FullPath == shared.FullPath,
+            "Promoting a screenshot preserves shared media and files outside the managed artwork folders");
+        await library.RemoveTitleArtworkAsync(otherId);
+        await library.RemoveScreenshotAsync(otherId, remaining.Screenshots.Single().FileId);
+        Check(!File.Exists(shared.FullPath) && !File.Exists(media.TitleArtwork!.FullPath),
+            "Removing the last reference still cleans up the managed media files");
     }
 
     private static async Task VerifyBulkCatalogArtworkAsync(string root)
