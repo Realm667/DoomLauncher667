@@ -194,7 +194,7 @@ public sealed partial class SqliteNativeLibraryService
         Directory.CreateDirectory(titlePicDirectory);
         var fileName = $"{Guid.NewGuid():N}{Path.GetExtension(sourcePath).ToLowerInvariant()}";
         var destinationPath = Path.Combine(titlePicDirectory, fileName);
-        using var files = new FileChangeJournal();
+        using var files = new FileChangeJournal(Path.GetDirectoryName(databasePath)!, "Media");
         File.Copy(sourcePath, destinationPath, overwrite: false);
         IReadOnlyList<string> oldFiles;
         try
@@ -428,7 +428,7 @@ public sealed partial class SqliteNativeLibraryService
         await using var connection = await OpenConnectionAsync(cancellationToken);
         var values = await LibraryConfiguration.ReadAsync(connection, cancellationToken);
         var gameFileDirectory = ResolveGameFileDirectory(databasePath, values);
-        using var files = new FileChangeJournal();
+        using var files = new FileChangeJournal(Path.GetDirectoryName(databasePath)!, "Media");
         await using var transaction = (SqliteTransaction)await connection.BeginTransactionAsync(cancellationToken);
         await DeleteScreenshotsAsync(connection, transaction, files, gameFileDirectory, gameFileId, selectedIds, cancellationToken);
         await transaction.CommitAsync(cancellationToken);

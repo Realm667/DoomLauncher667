@@ -67,10 +67,23 @@ public sealed class NativeGameLaunchService(
             plan.SourcePortName);
     }
 
+    internal sealed record Preview(string Port, string Game, string? Map, string? Skill,
+        IReadOnlyList<string> Files, bool CustomOnly, bool HasExtra);
+
+    // Reuse the native resolver, including archive membership and patch ordering.
+    // Preview has its own temporary directory and never starts save/tracker sessions.
+    internal Task<Preview> PreviewAsync(GameLaunchRequest request, CancellationToken token = default) =>
+        Task.Run(async () =>
+        {
+            var plan = await BuildPlanAsync(request, token, previewOnly: true);
+            try { return plan.Summary!; }
+            finally { TryDeleteDirectory(plan.SessionDirectory); }
+        }, token);
+
     private async Task<NativeLaunchPlan> BuildPlanAsync(
         GameLaunchRequest request,
         CancellationToken cancellationToken,
-        bool capturePreviews = false)
+        bool capturePreviews = false, bool previewOnly = false)
     {
         var databasePath = databaseLocator.FindDatabase();
         var databaseDirectory = Path.GetDirectoryName(databasePath)!;
@@ -155,8 +168,8 @@ public sealed class NativeGameLaunchService(
         }
 
         var sessionDirectory = Path.Combine(
-            tempDirectory,
-            "WinUI-Sessions",
+            previewOnly ? Path.GetTempPath() : tempDirectory,
+            previewOnly ? "DoomLauncher-Preview" : "WinUI-Sessions",
             Guid.NewGuid().ToString("N"));
         Directory.CreateDirectory(sessionDirectory);
 
@@ -253,15 +266,16 @@ public sealed class NativeGameLaunchService(
                     cancellationToken));
             }
 
+            var distinctFiles = launchFiles.Distinct(StringComparer.OrdinalIgnoreCase).ToArray();
             var arguments = BuildArguments(
                 capturePreviews ? sourcePort with { ExtraParameters = "", FileOption = "-file" }
                     : request.Multiplayer is null ? sourcePort : sourcePort with { ExtraParameters = "" },
                 iwadPath,
-                launchFiles.Distinct(StringComparer.OrdinalIgnoreCase).ToArray(),
+                distinctFiles,
                 capturePreviews ? settings with { Map = null, Skill = null, ExtraParameters = null, ExtraParametersOnly = false }
                     : settings).ToList();
             MapTrackingContext? mapTracking = null;
-            if (!capturePreviews && request.Multiplayer is null && !settings.ExtraParametersOnly
+            if (!previewOnly && !capturePreviews && request.Multiplayer is null && !settings.ExtraParametersOnly
                 && !arguments.Any(argument => argument.Equals("+logfile", StringComparison.OrdinalIgnoreCase)
                     || argument.Equals("-logfile", StringComparison.OrdinalIgnoreCase)))
             {
@@ -283,7 +297,7 @@ public sealed class NativeGameLaunchService(
                 }
             }
             ManagedSaveContext? managedSaves = null;
-            if (!capturePreviews && SaveGameService.SupportsManagedSaves(sourcePort.Executable)
+            if (!previewOnly && !capturePreviews && SaveGameService.SupportsManagedSaves(sourcePort.Executable)
                 && File.Exists(Path.Combine(gameDirectory, game.FileName)) && launchFiles.All(File.Exists))
             {
                 managedSaves = await SaveGameService.PrepareAsync(databaseDirectory, game.FileName,
@@ -350,7 +364,11 @@ public sealed class NativeGameLaunchService(
                     && !sourcePort.ScreenshotSupport.Equals(
                         "None",
                         StringComparison.OrdinalIgnoreCase),
-                ParseBool(configuration.GetValueOrDefault("DeleteScreenshotsAfterImport"), false), managedSaves, mapTracking);
+                ParseBool(configuration.GetValueOrDefault("DeleteScreenshotsAfterImport"), false), managedSaves, mapTracking,
+                previewOnly ? new Preview(sourcePort.Name, Path.GetFileName(iwadPath), settings.Map, settings.Skill,
+                    settings.ExtraParametersOnly ? [] : arguments.Where(distinctFiles.Contains).Select(path => Path.GetFileName(path)).ToArray(),
+                    settings.ExtraParametersOnly, !string.IsNullOrWhiteSpace(settings.ExtraParameters)
+                        || !string.IsNullOrWhiteSpace(sourcePort.ExtraParameters)) : null);
         }
         catch
         {
@@ -507,7 +525,7 @@ public sealed class NativeGameLaunchService(
             return;
 
         Directory.CreateDirectory(plan.ScreenshotDirectory);
-        using var addedFiles = new FileChangeJournal();
+        using var addedFiles = new FileChangeJournal(Path.GetDirectoryName(plan.DatabasePath)!, "Media");
         var imported = new List<string>();
         await using var transaction = await connection.BeginTransactionAsync();
         var nextOrder = 0;
@@ -531,8 +549,7 @@ public sealed class NativeGameLaunchService(
             var destinationName =
                 $"{Guid.NewGuid():N}{Path.GetExtension(screenshot).ToLowerInvariant()}";
             var destinationPath = Path.Combine(plan.ScreenshotDirectory, destinationName);
-            File.Copy(screenshot, destinationPath, overwrite: false);
-            addedFiles.TrackCreated(destinationPath);
+            addedFiles.Create(destinationPath, () => File.Copy(screenshot, destinationPath, overwrite: false));
             await using var command = connection.CreateCommand();
             command.Transaction = (SqliteTransaction)transaction;
             command.CommandText =
@@ -1345,7 +1362,8 @@ public sealed class NativeGameLaunchService(
         bool ImportScreenshots,
         bool DeleteImportedScreenshots,
         ManagedSaveContext? ManagedSaves,
-        MapTrackingContext? MapTracking);
+        MapTrackingContext? MapTracking,
+        Preview? Summary);
 
     private sealed record FileStamp(long Length, DateTime LastWriteTimeUtc);
     private sealed record CaptureSnapshot(IReadOnlyDictionary<string, FileStamp> Screenshots, IReadOnlyDictionary<string, FileStamp> SaveGames);

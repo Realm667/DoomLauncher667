@@ -68,7 +68,7 @@ public sealed class LegacyInstallationMigrationService(
             destinationGameDirectory,
             cancellationToken);
         var files = EnumerateMigrationFiles(sources).ToArray();
-        using var changedFiles = new FileChangeJournal();
+        using var changedFiles = new FileChangeJournal(destinationRoot, "UxMigration");
         var copied = 0;
         foreach (var file in files)
         {
@@ -113,7 +113,7 @@ public sealed class LegacyInstallationMigrationService(
             await VerifyIntegrityAsync(temporaryDatabase, cancellationToken);
             progress?.Report(98);
             SqliteConnection.ClearAllPools();
-            cancellationToken.ThrowIfCancellationRequested();
+            await OperationProgress<double>.BeforeCommitAsync(progress, cancellationToken);
             changedFiles.Track(destinationDatabase);
             File.Move(temporaryDatabase, destinationDatabase, overwrite: true);
             changedFiles.Commit();

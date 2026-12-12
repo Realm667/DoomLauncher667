@@ -305,7 +305,7 @@ public sealed partial class SqliteNativeLibraryService(
                     ReusedExisting: existingGameFileId.HasValue);
             }
         }
-        using var files = new FileChangeJournal();
+        using var files = new FileChangeJournal(Path.GetDirectoryName(databasePath)!, "ImportBatchTitle");
 
         {
             if (!sourceIsManaged)

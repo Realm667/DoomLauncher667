@@ -109,7 +109,7 @@ public sealed class InstallationBackupService
             using (var archive = ZipFile.OpenRead(temporaryArchive))
                 await VerifyAsync(archive, await ReadManifestAsync(archive, cancellationToken),
                     new ForwardProgress(value => ReportProgress(ArchiveCreationProgress + value * .19)), cancellationToken);
-            cancellationToken.ThrowIfCancellationRequested();
+            await OperationProgress<double>.BeforeCommitAsync(progress, cancellationToken);
             File.Move(temporaryArchive, destination, overwrite: true);
             ReportProgress(100, force: true);
         }
@@ -153,6 +153,7 @@ public sealed class InstallationBackupService
                     throw new InvalidDataException($"Backup checksum mismatch: {file.Path}");
                 restored += file.Length;
             }
+            await OperationProgress<double>.BeforeCommitAsync(progress, cancellationToken);
             await RebasePathsAsync(destination, manifest.SourceRoot, cancellationToken);
             await using var database = new SqliteConnection(new SqliteConnectionStringBuilder
                 { DataSource = Path.Combine(destination, "DoomLauncher.sqlite"), Mode = SqliteOpenMode.ReadOnly, Pooling = false }.ToString());

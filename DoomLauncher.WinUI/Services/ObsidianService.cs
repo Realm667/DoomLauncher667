@@ -140,7 +140,7 @@ public sealed class ObsidianService(
         double reportedProgress = 0.12;
         int? importedGameId = null;
         var completed = false;
-        using var generatedFiles = new FileChangeJournal();
+        using var generatedFiles = new FileChangeJournal(databaseDirectory, "Generate");
         using var process = new Process
         {
             StartInfo = new ProcessStartInfo
@@ -278,7 +278,7 @@ public sealed class ObsidianService(
 
             var outputMaps = await Task.Run(() => MapNameExtractor.ExtractAsync(temporaryOutput, cancellationToken), cancellationToken);
             ValidateGeneratedMaps(options, outputMaps);
-            cancellationToken.ThrowIfCancellationRequested();
+            await OperationProgress<ObsidianGenerationProgress>.BeforeCommitAsync(progress, cancellationToken);
             progress?.Report(new ObsidianGenerationProgress(
                 0.84,
                 "Importing generated level"));

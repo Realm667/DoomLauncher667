@@ -88,20 +88,32 @@ internal static class StabilizationTests
                 "Cancelled file transaction restores replacements and removes new files");
             var locked = Path.Combine(root, "locked.txt");
             await File.WriteAllTextAsync(locked, "recover me");
-            var interrupted = new FileChangeJournal();
+            var secondLocked = Path.Combine(root, "second.txt");
+            await File.WriteAllTextAsync(secondLocked, "also keep");
+            var interrupted = new FileChangeJournal(root);
+            interrupted.Track(secondLocked);
+            await File.WriteAllTextAsync(secondLocked, "busy");
             interrupted.Track(file);
             await File.WriteAllTextAsync(file, "replacement");
             interrupted.Track(locked);
             await File.WriteAllTextAsync(locked, "in use");
             Exception? failure = null;
+            using (File.Open(secondLocked, FileMode.Open, FileAccess.Read, FileShare.None))
             using (File.Open(locked, FileMode.Open, FileAccess.Read, FileShare.None))
             {
+                Require(RecoveryLog.InUse(locked) && RecoveryLog.InUse(secondLocked), "Recovery identifies locked targets");
                 try { interrupted.Dispose(); }
                 catch (Exception error) when (error is IOException or UnauthorizedAccessException) { failure = error; }
             }
             Require(failure is not null && await File.ReadAllTextAsync(file) == "original"
                 && File.ReadAllText(Directory.GetFiles(root, "locked.txt.rollback-*").Single()) == "recover me",
                 "A locked target preserves its recovery copy and does not prevent independent rollbacks");
+            Require(!RecoveryLog.InUse(locked) && !RecoveryLog.InUse(secondLocked), "Recovery rechecks after locks are released");
+            var pending = RecoveryLog.Read(root).Single();
+            Require(pending.Steps.Count(step => File.Exists(step.Backup)) == 2 && failure!.Message.Contains(pending.FileName),
+                "Both locked files remain in the recovery report");
+            RecoveryLog.Acknowledge(pending);
+            await VerifyRecoveryBoundariesAsync(root);
             VerifyMatcher();
             VerifyGenerator();
             VerifyLocalization();
@@ -112,6 +124,50 @@ internal static class StabilizationTests
             SqliteConnection.ClearAllPools();
             Directory.Delete(root, recursive: true);
         }
+    }
+
+    private static async Task VerifyRecoveryBoundariesAsync(string root)
+    {
+        var data = Directory.CreateDirectory(Path.Combine(root, "Data")).FullName;
+        var target = Path.Combine(data, "recover.wad");
+        var copy = target + ".rollback-" + Guid.NewGuid().ToString("N");
+        await File.WriteAllTextAsync(copy, "verified");
+        var step = new RecoveryStep("ready", target, copy, RecoveryLog.Hash(copy));
+        foreach (var phase in new[] { "begin", "prepare", "ready", "written", "committed" })
+        {
+            using (var log = new RecoveryLog(root, "UxMigration"))
+            {
+                if (phase != "begin") log.Write(step with { Stage = "prepare", Digest = null });
+                if (phase is "ready" or "written" or "committed") log.Write(step);
+                if (phase is "written" or "committed") await File.WriteAllTextAsync(target, "newer user file");
+                if (phase == "committed") log.MarkCommitted();
+                Require(!RecoveryLog.Read(root).Any(), "Active file transaction is excluded");
+            }
+            var report = RecoveryLog.Read(root).Single();
+            Require(report.Committed == (phase == "committed")
+                && report.Steps.Any(s => RecoveryLog.CanRestore(root, s)) == (phase == "ready"),
+                "Recovery preview at " + phase);
+            RecoveryLog.Acknowledge(report);
+        }
+        try { RecoveryLog.RestoreMissing(root, step); throw new Exception("Replaced existing target"); }
+        catch (IOException) { }
+        Require(File.ReadAllText(target) == "newer user file", "Recovery never replaces later edits");
+        File.Delete(target);
+        await File.WriteAllTextAsync(copy, "damaged");
+        try { RecoveryLog.RestoreMissing(root, step); throw new Exception("Accepted altered copy"); }
+        catch (InvalidDataException) { }
+        Require(!File.Exists(target) && !RecoveryLog.Managed(root, Path.Combine(data, "..", "outside.wad"))
+            && !RecoveryLog.CanRestore(root, step with { Backup = Path.Combine(root, "elsewhere") }),
+            "Recovery rejects damaged or redirected backup paths");
+        await File.WriteAllTextAsync(copy, "verified");
+        RecoveryLog.RestoreMissing(root, step);
+        Require(File.ReadAllText(target) == "verified" && File.Exists(copy), "Recovery retains the original backup");
+        using var truncated = new RecoveryLog(root, "UxMigration");
+        truncated.Write(step);
+        truncated.Dispose();
+        File.AppendAllText(truncated.FileName, "{");
+        Require(RecoveryLog.Read(root).Single() is { Incomplete: true, Steps.Count: 1 }, "Truncated report preserves valid lines");
+        truncated.Complete();
     }
 
     private static async Task VerifySchemaRollbackAsync()

@@ -74,7 +74,7 @@ public sealed partial class SqliteNativeLibraryService
             progress?.Report(0.65);
 
             NativeImportResult result;
-            using (var files = new FileChangeJournal())
+            using (var files = new FileChangeJournal(Path.GetDirectoryName(connection.DataSource)!, "UxUpdate"))
             await using (var transaction = connection.BeginTransaction())
             {
                 var previous = await ReadModUpdateTargetAsync(connection, transaction, gameFileId, token);
@@ -126,6 +126,7 @@ public sealed partial class SqliteNativeLibraryService
                     result = new NativeImportResult(gameFileId, relative, destination, ReusedExisting: true);
                 }
 
+                await OperationProgress<double>.BeforeCommitAsync(progress, token);
                 await transaction.CommitAsync(token);
                 files.Commit();
             }
@@ -297,7 +298,6 @@ public sealed partial class SqliteNativeLibraryService
     private static void MoveNewModArchive(string stagedFile, string destination, FileChangeJournal files)
     {
         Directory.CreateDirectory(Path.GetDirectoryName(destination)!);
-        File.Move(stagedFile, destination);
-        files.TrackCreated(destination);
+        files.Create(destination, () => File.Move(stagedFile, destination));
     }
 }

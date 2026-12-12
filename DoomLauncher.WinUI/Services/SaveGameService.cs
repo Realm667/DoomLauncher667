@@ -125,7 +125,7 @@ public static class SaveGameService
         _ = await ReadEntryAsync(source, token);
         var directory = Path.Combine(root, "Data", "SaveGames", gameHash); Directory.CreateDirectory(directory);
         var target = Path.Combine(directory, Guid.NewGuid().ToString("N") + "-" + Path.GetFileName(source));
-        using var journal = new FileChangeJournal(); journal.Track(target); journal.Track(target + ".dl667.json");
+        using var journal = new FileChangeJournal(root, "UxSaves"); journal.Track(target); journal.Track(target + ".dl667.json");
         await using (var input = File.OpenRead(source)) await using (var output = new FileStream(target, FileMode.CreateNew, FileAccess.Write, FileShare.None, 131072, true))
             await input.CopyToAsync(output, token);
         await WriteSidecarAsync(target, new(1, libraryFile.Replace('\\', '/'), gameHash, "Unknown", "", "", "", DateTimeOffset.UtcNow.ToString("O"), true), token);
@@ -174,7 +174,7 @@ public static class SaveGameService
         if (files.Distinct(StringComparer.OrdinalIgnoreCase).Count() != files.Count) throw new InvalidDataException("Repeated backup file.");
         Directory.CreateDirectory(target);
         await BackupAsync(root, target, token);
-        using var journal = new FileChangeJournal();
+        using var journal = new FileChangeJournal(root, "UxSaves");
         foreach (var name in files)
         {
             token.ThrowIfCancellationRequested(); var destination = Path.Combine(target, name); journal.Track(destination);

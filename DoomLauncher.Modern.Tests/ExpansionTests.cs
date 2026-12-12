@@ -364,9 +364,15 @@ internal static class ExpansionTests
 
         var request = new GameLaunchRequest(a.Mod.GameFileId, "Fixture stack", portId, iwadId,
             ModLoadOrder: [resources.GameFileId, a.Mod.GameFileId, patch.GameFileId]);
+        var previousProcess = starter.Info;
+        var preview = await launcher.PreviewAsync(request with { Map = "MAP02", Skill = "4" });
+        Check(ReferenceEquals(starter.Info, previousProcess) && preview.Map == "MAP02" && preview.Skill == "4",
+            "Preview resolves the requested map and skill without starting a process");
         var launched = await launcher.LaunchAsync(request);
         var wadOrder = starter.Info!.ArgumentList.Where(path => path.EndsWith(".wad", StringComparison.OrdinalIgnoreCase))
             .Select(Path.GetFileName).ToArray();
+        Check(wadOrder.SequenceEqual(preview.Files.Prepend(preview.Game)),
+            "Preview order matches the launched IWAD, archive member and staged mods");
         Check(wadOrder.SequenceEqual(new[] { "base.wad", "resource-addon.wad", "map.wad", "graphics-addon.wad" }),
             "Native launch respects the staged order around the main mod and loads a configured add-on only once");
         await launched.Session.WaitForExitAsync();
