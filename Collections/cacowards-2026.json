@@ -1,0 +1,318 @@
+{
+  "Id": "cacowards-2026",
+  "Name": "Cacowards 2026",
+  "Cover": {
+    "Path": "covers/cacowards-2026.jpg",
+    "Sha256": "de9fe0d19d4b55a41789b4cbd4ca3de14517f593efcdb789d142eb0c7536f9ee"
+  },
+  "Entries": [
+    {
+      "Title": "UTAKATA",
+      "Author": "SYU",
+      "Reference": {
+        "Id": 22046,
+        "ArchivePath": "levels/doom2/Ports/megawads/utakata.zip",
+        "Sha256": "fc036a3e68a6591a39e6f122ea697969ccaa25d2a68a17fcdfa4bdb99c59b5cd",
+        "Size": 11671592,
+        "Crc32": 2905112364
+      }
+    },
+    {
+      "Title": "A Machine That Bleeds",
+      "Author": "Treehouseminis",
+      "Reference": {
+        "Id": 22176,
+        "ArchivePath": "levels/doom2/Ports/a-c/amtb.zip",
+        "Sha256": "1498474889e535b930df59facf15755baa70829ec23d900ea6757b0d0c28dcd7",
+        "Size": 35727158,
+        "Crc32": 452687297
+      }
+    },
+    {
+      "Title": "Sewerlust",
+      "Author": "Waffle House Team",
+      "Reference": {
+        "Id": 22074,
+        "ArchivePath": "levels/doom2/Ports/megawads/sewerlust.zip",
+        "Sha256": "c78a821b8d6e81dc4c637b2718d16df905a29e3416529ecacc6016c5ff56c8f5",
+        "Size": 20340199,
+        "Crc32": 399789022
+      }
+    },
+    {
+      "Title": "Trials of Sekhmet",
+      "Author": "finnks13 & Yumheart",
+      "Reference": {
+        "Id": 22092,
+        "ArchivePath": "levels/doom2/Ports/s-u/sekhmet.zip",
+        "Sha256": "249f70873ac99aaa188db948364567125e57f9becafc4de966f919a794238447",
+        "Size": 10020717,
+        "Crc32": 3576428611
+      }
+    },
+    {
+      "Title": "URE:E2",
+      "Author": "Zylinderkatze",
+      "Reference": {
+        "Id": 22118,
+        "ArchivePath": "levels/doom/s-u/ure-e2.zip",
+        "Sha256": "d3ec5e9c57ec08f4dac5949621877bd03a517513da56574c9e57a40ff22d3077",
+        "Size": 4158461,
+        "Crc32": 738694785
+      }
+    },
+    {
+      "Title": "Lost in Damnation",
+      "Author": "Matthias van der Beek aka justsomemusicguy",
+      "Reference": {
+        "Id": 21995,
+        "ArchivePath": "levels/doom2/Ports/j-l/lostdamn.zip",
+        "Sha256": "d41f267fa2859ea61190ead656acf7f2c01fff0006237623cc1c7347a4d9fbb2",
+        "Size": 66540497,
+        "Crc32": 2002146159
+      }
+    },
+    {
+      "Title": "In Absentia",
+      "Author": "Foxo",
+      "Reference": {
+        "Id": 22187,
+        "ArchivePath": "levels/doom2/Ports/g-i/inabsentia.zip",
+        "Sha256": "953cf4598703d896f85e75317acb8a426e54f07d209dff0c9e4958433ae16e45",
+        "Size": 40326220,
+        "Crc32": 3308650988
+      }
+    },
+    {
+      "Title": "Forward Toward Uranus X",
+      "Author": "ThatWenGuy and the FTUX Mappers",
+      "Reference": {
+        "Id": 22197,
+        "ArchivePath": "levels/doom2/Ports/megawads/ftux_final.zip",
+        "Sha256": "db19394f72f002f660788e26e5e0156ee326e74893eca20b09a61cff8b1193a4",
+        "Size": 39073648,
+        "Crc32": 3946811308
+      }
+    },
+    {
+      "Title": "Crematomania - Fortune Fiends & a Space Odyssey",
+      "Author": "Alexander SchÃ¼tzner aka \"Killerratte\"",
+      "Reference": {
+        "Id": 22099,
+        "ArchivePath": "levels/doom2/Ports/megawads/crematomania.zip",
+        "Sha256": "c4927ad917db36c78c834237cdeef739b0bb05adaaf8e3a4bdbfc04d628551e6",
+        "Size": 38706087,
+        "Crc32": 1790590453
+      }
+    },
+    {
+      "Title": "Dumdum Afterthoughts",
+      "Author": "dashiefrickintyan",
+      "Reference": {
+        "Id": 21918,
+        "ArchivePath": "levels/doom2/Ports/a-c/athoughts.zip",
+        "Sha256": "de05171243f8132f789a403f69f0217007d6c0a9729e667975d2f9769602c565",
+        "Size": 11804360,
+        "Crc32": 518435487
+      }
+    },
+    {
+      "Title": "Broken Lamp Records Secret Santa 2025",
+      "Author": "Phoenyx, ivymagnapinna, Rose Holmes, Chrisophine Place, sue, Debora, WASDBee, signaturereverie, Saip",
+      "Reference": {
+        "Id": 21975,
+        "ArchivePath": "levels/doom2/Ports/megawads/blrss2025.zip",
+        "Sha256": "fbc1b9adcc6d1135dfab125d7511caef541e337450f120e176de8fd982807b38",
+        "Size": 41888201,
+        "Crc32": 3714404895
+      }
+    },
+    {
+      "Title": "Psychle",
+      "Author": "Flavian",
+      "Reference": {
+        "Id": 22144,
+        "ArchivePath": "levels/doom2/Ports/p-r/psychle.zip",
+        "Sha256": "d2b33de744ff4c6d41f978fb41d1bb951b8ff08f4778b271cd3c539bada3f0f9",
+        "Size": 8723784,
+        "Crc32": 910400301
+      }
+    },
+    {
+      "Title": "Butterknife",
+      "Author": "EANB",
+      "Reference": {
+        "Id": 21898,
+        "ArchivePath": "levels/doom/a-c/butterknife.zip",
+        "Sha256": "841fd15428d0965efe79dafdc14a8700966c0c0cb5f6b752ee8175c2c66e08d1",
+        "Size": 382018,
+        "Crc32": 720148293
+      }
+    },
+    {
+      "Title": "Something Wicked",
+      "Author": "Hebonky (Lead), nic15, Nefelibeta, E. SPOON, SharkyChip, Brendondle, Noot, Matepro665, -Lambda-, Jac",
+      "Reference": {
+        "Id": 22167,
+        "ArchivePath": "levels/doom2/Ports/megawads/swfinal.zip",
+        "Sha256": "3e50c4cd446d41734ea3ae1a952599602f69070a03da11f287cc6a69a3652d5b",
+        "Size": 15058323,
+        "Crc32": 2891820817
+      }
+    },
+    {
+      "Title": "One of Everything",
+      "Author": "Ravendesk et al",
+      "Reference": {
+        "Id": 21999,
+        "ArchivePath": "levels/doom2/Ports/megawads/ooe.zip",
+        "Sha256": "45dd7b5c6617f881a469828cbc637077d6d24bd0a2b392e21640cc282f33366d",
+        "Size": 34943920,
+        "Crc32": 1856593436
+      }
+    },
+    {
+      "Title": "Depths",
+      "Author": "Nicolas Monti",
+      "Reference": {
+        "Id": 21970,
+        "ArchivePath": "levels/doom2/Ports/d-f/depths2.zip",
+        "Sha256": "fa82143ba6fd9f1fdfd60bdd8c4db06ed309ef144cae7c7fc903426547d7edd2",
+        "Size": 3230286,
+        "Crc32": 1409528396
+      }
+    },
+    {
+      "Title": "The Pact",
+      "Author": "Laocoön (AKA MKLBST [as a music producer], AKA RatCurrency [on Bethedesda and Steam])",
+      "Reference": {
+        "Id": 22035,
+        "ArchivePath": "levels/doom2/Ports/s-u/thepact_1_2.zip",
+        "Sha256": "ae113c33c44f029743a49dd42ce66be12c261d3049f73feb0591f78a140cd45e",
+        "Size": 38837295,
+        "Crc32": 68061663
+      }
+    },
+    {
+      "Title": "Gates of Perdition",
+      "Author": "Duskolos",
+      "Reference": {
+        "Id": 22188,
+        "ArchivePath": "levels/doom2/Ports/megawads/gop.zip",
+        "Sha256": "7e0189ea81d1cbaa4fd9e8a9067a8fe0fd1614d5c5062b0065fffb0af1968207",
+        "Size": 8187051,
+        "Crc32": 2991841189
+      }
+    },
+    {
+      "Title": "Hazelnut Keep",
+      "Author": "suzerduzer",
+      "Reference": {
+        "Id": 22184,
+        "ArchivePath": "levels/doom2/Ports/g-i/hazelnut.zip",
+        "Sha256": "925fb248c4cf1f4de9684a9a55da456e8fcf991720a64c0b28544d01ffd6d732",
+        "Size": 688445,
+        "Crc32": 153252268
+      }
+    },
+    {
+      "Title": "Absolute Extinction",
+      "Author": "player_skat01",
+      "Reference": {
+        "Id": 21934,
+        "ArchivePath": "levels/doom/megawads/ae.zip",
+        "Sha256": "85f457d15bad3cd22297ae2de5693e286d6f073de05e8bef84b0f8caf12f4456",
+        "Size": 1507457,
+        "Crc32": 4145752932
+      }
+    },
+    {
+      "Title": "Invasive Species",
+      "Author": "Nirvana",
+      "Reference": {
+        "Id": 22168,
+        "ArchivePath": "levels/doom2/Ports/g-i/invasive.zip",
+        "Sha256": "d1f372595be83cc5d2b9498122b384a1b92d04926b67616b7f0497474880a7a7",
+        "Size": 3957070,
+        "Crc32": 1326532492
+      }
+    },
+    {
+      "Title": "Skulltiverse II",
+      "Author": "Community project led by ViolentBeetle",
+      "Reference": {
+        "Id": 21929,
+        "ArchivePath": "levels/doom2/Ports/megawads/skullvrs2.zip",
+        "Sha256": "6744285a0b4b3f4d5a1d209b1d2316c49e3d634c722bc22a0a608ee6e42c5952",
+        "Size": 32363061,
+        "Crc32": 4111887696
+      }
+    },
+    {
+      "Title": "Alcyone",
+      "Author": "CblBOPOTKA",
+      "Reference": {
+        "Id": 22154,
+        "ArchivePath": "levels/doom2/Ports/megawads/alcyone.zip",
+        "Sha256": "e2347f3c2a65339b2a23d27b3b8737246565b742cc8120133b03b5cf61e573c2",
+        "Size": 11775731,
+        "Crc32": 2488773448
+      }
+    },
+    {
+      "Title": "Hypnagogia",
+      "Author": "fefor, Mango, uber, AD_79",
+      "Reference": {
+        "Id": 21888,
+        "ArchivePath": "levels/doom2/Ports/g-i/hypnagogia.zip",
+        "Sha256": "5f2b4b6d6ca7f2c876edc736c3719fec5886fccd307e542c91d9925fe8771de8",
+        "Size": 3841861,
+        "Crc32": 2236553415
+      }
+    },
+    {
+      "Title": "Hi Viz",
+      "Author": "Terry Wormstone (Mustangtel)",
+      "Reference": {
+        "Id": 21817,
+        "ArchivePath": "levels/doom2/Ports/g-i/hiviz.zip",
+        "Sha256": "5b5ff705dcee2f27b0d09725674673afc22ecab0f595a00fe4ba56150a4b39ac",
+        "Size": 10392250,
+        "Crc32": 3636317697
+      }
+    },
+    {
+      "Title": "Virus",
+      "Author": "James \"Phobus\" Cresswell",
+      "Reference": {
+        "Id": 15592,
+        "ArchivePath": "levels/doom2/Ports/p-r/ph_virus.zip",
+        "Sha256": "aaf5347d2ffd4797a46ac17e4842891665641c53462dd20193229194718effc1",
+        "Size": 4652685,
+        "Crc32": 2872296670
+      }
+    },
+    {
+      "Title": "Tek On Me",
+      "Author": "SharkyChip",
+      "Reference": {
+        "Id": 21853,
+        "ArchivePath": "levels/doom/Ports/s-u/tekonme.zip",
+        "Sha256": "0c47e3fc225459d13f3190a635c7c28bec5985bc8815991b47694fda1aa871b0",
+        "Size": 38817603,
+        "Crc32": 3521529240
+      }
+    },
+    {
+      "Title": "Crate Beyond",
+      "Author": "Clippy Clippington",
+      "Reference": {
+        "Id": 22037,
+        "ArchivePath": "levels/doom2/Ports/megawads/crate_beyond.zip",
+        "Sha256": "36e76f10b60fb6cd1ede1a75680085f7f2d711b9a272dcdd33518aee857efff1",
+        "Size": 14913619,
+        "Crc32": 2626945767
+      }
+    }
+  ]
+}
