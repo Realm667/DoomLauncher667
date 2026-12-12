@@ -327,28 +327,26 @@
                     </Grid>
                 </Border>
                 <TextBlock Grid.Column="1" Style="{StaticResource DataTableTitleCellStyle}" FontFamily="{Binding Source={StaticResource DoomThemeAppearance}, Path=HeadlineFont}" ToolTipService.ToolTip="{x:Bind Title}" Text="{x:Bind Title}" />
-                <TextBlock Grid.Column="2" VerticalAlignment="Center" Style="{StaticResource DataTableTextCellStyle}" FontFamily="{Binding Source={StaticResource DoomThemeAppearance}, Path=BodyFont}" ToolTipService.ToolTip="{x:Bind Author}" Text="{x:Bind Author}" TextTrimming="CharacterEllipsis" />
-                <TextBlock Grid.Column="3" VerticalAlignment="Center" Style="{StaticResource DataTableTextCellStyle}" FontFamily="{Binding Source={StaticResource DoomThemeAppearance}, Path=BodyFont}" Text="{Binding ReleaseDate, Mode=OneWay}" />
-                <TextBlock Grid.Column="4" VerticalAlignment="Center" Style="{StaticResource DataTableTextCellStyle}" FontFamily="{Binding Source={StaticResource DoomThemeAppearance}, Path=BodyFont}" HorizontalAlignment="Center" TextAlignment="Center" Text="{x:Bind Maps}" TextTrimming="CharacterEllipsis" />
-                <TextBlock Grid.Column="5" VerticalAlignment="Center" Style="{StaticResource DataTableTextCellStyle}" FontFamily="{Binding Source={StaticResource DoomThemeAppearance}, Path=BodyFont}" HorizontalAlignment="Center" TextAlignment="Center" Text="{x:Bind Rating}" />
-                <TextBlock Grid.Column="6" VerticalAlignment="Center" Style="{StaticResource DataTableTextCellStyle}" FontFamily="{Binding Source={StaticResource DoomThemeAppearance}, Path=BodyFont}" Text="{Binding Downloaded, Mode=OneWay}" />
-                <TextBlock Grid.Column="7" VerticalAlignment="Center" Style="{StaticResource DataTableTextCellStyle}" FontFamily="{Binding Source={StaticResource DoomThemeAppearance}, Path=BodyFont}" ToolTipService.ToolTip="{x:Bind SourcePort}" TextTrimming="CharacterEllipsis">
+                <TextBlock Grid.Column="2" Style="{StaticResource DataTableTextCellStyle}" FontFamily="{Binding Source={StaticResource DoomThemeAppearance}, Path=BodyFont}" ToolTipService.ToolTip="{x:Bind Author}" Text="{x:Bind Author}" />
+                <TextBlock Grid.Column="3" Style="{StaticResource DataTableTextCellStyle}" FontFamily="{Binding Source={StaticResource DoomThemeAppearance}, Path=BodyFont}" Text="{Binding ReleaseDate, Mode=OneWay}" />
+                <TextBlock Grid.Column="4" Style="{StaticResource DataTableTextCellStyle}" FontFamily="{Binding Source={StaticResource DoomThemeAppearance}, Path=BodyFont}" HorizontalAlignment="Center" TextAlignment="Center" Text="{x:Bind Maps}" />
+                <TextBlock Grid.Column="5" Style="{StaticResource DataTableTextCellStyle}" FontFamily="{Binding Source={StaticResource DoomThemeAppearance}, Path=BodyFont}" HorizontalAlignment="Center" TextAlignment="Center" Text="{x:Bind Rating}" />
+                <TextBlock Grid.Column="6" Style="{StaticResource DataTableTextCellStyle}" FontFamily="{Binding Source={StaticResource DoomThemeAppearance}, Path=BodyFont}" Text="{Binding Downloaded, Mode=OneWay}" />
+                <TextBlock Grid.Column="7" Style="{StaticResource DataTableTextCellStyle}" FontFamily="{Binding Source={StaticResource DoomThemeAppearance}, Path=BodyFont}" ToolTipService.ToolTip="{x:Bind SourcePort}">
                     <Run Text="{x:Bind SourcePortDisplayName}" /><Run Text="{x:Bind SourcePortDefaultSuffix}" Foreground="{ThemeResource TextFillColorTertiaryBrush}" />
                 </TextBlock>
-                <TextBlock Grid.Column="8" VerticalAlignment="Center" Style="{StaticResource DataTableTextCellStyle}" FontFamily="{Binding Source={StaticResource DoomThemeAppearance}, Path=BodyFont}" HorizontalAlignment="Center" TextAlignment="Center" Text="{x:Bind Playtime}" />
+                <TextBlock Grid.Column="8" Style="{StaticResource DataTableTextCellStyle}" FontFamily="{Binding Source={StaticResource DoomThemeAppearance}, Path=BodyFont}" HorizontalAlignment="Center" TextAlignment="Center" Text="{x:Bind Playtime}" />
                 <CheckBox
                     Grid.Column="9"
-                    HorizontalAlignment="Center"
-                    VerticalAlignment="Center"
-                    MinWidth="0" Padding="0"
+                    Style="{StaticResource DataTableCheckBoxStyle}"
+                    AutomationProperties.Name="{x:Bind FinishedAccessibleName}"
                     Click="FinishedCheckBox_Click"
                     IsChecked="{x:Bind IsFinished, Mode=OneWay}"
                     Tag="{x:Bind GameFileId}" local:CheckBoxAppearance.Role="Finished" />
                 <CheckBox
                     Grid.Column="10"
-                    HorizontalAlignment="Center"
-                    VerticalAlignment="Center"
-                    MinWidth="0" Padding="0"
+                    Style="{StaticResource DataTableCheckBoxStyle}"
+                    AutomationProperties.Name="{x:Bind FavoriteAccessibleName}"
                     Click="FavoriteCheckBox_Click"
                     IsChecked="{x:Bind IsFavorite, Mode=OneWay}"
                     Tag="{x:Bind GameFileId}" local:CheckBoxAppearance.Role="Selection" />
@@ -436,6 +434,7 @@
         <NavigationView.MenuItems>
             <NavigationViewItem x:Name="HomeNavigationItem" Content="{Binding Home}" Icon="Home" Tag="Home" />
             <NavigationViewItem
+                x:Name="LibraryNavigationItem"
                 Content="{Binding Library}"
                 Icon="Library"
                 IsSelected="True"
@@ -1037,29 +1036,25 @@
                                             Tag="{Binding}" PointerPressed="VersionToggle_PointerPressed" Click="VersionToggle_Click">
                                             <FontIcon FontSize="12" Glyph="{x:Bind VersionChevron, Mode=OneWay}" />
                                         </Button>
-                                        <TextBlock Grid.Column="2" VerticalAlignment="Center" Style="{StaticResource DataTableTextCellStyle}" FontFamily="{Binding Source={StaticResource DoomThemeAppearance}, Path=BodyFont}" ToolTipService.ToolTip="{x:Bind Author}" Text="{x:Bind Author}" TextTrimming="CharacterEllipsis" />
-                                        <TextBlock Grid.Column="3" VerticalAlignment="Center" Style="{StaticResource DataTableTextCellStyle}" FontFamily="{Binding Source={StaticResource DoomThemeAppearance}, Path=BodyFont}" Text="{Binding ReleaseDate, Mode=OneWay}" />
-                                        <TextBlock Grid.Column="4" HorizontalAlignment="Center" VerticalAlignment="Center" Style="{StaticResource DataTableTextCellStyle}" FontFamily="{Binding Source={StaticResource DoomThemeAppearance}, Path=BodyFont}" TextAlignment="Center" Text="{x:Bind Maps}" TextTrimming="CharacterEllipsis" />
-                                        <TextBlock Grid.Column="5" HorizontalAlignment="Center" VerticalAlignment="Center" Style="{StaticResource DataTableTextCellStyle}" FontFamily="{Binding Source={StaticResource DoomThemeAppearance}, Path=BodyFont}" TextAlignment="Center" Text="{x:Bind Rating}" />
-                                        <TextBlock Grid.Column="6" VerticalAlignment="Center" Style="{StaticResource DataTableTextCellStyle}" FontFamily="{Binding Source={StaticResource DoomThemeAppearance}, Path=BodyFont}" ToolTipService.ToolTip="{x:Bind SourcePort}" TextTrimming="CharacterEllipsis">
+                                        <TextBlock Grid.Column="2" Style="{StaticResource DataTableTextCellStyle}" FontFamily="{Binding Source={StaticResource DoomThemeAppearance}, Path=BodyFont}" ToolTipService.ToolTip="{x:Bind Author}" Text="{x:Bind Author}" />
+                                        <TextBlock Grid.Column="3" Style="{StaticResource DataTableTextCellStyle}" FontFamily="{Binding Source={StaticResource DoomThemeAppearance}, Path=BodyFont}" Text="{Binding ReleaseDate, Mode=OneWay}" />
+                                        <TextBlock Grid.Column="4" HorizontalAlignment="Center" Style="{StaticResource DataTableTextCellStyle}" FontFamily="{Binding Source={StaticResource DoomThemeAppearance}, Path=BodyFont}" TextAlignment="Center" Text="{x:Bind Maps}" />
+                                        <TextBlock Grid.Column="5" HorizontalAlignment="Center" Style="{StaticResource DataTableTextCellStyle}" FontFamily="{Binding Source={StaticResource DoomThemeAppearance}, Path=BodyFont}" TextAlignment="Center" Text="{x:Bind Rating}" />
+                                        <TextBlock Grid.Column="6" Style="{StaticResource DataTableTextCellStyle}" FontFamily="{Binding Source={StaticResource DoomThemeAppearance}, Path=BodyFont}" ToolTipService.ToolTip="{x:Bind SourcePort}">
                                             <Run Text="{x:Bind SourcePortDisplayName}" /><Run Text="{x:Bind SourcePortDefaultSuffix}" Foreground="{ThemeResource TextFillColorTertiaryBrush}" />
                                         </TextBlock>
-                                        <TextBlock Grid.Column="7" HorizontalAlignment="Center" VerticalAlignment="Center" Style="{StaticResource DataTableTextCellStyle}" FontFamily="{Binding Source={StaticResource DoomThemeAppearance}, Path=BodyFont}" TextAlignment="Center" Text="{x:Bind Playtime}" />
+                                        <TextBlock Grid.Column="7" HorizontalAlignment="Center" Style="{StaticResource DataTableTextCellStyle}" FontFamily="{Binding Source={StaticResource DoomThemeAppearance}, Path=BodyFont}" TextAlignment="Center" Text="{x:Bind Playtime}" />
                                         <CheckBox
                                             Grid.Column="8"
-                                            HorizontalAlignment="Center"
-                                            VerticalAlignment="Center"
-                                            MinWidth="0"
-                                            Padding="0"
+                                            Style="{StaticResource DataTableCheckBoxStyle}"
+                                            AutomationProperties.Name="{x:Bind FinishedAccessibleName}"
                                             Click="FinishedCheckBox_Click"
                                             IsChecked="{x:Bind IsFinished, Mode=OneWay}"
                                             Tag="{x:Bind GameFileId}" local:CheckBoxAppearance.Role="Finished" />
                                         <CheckBox
                                             Grid.Column="9"
-                                            HorizontalAlignment="Center"
-                                            VerticalAlignment="Center"
-                                            MinWidth="0"
-                                            Padding="0"
+                                            Style="{StaticResource DataTableCheckBoxStyle}"
+                                            AutomationProperties.Name="{x:Bind FavoriteAccessibleName}"
                                             Click="FavoriteCheckBox_Click"
                                             IsChecked="{x:Bind IsFavorite, Mode=OneWay}"
                                             Tag="{x:Bind GameFileId}" local:CheckBoxAppearance.Role="Selection" />
@@ -1100,7 +1095,7 @@
                             Text="{x:Bind ViewModel.EmptyStateMessage, Mode=OneWay}"
                             TextAlignment="Center"
                             TextWrapping="Wrap" />
-                        <Button Content="{Binding ViewModel.EmptyStateActionText, ElementName=RootPage}" Click="EmptyStateAction_Click" HorizontalAlignment="Center" />
+                        <Button x:Name="EmptyLibraryAction" Content="{x:Bind ViewModel.EmptyStateActionText, Mode=OneWay}" Click="EmptyStateAction_Click" HorizontalAlignment="Center" />
                     </StackPanel>
                 </Grid>
 
@@ -1888,9 +1883,9 @@
                                                 <local:ArtworkViewport Source="{x:Bind Artwork, Mode=OneWay}" CorrectDoomPixels="{x:Bind CorrectTitlePixelAspect}" />
                                             </Border>
                                             <TextBlock Grid.Column="1" Style="{StaticResource DataTableTitleCellStyle}" FontFamily="{Binding Source={StaticResource DoomThemeAppearance}, Path=HeadlineFont}" Text="{x:Bind Title}" ToolTipService.ToolTip="{x:Bind Title}" />
-                                            <TextBlock Grid.Column="2" VerticalAlignment="Center" Style="{StaticResource DataTableTextCellStyle}" FontFamily="{Binding Source={StaticResource DoomThemeAppearance}, Path=BodyFont}" Text="{x:Bind ReleaseDate}" TextTrimming="CharacterEllipsis" />
-                                            <TextBlock Grid.Column="3" VerticalAlignment="Center" Style="{StaticResource DataTableTextCellStyle}" FontFamily="{Binding Source={StaticResource DoomThemeAppearance}, Path=BodyFont}" Text="{x:Bind TileMapCount}" TextAlignment="Center" />
-                                            <TextBlock Grid.Column="4" VerticalAlignment="Center" Style="{StaticResource DataTableTextCellStyle}" FontFamily="{Binding Source={StaticResource DoomThemeAppearance}, Path=BodyFont}" TextTrimming="CharacterEllipsis" ToolTipService.ToolTip="{x:Bind SourcePort}">
+                                            <TextBlock Grid.Column="2" Style="{StaticResource DataTableTextCellStyle}" FontFamily="{Binding Source={StaticResource DoomThemeAppearance}, Path=BodyFont}" Text="{x:Bind ReleaseDate}" />
+                                            <TextBlock Grid.Column="3" Style="{StaticResource DataTableTextCellStyle}" FontFamily="{Binding Source={StaticResource DoomThemeAppearance}, Path=BodyFont}" Text="{x:Bind TileMapCount}" TextAlignment="Center" />
+                                            <TextBlock Grid.Column="4" Style="{StaticResource DataTableTextCellStyle}" FontFamily="{Binding Source={StaticResource DoomThemeAppearance}, Path=BodyFont}" ToolTipService.ToolTip="{x:Bind SourcePort}">
                                                 <Run Text="{x:Bind SourcePortDisplayName}" /><Run Text="{x:Bind SourcePortDefaultSuffix}" Foreground="{ThemeResource TextFillColorTertiaryBrush}" />
                                             </TextBlock>
                                         </Grid>

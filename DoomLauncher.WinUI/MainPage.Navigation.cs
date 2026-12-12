@@ -58,17 +58,22 @@ public sealed partial class MainPage
         {
             SortOrderBox.SelectedItem = SortOrderBox.Items.OfType<ComboBoxItem>()
                 .FirstOrDefault(item => item.Tag?.ToString() == ViewModel.SortOrder.ToString());
-            var category = ViewModel.CurrentCategoryFilter;
-            var collection = ViewModel.CurrentCollectionFilter;
-            AllFilterButton.IsChecked = collection is null && category == LibraryCategoryFilter.All;
-            IwadFilterButton.IsChecked = collection is null && category == LibraryCategoryFilter.Iwads;
-            ModsFilterButton.IsChecked = collection is null && category == LibraryCategoryFilter.Mods;
-            UnplayedFilterButton.IsChecked = collection is null && category == LibraryCategoryFilter.Unplayed;
-            foreach (var button in _collectionFilterButtons)
-                button.IsChecked = string.Equals(button.Tag?.ToString(), collection, StringComparison.OrdinalIgnoreCase);
+            RestoreFilterButtons();
         }
         finally { _restoringViewControls = false; }
         UpdateSortDescription();
+    }
+
+    private void RestoreFilterButtons()
+    {
+        var category = ViewModel.CurrentCategoryFilter;
+        var collection = ViewModel.CurrentCollectionFilter;
+        AllFilterButton.IsChecked = collection is null && category == LibraryCategoryFilter.All;
+        IwadFilterButton.IsChecked = collection is null && category == LibraryCategoryFilter.Iwads;
+        ModsFilterButton.IsChecked = collection is null && category == LibraryCategoryFilter.Mods;
+        UnplayedFilterButton.IsChecked = collection is null && category == LibraryCategoryFilter.Unplayed;
+        foreach (var button in _collectionFilterButtons)
+            button.IsChecked = string.Equals(button.Tag?.ToString(), collection, StringComparison.OrdinalIgnoreCase);
     }
 
     private void ConfigureKeyboardNavigation()

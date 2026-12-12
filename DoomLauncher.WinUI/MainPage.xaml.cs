@@ -728,6 +728,7 @@ public sealed partial class MainPage : Page
         DispatcherQueue.TryEnqueue(async () =>
         {
             var previousSection = ViewModel.ActiveSection;
+            if (previousSection != section) _searchCancellation?.Cancel();
             RememberNavigation(previousSection, section);
             if (previousSection != section)
                 _sectionScrollOffsets[previousSection] = previousSection == sourceSection
@@ -766,48 +767,21 @@ public sealed partial class MainPage : Page
             return;
         }
 
-        foreach (var button in new[]
-                 {
-                     AllFilterButton,
-                     IwadFilterButton,
-                     ModsFilterButton,
-                     UnplayedFilterButton,
-                 })
-        {
-            button.IsChecked = ReferenceEquals(button, selected);
-        }
-        foreach (var button in _collectionFilterButtons)
-            button.IsChecked = false;
-
         QueueViewUpdate(() =>
         {
-            ViewModel.SetCollectionFilter(null);
             ViewModel.SetCategoryFilter(filter);
+            RestoreFilterButtons();
         });
     }
 
     private void CollectionFilter_Click(object sender, RoutedEventArgs args)
     {
-        if (sender is not ToggleButton selected
-            || selected.Tag is not string tag)
+        if (sender is not ToggleButton { Tag: string tag }) return;
+        QueueViewUpdate(() =>
         {
-            return;
-        }
-
-        foreach (var button in new[]
-                 {
-                     AllFilterButton,
-                     IwadFilterButton,
-                     ModsFilterButton,
-                     UnplayedFilterButton,
-                 })
-        {
-            button.IsChecked = false;
-        }
-        foreach (var button in _collectionFilterButtons)
-            button.IsChecked = ReferenceEquals(button, selected);
-
-        QueueViewUpdate(() => ViewModel.SetCollectionFilter(tag));
+            ViewModel.SetCollectionFilter(tag);
+            RestoreFilterButtons();
+        });
     }
 
     private void RebuildCollectionFilterButtons()
@@ -837,6 +811,7 @@ public sealed partial class MainPage : Page
             _collectionFilterButtons.Add(button);
             CategoryFilterPanel.Children.Add(button);
         }
+        RestoreFilterButtons();
     }
 
     private void LibraryItem_ContextRequested(UIElement sender, ContextRequestedEventArgs args)
@@ -2006,25 +1981,10 @@ public sealed partial class MainPage : Page
 
     private void OpenOverviewGame(LibraryItem game)
     {
-        SearchBox.Text = string.Empty;
+        ShellNavigation.SelectedItem = LibraryNavigationItem;
         ViewModel.SetSection(LibrarySection.Library);
-        ViewModel.Filter(string.Empty);
-        ViewModel.SetCategoryFilter(LibraryCategoryFilter.All);
+        ClearLibraryFilters();
         ViewModel.SelectGame(game.GameFileId);
-        AllFilterButton.IsChecked = true;
-        IwadFilterButton.IsChecked = false;
-        ModsFilterButton.IsChecked = false;
-        UnplayedFilterButton.IsChecked = false;
-        foreach (var button in _collectionFilterButtons)
-            button.IsChecked = false;
-        var libraryItem = ShellNavigation.MenuItems
-            .OfType<NavigationViewItem>()
-            .FirstOrDefault(item => string.Equals(
-                item.Tag as string,
-                LibrarySection.Library.ToString(),
-                StringComparison.OrdinalIgnoreCase));
-        if (libraryItem is not null)
-            ShellNavigation.SelectedItem = libraryItem;
         DispatcherQueue.TryEnqueue(() =>
         {
             SyncSelection();
@@ -2043,12 +2003,7 @@ public sealed partial class MainPage : Page
     {
         _searchCancellation?.Cancel();
         SearchBox.Text = string.Empty;
-        AllFilterButton.IsChecked = true;
-        IwadFilterButton.IsChecked = false;
-        ModsFilterButton.IsChecked = false;
-        UnplayedFilterButton.IsChecked = false;
-        foreach (var button in _collectionFilterButtons)
-            button.IsChecked = false;
+        RestoreFilterButtons();
         RestoreActiveNavigationSelection();
         DispatcherQueue.TryEnqueue(Microsoft.UI.Dispatching.DispatcherQueuePriority.Low, () =>
         {
@@ -3168,33 +3123,7 @@ public sealed partial class MainPage : Page
                     _loadCancellation.Token,
                     progress,
                     modScanPreflight));
-            var details = _app.Localization.Format(
-                "FirstSetupScanResult",
-                scanResult.Discovered,
-                scanResult.Imported,
-                scanResult.Updated,
-                scanResult.Removed,
-                scanResult.Skipped);
-            if (scanResult.RemovedItems.Count > 0)
-            {
-                details += Environment.NewLine
-                    + Environment.NewLine
-                    + _app.Localization.Format(
-                        "RemovedDefinitions",
-                        string.Join(", ", scanResult.RemovedItems));
-            }
-            if (scanResult.Warnings.Count > 0)
-            {
-                details += Environment.NewLine
-                    + Environment.NewLine
-                    + _app.Localization.Format(
-                        "FirstSetupWarnings",
-                        scanResult.Warnings.Count)
-                    + Environment.NewLine
-                    + string.Join(
-                        Environment.NewLine,
-                        scanResult.Warnings.Take(5).Select(warning => $"• {warning}"));
-            }
+            var details = FormatSetupScanResult(scanResult, "RemovedDefinitions");
             await ShowActionMessageAsync(
                 Strings["ScanComplete"],
                 details,
@@ -3208,7 +3137,7 @@ public sealed partial class MainPage : Page
         }
     }
 
-    private string FormatSetupScanResult(SetupScanResult scanResult)
+    private string FormatSetupScanResult(SetupScanResult scanResult, string removedKey = "RemovedLibraryEntries")
     {
         var details = _app.Localization.Format(
             "FirstSetupScanResult",
@@ -3222,7 +3151,7 @@ public sealed partial class MainPage : Page
             details += Environment.NewLine
                 + Environment.NewLine
                 + _app.Localization.Format(
-                    "RemovedLibraryEntries",
+                    removedKey,
                     string.Join(", ", scanResult.RemovedItems));
         }
         if (scanResult.Warnings.Count > 0)

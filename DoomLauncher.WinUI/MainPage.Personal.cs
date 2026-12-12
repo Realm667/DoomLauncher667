@@ -80,9 +80,9 @@ public sealed partial class MainPage
 
     private void RevealLibraryGame(int id)
     {
-        var navigation = ShellNavigation.MenuItems.OfType<NavigationViewItem>().First(item => item.Tag?.ToString() == "Library");
-        ShellNavigation.SelectedItem = navigation; ViewModel.SetSection(LibrarySection.Library);
-        ViewModel.Filter(string.Empty); ViewModel.SetCategoryFilter(LibraryCategoryFilter.All); SearchBox.Text = string.Empty;
+        ShellNavigation.SelectedItem = LibraryNavigationItem;
+        ViewModel.SetSection(LibrarySection.Library);
+        ClearLibraryFilters();
         ViewModel.SelectGame(id); SyncSelection();
         DispatcherQueue.TryEnqueue(Microsoft.UI.Dispatching.DispatcherQueuePriority.Low, () =>
         { GameList.ScrollIntoView(ViewModel.SelectedGame); GameGrid.ScrollIntoView(ViewModel.SelectedGame); });

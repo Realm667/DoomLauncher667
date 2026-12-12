@@ -195,6 +195,18 @@
                 <Setter Property="Padding" Value="14,5" />
                 <Setter Property="Margin" Value="0,0,8,0" />
             </Style>
+            <Style x:Key="DataTableCheckBoxStyle" TargetType="CheckBox">
+                <Setter Property="HorizontalAlignment" Value="Center" />
+                <Setter Property="VerticalAlignment" Value="Center" />
+                <Setter Property="MinWidth" Value="0" />
+                <Setter Property="Padding" Value="0" />
+            </Style>
+            <Style x:Key="DetailsActionIconStyle" TargetType="Viewbox">
+                <Setter Property="Width" Value="22" />
+                <Setter Property="Height" Value="22" />
+                <Setter Property="HorizontalAlignment" Value="Center" />
+                <Setter Property="VerticalAlignment" Value="Center" />
+            </Style>
             <Style x:Key="DataTableHeaderSurfaceStyle" TargetType="Border">
                 <Setter Property="Margin" Value="4,0" />
                 <Setter Property="CornerRadius" Value="{ThemeResource ControlCornerRadius}" />

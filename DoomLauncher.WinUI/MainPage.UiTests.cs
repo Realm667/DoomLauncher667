@@ -86,6 +86,23 @@ public sealed partial class MainPage
                 && CollectionDetailTileSizeSlider.Visibility == Visibility.Collapsed,
                 "The collection overview shows creation and its own display controls");
             await Navigate(LibrarySection.Library);
+            await Navigate(LibrarySection.Favorites);
+            Check(ViewModel.IsEmpty && Equals(EmptyLibraryAction.Content, Strings["Library"]),
+                "Empty favorites offer the library instead of clearing nonexistent filters");
+            EmptyStateAction_Click(this, new RoutedEventArgs());
+            await Layout();
+            Check(ViewModel.ActiveSection == LibrarySection.Library && ViewModel.Games.Count > 0,
+                "The empty favorites action returns to the populated library");
+            await ViewModel.SetHideTrashAsync(true);
+            ViewModel.Filter("nonexistent-audit-entry");
+            await Layout();
+            Check(ViewModel.IsEmpty && Equals(EmptyLibraryAction.Content, Strings["ClearFilters"]),
+                "A search with no results offers to clear the filters");
+            EmptyStateAction_Click(this, new RoutedEventArgs());
+            await Layout();
+            Check(ViewModel.HideTrash && !ViewModel.IsEmpty && AllFilterButton.IsChecked == true,
+                "Clearing a search preserves the persistent trash preference");
+            await ViewModel.SetHideTrashAsync(false);
             var originalTileWidths = (Library: TileWidth, Home: HomeTileWidth, Collections: CollectionTileWidth, CollectionDetail: CollectionDetailTileWidth);
             var savedTileWidths = _app.InitialUserState;
             Check((savedTileWidths.HomeTileWidth ?? savedTileWidths.TileWidth) is not { } homeWidth || HomeTileSizeSlider.Value == homeWidth,
@@ -184,6 +201,12 @@ public sealed partial class MainPage
             Check(launchChoices.Iwads.Any(choice => choice.Id == versionTestIwad.IwadId && choice.Name == "My Doom · Doom (Registered) 1.9"),
                 "Game selection preserves the IWAD ID and custom alias while displaying exact edition and version");
             var editChoices = await _app.NativeLibraryService.LoadGameAsync(editionItem.GameFileId);
+            var unsetIwad = CreateChoiceBox(Strings.Iwad, editChoices.Iwads, null);
+            Check(unsetIwad.SelectedItem is NativeChoice { Id: null } unset && unset.Name == Strings["NotSet"],
+                "Opening the editor with no game assignment never selects the first installed IWAD");
+            var missingPort = CreateChoiceBox(Strings.SourcePort, editChoices.SourcePorts, int.MaxValue);
+            Check(missingPort.SelectedItem is NativeChoice { Id: int.MaxValue } kept && kept.Name == Strings["KeepExisting"],
+                "An unavailable source port assignment survives unrelated edits");
             Check(editChoices.Iwads.Any(choice => choice.Id == versionTestIwad.IwadId && choice.Name == "My Doom · Doom (Registered) 1.9"),
                 "Edit Entry uses the same exact edition labels and stable IWAD IDs");
             ViewModel.SelectGame(editionItem.GameFileId);

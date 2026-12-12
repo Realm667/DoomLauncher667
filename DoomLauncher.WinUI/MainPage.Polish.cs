@@ -20,11 +20,30 @@ public sealed partial class MainPage
 
     private async void EmptyStateAction_Click(object sender, RoutedEventArgs args)
     {
-        if (ViewModel.CatalogItems.Count == 0) { ImportButton_Click(sender,args); return; }
-        if (ViewModel.HideTrash)
-            await ApplyTrashChangeAsync(() => ViewModel.SetHideTrashAsync(false, _loadCancellation.Token));
-        SearchBox.Text = ""; ViewModel.Filter(""); ViewModel.SetCollectionFilter(null);
-        ViewModel.SetCategoryFilter(LibraryCategoryFilter.All); RestoreViewControls();
+        switch (ViewModel.EmptyStateActionKey)
+        {
+            case "ImportAction":
+                ImportButton_Click(sender, args);
+                break;
+            case "ShowTrash":
+                await ApplyTrashChangeAsync(() => ViewModel.SetHideTrashAsync(false, _loadCancellation.Token));
+                break;
+            case "Library":
+                ShellNavigation.SelectedItem = LibraryNavigationItem;
+                break;
+            case "ClearFilters":
+                ClearLibraryFilters();
+                SyncSelection();
+                break;
+        }
+    }
+
+    private void ClearLibraryFilters()
+    {
+        _searchCancellation?.Cancel();
+        SearchBox.Text = string.Empty;
+        ViewModel.ClearLibraryFilters();
+        RestoreFilterButtons();
     }
 
     private async void LibraryErrorDetails_Click(object sender, RoutedEventArgs args) =>

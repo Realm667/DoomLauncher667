@@ -121,6 +121,8 @@ public sealed partial class LibraryItem : INotifyPropertyChanged
         _personal = data; OnPropertyChanged(nameof(PersonalRating)); OnPropertyChanged(nameof(PersonalRatingText));
         OnPropertyChanged(nameof(HomeCardMetadata));
     }
+    public string FavoriteAccessibleName => $"{_localization?.Get("Favorites")} · {Title}";
+    public string FinishedAccessibleName => $"{_localization?.Get("Finished")} · {Title}";
     public string FileName { get; } = string.Empty;
     public string Title { get; }
     public string Version { get; } = string.Empty;

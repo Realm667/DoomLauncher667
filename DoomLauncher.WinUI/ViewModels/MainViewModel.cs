@@ -103,12 +103,18 @@ public sealed partial class MainViewModel(
     public void ShowLatestImports()
     {
         SetSection(LibrarySection.Downloads);
+        ClearLibraryFilters();
+        SelectedGame = Games.FirstOrDefault() ?? LibraryItem.Empty;
+        ImportsRevealed?.Invoke();
+    }
+
+    internal void ClearLibraryFilters()
+    {
         _searchText = string.Empty;
         _collectionFilterTag = null;
         _categoryFilter = LibraryCategoryFilter.All;
+        OnPropertyChanged(nameof(CurrentCategoryFilter));
         ApplyFilter();
-        SelectedGame = Games.FirstOrDefault() ?? LibraryItem.Empty;
-        ImportsRevealed?.Invoke();
     }
 
     public ObservableCollection<LibraryItem> Games { get; } = new ReconciledCollection<LibraryItem>();
@@ -479,20 +485,37 @@ public sealed partial class MainViewModel(
         LibrarySection.Debug => localization.Get("Debug"),
         _ => localization.Get("MyLibrary"),
     };
-    public string EmptyStateMessage => !string.IsNullOrWhiteSpace(_searchText) || _categoryFilter != LibraryCategoryFilter.All || _collectionFilterTag is not null || (HideTrash && _trashGameFileIds.Count > 0)
-        ? localization.Get("FilterNoMatches")
-        : _activeSection switch
+    internal string EmptyStateActionKey
+    {
+        get
         {
-            LibrarySection.Favorites => localization.Get("FavoritesEmpty"),
-            LibrarySection.Recent => localization.Get("RecentEmpty"),
-            LibrarySection.Downloads => localization.Get("DownloadsEmpty"),
-            LibrarySection.Collections => localization.Get("CollectionsEmpty"),
-            LibrarySection.Discover => localization.Get("DiscoverEmpty"),
-            _ => localization.Get("LibraryEmpty"),
-        };
+            if (_catalog.Count == 0) return "ImportAction";
+            if (_searchText.Length > 0 || _categoryFilter != LibraryCategoryFilter.All || _collectionFilterTag is not null)
+                return "ClearFilters";
+            if (HideTrash && _filteredCount == 0 && InCurrentSection(_catalog).Any(game => game.IsTrash))
+                return "ShowTrash";
+            return "Library";
+        }
+    }
+
+    public string EmptyStateMessage => EmptyStateActionKey switch
+    {
+        "ClearFilters" => localization.Get("FilterNoMatches"),
+        "ShowTrash" => localization.Get("FilterNoMatches"),
+        _ => localization.Get(_activeSection switch
+        {
+            LibrarySection.Favorites => "FavoritesEmpty",
+            LibrarySection.Recent => "RecentEmpty",
+            LibrarySection.Downloads => "DownloadsEmpty",
+            LibrarySection.Queue => "QueueEmpty",
+            LibrarySection.Collections => "CollectionsEmpty",
+            LibrarySection.Discover => "DiscoverEmpty",
+            _ => "LibraryEmpty",
+        }),
+    };
     public bool CanLaunchWithOptions =>
         CanLaunch && !IsLaunchOptionsLoading;
-    public string EmptyStateActionText => localization.Get(_catalog.Count == 0 ? "ImportAction" : "ClearFilters");
+    public string EmptyStateActionText => localization.Get(EmptyStateActionKey);
     public string LaunchSetupHint => localization.Get("LaunchSetupHint");
     public Visibility LaunchSetupHintVisibility => !SelectedGame.IsPlaceholder
         && (SelectedGame.NeedsSourcePort || SelectedGame.NeedsIwad) ? Visibility.Visible : Visibility.Collapsed;
@@ -535,7 +558,6 @@ public sealed partial class MainViewModel(
     public void Filter(string searchText)
     {
         _searchText = searchText.Trim();
-        OnPropertyChanged(nameof(EmptyStateMessage));
         ApplyFilter();
     }
 
@@ -557,7 +579,6 @@ public sealed partial class MainViewModel(
         if (section == LibrarySection.Achievements)
             MarkAchievementNotificationsSeen();
         OnPropertyChanged(nameof(SectionTitle));
-        OnPropertyChanged(nameof(EmptyStateMessage));
         OnPropertyChanged(nameof(ActiveSection));
         OnPropertyChanged(nameof(HomeVisibility));
         OnPropertyChanged(nameof(DiscoverVisibility));
@@ -977,7 +998,6 @@ public sealed partial class MainViewModel(
         RebuildCollectionGroups();
         RebuildHomeGroups();
         RebuildGeneratedMods();
-        OnPropertyChanged(nameof(EmptyStateMessage));
     }
 
     private void RebuildGeneratedMods()
@@ -1245,7 +1265,7 @@ public sealed partial class MainViewModel(
     {
         NotifyPersonalSelection();
         OnPropertyChanged(nameof(SectionTitle));
-        OnPropertyChanged(nameof(EmptyStateMessage));
+        NotifyEmptyStateChanged();
         OnPropertyChanged(nameof(FavoriteButtonText));
         OnPropertyChanged(nameof(TrashButtonText));
         OnPropertyChanged(nameof(LaunchButtonText));
@@ -1674,14 +1694,8 @@ public sealed partial class MainViewModel(
         return loadSucceeded;
     }
 
-    private void ApplyFilter(int? preferredGameFileId = null)
-    {
-        foreach (var iwad in _catalog.Where(item => item.Category == "IWAD"))
-            iwad.SetIwadVersionVisible(CanGroupIwadVersions);
-        var currentGameFileId = preferredGameFileId
-            ?? (SelectedGame.IsPlaceholder ? null : SelectedGame.GameFileId);
-        var matches = VisibleCatalog();
-        matches = _activeSection switch
+    private IEnumerable<LibraryItem> InCurrentSection(IEnumerable<LibraryItem> matches) =>
+        _activeSection switch
         {
             LibrarySection.Favorites => matches.Where(
                 game => _favoriteGameFileIds.Contains(game.GameFileId)),
@@ -1692,6 +1706,14 @@ public sealed partial class MainViewModel(
                 game => game.IsDownloaded && game.Category == "Mod"),
             _ => matches,
         };
+
+    private void ApplyFilter(int? preferredGameFileId = null)
+    {
+        foreach (var iwad in _catalog.Where(item => item.Category == "IWAD"))
+            iwad.SetIwadVersionVisible(CanGroupIwadVersions);
+        var currentGameFileId = preferredGameFileId
+            ?? (SelectedGame.IsPlaceholder ? null : SelectedGame.GameFileId);
+        var matches = InCurrentSection(VisibleCatalog());
         matches = _categoryFilter switch
         {
             LibraryCategoryFilter.Iwads => matches.Where(game => game.Category == "IWAD"),
@@ -1707,8 +1729,8 @@ public sealed partial class MainViewModel(
         }
         _versionScope = matches.ToArray();
         matches = string.IsNullOrWhiteSpace(_searchText)
-            ? matches
-            : matches
+            ? _versionScope
+            : _versionScope
                 .Where(game =>
                     game.Title.Contains(_searchText, StringComparison.CurrentCultureIgnoreCase)
                     || (game.Category == "IWAD" && (game.Version.Contains(_searchText, StringComparison.OrdinalIgnoreCase)
@@ -1719,8 +1741,7 @@ public sealed partial class MainViewModel(
                     || game.Category.Contains(_searchText, StringComparison.CurrentCultureIgnoreCase)
                     || game.Tags.Any(tag =>
                         tag.Contains(_searchText, StringComparison.CurrentCultureIgnoreCase))
-                    || game.FileName.Contains(_searchText, StringComparison.CurrentCultureIgnoreCase))
-                .ToArray();
+                    || game.FileName.Contains(_searchText, StringComparison.CurrentCultureIgnoreCase));
 
         matches = _activeSection switch
         {
@@ -1748,6 +1769,13 @@ public sealed partial class MainViewModel(
 
         OnPropertyChanged(nameof(IsEmpty));
         OnPropertyChanged(nameof(EmptyStateVisibility));
+        NotifyEmptyStateChanged();
+    }
+
+    private void NotifyEmptyStateChanged()
+    {
+        OnPropertyChanged(nameof(EmptyStateMessage));
+        OnPropertyChanged(nameof(EmptyStateActionText));
     }
 
     private IOrderedEnumerable<LibraryItem> ApplySelectedSort(

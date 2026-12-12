@@ -26,6 +26,7 @@ public sealed partial class MainPage
             var settings = await ViewModel.LoadNativeSettingsAsync(_loadCancellation.Token);
             var directoryBox = new TextBox
             {
+                Name = "SettingsDirectory",
                 Header = Strings["GameDirectory"],
                 Text = settings.GameFileDirectory,
             };
@@ -200,10 +201,13 @@ public sealed partial class MainPage
             appearanceDetailSettings.Children.Add(accordionDensityBox);
             appearanceDetailSettings.Children.Add(placeholderArtworkBox);
 
+            var contentWidth = UiLayoutPolicy.DialogWidth(XamlRoot.Size.Width, 800);
             var generalContent = CreateSettingsTabContent(
+                contentWidth,
                 generalPrimarySettings,
                 generalBehaviorSettings);
             var appearanceContent = CreateSettingsTabContent(
+                contentWidth,
                 appearancePrimarySettings,
                 appearanceDetailSettings);
             var generalTab = CreateDefinitionTabButton(
@@ -233,14 +237,25 @@ public sealed partial class MainPage
                 VerticalScrollMode = ScrollMode.Enabled,
                 Content = settingsHost,
             };
+            var validation = new TextBlock
+            {
+                Name = "SettingsValidation",
+                TextWrapping = TextWrapping.Wrap,
+                Visibility = Visibility.Collapsed,
+            };
+            AutomationProperties.SetLiveSetting(validation, Microsoft.UI.Xaml.Automation.Peers.AutomationLiveSetting.Assertive);
             var content = new Grid
             {
-                Width = 800,
+                Width = contentWidth,
+                MaxHeight = UiLayoutPolicy.DialogHeight(XamlRoot.Size.Height),
                 RowSpacing = 14,
             };
             content.RowDefinitions.Add(
                 new RowDefinition { Height = GridLength.Auto });
             content.RowDefinitions.Add(new RowDefinition());
+            content.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
+            Grid.SetRow(validation, 2);
+            content.Children.Add(validation);
             Grid.SetRow(settingsScrollViewer, 1);
             content.Children.Add(tabSelector);
             content.Children.Add(settingsScrollViewer);
@@ -263,18 +278,42 @@ public sealed partial class MainPage
             {
                 XamlRoot = XamlRoot,
                 RequestedTheme = EffectiveDialogTheme,
-                MinWidth = 840,
-                MaxWidth = 900,
+                MinWidth = contentWidth + 40,
+                MaxWidth = Math.Min(900, XamlRoot.Size.Width - 16),
                 Title = Strings["SettingsTitle"],
                 Content = content,
                 PrimaryButtonText = Strings["Save"],
-                SecondaryButtonText = Strings["Maintenance"],
+                SecondaryButtonText = Strings["MaintenanceAction"],
                 CloseButtonText = Strings["Cancel"],
                 DefaultButton = ContentDialogButton.Primary,
             };
+            Control? invalid = null;
+            dialog.PrimaryButtonClick += (_, args) =>
+            {
+                invalid = string.IsNullOrWhiteSpace(directoryBox.Text) ? directoryBox
+                    : !double.IsFinite(pageSizeBox.Value) ? pageSizeBox
+                    : !double.IsFinite(homeItemsBox.Value) ? homeItemsBox : null;
+                if (invalid is null) return;
+
+                args.Cancel = true;
+                SelectSettingsTab(generalTab, generalContent);
+                var header = invalid is NumberBox number ? number.Header : directoryBox.Header;
+                validation.Text = _app.Localization.Format("RequiredSetting", header.ToString()!);
+                validation.Visibility = Visibility.Visible;
+                invalid.Focus(FocusState.Programmatic);
+                invalid.StartBringIntoView();
+            };
+            void ClearValidation(Control field, bool valid)
+            {
+                if (field == invalid && valid)
+                    validation.Visibility = Visibility.Collapsed;
+            }
+            directoryBox.TextChanged += (_, _) => ClearValidation(directoryBox, !string.IsNullOrWhiteSpace(directoryBox.Text));
+            pageSizeBox.ValueChanged += (_, _) => ClearValidation(pageSizeBox, double.IsFinite(pageSizeBox.Value));
+            homeItemsBox.ValueChanged += (_, _) => ClearValidation(homeItemsBox, double.IsFinite(homeItemsBox.Value));
             ApplyDialogTheme(dialog);
-            dialog.Resources["ContentDialogMinWidth"] = 840d;
-            dialog.Resources["ContentDialogMaxWidth"] = 900d;
+            dialog.Resources["ContentDialogMinWidth"] = dialog.MinWidth;
+            dialog.Resources["ContentDialogMaxWidth"] = dialog.MaxWidth;
             var result = await dialog.ShowAsync();
             if (result == ContentDialogResult.Secondary)
             {
@@ -345,31 +384,41 @@ public sealed partial class MainPage
         }
     }
 
-    private static ComboBox CreateChoiceBox(
+    private ComboBox CreateChoiceBox(
         string header,
         IReadOnlyList<NativeChoice> choices,
         int? selectedId)
     {
+        // An unrelated edit must not assign the first installed game or
+        // discard a reference that is temporarily unavailable.
+        var options = new List<NativeChoice> { new(null, Strings["NotSet"]) };
+        options.AddRange(choices.Where(choice => choice.Id.HasValue));
+        var selected = options.FirstOrDefault(choice => choice.Id == selectedId);
+        if (selected is null)
+        {
+            selected = new NativeChoice(selectedId, Strings["KeepExisting"]);
+            options.Add(selected);
+        }
         var box = new ComboBox
         {
             Header = header,
             HorizontalAlignment = HorizontalAlignment.Stretch,
             DisplayMemberPath = nameof(NativeChoice.Name),
-            ItemsSource = choices,
+            ItemsSource = options,
+            SelectedItem = selected,
         };
-        box.SelectedItem = choices.FirstOrDefault(choice => choice.Id == selectedId)
-            ?? choices.FirstOrDefault();
         AutomationProperties.SetName(box, header);
         return box;
     }
 
     private static Grid CreateSettingsTabContent(
+        double contentWidth,
         FrameworkElement primaryColumn,
         FrameworkElement secondaryColumn)
     {
         var grid = new Grid
         {
-            Width = 780,
+            Width = contentWidth - 20,
             Padding = new Thickness(4, 4, 4, 8),
             ColumnSpacing = 24,
         };

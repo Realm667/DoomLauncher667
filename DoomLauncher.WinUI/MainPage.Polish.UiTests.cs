@@ -654,6 +654,9 @@ public sealed partial class MainPage
             {
                 _app.Localization.SetLanguage(culture); await ViewModel.RefreshLocalizationAsync(); DataContext=null; DataContext=Strings;
                 ApplyGeneratorLocalization();
+                var unsetPort = CreateChoiceBox(Strings.SourcePort, originalSettings.SourcePorts, null);
+                check(unsetPort.SelectedItem is NativeChoice { Id: null } automatic && automatic.Name == Strings["NotSet"],
+                    "Unassigned choices use the current language: " + culture);
                 RestoreViewControls();UpdateSortHeaders();ViewModel.DismissLaunchStatus();
                 var libraryNavigation=ShellNavigation.MenuItems.OfType<NavigationViewItem>().First(item=>item.Tag?.ToString()=="Library");
                 await layout();
@@ -687,6 +690,46 @@ public sealed partial class MainPage
                         await CapturePolishAsync(Path.Combine(screenshots,$"library-{culture}-{size.Item1}.png"),1);
                     if (culture == "de-DE" && size.Item1 == 800)
                     {
+                        var settingsTask = ShowSettingsDialogAsync();
+                        for (var attempt = 0; attempt < 200 && _activeThemedDialog is null && !settingsTask.IsCompleted; attempt++)
+                            await Task.Delay(50);
+                        var settingsDialog = _activeThemedDialog ?? throw new InvalidOperationException("Settings did not open.");
+                        await layout();
+                        check(settingsDialog.ActualWidth <= XamlRoot.Size.Width && settingsDialog.ActualHeight <= XamlRoot.Size.Height
+                            && settingsDialog.Content is Grid grid && grid.ActualWidth <= XamlRoot.Size.Width,
+                            "German settings fit the narrow native window");
+                        await CapturePolishAsync(Path.Combine(screenshots,"settings-de-DE-800.png"),1,settingsDialog);
+                        var directory = FindDescendant<TextBox>(settingsDialog, "SettingsDirectory")!;
+                        var sizeBox = FindDescendant<NumberBox>(settingsDialog)!;
+                        var previousSize = sizeBox.Value;
+                        var save = FindDescendant<Button>(settingsDialog, "PrimaryButton")!;
+                        var invoke = (IInvokeProvider)new ButtonAutomationPeer(save).GetPattern(PatternInterface.Invoke);
+                        var error = FindDescendant<TextBlock>(settingsDialog, "SettingsValidation")!;
+                        async Task WaitForValidationAsync()
+                        {
+                            for (var attempt = 0; attempt < 80 && !settingsTask.IsCompleted && error.Visibility != Visibility.Visible; attempt++)
+                                await Task.Delay(25);
+                            await layout();
+                        }
+                        directory.Text = " ";
+                        invoke.Invoke();
+                        await WaitForValidationAsync();
+                        check(!settingsTask.IsCompleted && ReferenceEquals(_activeThemedDialog, settingsDialog)
+                            && error.Visibility == Visibility.Visible && error.Text.Contains(Strings["GameDirectory"]),
+                            "Blank settings directory keeps the dialog open with a correction message");
+                        directory.Text = "Data";
+                        await layout();
+                        check(error.Visibility == Visibility.Collapsed, "Fixing the directory clears the warning");
+                        sizeBox.Value = double.NaN;
+                        invoke.Invoke();
+                        await WaitForValidationAsync();
+                        check(!settingsTask.IsCompleted && directory.Text == "Data" && double.IsNaN(sizeBox.Value)
+                            && error.Visibility == Visibility.Visible && error.Text.Contains(sizeBox.Header.ToString()!),
+                            "A cleared number keeps unrelated settings edits available");
+                        sizeBox.Value = previousSize;
+                        settingsDialog.Hide();
+                        await settingsTask;
+                        await layout();
                         var localPrompt = ShowLocalArchiveRefreshDialogAsync(Strings["LocalArchiveRefreshIntro"], true);
                         for (var attempt = 0; attempt < 200 && _activeThemedDialog is null && !localPrompt.IsCompleted; attempt++) await Task.Delay(50);
                         var localDialog = _activeThemedDialog ?? throw new InvalidOperationException("Local refresh dialog did not open.");
