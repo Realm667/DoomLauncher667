@@ -1,8 +1,31 @@
-# Entscheidungsvorlage für die Bedienung
+# Zehn Verbesserungen der Bedienung
 
 Stand 12. Dezember 2026 · [Audit](README.md) · [Ablaufmatrix](workflows.md)
 
-Die folgenden zehn Optionen sind Vorschläge. Der Stand 1.4.3 enthält die im Audit dokumentierten Korrekturen. Keine dieser zehn Erweiterungen ist damit beschlossen. Die Reihenfolge gewichtet mögliche Schäden, Nutzungshäufigkeit und Aufwand. Aufwände sind Schätzungen in Personentagen einschließlich Übersetzung und Tests. T steht für technisches Risiko, F für die Gefahr, einen gewohnten Arbeitsablauf zu verändern.
+Für die lokale Wartungsfassung von 1.4.3 wurden alle zehn Vorschläge freigegeben. Die ursprüngliche Priorisierung und die Schätzungen folgen weiter unten.
+
+## Bedienung
+
+1. **Einstellungen** fragt beim Wechsel zur Wartung nach, sobald sich ein Wert auf einem der beiden Reiter geändert hat. „Weiter bearbeiten“ behält die Eingaben, „Speichern“ prüft sie vor dem Wechsel, „Verwerfen“ öffnet die Wartung direkt.
+2. **Fehlende Zuordnungen** zeigen die ID des fehlenden Ports oder Spiels und verweisen auf das Setup. Eine unveränderte Zuordnung bleibt beim Speichern erhalten. Eine ältere, weiterhin gültige Version kann bewusst zugeordnet bleiben.
+3. **Strg+D** zeigt Titel, Version, Autor und Dateinamen des fokussierten Bibliothekseintrags als auswählbaren Text. Die Aktion liegt auch im Werkzeugmenü der Bibliothek.
+4. **Scanbericht** zeigt unter der Kurzfassung die vollständige Liste zum Aufklappen und Kopieren. Dateipfade landen erst nach dem Kopieren in der Windows-Zwischenablage.
+5. **Einstellungen → Sicherung & Wartung → Wiederherstellung** zeigt die betroffenen Pfade und Sicherungen. Bei Sperren das zugreifende Programm schließen und „Erneut prüfen“ wählen. Vorhandene Dateien bleiben erhalten.
+6. **Mehrfachimport** bietet nach Fehlern einen neuen Durchlauf für die betroffenen Quellpfade an. Konflikte werden erneut geprüft. Die Zielsammlung bleibt gewählt. Nach Abbruch erfolgt kein weiterer Versuch.
+7. **Entdecken** unterscheidet Netzwerk und Server von lokalen Schreibfehlern. „Anderer Spiegelserver“ priorisiert für diesen Versuch den Berliner Server. Der gespeicherte Server bleibt unverändert. „Zielordner prüfen“ öffnet den Ordner oder seinen nächsten vorhandenen übergeordneten Ordner.
+8. **Startkonfiguration** in den Details zeigt die normale Startbelegung. In den Startoptionen berücksichtigt sie zusätzlich die aktuelle Auswahl. Die Vorschau verwendet die Auflösung des echten Starts und entpackt erforderliche Archivbestandteile vorübergehend. Eigene Startparameter können Werte überschreiben.
+9. **Wiederanlauf** zeigt offene Protokolle beim nächsten Start. „Später“ lässt alles bestehen. „Als geprüft markieren“ benennt nur das Protokoll um. Eine Wiederherstellung erfordert eine Bestätigung.
+10. **Aufgaben** in der Navigation zeigt laufende Vorgänge und bis zu zwölf abgeschlossene Vorgänge dieser Sitzung. Die Liste ist per Tastatur erreichbar. Bei exklusiven Vorgängen bleibt der Fortschrittsdialog im Vordergrund. Die abschließende Schreibphase sperrt den Abbruch.
+
+## Grenzen der Wiederherstellung
+
+Das Dateiprotokoll liegt je Vorgang unter `Backups/Recovery`. Vor einem Eingriff schreibt der Launcher den Zielpfad und gegebenenfalls den Sicherungspfad. Für vorhandene Dateien hält er die SHA-256-Prüfsumme der Rückfallkopie fest. Aktive Protokolle sind exklusiv geöffnet. Nach erfolgreichem Abschluss oder vollständigem Zurückrollen entfernt der Launcher das offene Protokoll. Bei gesperrten Zielen bleiben Kopien und Protokoll erhalten.
+
+Eine bestätigte Reparatur kopiert eine verifizierte Sicherung nur an einen noch fehlenden, unterstützten Datenpfad unter `Data`. Die Sicherung bleibt erhalten. Bei einem Konflikt beide Fassungen separat prüfen. Datenbanken, ausführbare Dateien, externe Verzeichnisse und unvollständige Protokolle erfordern manuelle Prüfung. Ein offener Vorgang kann bereits abgeschlossene Datenbankschritte enthalten. Neue Dateien ohne Rückfallkopie werden deshalb weder gelöscht noch ungefragt erneut importiert.
+
+Die Tests simulieren Unterbrechungen an den Protokollgrenzen, konkurrierende Dateisperren und veränderte Dateien in isolierten Installationen. Ein physischer Stromausfall oder ein Ausfall des produktiven NAS wurde nicht ausgelöst.
+
+## Ursprüngliche Priorisierung
 
 ## Schnell umsetzbar
 
@@ -28,5 +51,3 @@ Die folgenden zehn Optionen sind Vorschläge. Der Stand 1.4.3 enthält die im Au
 |---|---|---|---|---|
 | 9 · P1 | Beim Abbruch langer Migrationen schützt das Journal im laufenden Prozess. Ein Prozessverlust zwischen Dateikopie und Datenbankabschluss kann manuelle Zuordnung erfordern. | Wiederanlaufprotokoll mit Vorschau beim nächsten Start prüfen. Unvollständige Schritte und mögliche Konflikte vor einer bestätigten Reparatur anzeigen. | 10–20 · T hoch, F hoch wegen späterer Benutzeränderungen | Abbruch an jeder Schreibgrenze testen. Bei extern veränderten Dateien nie ungefragt überschreiben. |
 | 10 · P2 | Setup, Download, Vorschaubilder und Sicherung melden Fortschritt je nach Arbeitsablauf in unterschiedlichen Dialogen und Statusflächen. Wechsel der Ansicht erschwert den Überblick. | Einen gemeinsamen, tastaturerreichbaren Aufgabenstatus erproben. Abbruch nur für tatsächlich abbrechbare Phasen anbieten. | 8–15 · T hoch wegen Lebensdauer und Parallelität, F mittel | Nach Ansichtswechsel sind Fortschritt und Ergebnis zuordenbar. In der Commit-Phase ist Abbruch gesperrt und erklärt. |
-
-Zuerst den Einstellungswechsel und die Wiederherstellung mit Nutzern portabler Installationen erproben. Für die langfristigen Optionen sind ein eigener Entwurf, ein Datenverträglichkeitsnachweis und eine ausdrückliche Produktentscheidung sinnvoll.

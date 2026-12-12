@@ -76,8 +76,8 @@ P0 bedeutet Datenverlust, schwerer Absturz oder blockierter Kernablauf, P1 einen
 | D09 · P2 · bestätigt, umgesetzt | `MainPage`, `App.xaml`, `GameDetailsPane`. Kategorie, Sammlung, Import und Rückkehr wiederholt wechseln. | Mehrere Wege synchronisierten dieselben Filter und Maße. Suchergebnisse wurden erneut materialisiert. | Gemeinsame Wiederherstellung, Styles und Filterbasis. Native Prüfungen für Auswahl, Filter, Tastatur und Scrollen, Bildvergleich. |
 | D10 · P2 · bestätigt, umgesetzt | Setup, Migration, Katalog, Portauswahl und Import. SQL und Öffnungen pro Pfad vergleichen. | Doppelte Definitionen und eine reine Existenzabfrage erhöhten Änderungs- und I/O-Aufwand. | Gemeinsame Helfer gemäß B. `VerifyLaunchChoicesAsync` prüft SQL-NULL, unbekannte ID und archivierte Ports. Übernahmetest mit zwölf Sammlungen. |
 | D11 · P2 · Verdachtsfall, abgesichert | `SearchBox_TextChanged`. Schnell tippen und vor Ablauf von 60 bzw. 350 ms Bereich wechseln. | Eine ausstehende Eingabe konnte den Text des neuen Bereichs lesen. Exaktes Timing nicht als Fehler reproduziert. | Abbruch beim Wechsel, bestehende Anfragelogik beibehalten. Filter beim Scrollen und Discover-Dienst geprüft. Eigener deterministischer Zeitgebertest bleibt offen. |
-| D12 · P1 · bestätigt, Entscheidung offen | Einstellungen ändern, dann sekundäre Wartungsaktion auslösen. | Der Code verlässt den Dialog vor dem Speichern. Ein Entwurf geht bei absichtlichem Wechsel verloren. | Zurzeit zuerst speichern und erneut öffnen. Rückfrage bzw. Entwurf erfordern eine Entscheidung zum Bedienkonzept, siehe Vorschlag 1. Prüfung am Code. |
-| D13 · P2 · bestätigt, Entscheidung offen | `FormatSetupScanResult` mit mindestens sechs Warnungen. | `Take(5)` begrenzt die Meldung, weitere Dateinamen fehlen. | Vollständigen Bericht optional aufklappen, Vorschlag 4. Codeprüfung, Testfall mit acht Warnungen vorgesehen. |
+| D12 · P1 · umgesetzt | Einstellungen ändern, dann Wartung öffnen. | Ein Entwurf konnte verloren gehen. | Rückfrage mit Speichern, Verwerfen oder Weiterbearbeiten. |
+| D13 · P2 · umgesetzt | Lokaler Scan mit acht Warnungen. | Die Kurzfassung zeigt fünf Einträge. | Aufklappbarer, vollständig kopierbarer Bericht. |
 | D14 · P2 · Messabweichung bestätigt, Ursache offen | `ImportFilesAsync` mit einem lokalen Archiv nach Such- und Sortierläufen bei 11.000 Einträgen. | In den Zusatzmessungen längere Gesamtdauer bis zur erneuten Anzeige, hohe Streuung. Import erfolgreich, Bedienreaktion während des Schreibens nicht separat gemessen. | Vergleich siehe G. Vor Optimierung Zeiten für Dateikopie, Inspektion, Commit, Katalog und Rendern getrennt instrumentieren. |
 
 ## E. UX-Audit
@@ -88,7 +88,7 @@ Eine leere Favoritenliste führt jetzt zur Bibliothek. Ein erfolgloser Suchfilte
 
 ## F. UX/UI-Roadmap
 
-Die [separate Entscheidungsvorlage](entscheidungen.md) enthält zehn priorisierte Änderungen mit Aufwand, technischer und fachlicher Risikoeinschätzung sowie Abnahmekriterien. Kurzfristig sind der Umgang mit Entwürfen beim Wartungswechsel und die Erklärung fehlender Zuordnungen am wertvollsten. Danach folgen ein nutzbarer Wiederherstellungsbericht und gezieltes Wiederholen fehlgeschlagener Importe. Ein dauerhafter Wiederanlauf und eine zentrale Aufgabenansicht brauchen einen eigenen Entwurf.
+Die [zehn freigegebenen Verbesserungen](entscheidungen.md) ergänzen die ursprüngliche Bestandsaufnahme. Dort sind die Bedienung, die ursprüngliche Bewertung und die Grenzen der Wiederherstellung beschrieben.
 
 ## G. Messwerte und Verifikation
 
@@ -166,7 +166,7 @@ Messprotokolle, Fehlernachweise und Aufnahmen verbleiben lokal unter `artifacts/
 
 | ID · Priorität · Einordnung | Risiko und nächste Prüfung |
 |---|---|
-| R01 · P1 · konstruktives Risiko | Das Datei-Journal arbeitet im Prozess. Nach hartem Abbruch zwischen Umbenennen und Commit können Sicherungsreste oder unvollständige Schritte bleiben. Eine Rückabwicklungs-Exception aus Dispose kann zudem die erste Ursache verdecken. Wiederanlaufentwurf mit Abbruchpunkten und Konfliktprüfung vor jeder Wiederherstellung, siehe Option 9. |
+| R01 · P1 · reduziert | Offene Dateivorgänge sind beim Neustart erkennbar. Bei einem unklaren Datenbankabschluss, externen Änderungen oder fehlender Sicherung ist weiterhin eine manuelle Prüfung nötig. Siehe [Wiederherstellung](entscheidungen.md). |
 | R02 · P1 · Verdacht | Pfadnormalisierung und Installationssperre decken keine beliebig veränderten Verknüpfungen, fremde Schreiber oder SMB-Verbindungsverluste während Commit ab. Auf einer entbehrlichen Netzwerkfreigabe Offline-Wechsel, Schreibrechte und gleichzeitigen UNC-/Laufwerkszugriff prüfen. Kein forcierter Ausfall des produktiven NAS. |
 | R03 · P2 · bestätigte Abwägung | Die Referenzkontrolle vergleicht Basisteile von Dateinamen über die drei Medientypen. Identische Namen in verschiedenen Ordnern können verwaiste Dateien zurücklassen. Beim Ersetzen ist ein linearer Durchlauf über Mediennamen möglich. Große Medienbestände separat profilieren, vor einem Löschvorschlag vollständige Pfade und tatsächlichen Dateibesitz prüfen. |
 | R04 · P2 · bestätigt | 39 async-void-Stellen allein in `MainPage.xaml.cs`, viele Dialoghandler und mehrere gemeinsam genutzte Statusflags. Ereignisse, Timer, Cancellation und Dispatcher-Zugriffe erhöhen das Risiko bei schnellem Wechsel. In kleinen Schritten je Vorgang einen awaitbaren Kern mit Tests für Doppelklick, Abbruch und spätes Ergebnis abtrennen. |
