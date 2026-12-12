@@ -6,6 +6,22 @@ namespace DoomLauncher.WinUI.Services;
 
 internal static class UrlArchiveDownload
 {
+    internal static readonly Uri AlternateMirror = new("https://ftp.fu-berlin.de/pc/games/idgames/");
+
+    internal static string FailureKey(Exception error, bool importing = false)
+    {
+        if (!importing)
+        {
+            if (error is HttpRequestException { InnerException: { } inner }) error = inner;
+            if (error is HttpRequestException { StatusCode: not null } or InvalidDataException or EndOfStreamException)
+                return "UxMirror";
+            if (error is HttpRequestException or HttpIOException or OperationCanceledException or TimeoutException
+                or System.Net.Sockets.SocketException) return "UxNetwork";
+        }
+        return error is IOException or UnauthorizedAccessException or Microsoft.Data.Sqlite.SqliteException
+            ? "UxLocal" : "UxImportError";
+    }
+
     internal const string DefaultIdGamesMirror = "https://youfailit.net/pub/idgames/";
     internal static bool IsHttpUrl(Uri? uri) => uri is { IsAbsoluteUri: true, Host.Length: > 0 }
         && uri.Scheme is "https" or "http";
@@ -22,7 +38,7 @@ internal static class UrlArchiveDownload
     internal static async Task<string?> DownloadIdGamesAsync(HttpClient client, string relativePath, string directory,
         IProgress<double>? progress, CancellationToken token, Uri? preferredMirror, string? destinationPath = null)
     {
-        var mirrors = new[] { preferredMirror, new Uri(DefaultIdGamesMirror), new Uri("https://ftp.fu-berlin.de/pc/games/idgames/") };
+        var mirrors = new[] { preferredMirror, new Uri(DefaultIdGamesMirror), AlternateMirror };
         var verifyZip = relativePath.EndsWith(".zip", StringComparison.OrdinalIgnoreCase);
         Exception? failure = null;
         foreach (var mirror in mirrors.OfType<Uri>().Where(IsHttpUrl).Distinct())

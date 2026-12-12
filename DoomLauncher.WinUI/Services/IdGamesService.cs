@@ -187,7 +187,8 @@ public sealed class IdGamesService : IIdGamesService, IDisposable
         IdGamesItem item,
         string destinationPath,
         IProgress<double>? progress = null,
-        CancellationToken cancellationToken = default)
+        CancellationToken cancellationToken = default,
+        bool alternateMirror = false)
     {
         var settings = await LoadSettingsAsync(cancellationToken);
         var directory = item.Directory.Replace('\\', '/').Trim('/');
@@ -198,7 +199,7 @@ public sealed class IdGamesService : IIdGamesService, IDisposable
         var relativePath = string.Join('/', segments.Select(Uri.EscapeDataString));
         var path = await UrlArchiveDownload.DownloadIdGamesAsync(
             _httpClient, relativePath, Path.GetDirectoryName(Path.GetFullPath(destinationPath))!,
-            progress, cancellationToken, new Uri(settings.MirrorUrl), destinationPath);
+            progress, cancellationToken, alternateMirror ? UrlArchiveDownload.AlternateMirror : new Uri(settings.MirrorUrl), destinationPath);
         if (path is null)
             throw new HttpRequestException("The /idgames mirrors did not provide the requested archive.");
     }

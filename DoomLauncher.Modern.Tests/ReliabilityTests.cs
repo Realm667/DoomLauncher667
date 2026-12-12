@@ -363,6 +363,16 @@ internal static class ReliabilityTests
         };
         var mirror = "https://www.quaddicted.com/files/idgames/";
         await SetMirrorAsync(mirror);
+        Check(UrlArchiveDownload.FailureKey(new HttpRequestException("offline")) == "UxNetwork"
+            && UrlArchiveDownload.FailureKey(new HttpRequestException("mirror", new InvalidDataException())) == "UxMirror"
+            && UrlArchiveDownload.FailureKey(new IOException("locked")) == "UxLocal"
+            && UrlArchiveDownload.FailureKey(new UnauthorizedAccessException()) == "UxLocal"
+            && UrlArchiveDownload.FailureKey(new InvalidDataException(), true) == "UxImportError",
+            "Network, mirror, import and local write failures have distinct actions");
+        using (var service = Open(_ => Success(archive)))
+            await service.DownloadAsync(item, destination, alternateMirror: true);
+        Check(requests.SequenceEqual([berlin]) && await ReadMirrorAsync() == mirror, "Explicit mirror retry leaves preferences intact");
+        requests.Clear();
 
         using (var service = Open(uri => uri == quaddicted ? new(HttpStatusCode.NotFound) : Success(archive)))
             await service.DownloadAsync(item, destination);
@@ -626,6 +636,15 @@ internal static class ReliabilityTests
             new(a, ImportFileConflictResolution.Skip), new(broken, ImportFileConflictResolution.Fail) }, null, default);
         Check(summary.Imported == 2 && summary.Skipped == 1 && summary.Failures.Count == 1 && summary.NewModIds.Distinct().Count() == 2,
             "Batch import reports successes, skips and per-file failures and returns only new mod IDs");
+        Check(summary.RetryPaths.SequenceEqual([broken]) && (summary with { Cancelled = true }).RetryPaths.Count == 0,
+            "Retry excludes successes, skipped items and cancelled batches");
+        var otherBroken = Path.Combine(Directory.CreateDirectory(Path.Combine(input, "other")).FullName, "broken.zip");
+        File.Copy(broken, otherBroken);
+        var mixed = Enumerable.Repeat(new ModImportRequest(a, ImportFileConflictResolution.Skip), 8)
+            .Append(new(broken, ImportFileConflictResolution.Fail)).Append(new(otherBroken, ImportFileConflictResolution.Fail)).ToArray();
+        var report = await new ModImportBatch(library, installation).RunAsync(mixed, null, default);
+        Check(report.Skipped == 8 && report.RetryPaths.SequenceEqual([broken, otherBroken])
+            && RecoveryLog.Read(installation).Count == 0, "Retry keeps only both failed paths even when file names match");
         var cancelled = await new ModImportBatch(library).RunAsync(new[] { new ModImportRequest(a, ImportFileConflictResolution.Fail) }, null, new CancellationToken(true));
         Check(cancelled.Cancelled && !cancelled.HasChanges, "Cancelled batch does not import subsequent files");
         var mods = Path.Combine(installation, "Data", "Mods");

@@ -34,5 +34,6 @@ public interface IIdGamesService
         IdGamesItem item,
         string destinationPath,
         IProgress<double>? progress = null,
-        CancellationToken cancellationToken = default);
+        CancellationToken cancellationToken = default,
+        bool alternateMirror = false);
 }
