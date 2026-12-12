@@ -130,6 +130,17 @@ internal static class StabilizationTests
     {
         var data = Directory.CreateDirectory(Path.Combine(root, "Data")).FullName;
         var target = Path.Combine(data, "recover.wad");
+        var concurrent = Path.Combine(data, "concurrent.wad");
+        using (var transaction = new FileChangeJournal(root, "UxMigration"))
+        {
+            transaction.PlanNewFiles([target, concurrent]);
+            using (var output = transaction.OpenMigrationTarget(target)) output.WriteByte(42);
+            await File.WriteAllTextAsync(concurrent, "external");
+            try { using var unexpected = transaction.OpenMigrationTarget(concurrent); throw new Exception("Concurrent write replaced"); }
+            catch (IOException) { }
+        }
+        Require(!File.Exists(target) && File.ReadAllText(concurrent) == "external" && !RecoveryLog.Read(root).Any(),
+            "Batched migration rolls back only files it created and preserves a concurrent destination");
         var copy = target + ".rollback-" + Guid.NewGuid().ToString("N");
         await File.WriteAllTextAsync(copy, "verified");
         var step = new RecoveryStep("ready", target, copy, RecoveryLog.Hash(copy));

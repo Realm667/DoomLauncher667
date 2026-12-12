@@ -70,29 +70,33 @@ public sealed class LegacyInstallationMigrationService(
         var files = EnumerateMigrationFiles(sources).ToArray();
         using var changedFiles = new FileChangeJournal(destinationRoot, "UxMigration");
         var copied = 0;
-        foreach (var file in files)
+        foreach (var block in files.Chunk(512))
         {
             cancellationToken.ThrowIfCancellationRequested();
-            if (Path.GetFullPath(file.Source).Equals(
-                    Path.GetFullPath(file.Target),
-                    StringComparison.OrdinalIgnoreCase))
+            changedFiles.PlanNewFiles(block.Select(file => file.Target));
+            foreach (var file in block)
             {
-                continue;
+                cancellationToken.ThrowIfCancellationRequested();
+                if (Path.GetFullPath(file.Source).Equals(
+                        Path.GetFullPath(file.Target),
+                        StringComparison.OrdinalIgnoreCase))
+                {
+                    continue;
+                }
+                Directory.CreateDirectory(Path.GetDirectoryName(file.Target)!);
+                // Never overwrite customized launcher placeholder artwork.
+                if (file.Target.Contains("\\TileImages\\", StringComparison.OrdinalIgnoreCase)
+                    && File.Exists(file.Target))
+                    continue;
+                await using (var source = File.OpenRead(file.Source))
+                await using (var target = changedFiles.OpenMigrationTarget(file.Target))
+                    await source.CopyToAsync(target, cancellationToken);
+                copied++;
+                progress?.Report(
+                    files.Length == 0
+                        ? 70
+                        : 3 + (copied * 67d / files.Length));
             }
-            Directory.CreateDirectory(Path.GetDirectoryName(file.Target)!);
-            // Never overwrite customized launcher placeholder artwork.
-            if (file.Target.Contains("\\TileImages\\", StringComparison.OrdinalIgnoreCase)
-                && File.Exists(file.Target))
-                continue;
-            changedFiles.Track(file.Target);
-            await using (var source = File.OpenRead(file.Source))
-            await using (var target = File.Create(file.Target))
-                await source.CopyToAsync(target, cancellationToken);
-            copied++;
-            progress?.Report(
-                files.Length == 0
-                    ? 70
-                    : 3 + (copied * 67d / files.Length));
         }
         progress?.Report(70);
 

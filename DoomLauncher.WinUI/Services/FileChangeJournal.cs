@@ -20,6 +20,38 @@ internal sealed class FileChangeJournal(string? root = null, string operation = 
         log.Write(new("prepare", path, backup));
     }
 
+    // A migration knows the next destinations up front. Flush one block of intents
+    // before creating any files, and register only files we actually created for undo.
+    private readonly HashSet<string> planned = new(StringComparer.OrdinalIgnoreCase);
+
+    internal void PlanNewFiles(IEnumerable<string> destinations)
+    {
+        if (root is null) return;
+        planned.Clear();
+        foreach (var destination in destinations)
+        {
+            var path = Path.GetFullPath(destination);
+            if (File.Exists(path) || !planned.Add(path)) continue;
+            log ??= new RecoveryLog(root, operation);
+            log.Write(new("prepare", path), flush: false);
+        }
+        if (planned.Count > 0) log!.Flush();
+    }
+
+    internal FileStream OpenMigrationTarget(string destination)
+    {
+        var path = Path.GetFullPath(destination);
+        if (!planned.Remove(path))
+        {
+            Track(path);
+            return File.Create(path);
+        }
+        // A file created externally since planning must survive a failed copy.
+        var stream = File.Open(path, FileMode.CreateNew, FileAccess.Write, FileShare.None);
+        changes.Add((path, null));
+        return stream;
+    }
+
     public void Track(string path)
     {
         path = Path.GetFullPath(path);
@@ -121,11 +153,13 @@ internal sealed class RecoveryLog : IDisposable
         catch { Dispose(); throw; }
     }
 
-    internal void Write(RecoveryStep step)
+    internal void Write(RecoveryStep step, bool flush = true)
     {
         stream.Write(Encoding.UTF8.GetBytes(JsonSerializer.Serialize(step) + "\n"));
-        stream.Flush(flushToDisk: true);
+        if (flush) Flush();
     }
+
+    internal void Flush() => stream.Flush(flushToDisk: true);
 
     internal void MarkCommitted()
     {
